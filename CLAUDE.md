@@ -72,6 +72,8 @@ docs/specs/                              ← design specs; not in the release
 
 **4.0.0 (planned, epic #107):** every event gets its own page on the WordPress site, data from the JSON interface, own templates. The design and all decisions are in [docs/specs/4.0-event-pages.md](docs/specs/4.0-event-pages.md); read it before working on any 4.0 issue and change decisions only through a PR against that file.
 
+**Platform background:** how the calendar platform works (roles, event/date model, highlights, interfaces, import fields, privacy facts) is summarised from the handbook in [docs/dev/et-platform.md](docs/dev/et-platform.md); parameter value tables (German) in [docs/de/parameter-werte.md](docs/de/parameter-werte.md). Read them before changing query building or the 4.0 data model; the handbook has no version date, re-check details at https://handbuch.evangelische-termine.de.
+
 **Data flow:** shortcode/widget attributes → `Evangtermine_Query::setEtParameters()` → request values (`$_REQUEST`, `$_GET['etID']`) are merged in → `Evangtermine_Query::getQuerystring()` → `Evangtermine_Query::retrieveStream()` (`wp_remote_get` to `{etprotocol}{ethost}/{veranstaltungen-php|detail-php|teaser|…}`) → `filterStream()` string-replace post-processing → `Evangtermine_View::buildView()`.
 
 **Filter state:** the user's filters travel in the URL only, the plugin does not use a PHP session. `Evangtermine_ShortcodeVeranstalter` reads the filter values from the request (`getRequestValue()`) and passes them to `Evangtermine_Query::setEtParameter()`; `filterStream()` rewrites the links in the remote HTML to the permalink plus the current query string. `reset=1` returns to the shortcode defaults.
