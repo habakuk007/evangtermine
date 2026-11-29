@@ -1,6 +1,6 @@
 # Parameter
 
-Diese Seite listet die Parameter, die das Plugin kennt. Was die Werte bedeuten (zum Beispiel welche Nummer welche Kategorie oder Zielgruppe ist), steht im [Handbuch von Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter).
+Diese Seite listet die Parameter, die das Plugin kennt. Was die Werte bedeuten (zum Beispiel welche Nummer welche Kategorie oder Zielgruppe ist), steht in [Werte der Parameter](parameter-werte.md) und im [Handbuch von Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter).
 
 Die Angaben auf dieser Seite wurden gegen den Code des Plugins geprüft (Version 3.5). Wie der Kalenderserver einen Wert auswertet, entscheidet der Server.
 

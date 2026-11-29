@@ -66,6 +66,8 @@ readme.txt                <- WordPress.org plugin listing
 
 ## Architecture
 
+**Platform background:** how the calendar platform works (roles, event/date model, highlights, interfaces, import fields, privacy facts) is summarised from the handbook in [docs/dev/et-platform.md](docs/dev/et-platform.md); parameter value tables (German) in [docs/de/parameter-werte.md](docs/de/parameter-werte.md). Read them before changing query building or the 4.0 data model; the handbook has no version date, re-check details at https://handbuch.evangelische-termine.de.
+
 **Data flow (shortcode or widget call):**
 1. `evangtermine.php` registers the shortcodes (`et_veranstalter`, `et_teaser`, `et_panels`, `et_minical`) and the widget
 2. The controller collects attributes and saved options into an `Evangtermine_Query` object

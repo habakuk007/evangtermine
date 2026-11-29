@@ -31,6 +31,10 @@ docs/specs/                 <- design specs, e.g. 4.0-event-pages.md for epic #1
 readme.txt                  <- WordPress.org listing
 ```
 
+## Platform Background
+
+How the calendar platform works (roles, event/date model, highlights, interfaces, import fields, privacy facts) is summarised from the handbook in [docs/dev/et-platform.md](../docs/dev/et-platform.md); parameter value tables (German) are in [docs/de/parameter-werte.md](../docs/de/parameter-werte.md). Read them before changing query building or the 4.0 data model. The handbook has no version date; re-check details at https://handbuch.evangelische-termine.de.
+
 ## Branches and Releases
 
 - `master` = released state (what is on WordPress.org). Protected: only via PR, CI must pass. Version tags are created on `master` and trigger the deploy workflow.

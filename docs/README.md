@@ -13,6 +13,7 @@ Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `rea
 | [Shortcodes](de/shortcodes.md) | `et_veranstalter`, `et_teaser`, `et_panels`, `et_minical` mit je einem Beispiel |
 | [Widget](de/widget.md) | Die Felder des Widgets „Evangelische Termine“ |
 | [Parameter](de/parameter.md) | Alle Parameter je Shortcode und Widget, mit Standardwert und Beispiel |
+| [Werte der Parameter](de/parameter-werte.md) | Kategorien, Zielgruppen, Barrierefreiheit, Dekanatsnummern und weitere Werte des Kalenders |
 | [Eigenes CSS](de/eigenes-css.md) | Eigene CSS-Datei, `nocss`, die `et_`-Klassen |
 | [Häufige Fragen und Probleme](de/faq.md) | Fehlermeldungen, gesperrte Verbindungen, Cache, Suche |
 
@@ -23,10 +24,11 @@ Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `rea
 | [Architecture](dev/architecture.md) | Classes, autoloader, data flow, filter state, filters and constants |
 | [Security model](dev/security-model.md) | Trust boundaries and guarantees |
 | [Release process](dev/release.md) | Branches, release and deploy to WordPress.org |
+| [Platform background](dev/et-platform.md) | Concepts, roles, interfaces, import fields and privacy facts of the Evangelische Termine platform (from the handbook) |
 
 Wie man zum Plugin beiträgt und die Tests ausführt, steht in [CONTRIBUTING.md](../CONTRIBUTING.md) und in [tests/e2e/README.md](../tests/e2e/README.md). Sicherheitsprobleme bitte nach [SECURITY.md](../SECURITY.md) melden.
 
 ## Weitere Quellen
 
-- [Handbuch von Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter): die Bedeutung der Parameterwerte (Kategorien, Zielgruppen und so weiter)
+- [Handbuch von Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter): das Original zu den Parameterwerten; die Zusammenfassung steht in [Werte der Parameter](de/parameter-werte.md)
 - [Fehler und Wünsche](https://github.com/habakuk007/evangtermine/issues)
