@@ -48,7 +48,7 @@ Der Server, von dem die Termine geladen werden: nur der Hostname, ohne `http://`
 
 ### Bekannte Kalender-Hosts
 
-Diese Landeskirchen betreiben die Software „Evangelische Termine“ der Vernetzten Kirche auf eigenen Servern (geprüft am 30.11.2026, alle erreichbar). Tragen Sie den Wert aus der mittleren Spalte als reinen Domainnamen ein, ohne `https://` und ohne Pfad.
+Diese Landeskirchen betreiben die Software „Evangelische Termine“ der Vernetzten Kirche auf eigenen Servern (geprüft am 30.11.2026: alle Hosts sind erreichbar und beantworten die Schnittstelle `veranstaltungen-php`). Tragen Sie den Wert aus der mittleren Spalte als reinen Domainnamen ein, ohne `https://` und ohne Pfad.
 
 | Landeskirche | Host | Titel des Kalenders |
 |--------------|------|---------------------|

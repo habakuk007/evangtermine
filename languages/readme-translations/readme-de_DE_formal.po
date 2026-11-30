@@ -243,6 +243,10 @@ msgstr "<strong>until</strong>: einen Termin bis zu seinem Ende anzeigen (<code>
 msgid "<strong>q</strong>: search terms, separated by spaces."
 msgstr "<strong>q</strong>: Suchbegriffe, durch Leerzeichen getrennt."
 
+#. Found in description paragraph.
+msgid "<strong>auswahl</strong>: <code>eb</code> for adult education events in Bavaria."
+msgstr "<strong>auswahl</strong>: <code>eb</code> für Veranstaltungen der Erwachsenenbildung in Bayern."
+
 #. Found in description header.
 msgid "Widget"
 msgstr "Widget"
@@ -296,8 +300,8 @@ msgid "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-even
 msgstr "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: Veranstaltungen in The Events Calendar"
 
 #. Found in description list item.
-msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: events as posts, with shortcodes and a block"
-msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: Veranstaltungen als Beiträge, mit Shortcodes und einem Block"
+msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: events as posts"
+msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: Veranstaltungen als Beiträge"
 
 #. Found in description list item.
 msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a>: shortcode and widget, not on WordPress.org"

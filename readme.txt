@@ -112,6 +112,8 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 
 **q**: search terms, separated by spaces.
 
+**auswahl**: `eb` for adult education events in Bavaria.
+
 = Widget =
 
 The widget form offers these parameters except `people` and `person`, plus a field for additional parameters in the form `param1=value1&param2=value2`.
@@ -133,7 +135,7 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 Evangelische Termine also has its own widget for any CMS (after login at the service: "Information" > "Widgets"). This plugin stores no events and always shows the live calendar. These plugins import the events instead:
 
 * [Evangelische Termine für The Events Calendar](https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/): events in The Events Calendar
-* [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/): events as posts, with shortcodes and a block
+* [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/): events as posts
 * [Evangelische Termine / EKiR](https://github.com/Byggvir/evangelische_termine): shortcode and widget, not on WordPress.org
 
 = Credits =
