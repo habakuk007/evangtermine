@@ -14,7 +14,7 @@ Shows the events of the German Protestant event calendar "Evangelische Termine" 
 
 == Description ==
 
-"Evangelische Termine" (https://www.evangelische-termine.de/) is the event calendar of the Protestant churches in Germany. This plugin fetches the events of one or more organisers, or of a whole region (Dekanat), from that calendar and shows them in WordPress. Shortcodes and a widget control what is shown.
+"Evangelische Termine" ([www.evangelische-termine.de](https://www.evangelische-termine.de/)) is the event calendar of the Protestant churches in Germany. This plugin fetches the events of one or more organisers, or of a whole region (Dekanat), from that calendar and shows them in WordPress. Shortcodes and a widget control what is shown.
 
 The calendar itself is in German, so its output is in German.
 
@@ -25,7 +25,7 @@ The calendar itself is in German, so its output is in German.
 * `[et_panels]`: events as panels with their images, for example `[et_panels vid="952"]`
 * `[et_minical]`: the mini calendar of Evangelische Termine, for example `[et_minical vid="952"]`
 
-The widget "Evangelische Termine" shows the next events in a widget area. Every default from the settings can be overridden per shortcode and per widget. Documentation (German): https://github.com/habakuk007/evangtermine/tree/master/docs
+The widget "Evangelische Termine" shows the next events in a widget area. Every default from the settings can be overridden per shortcode and per widget. [Documentation (German)](https://github.com/habakuk007/evangtermine/tree/master/docs)
 
 To hide the "Mehr laden" (load more) panel of `[et_panels]`, add `#load1 { display: none; }` to your CSS.
 
@@ -38,6 +38,7 @@ This plugin fetches the events live from an external service: Evangelische Termi
 * **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries (jQuery, jQuery UI, Bootstrap, Font Awesome) are loaded from WordPress and from this plugin, not from the service.
 * **What the visitor's browser loads directly:** the images of events in `[et_panels]` and in the detail view, which are stored at the service's hosting provider (currently `et-live.obsv3.de-global-1.spacenet.cloud`) or at the service itself; the popup of `[et_minical]` (shown after a click on an event) additionally references stylesheets, scripts, fonts and images of the service. These servers receive the IP address and the user agent of the visitor. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
+* **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
 
 == Installation ==
 
@@ -46,11 +47,27 @@ This plugin fetches the events live from an external service: Evangelische Termi
 3. Enter your organiser ID under "Settings" > "Evangelische Termine".
 4. Add a shortcode to a page or post, or add the widget "Evangelische Termine" to a widget area.
 
-== Frequently Asked Questions ==
-
 = Where do I find my organiser ID? =
 
-Log in at https://www.evangelische-termine.de/. The organiser ID (Veranstalter-ID) is shown at the top right.
+Log in at [www.evangelische-termine.de](https://www.evangelische-termine.de/). The organiser ID (Veranstalter-ID) is shown at the top right.
+
+= Settings =
+
+The settings are under "Settings" > "Evangelische Termine". The encoding is `utf8` (default) or `latin1`, the protocol `http://` or `https://` (default). The calendar operator host (Host des Kalenderbetreibers) defaults to `www.evangelische-termine.de`.
+
+= Calendar hosts =
+
+Enter one of these bare domain names as "Calendar operator host" to show the calendar of another regional church. The list is not exhaustive and may change.
+
+* Bavaria (ELKB, default): `www.evangelische-termine.de`
+* Rhineland (EKiR): `termine.ekir.de`
+* Berlin-Brandenburg (EKBO): `ekbo-termine.de`
+* Hesse and Nassau (EKHN): `termine.ekhn.de`
+* Saxony (EVLKS): `kalender.evlks.de`
+* Westphalia (EKvW): `veranstaltungen-ekvw.de`
+* Oldenburg (ELKiO): `termine.kirche-oldenburg.de`
+
+== Frequently Asked Questions ==
 
 = Can I show a list without the search form? =
 
@@ -58,11 +75,11 @@ Yes. `[et_veranstalter]` always shows the filter form. Use `[et_teaser]` for a p
 
 = My regional church runs its own calendar host. Can I use it? =
 
-Yes. Enter the host name under "Settings" > "Evangelische Termine" > "Host". Local and private addresses are rejected.
+Yes. Enter the host name under "Settings" > "Evangelische Termine" > "Calendar operator host". Local and private addresses are rejected. The known hosts are listed under "Calendar hosts".
 
 = The page shows "The event calendar is currently unavailable". =
 
-The request to the calendar failed or took too long. Check that your server may open outgoing HTTPS connections to the calendar host and that the "Host" setting is correct. The plugin waits up to 15 seconds for an answer; the filter `evangtermine_http_timeout` changes that (1 to 30 seconds).
+The request to the calendar failed or took too long. Check that your server may open outgoing HTTPS connections to the calendar host and that the "Calendar operator host" setting is correct. The plugin waits up to 15 seconds for an answer; the filter `evangtermine_http_timeout` changes that (1 to 30 seconds).
 
 = New events do not show up in the widget immediately. =
 
@@ -72,13 +89,15 @@ The output of the widget and of `[et_teaser]` is cached for 5 minutes. The filte
 
 Enter the URL of your CSS file under "CSS-Datei" in the settings. It replaces the stylesheet of Evangelische Termine. Enter `nocss` if your theme already contains the styles. The elements use class names starting with `et_`.
 
-== Settings and parameters ==
+= Are there other plugins for this calendar? =
 
-= Settings =
+Yes. The service has its own widget for any CMS (after login: "Information" > "Widgets"). This plugin stores no events and always shows the live calendar. These plugins import the events instead:
 
-The settings are under "Settings" > "Evangelische Termine". Several organiser IDs (Veranstalter-ID) are given as a comma-separated list without spaces. The CSS file (CSS-Datei) replaces the stylesheet of Evangelische Termine; enter `nocss` to load no stylesheet. The encoding is `utf8` (default) or `latin1`, the protocol `http://` or `https://` (default), the host (Host des Kalenderbetreibers) defaults to `www.evangelische-termine.de`.
+* [Evangelische Termine für The Events Calendar](https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/): events in The Events Calendar
+* [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/): events as posts
+* [Evangelische Termine / EKiR](https://github.com/Byggvir/evangelische_termine): not on WordPress.org
 
-= Parameters =
+== Parameters ==
 
 The parameters are described in the [manual of Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter) (German). The plugin supports:
 
@@ -100,7 +119,7 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 
 **q**: search terms, separated by spaces.
 
-**auswahl**: `eb` shows adult education events in Bavaria (input mask or channel "Erwachsenenbildung").
+**auswahl**: `eb` for adult education events in Bavaria.
 
 = Widget =
 
@@ -111,22 +130,9 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 * `evangtermine_http_timeout`: request timeout in seconds (default 15, 1 to 30).
 * `evangtermine_cache_ttl`: cache lifetime of `[et_teaser]` and the widget in seconds (default 300, 0 = off).
 
-= Bundled libraries =
-
-* Bootstrap 3.4.1, CSS only (MIT), https://getbootstrap.com/ - used by `[et_panels]`. Last 3.x release, fixes the known CVEs. No Bootstrap JS.
-* Font Awesome 4.7.0, CSS and woff/woff2 fonts (OFL 1.1 / MIT), https://fontawesome.com/v4/ - used by `[et_panels]`. No JavaScript, no known CVE.
-* jQuery UI 1.12.1 base theme (MIT), https://jqueryui.com/ - used by `[et_minical]` and the date filter of `[et_veranstalter]`
-* Colorbox 1.6.4 (MIT), https://www.jacklmoore.com/colorbox/ - used by `[et_minical]`. Final release, no known CVE.
-
-jQuery, the date picker and moment come from WordPress.
-
-= Alternative =
-
-Evangelische Termine also has its own widget for any CMS (after login at the service: "Information" > "Widgets").
-
 = Credits =
 
-Originally developed by Norbert Räbiger (https://profiles.wordpress.org/regibaer).
+Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](https://profiles.wordpress.org/regibaer)).
 
 == Screenshots ==
 
@@ -139,17 +145,16 @@ Originally developed by Norbert Räbiger (https://profiles.wordpress.org/regibae
 == Changelog ==
 
 = 3.5.0 =
-* Changed: the default stylesheet and the placeholder image of the service are delivered by the plugin. Visitors' browsers no longer load them from the service.
-* Changed: `[et_minical]` no longer calls the Evangelische Termine from the visitor's browser (this sent the visitor's IP address). The data and the detail view of an event come through two public read-only REST routes of this plugin; your server fetches them from the host in the settings. Only known parameters are passed on, and the answers are cached for 5 minutes (filter `evangtermine_cache_ttl`).
-* Changed: the settings page explains every setting below its field, and all labels and values are translated. The stored values do not change.
-* Changed: the source strings of the plugin are English now (WordPress.org convention); German translations for `de_DE` and `de_DE_formal` are included.
-* Security: unknown request parameters are no longer passed on to the calendar host, the `css` shortcode attribute only accepts `nocss`, and the settings page warns when `http://` is saved.
-* Fixed: `[et_veranstalter]` keeps the search term on page 2 and clears it on reset; the widget no longer overwrites a custom title; matching heading tags in the detail view.
-* Added: a "Documentation" link on the settings page and in the plugin row; user and developer documentation in the `docs/` folder of the repository.
+* Changed: the default stylesheet and the placeholder image come from the plugin, not from the service.
+* Changed: `[et_minical]` no longer calls the service from the visitor's browser. Data and detail view come through two public read-only REST routes of this plugin, cached for 5 minutes.
+* Changed: the settings page explains every setting; English source strings, German translations included.
+* Security: unknown request parameters are no longer passed on, the `css` shortcode attribute only accepts `nocss`, and the settings page warns about `http://`.
+* Fixed: search term on page 2 and reset in `[et_veranstalter]`; the widget keeps a custom title; heading tags in the detail view.
+* Added: "Documentation" link on the settings page and plugin row; the `docs/` folder.
 
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
 
-= 3.4 =
-Security update (CVE-2025-28960) and PHP 8 compatibility. Please update. New: 5 minute cache for teaser and widget.
+= 3.5.0 =
+The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating.

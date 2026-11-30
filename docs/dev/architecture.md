@@ -104,6 +104,17 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 
 With `WP_DEBUG` on, a failed fetch writes one line to the debug log (host and reason, no query string).
 
+## Bundled libraries
+
+The libraries the browser needs are shipped in `assets/` (no CDN). jQuery, the date picker and moment come from WordPress. The list used to be in `readme.txt`; it is kept here.
+
+| Library | Version | License | Used by | Notes |
+|---------|---------|---------|---------|-------|
+| [Bootstrap](https://getbootstrap.com/) | 3.4.1 | MIT | `[et_panels]` | CSS only, no Bootstrap JS. Last 3.x release, fixes the known CVEs. The files are named `3.3.7`, the CSS header says 3.4.1. |
+| [Font Awesome](https://fontawesome.com/v4/) | 4.7.0 | OFL 1.1 (fonts), MIT (CSS) | `[et_panels]` | CSS and woff/woff2 fonts, no JavaScript, no known CVE. |
+| [jQuery UI](https://jqueryui.com/) | 1.12.1 | MIT | `[et_minical]`, date filter of `[et_veranstalter]` | Base theme (CSS) only. |
+| [Colorbox](https://www.jacklmoore.com/colorbox/) | 1.6.4 | MIT | `[et_minical]` | Final release, no known CVE. |
+
 ## Conventions that must not change
 
 - Option names (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost`)
