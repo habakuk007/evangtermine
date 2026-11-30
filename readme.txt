@@ -3,7 +3,7 @@
 Contributors: habakuk
 Tags: events, calendar, church, evangelische termine, elkb
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 3.5.0
 License: GPLv2 or later
@@ -143,6 +143,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 5. Output of the widget
 
 == Changelog ==
+
+= 3.5.1 =
+* Updated: tested with WordPress 7.2.
 
 = 3.5.0 =
 * Changed: the default stylesheet and the placeholder image come from the plugin, not from the service.
