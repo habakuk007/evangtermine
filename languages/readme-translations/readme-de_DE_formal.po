@@ -288,26 +288,6 @@ msgid "<code>evangtermine_cache_ttl</code>: cache lifetime of <code>[et_teaser]<
 msgstr "<code>evangtermine_cache_ttl</code>: Lebensdauer des Caches von <code>[et_teaser]</code> und des Widgets in Sekunden (Standard 300, 0 = aus)."
 
 #. Found in description header.
-msgid "Bundled libraries"
-msgstr "Eingebundene Bibliotheken"
-
-#. Found in description list item.
-msgid "Bootstrap 3.4.1, CSS only (MIT), <a href=\"https://getbootstrap.com/\">getbootstrap.com</a>: <code>[et_panels]</code>"
-msgstr "Bootstrap 3.4.1, nur CSS (MIT), <a href=\"https://getbootstrap.com/\">getbootstrap.com</a>: <code>[et_panels]</code>"
-
-#. Found in description list item.
-msgid "Font Awesome 4.7.0, CSS and fonts (OFL 1.1 / MIT), <a href=\"https://fontawesome.com/v4/\">fontawesome.com/v4</a>: <code>[et_panels]</code>"
-msgstr "Font Awesome 4.7.0, CSS und Schriften (OFL 1.1 / MIT), <a href=\"https://fontawesome.com/v4/\">fontawesome.com/v4</a>: <code>[et_panels]</code>"
-
-#. Found in description list item.
-msgid "jQuery UI 1.12.1 base theme (MIT), <a href=\"https://jqueryui.com/\">jqueryui.com</a>: <code>[et_minical]</code> and the date filter of <code>[et_veranstalter]</code>"
-msgstr "jQuery UI 1.12.1, Basis-Theme (MIT), <a href=\"https://jqueryui.com/\">jqueryui.com</a>: <code>[et_minical]</code> und der Datumsfilter von <code>[et_veranstalter]</code>"
-
-#. Found in description list item.
-msgid "Colorbox 1.6.4 (MIT), <a href=\"https://www.jacklmoore.com/colorbox/\">jacklmoore.com/colorbox</a>: <code>[et_minical]</code>"
-msgstr "Colorbox 1.6.4 (MIT), <a href=\"https://www.jacklmoore.com/colorbox/\">jacklmoore.com/colorbox</a>: <code>[et_minical]</code>"
-
-#. Found in description header.
 msgid "Credits"
 msgstr "Mitwirkende"
 

@@ -131,13 +131,6 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 * `evangtermine_http_timeout`: request timeout in seconds (default 15, 1 to 30).
 * `evangtermine_cache_ttl`: cache lifetime of `[et_teaser]` and the widget in seconds (default 300, 0 = off).
 
-= Bundled libraries =
-
-* Bootstrap 3.4.1, CSS only (MIT), [getbootstrap.com](https://getbootstrap.com/): `[et_panels]`
-* Font Awesome 4.7.0, CSS and fonts (OFL 1.1 / MIT), [fontawesome.com/v4](https://fontawesome.com/v4/): `[et_panels]`
-* jQuery UI 1.12.1 base theme (MIT), [jqueryui.com](https://jqueryui.com/): `[et_minical]` and the date filter of `[et_veranstalter]`
-* Colorbox 1.6.4 (MIT), [jacklmoore.com/colorbox](https://www.jacklmoore.com/colorbox/): `[et_minical]`
-
 = Credits =
 
 Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](https://profiles.wordpress.org/regibaer)).

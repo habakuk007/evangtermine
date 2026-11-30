@@ -20,7 +20,7 @@ Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `rea
 
 | Page | Content |
 |------|---------|
-| [Architecture](dev/architecture.md) | Classes, autoloader, data flow, filter state, filters and constants |
+| [Architecture](dev/architecture.md) | Classes, autoloader, data flow, filter state, filters and constants, bundled libraries |
 | [Security model](dev/security-model.md) | Trust boundaries and guarantees |
 | [Release process](dev/release.md) | Branches, release and deploy to WordPress.org |
 
