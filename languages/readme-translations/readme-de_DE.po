@@ -151,6 +151,26 @@ msgstr "Wie verwende ich eigene Stile?"
 msgid "Enter the URL of your CSS file under \"CSS-Datei\" in the settings. It replaces the stylesheet of Evangelische Termine. Enter <code>nocss</code> if your theme already contains the styles. The elements use class names starting with <code>et_</code>."
 msgstr "Trage in den Einstellungen unter „CSS-Datei“ die URL deiner CSS-Datei ein. Sie ersetzt das Stylesheet der Evangelischen Termine. Trage <code>nocss</code> ein, wenn dein Theme die Gestaltung schon enthält. Die Elemente verwenden Klassennamen, die mit <code>et_</code> beginnen."
 
+#. Found in faq header.
+msgid "Are there other plugins for this calendar?"
+msgstr "Gibt es andere Plugins für diesen Kalender?"
+
+#. Found in faq paragraph.
+msgid "Yes. The service has its own widget for any CMS (after login: \"Information\" &gt; \"Widgets\"). This plugin stores no events and always shows the live calendar. These plugins import the events instead:"
+msgstr "Ja. Der Dienst hat ein eigenes Widget für jedes CMS (nach der Anmeldung: „Information“ &gt; „Widgets“). Dieses Plugin speichert keine Veranstaltungen und zeigt immer den aktuellen Kalender. Diese Plugins importieren die Veranstaltungen stattdessen:"
+
+#. Found in faq list item.
+msgid "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: events in The Events Calendar"
+msgstr "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: Veranstaltungen in The Events Calendar"
+
+#. Found in faq list item.
+msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: events as posts"
+msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: Veranstaltungen als Beiträge"
+
+#. Found in faq list item.
+msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a>: not on WordPress.org"
+msgstr "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a>: nicht auf WordPress.org"
+
 #. Found in description header.
 msgid "Settings and parameters"
 msgstr "Einstellungen und Parameter"
@@ -286,26 +306,6 @@ msgstr "jQuery UI 1.12.1, Basis-Theme (MIT), <a href=\"https://jqueryui.com/\">j
 #. Found in description list item.
 msgid "Colorbox 1.6.4 (MIT), <a href=\"https://www.jacklmoore.com/colorbox/\">jacklmoore.com/colorbox</a>: <code>[et_minical]</code>"
 msgstr "Colorbox 1.6.4 (MIT), <a href=\"https://www.jacklmoore.com/colorbox/\">jacklmoore.com/colorbox</a>: <code>[et_minical]</code>"
-
-#. Found in description header.
-msgid "Alternatives"
-msgstr "Alternativen"
-
-#. Found in description paragraph.
-msgid "Evangelische Termine also has its own widget for any CMS (after login at the service: \"Information\" &gt; \"Widgets\"). This plugin stores no events and always shows the live calendar. These plugins import the events instead:"
-msgstr "Die Evangelischen Termine haben auch ein eigenes Widget für jedes CMS (nach der Anmeldung beim Dienst: „Information“ &gt; „Widgets“). Dieses Plugin speichert keine Veranstaltungen und zeigt immer den aktuellen Kalender. Diese Plugins importieren die Veranstaltungen stattdessen:"
-
-#. Found in description list item.
-msgid "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: events in The Events Calendar"
-msgstr "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: Veranstaltungen in The Events Calendar"
-
-#. Found in description list item.
-msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: events as posts"
-msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: Veranstaltungen als Beiträge"
-
-#. Found in description list item.
-msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a>: shortcode and widget, not on WordPress.org"
-msgstr "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a>: Shortcode und Widget, nicht auf WordPress.org"
 
 #. Found in description header.
 msgid "Credits"

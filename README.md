@@ -6,7 +6,7 @@ WordPress plugin that shows the events of the German Protestant event calendar
 The plugin fetches the event list live from the calendar and puts it into the page.
 The calendar is in German, so the output of the plugin and its settings page are in German too.
 
-- WordPress.org page (German): <https://de.wordpress.org/plugins/evangtermine/> ([international version](https://wordpress.org/plugins/evangtermine/))
+- WordPress.org page (German): <https://de.wordpress.org/plugins/evangtermine/>
 - Issues: <https://github.com/habakuk007/evangtermine/issues>
 - Documentation (user guide in German, developer pages in English): [docs/README.md](docs/README.md)
 - Short description, FAQ and changelog: [readme.txt](readme.txt)

@@ -72,6 +72,14 @@ The output of the widget and of `[et_teaser]` is cached for 5 minutes. The filte
 
 Enter the URL of your CSS file under "CSS-Datei" in the settings. It replaces the stylesheet of Evangelische Termine. Enter `nocss` if your theme already contains the styles. The elements use class names starting with `et_`.
 
+= Are there other plugins for this calendar? =
+
+Yes. The service has its own widget for any CMS (after login: "Information" > "Widgets"). This plugin stores no events and always shows the live calendar. These plugins import the events instead:
+
+* [Evangelische Termine für The Events Calendar](https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/): events in The Events Calendar
+* [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/): events as posts
+* [Evangelische Termine / EKiR](https://github.com/Byggvir/evangelische_termine): not on WordPress.org
+
 == Settings and parameters ==
 
 = Settings =
@@ -129,14 +137,6 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 * Font Awesome 4.7.0, CSS and fonts (OFL 1.1 / MIT), [fontawesome.com/v4](https://fontawesome.com/v4/): `[et_panels]`
 * jQuery UI 1.12.1 base theme (MIT), [jqueryui.com](https://jqueryui.com/): `[et_minical]` and the date filter of `[et_veranstalter]`
 * Colorbox 1.6.4 (MIT), [jacklmoore.com/colorbox](https://www.jacklmoore.com/colorbox/): `[et_minical]`
-
-= Alternatives =
-
-Evangelische Termine also has its own widget for any CMS (after login at the service: "Information" > "Widgets"). This plugin stores no events and always shows the live calendar. These plugins import the events instead:
-
-* [Evangelische Termine für The Events Calendar](https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/): events in The Events Calendar
-* [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/): events as posts
-* [Evangelische Termine / EKiR](https://github.com/Byggvir/evangelische_termine): shortcode and widget, not on WordPress.org
 
 = Credits =
 
