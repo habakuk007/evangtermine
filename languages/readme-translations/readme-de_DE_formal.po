@@ -349,3 +349,7 @@ msgstr "Hinzugefügt: Link „Dokumentation“ auf der Einstellungsseite und in 
 #, gp-priority: low
 msgid "See changelog.txt for older entries."
 msgstr "Ältere Einträge stehen in der Datei changelog.txt."
+
+#. Found in upgrade notice paragraph.
+msgid "The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating."
+msgstr "Der Minikalender ruft den Kalender nicht mehr aus dem Browser des Besuchers auf; Ihr Server holt die Daten. Bitte prüfen Sie das nach dem Update."

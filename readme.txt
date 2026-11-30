@@ -153,3 +153,8 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: "Documentation" link on the settings page and plugin row; the `docs/` folder.
 
 See changelog.txt for older entries.
+
+== Upgrade Notice ==
+
+= 3.5.0 =
+The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating.
