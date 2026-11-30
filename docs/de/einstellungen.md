@@ -46,6 +46,22 @@ Das Protokoll, mit dem Ihr Server die Termine abruft. Standard ist `https://`, u
 
 Der Server, von dem die Termine geladen werden: nur der Hostname, ohne `http://` und ohne Pfad (optional mit Port, zum Beispiel `kalender.example.org:8080`). Leer bedeutet `www.evangelische-termine.de`. Einen anderen Wert brauchen Sie nur, wenn Ihre Landeskirche einen eigenen Kalender betreibt.
 
+### Bekannte Kalender-Hosts
+
+Diese Landeskirchen betreiben die Software „Evangelische Termine“ der Vernetzten Kirche auf eigenen Servern (geprüft am 30.11.2026, alle erreichbar). Tragen Sie den Wert aus der mittleren Spalte als reinen Domainnamen ein, ohne `https://` und ohne Pfad.
+
+| Landeskirche | Host | Titel des Kalenders |
+|--------------|------|---------------------|
+| Evangelisch-Lutherische Kirche in Bayern (ELKB), Standard | `www.evangelische-termine.de` | Evangelische Termine – der bayerisch-evangelische Veranstaltungskalender |
+| Evangelische Kirche im Rheinland (EKiR) | `termine.ekir.de` | Evangelische-Termine – der evangelische Veranstaltungskalender der EKIR |
+| Evangelische Kirche Berlin-Brandenburg-schlesische Oberlausitz (EKBO) | `ekbo-termine.de` | EKBO-Termine – der evangelische Veranstaltungskalender |
+| Evangelische Kirche in Hessen und Nassau (EKHN) | `termine.ekhn.de` | Veranstaltungs-Datenbank der EKHN |
+| Evangelisch-Lutherische Landeskirche Sachsens (EVLKS) | `kalender.evlks.de` | Veranstaltungs-Datenbank der EVLKS |
+| Evangelische Kirche von Westfalen (EKvW) | `veranstaltungen-ekvw.de` | Veranstaltungs-Datenbank der EKvW |
+| Evangelisch-Lutherische Kirche in Oldenburg (ELKiO) | `termine.kirche-oldenburg.de` | Die Veranstaltungs-Datenbank – Ev.-Luth. Kirche in Oldenburg |
+
+Die Liste ist nicht vollständig und kann sich ändern, wenn weitere Landeskirchen die Software einführen. Für Westfalen ist nur `veranstaltungen-ekvw.de` gültig; `evangelisch-in-westfalen.de/termine` ist eine eigene Website, die lediglich Daten daraus anzeigt. Die Kalender der Landeskirchen in Baden, Württemberg, Braunschweig und Mitteldeutschland und der Konföderation in Niedersachsen laufen auf anderen Systemen und funktionieren mit diesem Plugin nicht.
+
 Aus Sicherheitsgründen gelten diese Einschränkungen:
 
 - Der Wert darf nur aus einem Hostnamen (und optional einem Port) bestehen, ohne `http://` und ohne Pfad.

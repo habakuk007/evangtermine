@@ -2,7 +2,7 @@
 
 Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.5). Sie beschreibt den Stand der Version 3.5; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
 
-Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `readme.txt` (die Seite des Plugins auf WordPress.org).
+Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `readme.txt` (die Seite des Plugins auf [WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
 
 ## Für Anwender (Deutsch)
 

@@ -84,7 +84,7 @@ Der Mini-Kalender wird im Browser der Besucher aufgebaut, seine Daten holt Ihr S
 
 ## Kann ich den Kalender einer anderen Landeskirche verwenden?
 
-Ja, wenn die Landeskirche einen eigenen Kalender-Server mit derselben Schnittstelle betreibt. Tragen Sie den Hostnamen unter „Host des Kalenderbetreibers“ ein, siehe [Einstellungen](einstellungen.md#host-des-kalenderbetreibers).
+Ja, wenn die Landeskirche einen eigenen Kalender-Server mit derselben Schnittstelle betreibt. Tragen Sie den Hostnamen unter „Host des Kalenderbetreibers“ ein, die bekannten Hosts stehen unter [Bekannte Kalender-Hosts](einstellungen.md#bekannte-kalender-hosts).
 
 ## Wie kann ich eine Liste ohne Suchformular anzeigen?
 
@@ -92,7 +92,7 @@ Verwenden Sie `[et_teaser]` statt `[et_veranstalter]`. `[et_veranstalter]` zeigt
 
 ## Datenschutz: Was wird an den Kalender gesendet?
 
-Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der Seite des Plugins bei WordPress.org). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz).
+Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der [Seite des Plugins bei WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz).
 
 ## Wo melde ich einen Fehler?
 
