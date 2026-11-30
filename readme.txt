@@ -38,6 +38,7 @@ This plugin fetches the events live from an external service: Evangelische Termi
 * **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries (jQuery, jQuery UI, Bootstrap, Font Awesome) are loaded from WordPress and from this plugin, not from the service.
 * **What the visitor's browser loads directly:** the images of events in `[et_panels]` and in the detail view, which are stored at the service's hosting provider (currently `et-live.obsv3.de-global-1.spacenet.cloud`) or at the service itself; the popup of `[et_minical]` (shown after a click on an event) additionally references stylesheets, scripts, fonts and images of the service. These servers receive the IP address and the user agent of the visitor. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
+* **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
 
 == Installation ==
 
@@ -46,11 +47,27 @@ This plugin fetches the events live from an external service: Evangelische Termi
 3. Enter your organiser ID under "Settings" > "Evangelische Termine".
 4. Add a shortcode to a page or post, or add the widget "Evangelische Termine" to a widget area.
 
-== Frequently Asked Questions ==
-
 = Where do I find my organiser ID? =
 
 Log in at [www.evangelische-termine.de](https://www.evangelische-termine.de/). The organiser ID (Veranstalter-ID) is shown at the top right.
+
+= Settings =
+
+The settings are under "Settings" > "Evangelische Termine". The encoding is `utf8` (default) or `latin1`, the protocol `http://` or `https://` (default). The calendar operator host (Host des Kalenderbetreibers) defaults to `www.evangelische-termine.de`.
+
+= Calendar hosts =
+
+Enter one of these bare domain names as "Calendar operator host" to show the calendar of another regional church. The list is not exhaustive and may change.
+
+* Bavaria (ELKB, default): `www.evangelische-termine.de`
+* Rhineland (EKiR): `termine.ekir.de`
+* Berlin-Brandenburg (EKBO): `ekbo-termine.de`
+* Hesse and Nassau (EKHN): `termine.ekhn.de`
+* Saxony (EVLKS): `kalender.evlks.de`
+* Westphalia (EKvW): `veranstaltungen-ekvw.de`
+* Oldenburg (ELKiO): `termine.kirche-oldenburg.de`
+
+== Frequently Asked Questions ==
 
 = Can I show a list without the search form? =
 
@@ -80,25 +97,7 @@ Yes. The service has its own widget for any CMS (after login: "Information" > "W
 * [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/): events as posts
 * [Evangelische Termine / EKiR](https://github.com/Byggvir/evangelische_termine): not on WordPress.org
 
-== Settings and parameters ==
-
-= Settings =
-
-The settings are under "Settings" > "Evangelische Termine". The encoding is `utf8` (default) or `latin1`, the protocol `http://` or `https://` (default). The calendar operator host (Host des Kalenderbetreibers) defaults to `www.evangelische-termine.de`.
-
-= Calendar hosts =
-
-Enter one of these bare domain names as "Calendar operator host" to show the calendar of another regional church. The list is not exhaustive and may change.
-
-* Bavaria (ELKB, default): `www.evangelische-termine.de`
-* Rhineland (EKiR): `termine.ekir.de`
-* Berlin-Brandenburg (EKBO): `ekbo-termine.de`
-* Hesse and Nassau (EKHN): `termine.ekhn.de`
-* Saxony (EVLKS): `kalender.evlks.de`
-* Westphalia (EKvW): `veranstaltungen-ekvw.de`
-* Oldenburg (ELKiO): `termine.kirche-oldenburg.de`
-
-= Parameters =
+== Parameters ==
 
 The parameters are described in the [manual of Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter) (German). The plugin supports:
 

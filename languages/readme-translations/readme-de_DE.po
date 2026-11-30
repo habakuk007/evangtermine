@@ -87,6 +87,10 @@ msgstr "<strong>Was der Browser des Besuchers direkt lädt:</strong> die Bilder 
 msgid "<strong>Privacy policy of the service:</strong> <a href=\"https://www.evangelische-termine.de/datenschutz\">https://www.evangelische-termine.de/datenschutz</a>"
 msgstr "<strong>Datenschutzerklärung des Dienstes:</strong> <a href=\"https://www.evangelische-termine.de/datenschutz\">https://www.evangelische-termine.de/datenschutz</a>"
 
+#. Found in description list item.
+msgid "<strong>Terms of use of the service:</strong> <a href=\"https://www.evangelische-termine.de/nutzungsbedingungen\">https://www.evangelische-termine.de/nutzungsbedingungen</a> (announced, not yet published)"
+msgstr "<strong>Nutzungsbedingungen des Dienstes:</strong> <a href=\"https://www.evangelische-termine.de/nutzungsbedingungen\">https://www.evangelische-termine.de/nutzungsbedingungen</a> (angekündigt, noch nicht veröffentlicht)"
+
 #. Found in installation list item.
 msgid "Upload the folder <code>evangtermine</code> to <code>/wp-content/plugins/</code>, or install the plugin from the \"Plugins\" screen in WordPress."
 msgstr "Lade den Ordner <code>evangtermine</code> nach <code>/wp-content/plugins/</code> hoch oder installiere das Plugin über „Plugins“ in WordPress."
@@ -103,13 +107,57 @@ msgstr "Trage deine Veranstalter-ID unter „Einstellungen“ &gt; „Evangelisc
 msgid "Add a shortcode to a page or post, or add the widget \"Evangelische Termine\" to a widget area."
 msgstr "Füge einer Seite oder einem Beitrag einen Shortcode hinzu oder füge einem Widget-Bereich das Widget „Evangelische Termine“ hinzu."
 
-#. Found in faq header.
+#. Found in installation header.
 msgid "Where do I find my organiser ID?"
 msgstr "Wo finde ich meine Veranstalter-ID?"
 
-#. Found in faq paragraph.
+#. Found in installation paragraph.
 msgid "Log in at <a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a>. The organiser ID (Veranstalter-ID) is shown at the top right."
 msgstr "Melde dich unter <a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a> an. Die Veranstalter-ID wird oben rechts angezeigt."
+
+#. Found in installation header.
+msgid "Settings"
+msgstr "Einstellungen"
+
+#. Found in installation paragraph.
+msgid "The settings are under \"Settings\" &gt; \"Evangelische Termine\". The encoding is <code>utf8</code> (default) or <code>latin1</code>, the protocol <code>http://</code> or <code>https://</code> (default). The calendar operator host (Host des Kalenderbetreibers) defaults to <code>www.evangelische-termine.de</code>."
+msgstr "Die Einstellungen findest du unter „Einstellungen“ &gt; „Evangelische Termine“. Die Zeichenkodierung ist <code>utf8</code> (Standard) oder <code>latin1</code>, das Protokoll <code>http://</code> oder <code>https://</code> (Standard). Der Host des Kalenderbetreibers ist standardmäßig <code>www.evangelische-termine.de</code>."
+
+#. Found in installation header.
+msgid "Calendar hosts"
+msgstr "Kalender-Hosts"
+
+#. Found in installation paragraph.
+msgid "Enter one of these bare domain names as \"Calendar operator host\" to show the calendar of another regional church. The list is not exhaustive and may change."
+msgstr "Trage einen dieser Domainnamen (ohne Protokoll und Pfad) als „Host des Kalenderbetreibers“ ein, um den Kalender einer anderen Landeskirche anzuzeigen. Die Liste ist nicht vollständig und kann sich ändern."
+
+#. Found in installation list item.
+msgid "Bavaria (ELKB, default): <code>www.evangelische-termine.de</code>"
+msgstr "Bayern (ELKB, Standard): <code>www.evangelische-termine.de</code>"
+
+#. Found in installation list item.
+msgid "Rhineland (EKiR): <code>termine.ekir.de</code>"
+msgstr "Rheinland (EKiR): <code>termine.ekir.de</code>"
+
+#. Found in installation list item.
+msgid "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
+msgstr "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
+
+#. Found in installation list item.
+msgid "Hesse and Nassau (EKHN): <code>termine.ekhn.de</code>"
+msgstr "Hessen und Nassau (EKHN): <code>termine.ekhn.de</code>"
+
+#. Found in installation list item.
+msgid "Saxony (EVLKS): <code>kalender.evlks.de</code>"
+msgstr "Sachsen (EVLKS): <code>kalender.evlks.de</code>"
+
+#. Found in installation list item.
+msgid "Westphalia (EKvW): <code>veranstaltungen-ekvw.de</code>"
+msgstr "Westfalen (EKvW): <code>veranstaltungen-ekvw.de</code>"
+
+#. Found in installation list item.
+msgid "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
+msgstr "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
 
 #. Found in faq header.
 msgid "Can I show a list without the search form?"
@@ -170,54 +218,6 @@ msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirche
 #. Found in faq list item.
 msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a>: not on WordPress.org"
 msgstr "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a>: nicht auf WordPress.org"
-
-#. Found in description header.
-msgid "Settings and parameters"
-msgstr "Einstellungen und Parameter"
-
-#. Found in description header.
-msgid "Settings"
-msgstr "Einstellungen"
-
-#. Found in description paragraph.
-msgid "The settings are under \"Settings\" &gt; \"Evangelische Termine\". The encoding is <code>utf8</code> (default) or <code>latin1</code>, the protocol <code>http://</code> or <code>https://</code> (default). The calendar operator host (Host des Kalenderbetreibers) defaults to <code>www.evangelische-termine.de</code>."
-msgstr "Die Einstellungen findest du unter „Einstellungen“ &gt; „Evangelische Termine“. Die Zeichenkodierung ist <code>utf8</code> (Standard) oder <code>latin1</code>, das Protokoll <code>http://</code> oder <code>https://</code> (Standard). Der Host des Kalenderbetreibers ist standardmäßig <code>www.evangelische-termine.de</code>."
-
-#. Found in description header.
-msgid "Calendar hosts"
-msgstr "Kalender-Hosts"
-
-#. Found in description paragraph.
-msgid "Enter one of these bare domain names as \"Calendar operator host\" to show the calendar of another regional church. The list is not exhaustive and may change."
-msgstr "Trage einen dieser Domainnamen (ohne Protokoll und Pfad) als „Host des Kalenderbetreibers“ ein, um den Kalender einer anderen Landeskirche anzuzeigen. Die Liste ist nicht vollständig und kann sich ändern."
-
-#. Found in description list item.
-msgid "Bavaria (ELKB, default): <code>www.evangelische-termine.de</code>"
-msgstr "Bayern (ELKB, Standard): <code>www.evangelische-termine.de</code>"
-
-#. Found in description list item.
-msgid "Rhineland (EKiR): <code>termine.ekir.de</code>"
-msgstr "Rheinland (EKiR): <code>termine.ekir.de</code>"
-
-#. Found in description list item.
-msgid "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
-msgstr "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
-
-#. Found in description list item.
-msgid "Hesse and Nassau (EKHN): <code>termine.ekhn.de</code>"
-msgstr "Hessen und Nassau (EKHN): <code>termine.ekhn.de</code>"
-
-#. Found in description list item.
-msgid "Saxony (EVLKS): <code>kalender.evlks.de</code>"
-msgstr "Sachsen (EVLKS): <code>kalender.evlks.de</code>"
-
-#. Found in description list item.
-msgid "Westphalia (EKvW): <code>veranstaltungen-ekvw.de</code>"
-msgstr "Westfalen (EKvW): <code>veranstaltungen-ekvw.de</code>"
-
-#. Found in description list item.
-msgid "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
-msgstr "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
 
 #. Found in description header.
 msgid "Parameters"
