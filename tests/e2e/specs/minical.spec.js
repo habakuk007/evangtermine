@@ -222,9 +222,9 @@ test.describe( 'minical proxy', () => {
 		expect( sent.query ).toEqual( { ID: '1001' } );
 	} );
 
-	test( 'detail: no script or stylesheet of another host, the bundled stylesheet instead (#143)', async ( { request, baseURL } ) => {
+	test( 'detail: no script or stylesheet of another host, the bundled stylesheet instead (#143)', async ( { request, site, baseURL } ) => {
 		const own = new URL( baseURL ).origin;
-		const body = await ( await request.get( url( 'detail', { ID: '1001' } ) ) ).text();
+		const body = await ( await request.get( await detailUrl( site, 1001 ) ) ).text();
 
 		// The fixture has remote <link>, <script src> and inline scripts in head and body; none of them is left.
 		expect( body ).not.toMatch( /<script\b/i );
