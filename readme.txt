@@ -150,6 +150,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 = 3.5.1 =
 * Security: the popup of `[et_minical]` no longer loads stylesheets and scripts of the service; it uses a stylesheet bundled with the plugin, runs no scripts and can only be shown inside your own site.
+* Security: the REST routes of `[et_minical]` only answer requests created by the shortcode (signed parameters and event IDs, months near today), so visitors can no longer use them for other calendar queries or fill the cache. Clear the page cache after updating, otherwise cached pages keep the mini calendar without a signature.
 * Fixed: on AMP pages the event links of `[et_teaser]`, the widget and `[et_panels]` did nothing. AMP removes the JavaScript they relied on; there they are now plain links that open the event page of the calendar in a new tab. Normal pages are unchanged. Filter `evangtermine_is_amp` for other AMP solutions.
 
 = 3.5.0 =
@@ -165,7 +166,7 @@ See changelog.txt for older entries.
 == Upgrade Notice ==
 
 = 3.5.1 =
-The mini calendar popup now uses a stylesheet of the plugin. After updating, clear the cache of your caching plugin, hoster or CDN, then open a popup to check it. The plugin's own cache renews itself.
+The mini calendar popup now uses a stylesheet of the plugin, and the mini calendar only accepts requests signed by the page. After updating, clear the cache of your caching plugin, hoster or CDN, or the mini calendar stays empty on cached pages. Then open a popup to check it.
 
 = 3.5.0 =
 The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating.

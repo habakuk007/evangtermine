@@ -15,6 +15,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - GET /wp-json/evangtermine/v1/minical/detail: Detailansicht einer Veranstaltung (HTML für den Colorbox-Iframe)
  *
  * Nur die Parameter aus der Positivliste werden weitergegeben, alle Werte werden bereinigt und URL-kodiert.
+ *
+ * Signaturen (Issue #147): Die Routen sind öffentlich. Damit sie nicht für beliebige Abfragen (Last beim Kalender-Host,
+ * Einträge im Cache) genutzt werden können, beantworten sie nur Anfragen, die der Shortcode erzeugt hat:
+ * - .../events braucht die Signatur (HMAC-SHA256) des bereinigten Parametersatzes, die etMinical() in die Seite schreibt;
+ *   'd' muss 0 sein und 'month' in einem Fenster um den aktuellen Monat liegen.
+ * - .../detail braucht die Signatur der Veranstaltungs-ID, die .../events jeder Veranstaltung mitgibt.
+ * Die Schlüssel werden aus wp_salt('auth') abgeleitet. Werden die Salts geändert, werden die Signaturen in
+ * zwischengespeicherten Seiten ungültig, bis die Seiten neu erzeugt werden.
  */
 class Evangtermine_MinicalProxy
 {
@@ -29,6 +37,18 @@ class Evangtermine_MinicalProxy
 
     // Höchstlänge eines Parameterwerts.
     const MAX_VALUE_LENGTH = 200;
+
+    // Kontext für die Ableitung der Schlüssel aus wp_salt('auth'): Parametersatz und Veranstaltungs-ID.
+    const SIGNATURE_CONTEXT = 'evangtermine-minical';
+    const EVENT_SIGNATURE_CONTEXT = 'evangtermine-minical-event';
+
+    // Länge der Signatur einer Veranstaltungs-ID (Hex-Zeichen).
+    // 64 Bit: kurze URL; für eine reine Online-Prüfung ist Durchprobieren aussichtslos.
+    const EVENT_SIGNATURE_LENGTH = 16;
+
+    // Erlaubte Monate für .../events: so viele Monate vor und nach dem aktuellen Monat.
+    const MONTH_WINDOW_PAST = 12;
+    const MONTH_WINDOW_FUTURE = 24;
 
     // Timeout für den Abruf in Sekunden (Filter 'evangtermine_http_timeout', begrenzt auf 1 bis 30).
     const DEFAULT_TIMEOUT = 10;
@@ -66,37 +86,136 @@ class Evangtermine_MinicalProxy
     }
 
     /**
-     * Baut aus der Anfrage die Parameter für die Evangelischen Termine. Nur Parameter aus der Positivliste.
+     * Filterparameter aus der Positivliste, bereinigt und nach Namen sortiert. Leere Werte entfallen.
+     * Dieselbe Bereinigung gilt für die Signatur im Shortcode und für die Anfrage an die Route.
      *
-     * @param array $params Abfrageparameter der Anfrage
-     * @return array|WP_Error Parameter (name => bereinigter Wert)
+     * @param array $params Parameter (Shortcode oder Anfrage)
+     * @return array name => bereinigter Wert
      */
-    public static function buildEventsQuery($params)
+    public static function cleanFilterParameters($params)
     {
-        $query = array();
+        $clean = array();
+        if (! is_array($params)) {
+            return $clean;
+        }
         foreach (self::FILTER_PARAMETERS as $name) {
             if (isset($params[$name]) && is_scalar($params[$name])) {
                 $value = self::cleanValue($params[$name]);
                 if ('' !== $value) {
-                    $query[$name] = $value;
+                    $clean[$name] = $value;
                 }
             }
         }
+        ksort($clean, SORT_STRING);
+        return $clean;
+    }
 
-        // Monat im Format M.JJ oder MM.JJ
+    /**
+     * Signatur eines Parametersatzes für die Route .../events (HMAC-SHA256 über die bereinigten, sortierten Parameter).
+     *
+     * @param array $params Parameter, die das Skript an die Route sendet
+     * @return string 64 Hex-Zeichen
+     */
+    public static function signParameters($params)
+    {
+        $canonical = http_build_query(self::cleanFilterParameters($params), '', '&', PHP_QUERY_RFC3986);
+        return hash_hmac('sha256', $canonical, self::getKey(self::SIGNATURE_CONTEXT));
+    }
+
+    /**
+     * Signatur einer Veranstaltungs-ID für die Route .../detail (gekürzter HMAC-SHA256).
+     *
+     * @param int|string $id
+     * @return string EVENT_SIGNATURE_LENGTH Hex-Zeichen
+     */
+    public static function signEventId($id)
+    {
+        $signature = hash_hmac('sha256', (string) absint($id), self::getKey(self::EVENT_SIGNATURE_CONTEXT));
+        return substr($signature, 0, self::EVENT_SIGNATURE_LENGTH);
+    }
+
+    /**
+     * Prüft, ob der Monat (M.JJ) im erlaubten Fenster um den aktuellen Monat liegt (MONTH_WINDOW_PAST, MONTH_WINDOW_FUTURE).
+     *
+     * @param string   $month Monat im Format M.JJ oder MM.JJ
+     * @param int|null $now   Zeitpunkt (Unix-Zeit), Standard: jetzt
+     * @return bool
+     */
+    public static function isMonthInWindow($month, $now = null)
+    {
+        if (! is_string($month) || ! preg_match('/^(0?[1-9]|1[0-2])\.([0-9]{2})$/', $month, $match)) {
+            return false;
+        }
+        $now = null === $now ? time() : (int) $now;
+        $current = (int) gmdate('Y', $now) * 12 + (int) gmdate('n', $now) - 1;
+        // Zweistelliges Jahr als 20JJ (gilt bis 2099).
+        $requested = (2000 + (int) $match[2]) * 12 + (int) $match[1] - 1;
+        return $requested >= $current - self::MONTH_WINDOW_PAST && $requested <= $current + self::MONTH_WINDOW_FUTURE;
+    }
+
+    /**
+     * Baut aus der Anfrage die Parameter für die Evangelischen Termine. Nur Parameter aus der Positivliste.
+     * Die Signatur ('sig') muss zum Parametersatz passen (sonst 403), 'd' muss 0 sein und 'month' im erlaubten Fenster
+     * liegen (sonst 400). Die Prüfungen laufen vor jedem Abruf und jedem Zugriff auf den Cache.
+     *
+     * @param array    $params Abfrageparameter der Anfrage
+     * @param int|null $now    Zeitpunkt für das Monatsfenster (Unix-Zeit), Standard: jetzt
+     * @return array|WP_Error Parameter (name => bereinigter Wert)
+     */
+    public static function buildEventsQuery($params, $now = null)
+    {
+        $params = is_array($params) ? $params : array();
+        $signature = isset($params['sig']) && is_string($params['sig']) ? $params['sig'] : '';
+        if ('' === $signature || ! hash_equals(self::signParameters($params), $signature)) {
+            return new WP_Error('evangtermine_forbidden', 'Invalid signature.', array('status' => 403));
+        }
+
+        $query = self::cleanFilterParameters($params);
+
+        // Monat im Format M.JJ oder MM.JJ, im erlaubten Fenster um den aktuellen Monat
         $month = isset($params['month']) && is_scalar($params['month']) ? trim((string) $params['month']) : '';
-        if (! preg_match('/^(?:0?[1-9]|1[0-2])\.[0-9]{2}$/', $month)) {
+        if (! self::isMonthInWindow($month, $now)) {
             return new WP_Error('evangtermine_bad_request', 'Invalid month.', array('status' => 400));
         }
 
+        // Das Skript fragt immer den ganzen Monat ab (d=0).
         $day = isset($params['d']) && is_scalar($params['d']) ? trim((string) $params['d']) : '0';
-        if (! preg_match('/^[0-9]{1,2}$/', $day) || (int) $day > 31) {
+        if ('0' !== $day) {
             return new WP_Error('evangtermine_bad_request', 'Invalid day.', array('status' => 400));
         }
 
         $query['d'] = $day;
-        $query['month'] = $month;
+        // Eine Schreibweise je Monat (1.27 statt 01.27): sonst zwei Einträge im Cache für denselben Monat.
+        $query['month'] = ltrim($month, '0');
         return $query;
+    }
+
+    /**
+     * Ergänzt jede Veranstaltung der Antwort von .../events um die Signatur ihrer ID ('sig') für die Route .../detail.
+     *
+     * @param array $data Antwort der Evangelischen Termine (Liste von {"Veranstaltung": {...}})
+     * @return array
+     */
+    public static function addEventSignatures($data)
+    {
+        foreach ($data as $key => $item) {
+            $event = is_array($item) && isset($item['Veranstaltung']) ? $item['Veranstaltung'] : null;
+            if (is_array($event) && isset($event['ID']) && is_scalar($event['ID']) && preg_match('/^[0-9]{1,10}$/', (string) $event['ID'])) {
+                $data[$key]['Veranstaltung']['sig'] = self::signEventId($event['ID']);
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * Schlüssel für einen Zweck, abgeleitet aus wp_salt('auth').
+     *
+     * @param string $context SIGNATURE_CONTEXT oder EVENT_SIGNATURE_CONTEXT
+     * @return string
+     */
+    private static function getKey($context)
+    {
+        return hash_hmac('sha256', $context, wp_salt('auth'));
     }
 
     /**
@@ -134,7 +253,7 @@ class Evangtermine_MinicalProxy
             return new WP_Error('evangtermine_bad_response', 'The event calendar sent an unexpected answer.', array('status' => 502));
         }
 
-        $response = new WP_REST_Response($data);
+        $response = new WP_REST_Response(self::addEventSignatures($data));
         $response->header('Cache-Control', 'public, max-age=' . self::getCacheTtl());
         return $response;
     }
@@ -151,6 +270,11 @@ class Evangtermine_MinicalProxy
         $id = isset($params['ID']) && is_scalar($params['ID']) && preg_match('/^[0-9]{1,10}$/', (string) $params['ID']) ? absint($params['ID']) : 0;
         if ($id < 1) {
             return new WP_Error('evangtermine_bad_request', 'Invalid ID.', array('status' => 400));
+        }
+        // Nur IDs, die .../events signiert hat: der Kalender-Host beschränkt 'ID' nicht auf den Veranstalter (Issue #147).
+        $signature = isset($params['sig']) && is_string($params['sig']) ? $params['sig'] : '';
+        if ('' === $signature || ! hash_equals(self::signEventId($id), $signature)) {
+            return new WP_Error('evangtermine_forbidden', 'Invalid signature.', array('status' => 403));
         }
 
         $result = self::fetch('detail-bt', array('ID' => $id), 'text/html');
