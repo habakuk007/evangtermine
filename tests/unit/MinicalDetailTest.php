@@ -11,6 +11,7 @@ require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_minical
 class MinicalDetailTest extends Et_Test_Case {
 
 	const BASE  = 'https://www.evangelische-termine.de';
+	// Output of the plugins_url() stub and ET_VERSION from tests/unit/bootstrap.php; adjust both if the bootstrap changes.
 	const STYLE = '<link rel="stylesheet" href="https://example.test/wp-content/plugins/evangtermine/assets/styles/et_minical_detail.css?ver=0.0.0-test">';
 
 	private function rewrite( $html ) {

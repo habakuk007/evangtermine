@@ -188,6 +188,9 @@ class Evangtermine_MinicalProxy
      */
     public static function rewriteDetailHtml($html, $base)
     {
+        // Kein Sanitizer: die Muster enden am ersten ">", ein ">" in einem Attributwert hinterlässt Text, Event-Handler-Attribute
+        // und javascript:-Links bleiben stehen. Das Entfernen dient nur dazu, keine Ressourcen des Hosts zu laden; die Sandbox im
+        // Header der Route (ohne allow-scripts) bleibt die eigentliche Schutzmaßnahme.
         $patterns = array(
             '#<script\b[^>]*/>#i',                     // <script .../>
             '#<script\b[^>]*>.*?</script\s*>#is',      // Skripte mit Inhalt oder src
