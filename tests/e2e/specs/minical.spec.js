@@ -56,11 +56,17 @@ test.describe( 'et_minical in the browser', () => {
 		expect( src.origin ).toBe( own );
 		expect( src.href ).toContain( 'minical/detail' );
 		expect( src.href ).toContain( 'ID=1001' );
-		await expect( page.frameLocator( '#colorbox iframe' ).locator( '#et_detail_bt' ) ).toContainText( 'Mock-Detail' );
+		const popup = page.frameLocator( '#colorbox iframe' );
+		await expect( popup.locator( '#et_detail_bt' ) ).toContainText( 'Mock-Detail' );
 
-		// The detail page itself was fetched by the server. (Its stylesheet is not covered by the proxy and is blocked here.)
+		// The popup is styled by the bundled stylesheet (#143): the share link shows its title as text, print is hidden.
+		await expect( popup.locator( '.hero-info-box' ) ).toHaveCSS( 'border-left-style', 'solid' );
+		await expect( popup.locator( '#etfunc_ical' ) ).toBeVisible();
+		await expect( popup.locator( '#etfunc_print' ) ).toBeHidden();
+
+		// The detail page itself was fetched by the server; the popup loaded nothing from the calendar host (#143).
 		expect( ( await remoteRequests( site, 'detail-bt' ) ).map( ( entry ) => entry.query.ID ) ).toEqual( [ '1001' ] );
-		expect( page.externalRequests.filter( ( href ) => /\/(json|detail-bt)(\?|$)/.test( href ) ) ).toEqual( [] );
+		expect( page.externalRequests.filter( ( href ) => ! isCore( href ) ) ).toEqual( [] );
 		expect( errors ).toEqual( [] );
 	} );
 } );
@@ -112,7 +118,13 @@ test.describe( 'minical proxy', () => {
 		expect( response.status() ).toBe( 200 );
 		const headers = response.headers();
 		expect( headers[ 'content-type' ] ).toContain( 'text/html' );
-		expect( headers[ 'content-security-policy' ] ).toContain( 'sandbox' );
+		// Sandbox without scripts, only inside a frame of the own site (#143).
+		const csp = headers[ 'content-security-policy' ];
+		expect( csp ).toContain( 'sandbox allow-popups' );
+		expect( csp ).not.toContain( 'allow-scripts' );
+		expect( csp ).not.toContain( 'allow-same-origin' );
+		expect( csp ).toContain( "frame-ancestors 'self'" );
+		expect( headers[ 'x-frame-options' ] ).toBe( 'SAMEORIGIN' );
 		expect( headers[ 'x-content-type-options' ] ).toBe( 'nosniff' );
 		const body = await response.text();
 		expect( body ).toContain( 'Mock-Detail der Veranstaltung' );
@@ -120,6 +132,28 @@ test.describe( 'minical proxy', () => {
 
 		const [ sent ] = await remoteRequests( site, 'detail-bt' );
 		expect( sent.query ).toEqual( { ID: '1001' } );
+	} );
+
+	test( 'detail: no script or stylesheet of another host, the bundled stylesheet instead (#143)', async ( { request, baseURL } ) => {
+		const own = new URL( baseURL ).origin;
+		const body = await ( await request.get( url( 'detail', { ID: '1001' } ) ) ).text();
+
+		// The fixture has remote <link>, <script src> and inline scripts in head and body; none of them is left.
+		expect( body ).not.toMatch( /<script\b/i );
+		expect( body ).not.toMatch( /<style\b/i );
+		expect( body ).not.toContain( '/bundles/vket/' );
+		const links = [ ...body.matchAll( /<link\b[^>]*>/gi ) ].map( ( match ) => match[ 0 ] );
+		expect( links ).toHaveLength( 1 );
+		const href = links[ 0 ].match( /\bhref="([^"]+)"/ )[ 1 ].replace( /&#0?38;|&amp;/g, '&' );
+		const stylesheet = new URL( href, `https://${ HOST }/` );
+		expect( stylesheet.origin ).toBe( own );
+		expect( stylesheet.pathname ).toMatch( /\/assets\/styles\/et_minical_detail\.css$/ );
+		expect( ( await request.get( stylesheet.href ) ).status() ).toBe( 200 );
+
+		// The content is still there.
+		expect( body ).toContain( 'Gemeindehaus Musterstadt' );
+		expect( body ).toContain( 'Beschreibung der Veranstaltung.' );
+		expect( body ).toContain( 'id="etfunc_ical"' );
 	} );
 
 	test( 'detail: only a numeric ID is accepted', async ( { request, site } ) => {
