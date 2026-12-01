@@ -203,6 +203,18 @@ function et_e2e_cache_ttl( $ttl ) {
 add_filter( 'evangtermine_cache_ttl', 'et_e2e_cache_ttl' );
 
 /**
+ * Simulates an AMP page (the AMP plugin is not installed in the tests): ?et_e2e_amp=1 makes the filter "evangtermine_is_amp" true.
+ *
+ * @param bool $is_amp Whether the plugin thinks the request is an AMP request.
+ * @return bool
+ */
+function et_e2e_is_amp( $is_amp ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test helper
+	return isset( $_GET['et_e2e_amp'] ) ? true : $is_amp;
+}
+add_filter( 'evangtermine_is_amp', 'et_e2e_is_amp' );
+
+/**
  * Starts a PHP session if the tests ask for it (to check that the plugin works with and without a session).
  */
 function et_e2e_maybe_start_session() {

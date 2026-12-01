@@ -144,6 +144,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Changelog ==
 
+= 3.5.1 =
+* Fixed: on AMP pages the event links of `[et_teaser]`, the widget and `[et_panels]` did nothing. AMP removes the JavaScript they relied on; there they are now plain links that open the event page of the calendar in a new tab. Normal pages are unchanged. Filter `evangtermine_is_amp` for other AMP solutions.
+
 = 3.5.0 =
 * Changed: the default stylesheet and the placeholder image come from the plugin, not from the service.
 * Changed: `[et_minical]` no longer calls the service from the visitor's browser. Data and detail view come through two public read-only REST routes of this plugin, cached for 5 minutes.
