@@ -178,6 +178,8 @@ img {
 	width: 100%;
 	max-width: 320px;
 	margin-bottom: 1rem;
+	/* detail-bt sets the image as an inline background-image (blurred backdrop, drawn by ::before in the host's detail.css)
+	   and shows it again as <img>. The backdrop is not reproduced here, so hide it; the <img> still shows the event image. */
 	background-image: none !important;
 }
 
