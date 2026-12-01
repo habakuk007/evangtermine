@@ -166,7 +166,7 @@ See changelog.txt for older entries.
 == Upgrade Notice ==
 
 = 3.5.1 =
-The mini calendar popup now uses a stylesheet of the plugin. After updating, clear the cache of your caching plugin, hoster or CDN, then open a popup to check it. The plugin's own cache renews itself.
+The mini calendar popup now uses a stylesheet of the plugin, and the mini calendar only accepts requests signed by the page. After updating, clear the cache of your caching plugin, hoster or CDN, or the mini calendar stays empty on cached pages. Then open a popup to check it.
 
 = 3.5.0 =
 The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating.

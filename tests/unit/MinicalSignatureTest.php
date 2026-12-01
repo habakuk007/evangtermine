@@ -176,6 +176,14 @@ class MinicalSignatureTest extends Et_Test_Case {
 		}
 	}
 
+	public function test_month_has_one_spelling() {
+		$short = Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array(), array( 'month' => '1.27' ) ), $this->now );
+		$long  = Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array(), array( 'month' => '01.27' ) ), $this->now );
+		$this->assertSame( '1.27', $short['month'] );
+		$this->assertSame( $short, $long );
+		$this->assertSame( '10.27', Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array(), array( 'month' => '10.27' ) ), $this->now )['month'] );
+	}
+
 	public function test_month_window_constants() {
 		$this->assertTrue( Evangtermine_MinicalProxy::isMonthInWindow( '1.26', gmmktime( 0, 0, 0, 1, 15, 2026 ) ) );
 		$this->assertTrue( Evangtermine_MinicalProxy::isMonthInWindow( '1.25', gmmktime( 0, 0, 0, 1, 15, 2026 ) ) );

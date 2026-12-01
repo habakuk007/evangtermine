@@ -16,6 +16,9 @@
 
 	var parameters = window.etMinicalData.parameters || {};
 	var signature = window.etMinicalData.sig || '';
+	// Monate, die der Proxy beantwortet (vor und nach dem aktuellen Monat).
+	var monthsBack = parseInt( window.etMinicalData.monthsBack, 10 ) || 12;
+	var monthsAhead = parseInt( window.etMinicalData.monthsAhead, 10 ) || 24;
 	var eventsUrl = window.etMinicalData.eventsUrl;
 	var detailUrl = window.etMinicalData.detailUrl;
 	var eventdata = {};
@@ -93,8 +96,10 @@
 				}
 				var key = String( event.START ).substring( 0, 10 );
 				var id = parseInt( event.ID, 10 ) || 0;
+				// Signatur der ID für die Detailansicht: nur Hex-Zeichen.
+				var sig = /^[0-9a-f]{16}$/.test( String( event.sig ) ) ? event.sig : '';
 				var text =
-					'<a class="et_minical_link" href="#" data-eventid="' + id + '" data-sig="' + esc( event.sig ) + '">' +
+					'<a class="et_minical_link" href="#" data-eventid="' + id + '" data-sig="' + sig + '">' +
 					'<span class="et_minical_time">' + esc( event.START_UHRZEIT ) + ' Uhr</span> : ' +
 					'<span class="et_minical_title">' + esc( event._event_TITLE ) + '</span>' +
 					'<br /><span class="et_minical_placename">' + esc( event._place_NAME ) + '</span></a>';
@@ -124,6 +129,8 @@
 			firstDay: 1,
 			monthNames: [ 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' ],
 			dateFormat: 'yy-mm-dd',
+			minDate: now.clone().startOf( 'month' ).subtract( monthsBack, 'months' ).toDate(),
+			maxDate: now.clone().add( monthsAhead, 'months' ).endOf( 'month' ).toDate(),
 			onChangeMonthYear: loadMonthData,
 		} );
 

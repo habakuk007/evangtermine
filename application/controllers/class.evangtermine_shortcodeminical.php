@@ -66,7 +66,10 @@ class Evangtermine_ShortcodeMinical
             $data = array_merge(
                 array(
                     'parameters' => $parameters,
-                    'sig'        => Evangtermine_MinicalProxy::signParameters($parameters)
+                    'sig'        => Evangtermine_MinicalProxy::signParameters($parameters),
+                    // Monate, die der Proxy beantwortet (vor und nach dem aktuellen Monat)
+                    'monthsBack'  => Evangtermine_MinicalProxy::MONTH_WINDOW_PAST,
+                    'monthsAhead' => Evangtermine_MinicalProxy::MONTH_WINDOW_FUTURE
                 ),
                 Evangtermine_MinicalProxy::getUrls()
             );

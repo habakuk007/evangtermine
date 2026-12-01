@@ -185,7 +185,8 @@ class Evangtermine_MinicalProxy
         }
 
         $query['d'] = $day;
-        $query['month'] = $month;
+        // Eine Schreibweise je Monat (1.27 statt 01.27): sonst zwei Einträge im Cache für denselben Monat.
+        $query['month'] = ltrim($month, '0');
         return $query;
     }
 
