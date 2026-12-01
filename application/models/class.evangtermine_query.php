@@ -349,7 +349,70 @@ class Evangtermine_Query
         }
 
         if (is_string($stream) && '[{' !== substr($stream, 0, 2)) {
+            // Läuft nach dem Cache: dieselbe zwischengespeicherte Ausgabe wird für normale und AMP-Aufrufe verwendet.
+            if (self::isAmpRequest()) {
+                $stream = $this->makeLinksAmpCompatible($stream);
+            }
             $stream = $this->localizeLibraries($stream);
+        }
+
+        return $stream;
+    }
+
+    /**
+     * Prüft, ob die aktuelle Seite als AMP-Seite ausgeliefert wird (Plugin "AMP", Funktion amp_is_request()).
+     * Über den Filter 'evangtermine_is_amp' lässt sich das Ergebnis ändern, zum Beispiel für andere AMP-Lösungen.
+     *
+     * @return boolean
+     */
+    public static function isAmpRequest()
+    {
+        $isAmp = function_exists('amp_is_request') && amp_is_request();
+        return (bool) apply_filters('evangtermine_is_amp', $isAmp);
+    }
+
+    /**
+     * Ersetzt in AMP-Seiten die Links, die nur mit JavaScript funktionieren, durch normale Links (#166).
+     * AMP entfernt <script>-Tags, onclick-Attribute und javascript:-Adressen; die Detail-Links von [et_teaser] / Widget
+     * (href="javascript:;" + onclick="ET_openWindow(...)") und [et_panels] (href="javascript:showDetail(ID)") hätten dann
+     * kein Ziel mehr. Sie führen stattdessen in einem neuen Tab auf die Detailseite der Evangelischen Termine.
+     * Außerhalb von AMP bleibt die Ausgabe unverändert.
+     *
+     * Die Muster hängen am aktuellen HTML des Kalenders (Reihenfolge href/onclick, Verschachtelung des Detail-Fensters bei
+     * [et_panels]). Ändert der Dienst das Markup, greifen sie nicht und die Ausgabe bleibt unverändert (siehe AmpLinksTest).
+     * Der Teil nach ".html" (PHPSESSID, popup=1, css=none) gehört zum Popup und wird absichtlich weggelassen.
+     *
+     * @param string $stream
+     * @return string
+     */
+    private function makeLinksAmpCompatible($stream)
+    {
+        if (ET_TEASER_MODUL === $this->etFilename) {
+            $result = preg_replace_callback(
+                '#href=(["\'])javascript:;\1\s+onclick=(["\'])ET_openWindow\(\s*\'(https?://[^\'"\s?<>]+/veranstaltung_im_detail(\d+)\.html)[^"]*\2#i',
+                static function ($match) {
+                    return 'href="' . esc_url($match[3]) . '" target="_blank" rel="noopener"';
+                },
+                $stream
+            );
+            $stream = null === $result ? $stream : $result;
+        } elseif (ET_PANEL_MODUL === $this->etFilename) {
+            $detailUrl = $this->etProtocol . $this->etHost . '/veranstaltung_im_detail';
+            $result = preg_replace_callback(
+                '#href=(["\'])javascript:showDetail\((\d+)\);?\1#i',
+                static function ($match) use ($detailUrl) {
+                    return 'href="' . esc_url($detailUrl . $match[2] . '.html') . '" target="_blank" rel="noopener"';
+                },
+                $stream
+            );
+            $stream = null === $result ? $stream : $result;
+            // Das Überlagerungsfenster für die Details wird per JavaScript ausgeblendet und ist ohne JavaScript nur im Weg.
+            $result = preg_replace(
+                '#<div id="et_detailcontainer">.*?<div class="panel-body" id="et_detailcontent"></div>\s*</div>\s*</div>#s',
+                '',
+                $stream
+            );
+            $stream = null === $result ? $stream : $result;
         }
 
         return $stream;

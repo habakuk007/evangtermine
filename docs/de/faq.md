@@ -82,6 +82,16 @@ Der Mini-Kalender wird im Browser der Besucher aufgebaut, seine Daten holt Ihr S
 
 Öffnen Sie die Entwicklerwerkzeuge des Browsers (Taste F12), Reiter „Netzwerk“, und prüfen Sie die Abfragen an `/wp-json/evangtermine/v1/minical/`.
 
+## Die Termine lassen sich auf AMP-Seiten nicht anklicken
+
+AMP entfernt JavaScript aus der Seite. Auf AMP-Seiten (Plugin „AMP“) öffnen die Termin-Links von `[et_teaser]`, Widget und `[et_panels]` deshalb die Detailseite der Evangelischen Termine in einem neuen Tab, statt eines Popup-Fensters. Auf normalen Seiten ändert sich nichts. Nicht verfügbar sind auf AMP-Seiten der Datumsauswahl-Kalender im Filter von `[et_veranstalter]` und der Mini-Kalender `[et_minical]`, weil beide JavaScript brauchen. Setzen Sie bei einer anderen AMP-Lösung den Filter `evangtermine_is_amp` auf `true`:
+
+```php
+add_filter( 'evangtermine_is_amp', function ( $is_amp ) {
+    return $is_amp || my_is_amp_page();
+} );
+```
+
 ## Kann ich den Kalender einer anderen Landeskirche verwenden?
 
 Ja, wenn die Landeskirche einen eigenen Kalender-Server mit derselben Schnittstelle betreibt. Tragen Sie den Hostnamen unter „Host des Kalenderbetreibers“ ein, die bekannten Hosts stehen unter [Bekannte Kalender-Hosts](einstellungen.md#bekannte-kalender-hosts).
