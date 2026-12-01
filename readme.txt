@@ -85,6 +85,9 @@ The request to the calendar failed or took too long. Check that your server may 
 
 The output of the widget and of `[et_teaser]` is cached for 5 minutes. The filter `evangtermine_cache_ttl` changes the lifetime in seconds; 0 switches the cache off.
 
+= How do I clear the cache, for example after an update? =
+
+The plugin's own cache (widget, `[et_teaser]`, `[et_minical]`) expires after 5 minutes and is renewed automatically after an update of the plugin. With WP-CLI you can clear it at once with `wp transient delete --all` (also clears the transients of other plugins; they are rebuilt). If your site uses a persistent object cache (Redis, Memcached), use `wp cache flush`. Also clear the cache of a caching plugin, of your hoster or of a CDN, then reload the page in the browser.
 
 = How do I use my own styles? =
 
@@ -160,6 +163,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 3.5.1 =
+The mini calendar popup now uses a stylesheet of the plugin. After updating, clear the cache of your caching plugin, hoster or CDN, then open a popup to check it. The plugin's own cache renews itself.
 
 = 3.5.0 =
 The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating.
