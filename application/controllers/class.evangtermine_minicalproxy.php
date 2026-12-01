@@ -158,22 +158,77 @@ class Evangtermine_MinicalProxy
             return $result;
         }
 
-        // Relative Adressen (Stylesheet, Bilder, Links) der Detailansicht beziehen sich auf den Host der Evangelischen Termine.
-        $html = $result['body'];
-        $base = '<base href="' . esc_url($result['base'] . '/') . '">';
-        $count = 0;
-        $withBase = preg_replace('/(<head\b[^>]*>)/i', '$1' . $base, $html, 1, $count);
-        $html = ($count && null !== $withBase) ? $withBase : $base . $html;
+        $html = self::rewriteDetailHtml($result['body'], $result['base']);
 
         $response = new WP_REST_Response($html);
         $response->header('Content-Type', $result['contentType']);
         $response->header('Cache-Control', 'public, max-age=' . self::getCacheTtl());
-        // Fremder Inhalt im Iframe der eigenen Website: in eine eigene Origin sperren und nicht umdeuten lassen.
-        $response->header('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox');
+        // Fremder Inhalt im Iframe der eigenen Website: in eine eigene Origin sperren, keine Skripte ausführen (#143),
+        // nur im Iframe der eigenen Website anzeigen und nicht umdeuten lassen.
+        $response->header('Content-Security-Policy', "sandbox allow-popups allow-popups-to-escape-sandbox; frame-ancestors 'self'");
+        $response->header('X-Frame-Options', 'SAMEORIGIN');
         $response->header('X-Content-Type-Options', 'nosniff');
 
         // Das HTML wird unverändert ausgegeben, nicht als JSON (Filter serveRaw, siehe registerRoutes()).
         return $response;
+    }
+
+    /**
+     * Baut die Detailansicht der Evangelischen Termine für das Popup um (#143).
+     *
+     * Der Browser der Besucher soll keine Stylesheets, Skripte oder Schriften vom Host der Evangelischen Termine laden:
+     * - alle <script>-, <link>- und <style>-Elemente und Weiterleitungen per <meta http-equiv="refresh"> werden entfernt
+     *   (Skripte liefen ohnehin nicht, die Sandbox erlaubt keine Skripte),
+     * - stattdessen wird das Stylesheet assets/styles/et_minical_detail.css des Plugins eingebunden,
+     * - <base href> zeigt auf den Host der Evangelischen Termine, damit relative Links und Bilder (#121) funktionieren.
+     *
+     * @param string $html Detailansicht der Evangelischen Termine
+     * @param string $base Basisadresse des Hosts (Protokoll und Host, ohne / am Ende)
+     * @return string
+     */
+    public static function rewriteDetailHtml($html, $base)
+    {
+        // Kein Sanitizer: die Muster enden am ersten ">", ein ">" in einem Attributwert hinterlässt Text, Event-Handler-Attribute
+        // und javascript:-Links bleiben stehen. Das Entfernen dient nur dazu, keine Ressourcen des Hosts zu laden; die Sandbox im
+        // Header der Route (ohne allow-scripts) bleibt die eigentliche Schutzmaßnahme.
+        $patterns = array(
+            '#<script\b[^>]*/>#i',                     // <script .../>
+            '#<script\b[^>]*>.*?</script\s*>#is',      // Skripte mit Inhalt oder src
+            '#<script\b[^>]*>#i',                      // Rest: <script> ohne schließendes Tag
+            '#<style\b[^>]*>.*?</style\s*>#is',        // eingebettete Stylesheets (könnten @import enthalten)
+            '#<style\b[^>]*>#i',
+            '#<link\b[^>]*>#i',                        // Stylesheets, Favicon, canonical, preload ...
+            '#<meta\b[^>]*\bhttp-equiv\s*=\s*(["\']?)refresh\1[^>]*>#i'
+        );
+        // Wiederholen, bis sich nichts mehr ändert: das Entfernen darf kein neues Tag zusammensetzen
+        // (z. B. "<scr<script></script>ipt src=...>"). Bei einem Fehler der Regex lieber nichts als ungefiltertes HTML ausgeben.
+        $stripped = $html;
+        for ($i = 0; $i < 10; $i++) {
+            $previous = $stripped;
+            $stripped = preg_replace($patterns, '', $previous);
+            if (null === $stripped || $stripped === $previous) {
+                break;
+            }
+        }
+        if (null === $stripped || $stripped !== $previous) {
+            $stripped = '';
+        }
+
+        $stylesheet = plugins_url('assets/styles/et_minical_detail.css', ET_BASE_PATH . '/evangtermine.php');
+        // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- eigenständige HTML-Seite im Iframe, kein WordPress-Theme
+        $head = '<base href="' . esc_url($base . '/') . '"><link rel="stylesheet" href="' . esc_url($stylesheet . '?ver=' . rawurlencode(ET_VERSION)) . '">';
+
+        $count = 0;
+        $withHead = preg_replace_callback(
+            '/<head\b[^>]*>/i',
+            function ($match) use ($head) {
+                return $match[0] . $head;
+            },
+            $stripped,
+            1,
+            $count
+        );
+        return ($count && null !== $withHead) ? $withHead : $head . $stripped;
     }
 
     /**
