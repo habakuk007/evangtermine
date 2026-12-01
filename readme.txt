@@ -85,6 +85,7 @@ The request to the calendar failed or took too long. Check that your server may 
 
 The output of the widget and of `[et_teaser]` is cached for 5 minutes. The filter `evangtermine_cache_ttl` changes the lifetime in seconds; 0 switches the cache off.
 
+
 = How do I use my own styles? =
 
 Enter the URL of your CSS file under "CSS-Datei" in the settings. It replaces the stylesheet of Evangelische Termine. Enter `nocss` if your theme already contains the styles. The elements use class names starting with `et_`.
@@ -146,6 +147,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 = 3.5.1 =
 * Security: the popup of `[et_minical]` no longer loads stylesheets and scripts of the service; it uses a stylesheet bundled with the plugin, runs no scripts and can only be shown inside your own site.
+* Fixed: on AMP pages the event links of `[et_teaser]`, the widget and `[et_panels]` did nothing. AMP removes the JavaScript they relied on; there they are now plain links that open the event page of the calendar in a new tab. Normal pages are unchanged. Filter `evangtermine_is_amp` for other AMP solutions.
 
 = 3.5.0 =
 * Changed: the default stylesheet and the placeholder image come from the plugin, not from the service.

@@ -49,6 +49,49 @@ test.describe( 'shortcodes and widget render', () => {
 		expect( await site.requests( page, { module: 'teaser', tpl: '1' } ) ).toHaveLength( 1 );
 	} );
 
+	// #166: AMP removes <script> tags, onclick attributes and javascript: links. The detail links must be plain links there,
+	// and stay unchanged (popup) on normal pages.
+	test( 'et_teaser keeps the popup links on normal pages', async ( { page } ) => {
+		await visit( page, '/et-teaser/' );
+
+		const link = page.locator( '.et_teaser .et_link_title' ).first();
+		await expect( link ).toHaveAttribute( 'href', 'javascript:;' );
+		await expect( link ).toHaveAttribute( 'onclick', /ET_openWindow/ );
+	} );
+
+	test( 'et_teaser has plain detail links on AMP pages', async ( { page } ) => {
+		await visit( page, '/et-teaser/?et_e2e_amp=1' );
+
+		const links = page.locator( '.et_teaser .et_link_title' );
+		await expect( links ).toHaveCount( 5 );
+		await expect( links.first() ).toHaveAttribute( 'href', `https://${ HOST }/veranstaltung_im_detail1001.html` );
+		await expect( links.first() ).toHaveAttribute( 'target', '_blank' );
+		await expect( links.first() ).toHaveAttribute( 'rel', 'noopener' );
+		await expect( page.locator( '.et_teaser [onclick], .et_teaser a[href^="javascript:"]' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the widget has plain detail links on AMP pages', async ( { page } ) => {
+		await visit( page, '/et-teaser/?et_e2e_amp=1' );
+
+		await expect( page.locator( '.widget a[href*="veranstaltung_im_detail"]' ).first() ).toBeVisible();
+		await expect( page.locator( '.widget a[href^="javascript:"], .widget [onclick]' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'et_panels has plain detail links on AMP pages and no hidden overlay', async ( { page } ) => {
+		await visit( page, '/et-panels/?et_e2e_amp=1' );
+
+		await expect( page.locator( '.et_panel a[href^="javascript:"]' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_panel a.detailbutton' ).first() ).toHaveAttribute( 'href', `https://${ HOST }/veranstaltung_im_detail1001.html` );
+		await expect( page.locator( '#et_detailcontainer' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the cache does not mix AMP and normal output', async ( { page } ) => {
+		await visit( page, '/et-teaser/?et_e2e_amp=1' );
+		await visit( page, '/et-teaser/' );
+
+		await expect( page.locator( '.et_teaser .et_link_title' ).first() ).toHaveAttribute( 'href', 'javascript:;' );
+	} );
+
 	test( 'et_panels shows the panels and loads Bootstrap CSS and Font Awesome from the plugin', async ( { page, site } ) => {
 		await visit( page, '/et-panels/' );
 
