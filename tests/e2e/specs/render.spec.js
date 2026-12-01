@@ -73,6 +73,7 @@ test.describe( 'shortcodes and widget render', () => {
 	test( 'the widget has plain detail links on AMP pages', async ( { page } ) => {
 		await visit( page, '/et-teaser/?et_e2e_amp=1' );
 
+		await expect( page.locator( '.widget a[href*="veranstaltung_im_detail"]' ).first() ).toBeVisible();
 		await expect( page.locator( '.widget a[href^="javascript:"], .widget [onclick]' ) ).toHaveCount( 0 );
 	} );
 

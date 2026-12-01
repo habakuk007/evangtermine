@@ -378,6 +378,10 @@ class Evangtermine_Query
      * kein Ziel mehr. Sie führen stattdessen in einem neuen Tab auf die Detailseite der Evangelischen Termine.
      * Außerhalb von AMP bleibt die Ausgabe unverändert.
      *
+     * Die Muster hängen am aktuellen HTML des Kalenders (Reihenfolge href/onclick, Verschachtelung des Detail-Fensters bei
+     * [et_panels]). Ändert der Dienst das Markup, greifen sie nicht und die Ausgabe bleibt unverändert (siehe AmpLinksTest).
+     * Der Teil nach ".html" (PHPSESSID, popup=1, css=none) gehört zum Popup und wird absichtlich weggelassen.
+     *
      * @param string $stream
      * @return string
      */
