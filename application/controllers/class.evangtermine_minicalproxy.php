@@ -43,6 +43,7 @@ class Evangtermine_MinicalProxy
     const EVENT_SIGNATURE_CONTEXT = 'evangtermine-minical-event';
 
     // Länge der Signatur einer Veranstaltungs-ID (Hex-Zeichen).
+    // 64 Bit: kurze URL; für eine reine Online-Prüfung ist Durchprobieren aussichtslos.
     const EVENT_SIGNATURE_LENGTH = 16;
 
     // Erlaubte Monate für .../events: so viele Monate vor und nach dem aktuellen Monat.
@@ -147,6 +148,7 @@ class Evangtermine_MinicalProxy
         }
         $now = null === $now ? time() : (int) $now;
         $current = (int) gmdate('Y', $now) * 12 + (int) gmdate('n', $now) - 1;
+        // Zweistelliges Jahr als 20JJ (gilt bis 2099).
         $requested = (2000 + (int) $match[2]) * 12 + (int) $match[1] - 1;
         return $requested >= $current - self::MONTH_WINDOW_PAST && $requested <= $current + self::MONTH_WINDOW_FUTURE;
     }
