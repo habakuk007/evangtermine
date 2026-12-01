@@ -88,7 +88,7 @@ AMP entfernt JavaScript aus der Seite. Auf AMP-Seiten (Plugin „AMP“) öffnen
 
 ```php
 add_filter( 'evangtermine_is_amp', function ( $is_amp ) {
-	return $is_amp || my_is_amp_page();
+    return $is_amp || my_is_amp_page();
 } );
 ```
 
