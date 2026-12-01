@@ -498,6 +498,22 @@ function et_e2e_control() {
 			et_e2e_send( et_e2e_state() );
 			break;
 
+		// Signatures of the minical proxy (issue #147), as the shortcode and the events route create them:
+		// {"parameters": {...}, "ids": [1001]} -> {"sig": "...", "ids": {"1001": "..."}}.
+		case 'minical-sign':
+			$parameters = isset( $input['parameters'] ) && is_array( $input['parameters'] ) ? $input['parameters'] : array();
+			$ids        = array();
+			foreach ( isset( $input['ids'] ) && is_array( $input['ids'] ) ? $input['ids'] : array() as $id ) {
+				$ids[ (string) $id ] = Evangtermine_MinicalProxy::signEventId( $id );
+			}
+			et_e2e_send(
+				array(
+					'sig' => Evangtermine_MinicalProxy::signParameters( $parameters ),
+					'ids' => (object) $ids,
+				)
+			);
+			break;
+
 		case 'info':
 			et_e2e_send(
 				array(
