@@ -61,8 +61,16 @@ class Evangtermine_ShortcodeMinical
 
         // Parameter und Adressen des Proxys (REST-Routen der eigenen Website) an das Skript übergeben (nur einmal je Seite).
         if (! wp_script_is('evangtermine-minical', 'done') && ! wp_scripts()->get_data('evangtermine-minical', 'before')) {
+            // Nur die Parameter, die der Proxy weitergibt, bereinigt; die Signatur deckt genau diese Werte ab (Issue #147).
+            $parameters = Evangtermine_MinicalProxy::cleanFilterParameters($etstream->getEtParameters());
             $data = array_merge(
-                array('parameters' => $etstream->getEtParameters()),
+                array(
+                    'parameters' => $parameters,
+                    'sig'        => Evangtermine_MinicalProxy::signParameters($parameters),
+                    // Monate, die der Proxy beantwortet (vor und nach dem aktuellen Monat)
+                    'monthsBack'  => Evangtermine_MinicalProxy::MONTH_WINDOW_PAST,
+                    'monthsAhead' => Evangtermine_MinicalProxy::MONTH_WINDOW_FUTURE
+                ),
                 Evangtermine_MinicalProxy::getUrls()
             );
             wp_add_inline_script(

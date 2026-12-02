@@ -27,6 +27,14 @@ Die Ausgabe sehen Sie auf der veröffentlichten Seite (oder in der Vorschau). Im
 
 Ohne Veranstalter-ID zeigt das Plugin statt der Termine die Meldung „Fehler: Plugin „Evangelische Termine“: Die Veranstalter-ID ist nicht gesetzt.“ an.
 
+## Aktualisieren
+
+Updates installieren Sie wie bei jedem Plugin unter „Plugins“ oder „Dashboard → Aktualisierungen“. Danach:
+
+1. Lesen Sie den Hinweis zur neuen Version (Abschnitt „Upgrade Notice“ auf der Seite des Plugins bei WordPress.org).
+2. Leeren Sie den Cache eines Cache-Plugins, Ihres Hosters oder eines CDN. Sonst sehen Besucher noch eine Weile die alte Ausgabe. Der Zwischenspeicher des Plugins selbst wird nach einem Update automatisch neu aufgebaut. Einzelheiten: [Zwischenspeicher leeren](faq.md#zwischenspeicher-leeren-zum-beispiel-nach-einem-update).
+3. Prüfen Sie eine Seite mit den Terminen. Beim Mini-Kalender öffnen Sie auch das Pop-up eines Termins.
+
 ## Deinstallieren
 
 Beim Löschen des Plugins unter „Plugins“ entfernt WordPress auch die Einstellungen, die Widget-Einstellungen und den Zwischenspeicher des Plugins. Bei einer Multisite-Installation gilt das für alle Websites des Netzwerks.

@@ -1,14 +1,14 @@
 <?php
 /**
  * @package evangtermine
- * @version 3.5.0
+ * @version 3.6.0
  */
 /*
  * Plugin Name: Evangelische Termine
  * Plugin URI: https://github.com/habakuk007/evangtermine
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
- * Version: 3.5.0
+ * Version: 3.6.0
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
@@ -37,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define ('ET_VERSION', '3.5.0');
+define ('ET_VERSION', '3.6.0');
 
 define('ET_DEBUG', false);
 
@@ -64,6 +64,9 @@ class evangtermine {
 		}
 		// Options-Seite über das Backend-Menü Plugins aufrufen
 		add_filter ('plugin_action_links_' . plugin_basename(__FILE__), array('Evangtermine_PluginOptionsPage', 'etPluginActions'));
+
+		// Vorschlagstext für die Datenschutzerklärung (Einstellungen > Datenschutz > Hilfe für die Datenschutzerklärung)
+		add_action ('admin_init', array('Evangtermine_Privacy', 'addPolicyContent'));
 
 		// Eigene CSS-Datei aus den Einstellungen einbinden (nach den Stylesheets des Themes)
 		add_action ('wp_enqueue_scripts', array('Evangtermine_IncludeCSS', 'etIncludeCSS'), 20);

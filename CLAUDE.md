@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Evangelische Termine** (v3.4) — WordPress plugin that embeds the Protestant events calendar from [www.evangelische-termine.de](https://www.evangelische-termine.de) via shortcodes and a sidebar widget. The event HTML is fetched live from the remote host with the WordPress HTTP API (`wp_remote_get()`) and injected into the page. There is no build system; Composer (PHPCS) and npm (end-to-end tests) are used for dev tooling only, the plugin has no runtime dependencies.
 
-The plugin was closed on WordPress.org on 2025-05-01 (security issue). The git history was imported from the WordPress.org SVN. The security issues (#1–#6) are fixed, the plugin is PHP 8 compatible and it has been re-opened on WordPress.org (version 3.4). Further work is tracked in the GitHub issues (milestones 3.5.0 and 3.5.1). A release goes live on WordPress.org as soon as the deploy workflow pushes the tag to SVN.
+The plugin was closed on WordPress.org on 2025-05-01 (security issue). The git history was imported from the WordPress.org SVN. The security issues (#1–#6) are fixed, the plugin is PHP 8 compatible and it has been re-opened on WordPress.org (version 3.4). Further work is tracked in the GitHub issues (milestones 3.5.0 and 3.6.0). A release goes live on WordPress.org as soon as the deploy workflow pushes the tag to SVN.
 
 ## Commands
 
@@ -72,6 +72,8 @@ docs/specs/                              ← design specs; not in the release
 
 **4.0.0 (planned, epic #107):** every event gets its own page on the WordPress site, data from the JSON interface, own templates. The design and all decisions are in [docs/specs/4.0-event-pages.md](docs/specs/4.0-event-pages.md); read it before working on any 4.0 issue and change decisions only through a PR against that file.
 
+**Platform background:** how the calendar platform works (roles, event/date model, highlights, interfaces, import fields, privacy facts) is summarised from the handbook in [docs/dev/et-platform.md](docs/dev/et-platform.md); parameter value tables (German) in [docs/de/parameter-werte.md](docs/de/parameter-werte.md). Read them before changing query building or the 4.0 data model; the handbook has no version date, re-check details at https://handbuch.evangelische-termine.de.
+
 **Data flow:** shortcode/widget attributes → `Evangtermine_Query::setEtParameters()` → request values (`$_REQUEST`, `$_GET['etID']`) are merged in → `Evangtermine_Query::getQuerystring()` → `Evangtermine_Query::retrieveStream()` (`wp_remote_get` to `{etprotocol}{ethost}/{veranstaltungen-php|detail-php|teaser|…}`) → `filterStream()` string-replace post-processing → `Evangtermine_View::buildView()`.
 
 **Filter state:** the user's filters travel in the URL only, the plugin does not use a PHP session. `Evangtermine_ShortcodeVeranstalter` reads the filter values from the request (`getRequestValue()`) and passes them to `Evangtermine_Query::setEtParameter()`; `filterStream()` rewrites the links in the remote HTML to the permalink plus the current query string. `reset=1` returns to the shortcode defaults.
@@ -86,7 +88,7 @@ docs/specs/                              ← design specs; not in the release
 - `develop` = integration branch for further development. Protected like `master`.
 - Work in short-lived branches (`fix/<issue>-<topic>`, `feat/<issue>-<topic>`, `chore/<issue>-<topic>`) and open PRs **against `develop`**.
 - Release: PR `develop` -> `master`, then tag the merge commit (see `/wp-release`). Urgent security fixes may go to `master` first and are merged back into `develop`.
-- Versioning follows [Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`, always three parts, no pre-release suffixes): MAJOR = breaking changes, MINOR = new backward-compatible features or behaviour changes, PATCH = bug fixes and internal work (tests, docs, coding standard). GitHub milestones are named by the target version (3.5.0, 3.5.1, 4.0.0, 4.1.0). The tag `3.4` predates this rule and stays as is.
+- Versioning follows [Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`, always three parts, no pre-release suffixes): MAJOR = breaking changes, MINOR = new backward-compatible features or behaviour changes, PATCH = bug fixes and internal work (tests, docs, coding standard). GitHub milestones are named by the target version (3.5.0, 3.6.0, 3.6.1, 4.0.0, 4.1.0). The tag `3.4` predates this rule and stays as is.
 
 ## Key Conventions
 
@@ -145,3 +147,4 @@ Invoke via Claude Code slash commands (e.g. `/gh issue create`).
 | `/translate-de` | [translate-de/SKILL.md](.agents/skills/translate-de/SKILL.md) | German translation (du/Sie) per WordPress Polyglots Style Guide and Glossary |
 | `/wp-release` | [wp-release/SKILL.md](.agents/skills/wp-release/SKILL.md) | Full plugin release workflow |
 | `/grill-me` | [grill-me/SKILL.md](.agents/skills/grill-me/SKILL.md) | Stress-test a plan through relentless questions |
+| `/cross-review` | [cross-review/SKILL.md](.agents/skills/cross-review/SKILL.md) | Opt-in second-AI review of a pull request: post as bot, evaluate, reply, fix valid findings (one round) |

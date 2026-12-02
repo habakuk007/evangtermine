@@ -1,0 +1,114 @@
+<?php
+/**
+ * Suggested text for the privacy policy of the site (Settings > Privacy > Policy Guide), issue #144.
+ *
+ * The text describes what the plugin does at the time of writing: what the server sends to the calendar host and what
+ * the visitor's browser still loads directly. Keep it in line with the section "External service" of readme.txt and
+ * with tests/e2e/specs/external-hosts.spec.js when that behaviour changes.
+ *
+ * @package evangtermine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class Evangtermine_Privacy {
+
+	/**
+	 * Hosting provider of the event images of the default host at the time of writing (see readme.txt, "External
+	 * service"). Checked on 2026-12-02: the other known calendar hosts serve their images from their own host (EKBO and
+	 * EKvW from its "www." variant), so the text names this provider for the default host only.
+	 */
+	const IMAGE_HOST = 'et-live.obsv3.de-global-1.spacenet.cloud';
+
+	/**
+	 * Path of the privacy policy on the calendar host (all known calendar hosts serve it there).
+	 */
+	const PRIVACY_PATH = '/datenschutz';
+
+	/**
+	 * Adds the suggested text (hooked on admin_init in evangtermine.php). Does nothing on a WordPress version without the function (before 4.9.6).
+	 *
+	 * @return void
+	 */
+	public static function addPolicyContent() {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+		wp_add_privacy_policy_content( 'Evangelische Termine', self::getContent() );
+	}
+
+	/**
+	 * Host name of the calendar from the settings, or an empty string if the settings do not contain a permitted host
+	 * (then the plugin does not contact any host). Uses the same check as the fetch.
+	 *
+	 * @return string
+	 */
+	public static function getHost() {
+		$host = wp_parse_url( self::getBaseUrl(), PHP_URL_HOST );
+		return is_string( $host ) ? $host : '';
+	}
+
+	/**
+	 * Protocol and host of the calendar from the settings, or an empty string (see getHost()).
+	 *
+	 * @return string
+	 */
+	public static function getBaseUrl() {
+		$query = new Evangtermine_Query();
+		return $query->getRemoteBaseUrl();
+	}
+
+	/**
+	 * Builds the suggested text (HTML). The host from the settings is escaped.
+	 *
+	 * @return string
+	 */
+	public static function getContent() {
+		$host = self::getHost();
+		if ( '' === $host ) {
+			$host_html = '<em>' . esc_html__( '(no permitted host set)', 'evangtermine' ) . '</em>';
+		} else {
+			$host_html = '<code>' . esc_html( $host ) . '</code>';
+		}
+
+		$html  = '<h2>' . esc_html__( 'Evangelische Termine (event calendar)', 'evangtermine' ) . '</h2>';
+		$html .= '<p class="privacy-policy-tutorial">' . esc_html__( 'This suggested text describes what the plugin "Evangelische Termine" transmits. Check it against your own set-up (for example a caching plugin, a CDN or your own stylesheet) and adapt it before you publish it.', 'evangtermine' ) . '</p>';
+		$html .= '<strong class="privacy-policy-text">' . esc_html__( 'Suggested text:', 'evangtermine' ) . '</strong> ';
+
+		$html .= '<p>' . sprintf(
+			/* translators: %s: host name of the event calendar, for example www.evangelische-termine.de */
+			esc_html__( 'This website shows events from the event calendar "Evangelische Termine". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests.', 'evangtermine' ),
+			$host_html
+		) . '</p>';
+
+		$html .= '<p>' . sprintf(
+			/* translators: %s: host name of the event calendar */
+			esc_html__( 'Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s (or its "www." variant) or at its hosting provider.', 'evangtermine' ),
+			$host_html
+		);
+		if ( ET_DEFAULT_HOST === $host ) {
+			$html .= ' ' . sprintf(
+				/* translators: %s: host name of the image hosting provider */
+				esc_html__( 'At present, the hosting provider is %s.', 'evangtermine' ),
+				'<code>' . esc_html( self::IMAGE_HOST ) . '</code>'
+			);
+		}
+		$html .= ' ' . esc_html__( 'These servers receive your IP address and the technical data your browser sends with every request, for example the browser and the page address. The calendar lists, the teaser, the widget and the mini calendar itself load nothing from other servers: the mini calendar only calls this website, and scripts, stylesheets and fonts come from WordPress and from the plugin.', 'evangtermine' ) . '</p>';
+
+		$base_url = self::getBaseUrl();
+		if ( '' !== $base_url ) {
+			$privacy_url = $base_url . self::PRIVACY_PATH;
+			$html       .= '<p>' . sprintf(
+				/* translators: %s: link to the privacy policy of the operator of the event calendar */
+				esc_html__( 'The operator of the event calendar processes data on its own servers. You can find more information in its privacy policy: %s', 'evangtermine' ),
+				'<a href="' . esc_url( $privacy_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $privacy_url ) . '</a>'
+			) . '</p>';
+		}
+
+		$html .= '<p>' . esc_html__( 'The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a short time, by default 5 minutes.', 'evangtermine' ) . '</p>';
+
+		return $html;
+	}
+}

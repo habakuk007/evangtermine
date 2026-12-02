@@ -36,7 +36,7 @@ Everything that is not needed at runtime is listed in `.distignore` and stays ou
 | `Evangtermine_ShortcodeVeranstalter` | List with filter form: reads the allowed request parameters |
 | `Evangtermine_ShortcodeTeaser`, `Evangtermine_ShortcodePanels` | Teaser and panels: no request parameters |
 | `Evangtermine_ShortcodeMinical` | Registers and enqueues scripts and styles; hands the parameters and the URLs of the two REST routes to the script |
-| `Evangtermine_MinicalProxy` | REST routes `evangtermine/v1/minical/events` (JSON) and `…/detail` (HTML, sent with a CSP `sandbox`): allowlisted parameters, fetch with `wp_remote_get()`, short transient cache |
+| `Evangtermine_MinicalProxy` | REST routes `evangtermine/v1/minical/events` (JSON) and `…/detail` (HTML without the host's scripts and stylesheets, with the bundled `et_minical_detail.css`, sent with a CSP `sandbox` without scripts and `frame-ancestors 'self'`): allowlisted parameters, fetch with `wp_remote_get()`, short transient cache |
 | `EtWidget` | `WP_Widget`; the class name is stored by WordPress in the database and must not change |
 | `Evangtermine_View` | Wraps the output in a `<div>` with the class `et_veranstalter`, `et_teaser`, `et_panel` or `et_sidebar` |
 | `Evangtermine_IncludeCSS` | Enqueues the custom CSS file from the settings |
@@ -103,6 +103,17 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 | `ET_DEBUG` | constant | Console output in `Evangtermine_Debugging`, default `false` |
 
 With `WP_DEBUG` on, a failed fetch writes one line to the debug log (host and reason, no query string).
+
+## Bundled libraries
+
+The libraries the browser needs are shipped in `assets/` (no CDN). jQuery, the date picker and moment come from WordPress. The list used to be in `readme.txt`; it is kept here.
+
+| Library | Version | License | Used by | Notes |
+|---------|---------|---------|---------|-------|
+| [Bootstrap](https://getbootstrap.com/) | 3.4.1 | MIT | `[et_panels]` | CSS only, no Bootstrap JS. Last 3.x release, fixes the known CVEs. The files are named `3.3.7`, the CSS header says 3.4.1. |
+| [Font Awesome](https://fontawesome.com/v4/) | 4.7.0 | OFL 1.1 (fonts), MIT (CSS) | `[et_panels]` | CSS and woff/woff2 fonts, no JavaScript, no known CVE. |
+| [jQuery UI](https://jqueryui.com/) | 1.12.1 | MIT | `[et_minical]`, date filter of `[et_veranstalter]` | Base theme (CSS) only. |
+| [Colorbox](https://www.jacklmoore.com/colorbox/) | 1.6.4 | MIT | `[et_minical]` | Final release, no known CVE. |
 
 ## Conventions that must not change
 

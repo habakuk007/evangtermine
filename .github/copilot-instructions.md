@@ -10,7 +10,7 @@ with the WordPress HTTP API (`wp_remote_get()`).
 The codebase is object-oriented PHP with an autoloader, no build tools, no runtime Composer dependencies (Composer and npm are dev tooling only: PHPCS and the end-to-end tests).
 The plugin was closed on WordPress.org on 2025-05-01 (security issue); issues #1–#6 are fixed,
 PHP 8 is supported and the plugin has been re-opened (version 3.4).
-Further work is tracked in the GitHub issues (milestones 3.5.0 and 3.5.1).
+Further work is tracked in the GitHub issues (milestones 3.5.0 and 3.6.0).
 
 ## File Map
 
@@ -31,13 +31,17 @@ docs/specs/                 <- design specs, e.g. 4.0-event-pages.md for epic #1
 readme.txt                  <- WordPress.org listing
 ```
 
+## Platform Background
+
+How the calendar platform works (roles, event/date model, highlights, interfaces, import fields, privacy facts) is summarised from the handbook in [docs/dev/et-platform.md](../docs/dev/et-platform.md); parameter value tables (German) are in [docs/de/parameter-werte.md](../docs/de/parameter-werte.md). Read them before changing query building or the 4.0 data model. The handbook has no version date; re-check details at https://handbuch.evangelische-termine.de.
+
 ## Branches and Releases
 
 - `master` = released state (what is on WordPress.org). Protected: only via PR, CI must pass. Version tags are created on `master` and trigger the deploy workflow.
 - `develop` = integration branch for further development. Protected like `master`.
 - Work in short-lived branches (`fix/<issue>-<topic>`, `feat/<issue>-<topic>`, `chore/<issue>-<topic>`) and open PRs **against `develop`**.
 - Release: PR `develop` -> `master`, then tag the merge commit (see `/wp-release`). Urgent security fixes may go to `master` first and are merged back into `develop`.
-- Versioning follows [Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`, always three parts, no pre-release suffixes): MAJOR = breaking changes, MINOR = new backward-compatible features or behaviour changes, PATCH = bug fixes and internal work (tests, docs, coding standard). GitHub milestones are named by the target version (3.5.0, 3.5.1, 4.0.0, 4.1.0). The tag `3.4` predates this rule and stays as is.
+- Versioning follows [Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`, always three parts, no pre-release suffixes): MAJOR = breaking changes, MINOR = new backward-compatible features or behaviour changes, PATCH = bug fixes and internal work (tests, docs, coding standard). GitHub milestones are named by the target version (3.5.0, 3.6.0, 3.6.1, 4.0.0, 4.1.0). The tag `3.4` predates this rule and stays as is.
 
 ## Key Conventions
 

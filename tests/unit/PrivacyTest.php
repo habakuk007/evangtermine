@@ -1,0 +1,78 @@
+<?php
+/**
+ * Tests for the suggested privacy policy text (issue #144).
+ *
+ * @package evangtermine
+ */
+
+use Brain\Monkey\Functions;
+
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_privacy.php';
+
+class PrivacyTest extends Et_Test_Case {
+
+	protected function setUp(): void {
+		parent::setUp();
+		Functions\when( 'esc_html' )->alias(
+			function ( $value ) {
+				return htmlspecialchars( (string) $value, ENT_QUOTES );
+			}
+		);
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+	}
+
+	public function test_names_the_default_host_and_the_operator_privacy_policy() {
+		$html = Evangtermine_Privacy::getContent();
+		$this->assertStringContainsString( '<code>www.evangelische-termine.de</code>', $html );
+		$this->assertStringContainsString( 'href="https://www.evangelische-termine.de/datenschutz"', $html );
+		$this->assertStringContainsString( 'et-live.obsv3.de-global-1.spacenet.cloud', $html );
+	}
+
+	public function test_names_the_configured_host() {
+		$this->options = array(
+			'ethost'     => 'Kalender.Example.org',
+			'etprotocol' => 'https://',
+		);
+		$this->assertSame( 'kalender.example.org', Evangtermine_Privacy::getHost() );
+		$this->assertStringContainsString( '<code>kalender.example.org</code>', Evangtermine_Privacy::getContent() );
+		$html = Evangtermine_Privacy::getContent();
+		$this->assertStringNotContainsString( '<code>www.evangelische-termine.de</code>', $html );
+		// The privacy policy and the image host of the default host are not claimed for another host.
+		$this->assertStringContainsString( 'href="https://kalender.example.org/datenschutz"', $html );
+		$this->assertStringNotContainsString( 'www.evangelische-termine.de', $html );
+		$this->assertStringNotContainsString( 'spacenet', $html );
+	}
+
+	/**
+	 * @dataProvider unsafe_hosts
+	 */
+	public function test_rejected_host_is_not_named( $host ) {
+		$this->options = array( 'ethost' => $host );
+		$this->assertSame( '', Evangtermine_Privacy::getHost() );
+		$html = Evangtermine_Privacy::getContent();
+		$this->assertStringContainsString( '(no permitted host set)', $html );
+		$this->assertStringNotContainsString( 'datenschutz', $html );
+		$this->assertStringNotContainsString( '<script', $html );
+	}
+
+	public static function unsafe_hosts() {
+		return array(
+			'localhost'   => array( 'localhost' ),
+			'private ip'  => array( '192.168.1.10' ),
+			'markup'      => array( '"><script>alert(1)</script>' ),
+			'with a path' => array( 'example.org/path' ),
+		);
+	}
+
+	public function test_text_states_the_privacy_facts() {
+		$html = Evangtermine_Privacy::getContent();
+		$this->assertStringContainsString( 'Your IP address is not passed on', $html );
+		$this->assertStringContainsString( 'sets no cookies', $html );
+	}
+
+	public function test_registers_the_text_with_the_privacy_guide() {
+		Functions\expect( 'wp_add_privacy_policy_content' )->once()->with( 'Evangelische Termine', \Mockery::type( 'string' ) );
+		Evangtermine_Privacy::addPolicyContent();
+		$this->addToAssertionCount( 1 );
+	}
+}

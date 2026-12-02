@@ -51,6 +51,30 @@ Wenn Sie zusätzlich ein Cache-Plugin oder einen Cache Ihres Hosters verwenden, 
 
 `[et_veranstalter]` und `[et_panels]` werden vom Plugin nicht zwischengespeichert.
 
+## Zwischenspeicher leeren, zum Beispiel nach einem Update
+
+Was zwischengespeichert wird und wie Sie es leeren:
+
+| Zwischenspeicher | Was | Leeren |
+| --- | --- | --- |
+| Plugin | Ausgabe von Widget und `[et_teaser]`, Daten und Pop-up von `[et_minical]` (5 Minuten) | Läuft nach 5 Minuten ab. Nach einem Update des Plugins wird er automatisch neu aufgebaut. Sofort: siehe unten. |
+| Cache-Plugin, Hoster, CDN | ganze Seiten | Im Cache-Plugin („Cache leeren“), in der Verwaltung des Hosters oder des CDN |
+| Browser | Seiten, Stylesheets, Antworten des Mini-Kalenders (bis 5 Minuten) | Seite neu laden (Strg+F5, auf dem Mac Cmd+Umschalt+R) |
+
+Den Zwischenspeicher des Plugins leeren Sie sofort mit [WP-CLI](https://wp-cli.org/):
+
+```bash
+wp transient delete --all
+```
+
+Das löscht auch die Transients anderer Plugins; WordPress und die Plugins bauen sie bei Bedarf neu auf. Verwendet Ihre Website einen dauerhaften Objekt-Cache (Redis, Memcached), leeren Sie stattdessen diesen:
+
+```bash
+wp cache flush
+```
+
+Ohne WP-CLI warten Sie die 5 Minuten ab oder schalten den Zwischenspeicher mit dem Filter `evangtermine_cache_ttl` vorübergehend ab (siehe oben).
+
 ## Meine Auswahl im Filter geht verloren oder die Liste blättert nicht
 
 Der Filter und die Blätterfunktion von `[et_veranstalter]` stehen in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`). Das Plugin verwendet keine PHP-Session. Ein Cache-Plugin, das Adressen mit Parametern gleich behandelt wie die Adresse ohne Parameter, liefert dann immer dieselbe Seite aus. Stellen Sie das Cache-Plugin so ein, dass Seiten mit `?`-Parametern nicht oder getrennt zwischengespeichert werden.
@@ -82,9 +106,19 @@ Der Mini-Kalender wird im Browser der Besucher aufgebaut, seine Daten holt Ihr S
 
 Öffnen Sie die Entwicklerwerkzeuge des Browsers (Taste F12), Reiter „Netzwerk“, und prüfen Sie die Abfragen an `/wp-json/evangtermine/v1/minical/`.
 
+## Die Termine lassen sich auf AMP-Seiten nicht anklicken
+
+AMP entfernt JavaScript aus der Seite. Auf AMP-Seiten (Plugin „AMP“) öffnen die Termin-Links von `[et_teaser]`, Widget und `[et_panels]` deshalb die Detailseite der Evangelischen Termine in einem neuen Tab, statt eines Pop-up-Fensters. Auf normalen Seiten ändert sich nichts. Nicht verfügbar sind auf AMP-Seiten der Datumsauswahl-Kalender im Filter von `[et_veranstalter]` und der Mini-Kalender `[et_minical]`, weil beide JavaScript brauchen. Setzen Sie bei einer anderen AMP-Lösung den Filter `evangtermine_is_amp` auf `true`:
+
+```php
+add_filter( 'evangtermine_is_amp', function ( $is_amp ) {
+    return $is_amp || my_is_amp_page();
+} );
+```
+
 ## Kann ich den Kalender einer anderen Landeskirche verwenden?
 
-Ja, wenn die Landeskirche einen eigenen Kalender-Server mit derselben Schnittstelle betreibt. Tragen Sie den Hostnamen unter „Host des Kalenderbetreibers“ ein, siehe [Einstellungen](einstellungen.md#host-des-kalenderbetreibers).
+Ja, wenn die Landeskirche einen eigenen Kalender-Server mit derselben Schnittstelle betreibt. Tragen Sie den Hostnamen unter „Host des Kalenderbetreibers“ ein, die bekannten Hosts stehen unter [Bekannte Kalender-Hosts](einstellungen.md#bekannte-kalender-hosts).
 
 ## Wie kann ich eine Liste ohne Suchformular anzeigen?
 
@@ -92,7 +126,7 @@ Verwenden Sie `[et_teaser]` statt `[et_veranstalter]`. `[et_veranstalter]` zeigt
 
 ## Datenschutz: Was wird an den Kalender gesendet?
 
-Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der Seite des Plugins bei WordPress.org). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz).
+Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der [Seite des Plugins bei WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz).
 
 ## Wo melde ich einen Fehler?
 

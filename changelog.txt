@@ -2,6 +2,14 @@
 
 Older entries of the plugin. The entries of the current versions are in readme.txt.
 
+= 3.5.0 =
+* Changed: the default stylesheet and the placeholder image come from the plugin, not from the service.
+* Changed: `[et_minical]` no longer calls the service from the visitor's browser. Data and detail view come through two public read-only REST routes of this plugin, cached for 5 minutes.
+* Changed: the settings page explains every setting; English source strings, German translations included.
+* Fixed: unknown request parameters were passed on to the calendar host, and the `css` shortcode attribute accepted any value (now only `nocss`). The settings page now warns about `http://`.
+* Fixed: search term on page 2 and reset in `[et_veranstalter]`; the widget keeps a custom title; heading tags in the detail view.
+* Added: "Documentation" link on the settings page and plugin row; the `docs/` folder.
+
 = 3.4 =
 * Security: fixed cross-site scripting and further security issues (including CVE-2025-28960). Request parameters are sanitized and URL-encoded, options and output are escaped, the widget settings are sanitized, and the calendar host is checked against local and private addresses.
 * Changed: the calendar is fetched over https:// by default. The output of `[et_teaser]` and of the widget is cached for 5 minutes (filter `evangtermine_cache_ttl`, 0 switches the cache off).
