@@ -72,7 +72,7 @@ class Evangtermine_Privacy {
 
 		$html .= '<p>' . sprintf(
 			/* translators: %s: host name of the event calendar, for example www.evangelische-termine.de */
-			esc_html__( 'This website shows events from the event calendar "Evangelische Termine". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. For the calendar lists, the teaser and the widget it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests.', 'evangtermine' ),
+			esc_html__( 'This website shows events from the event calendar "Evangelische Termine". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests.', 'evangtermine' ),
 			$host_html
 		) . '</p>';
 
@@ -89,7 +89,7 @@ class Evangtermine_Privacy {
 			'<a href="' . esc_url( self::OPERATOR_PRIVACY_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( self::OPERATOR_PRIVACY_URL ) . '</a>'
 		) . '</p>';
 
-		$html .= '<p>' . esc_html__( 'The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for 5 minutes.', 'evangtermine' ) . '</p>';
+		$html .= '<p>' . esc_html__( 'The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a short time, by default 5 minutes.', 'evangtermine' ) . '</p>';
 
 		return $html;
 	}

@@ -51,10 +51,10 @@ class PrivacyTest extends Et_Test_Case {
 
 	public static function unsafe_hosts() {
 		return array(
-			'localhost'      => array( 'localhost' ),
-			'private ip'     => array( '192.168.1.10' ),
-			'markup'         => array( '"><script>alert(1)</script>' ),
-			'with a path'    => array( 'example.org/path' ),
+			'localhost'   => array( 'localhost' ),
+			'private ip'  => array( '192.168.1.10' ),
+			'markup'      => array( '"><script>alert(1)</script>' ),
+			'with a path' => array( 'example.org/path' ),
 		);
 	}
 
