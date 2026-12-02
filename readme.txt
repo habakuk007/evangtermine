@@ -14,9 +14,9 @@ Shows the events of the German Protestant event calendar "Evangelische Termine" 
 
 == Description ==
 
-"Evangelische Termine" ([www.evangelische-termine.de](https://www.evangelische-termine.de/)) is the event calendar of the Protestant churches in Germany. This plugin fetches the events of one or more organisers, or of a whole region (Dekanat), from that calendar and shows them in WordPress. Shortcodes and a widget control the output.
+"Evangelische Termine" ([www.evangelische-termine.de](https://www.evangelische-termine.de/)) is the event calendar of the Protestant churches in Germany. This plugin fetches the events of one or more organisers, or of a whole region (Dekanat), from that calendar and shows them in WordPress.
 
-The calendar itself is in German, so its output is in German.
+The calendar and its output are in German.
 
 = Shortcodes =
 
@@ -92,7 +92,7 @@ Enter the URL of your CSS file under "CSS-Datei" in the settings. It replaces th
 
 = Are there other plugins for this calendar? =
 
-Yes. The service has its own widget for any CMS (after login: "Information" > "Widgets"). This plugin shows the live calendar and stores no events. These plugins import them instead:
+Yes. The service has its own widget for any CMS. This plugin shows the live calendar and stores no events. These plugins import them instead:
 
 * [Evangelische Termine für The Events Calendar](https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/)
 * [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/)
@@ -146,9 +146,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 == Changelog ==
 
 = 3.6.0 =
-* Security: the popup of `[et_minical]` no longer loads stylesheets and scripts of the service; it uses a stylesheet of the plugin and runs no scripts.
-* Security: the REST routes of `[et_minical]` only answer requests created by the shortcode (signed parameters and event IDs, months near today). Clear your page cache after updating: cached pages hold no signature.
-* Fixed: on AMP pages the event links of `[et_teaser]`, the widget and `[et_panels]` did nothing. AMP removes the JavaScript they relied on, so they are now plain links that open the event page of the calendar in a new tab. Normal pages are unchanged. Filter `evangtermine_is_amp` covers other AMP solutions.
+* Fixed: the popup of `[et_minical]` loaded stylesheets and scripts of the service; it now uses a stylesheet of the plugin.
+* Fixed: the REST routes of `[et_minical]` answered any request. They now only answer requests created by the shortcode (signed parameters and event IDs, months near today). Clear your page cache after updating: cached pages hold no signature.
+* Fixed: on AMP pages the event links of `[et_teaser]`, the widget and `[et_panels]` did nothing. AMP removes the JavaScript they relied on, so they are now plain links that open the event page of the calendar in a new tab. Normal pages are unchanged.
 * Added: suggested text for your privacy policy ("Settings" > "Privacy" > "Policy Guide").
 * Updated: tested with WordPress 7.2.
 
