@@ -160,6 +160,7 @@ The control interface has no access check. Never copy the helper to a real websi
 | `minical.spec.js` | `et_minical` and its same-origin proxy (REST routes `evangtermine/v1/minical/events` and `/detail`): the browser only talks to the own site, only allowlisted and cleaned parameters reach the calendar host, invalid values are rejected, short cache, host and protocol from the settings, unsafe hosts are not requested. |
 | `options.spec.js` | Options page: escaping, select fields, `ethost` is rejected for local addresses, output of the `css` option in the page head. |
 | `cache.spec.js` | Teaser and widget cache, `evangtermine_cache_ttl`, errors are not cached, default CSS of `et_teaser`. |
+| `privacy.spec.js` | Suggested privacy policy text (issue #144) on Settings > Privacy > Policy Guide: it names the default and the configured host and links to the privacy policy of the operator. |
 | `external-hosts.spec.js` | Guard for issue #33: every shortcode page and the detail view contact only hosts of an explicit allowlist (requests and `src`/`href`/`srcset` in the markup, no external JavaScript). Each allowlist entry names the PR that removes it. |
 | `multisite.spec.js` | Only in the project `multisite` (`npm run test:e2e:multisite`): `uninstall.php` in a network with two sites removes the data of every site. |
 | `uninstall.spec.js` | Deleting the plugin (`uninstall.php`, run by `uninstall_plugin()` of WordPress) removes the seven options, `widget_etwidget` and the cached `et_stream_*` transients, and leaves other data alone. |
