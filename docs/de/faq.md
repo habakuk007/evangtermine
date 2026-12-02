@@ -57,7 +57,7 @@ Was zwischengespeichert wird und wie Sie es leeren:
 
 | Zwischenspeicher | Was | Leeren |
 | --- | --- | --- |
-| Plugin | Ausgabe von Widget und `[et_teaser]`, Daten und Popup von `[et_minical]` (5 Minuten) | Läuft nach 5 Minuten ab. Nach einem Update des Plugins wird er automatisch neu aufgebaut. Sofort: siehe unten. |
+| Plugin | Ausgabe von Widget und `[et_teaser]`, Daten und Pop-up von `[et_minical]` (5 Minuten) | Läuft nach 5 Minuten ab. Nach einem Update des Plugins wird er automatisch neu aufgebaut. Sofort: siehe unten. |
 | Cache-Plugin, Hoster, CDN | ganze Seiten | Im Cache-Plugin („Cache leeren“), in der Verwaltung des Hosters oder des CDN |
 | Browser | Seiten, Stylesheets, Antworten des Mini-Kalenders (bis 5 Minuten) | Seite neu laden (Strg+F5, auf dem Mac Cmd+Umschalt+R) |
 
@@ -108,7 +108,7 @@ Der Mini-Kalender wird im Browser der Besucher aufgebaut, seine Daten holt Ihr S
 
 ## Die Termine lassen sich auf AMP-Seiten nicht anklicken
 
-AMP entfernt JavaScript aus der Seite. Auf AMP-Seiten (Plugin „AMP“) öffnen die Termin-Links von `[et_teaser]`, Widget und `[et_panels]` deshalb die Detailseite der Evangelischen Termine in einem neuen Tab, statt eines Popup-Fensters. Auf normalen Seiten ändert sich nichts. Nicht verfügbar sind auf AMP-Seiten der Datumsauswahl-Kalender im Filter von `[et_veranstalter]` und der Mini-Kalender `[et_minical]`, weil beide JavaScript brauchen. Setzen Sie bei einer anderen AMP-Lösung den Filter `evangtermine_is_amp` auf `true`:
+AMP entfernt JavaScript aus der Seite. Auf AMP-Seiten (Plugin „AMP“) öffnen die Termin-Links von `[et_teaser]`, Widget und `[et_panels]` deshalb die Detailseite der Evangelischen Termine in einem neuen Tab, statt eines Pop-up-Fensters. Auf normalen Seiten ändert sich nichts. Nicht verfügbar sind auf AMP-Seiten der Datumsauswahl-Kalender im Filter von `[et_veranstalter]` und der Mini-Kalender `[et_minical]`, weil beide JavaScript brauchen. Setzen Sie bei einer anderen AMP-Lösung den Filter `evangtermine_is_amp` auf `true`:
 
 ```php
 add_filter( 'evangtermine_is_amp', function ( $is_amp ) {
