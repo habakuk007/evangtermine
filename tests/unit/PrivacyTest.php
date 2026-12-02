@@ -35,7 +35,12 @@ class PrivacyTest extends Et_Test_Case {
 		);
 		$this->assertSame( 'kalender.example.org', Evangtermine_Privacy::getHost() );
 		$this->assertStringContainsString( '<code>kalender.example.org</code>', Evangtermine_Privacy::getContent() );
-		$this->assertStringNotContainsString( '<code>www.evangelische-termine.de</code>', Evangtermine_Privacy::getContent() );
+		$html = Evangtermine_Privacy::getContent();
+		$this->assertStringNotContainsString( '<code>www.evangelische-termine.de</code>', $html );
+		// The privacy policy and the image host of the default host are not claimed for another host.
+		$this->assertStringContainsString( 'href="https://kalender.example.org/datenschutz"', $html );
+		$this->assertStringNotContainsString( 'www.evangelische-termine.de', $html );
+		$this->assertStringNotContainsString( 'spacenet', $html );
 	}
 
 	/**
@@ -46,6 +51,7 @@ class PrivacyTest extends Et_Test_Case {
 		$this->assertSame( '', Evangtermine_Privacy::getHost() );
 		$html = Evangtermine_Privacy::getContent();
 		$this->assertStringContainsString( '(no permitted host set)', $html );
+		$this->assertStringNotContainsString( 'datenschutz', $html );
 		$this->assertStringNotContainsString( '<script', $html );
 	}
 

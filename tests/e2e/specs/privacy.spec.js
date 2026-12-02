@@ -27,6 +27,8 @@ test.describe( 'privacy policy guide', () => {
 			const section = await policyText( page );
 			await expect( section.locator( 'code', { hasText: 'calendar.example.org' } ).first() ).toBeAttached();
 			await expect( section.locator( 'code', { hasText: 'www.evangelische-termine.de' } ) ).toHaveCount( 0 );
+			await expect( section.locator( 'a[href="https://calendar.example.org/datenschutz"]' ) ).toHaveCount( 1 );
+			await expect( section ).not.toContainText( 'spacenet' );
 		} );
 	} );
 } );
