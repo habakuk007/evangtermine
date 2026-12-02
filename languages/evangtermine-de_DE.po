@@ -264,8 +264,8 @@ msgstr "Diese Website zeigt Veranstaltungen aus dem Veranstaltungskalender „Ev
 #. translators: %s: host name of the event calendar
 #: application/helper/class.evangtermine_privacy.php:87
 #, php-format
-msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s or at its hosting provider."
-msgstr "Dein Browser lädt die Bilder von Veranstaltungen direkt von den Servern des Kalenders: in der Detailansicht einer Veranstaltung, in der Panel-Liste und im Popup des Mini-Kalenders. Diese Bilder liegen auf %s oder bei dessen Hosting-Anbieter."
+msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
+msgstr "Dein Browser lädt die Bilder von Veranstaltungen direkt von den Servern des Kalenders: in der Detailansicht einer Veranstaltung, in der Panel-Liste und im Popup des Mini-Kalenders. Diese Bilder liegen auf %s (oder dessen Variante mit „www.“) oder bei dessen Hosting-Anbieter."
 
 #. translators: %s: host name of the image hosting provider
 #: application/helper/class.evangtermine_privacy.php:93

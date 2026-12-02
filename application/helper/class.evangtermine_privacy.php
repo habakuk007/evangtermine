@@ -84,7 +84,7 @@ class Evangtermine_Privacy {
 
 		$html .= '<p>' . sprintf(
 			/* translators: %s: host name of the event calendar */
-			esc_html__( 'Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s or at its hosting provider.', 'evangtermine' ),
+			esc_html__( 'Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s (or its "www." variant) or at its hosting provider.', 'evangtermine' ),
 			$host_html
 		);
 		if ( ET_DEFAULT_HOST === $host ) {
