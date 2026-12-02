@@ -33,7 +33,7 @@ Updates installieren Sie wie bei jedem Plugin unter „Plugins“ oder „Dashbo
 
 1. Lesen Sie den Hinweis zur neuen Version (Abschnitt „Upgrade Notice“ auf der Seite des Plugins bei WordPress.org).
 2. Leeren Sie den Cache eines Cache-Plugins, Ihres Hosters oder eines CDN. Sonst sehen Besucher noch eine Weile die alte Ausgabe. Der Zwischenspeicher des Plugins selbst wird nach einem Update automatisch neu aufgebaut. Einzelheiten: [Zwischenspeicher leeren](faq.md#zwischenspeicher-leeren-zum-beispiel-nach-einem-update).
-3. Prüfen Sie eine Seite mit den Terminen. Beim Mini-Kalender öffnen Sie auch das Popup eines Termins.
+3. Prüfen Sie eine Seite mit den Terminen. Beim Mini-Kalender öffnen Sie auch das Pop-up eines Termins.
 
 ## Deinstallieren
 

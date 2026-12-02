@@ -78,7 +78,7 @@ Jeder Termin ist `low` (normal), `rhigh` (Highlight des Veranstalters, wichtig i
 
 ## Dekanatsnummern (`region`)
 
-Die Dekanatsnummer sind die ersten drei Ziffern der KRO-Nummer. `999` steht für bayernweite Termine; der Filter `region=999` liefert nur Termine mit genau dieser Zuordnung, nicht die der anderen Dekanate.
+Die Dekanatsnummer besteht aus den ersten drei Ziffern der KRO-Nummer. `999` steht für bayernweite Termine; der Filter `region=999` liefert nur Termine mit genau dieser Zuordnung, nicht die der anderen Dekanate.
 
 | Kirchenkreis | Dekanate |
 |--------------|----------|
