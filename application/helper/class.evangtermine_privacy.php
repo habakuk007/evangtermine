@@ -102,7 +102,7 @@ class Evangtermine_Privacy {
 			$privacy_url = $base_url . self::PRIVACY_PATH;
 			$html       .= '<p>' . sprintf(
 				/* translators: %s: link to the privacy policy of the operator of the event calendar */
-				esc_html__( 'The operator of the event calendar processes data on its own servers. You find more information in its privacy policy: %s', 'evangtermine' ),
+				esc_html__( 'The operator of the event calendar processes data on its own servers. You can find more information in its privacy policy: %s', 'evangtermine' ),
 				'<a href="' . esc_url( $privacy_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $privacy_url ) . '</a>'
 			) . '</p>';
 		}

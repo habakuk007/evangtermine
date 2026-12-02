@@ -280,7 +280,7 @@ msgstr ""
 #. translators: %s: link to the privacy policy of the operator of the event calendar
 #: application/helper/class.evangtermine_privacy.php:104
 #, php-format
-msgid "The operator of the event calendar processes data on its own servers. You find more information in its privacy policy: %s"
+msgid "The operator of the event calendar processes data on its own servers. You can find more information in its privacy policy: %s"
 msgstr ""
 
 #: application/helper/class.evangtermine_privacy.php:109
