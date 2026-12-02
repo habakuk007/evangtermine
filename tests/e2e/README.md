@@ -137,6 +137,7 @@ The tests talk to the helper with `POST /?et_e2e=<action>` and a JSON body. In t
 | `state` | `site.phpMessages()` | Request log and content of `wp-content/debug.log`. |
 | `info` | `site.info()` | Versions of PHP, WordPress and the plugin. |
 | `widget-form`, `widget-update` | see `render.spec.js` | Output of `EtWidget::form()` and result of `EtWidget::update()`. |
+| `minical-sign` | see `minical.spec.js` | Signature of a parameter set (`parameters`) and of event IDs (`ids`) for the minical proxy, as the shortcode and the events route create them (issue #147). |
 
 Settings of the mock:
 

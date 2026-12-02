@@ -3,7 +3,8 @@
  *
  * Verwendet jQuery, jQuery UI (Datepicker, Tooltip) und moment aus WordPress sowie Colorbox
  * (assets/scripts/jquery.colorbox-min.js). Die Daten des Shortcodes stehen in etMinicalData:
- * parameters = Abfrageparameter, eventsUrl / detailUrl = Routen des Proxys der eigenen Website. Der Browser ruft die
+ * parameters = Abfrageparameter, sig = Signatur der Parameter, eventsUrl / detailUrl = Routen des Proxys der eigenen
+ * Website. Jede Veranstaltung bringt die Signatur ihrer ID für die Detailansicht mit (Issue #147). Der Browser ruft die
  * Evangelischen Termine nicht direkt ab; der Server holt die Daten (Host aus den Einstellungen).
  */
 ( function ( $ ) {
@@ -14,6 +15,10 @@
 	}
 
 	var parameters = window.etMinicalData.parameters || {};
+	var signature = window.etMinicalData.sig || '';
+	// Monate, die der Proxy beantwortet (vor und nach dem aktuellen Monat).
+	var monthsBack = parseInt( window.etMinicalData.monthsBack, 10 ) || 12;
+	var monthsAhead = parseInt( window.etMinicalData.monthsAhead, 10 ) || 24;
 	var eventsUrl = window.etMinicalData.eventsUrl;
 	var detailUrl = window.etMinicalData.detailUrl;
 	var eventdata = {};
@@ -79,7 +84,7 @@
 
 	function loadMonthData( year, month ) {
 		var shortYear = String( year ).substring( 2, 4 );
-		var url = withQuery( eventsUrl, $.param( parameters ) + '&d=0&month=' + month + '.' + shortYear );
+		var url = withQuery( eventsUrl, $.param( $.extend( {}, parameters, { sig: signature, d: 0, month: month + '.' + shortYear } ) ) );
 
 		eventdata = {};
 
@@ -91,8 +96,10 @@
 				}
 				var key = String( event.START ).substring( 0, 10 );
 				var id = parseInt( event.ID, 10 ) || 0;
+				// Signatur der ID für die Detailansicht: nur Hex-Zeichen.
+				var sig = /^[0-9a-f]{16}$/.test( String( event.sig ) ) ? event.sig : '';
 				var text =
-					'<a class="et_minical_link" href="#" data-eventid="' + id + '">' +
+					'<a class="et_minical_link" href="#" data-eventid="' + id + '" data-sig="' + sig + '">' +
 					'<span class="et_minical_time">' + esc( event.START_UHRZEIT ) + ' Uhr</span> : ' +
 					'<span class="et_minical_title">' + esc( event._event_TITLE ) + '</span>' +
 					'<br /><span class="et_minical_placename">' + esc( event._place_NAME ) + '</span></a>';
@@ -122,6 +129,8 @@
 			firstDay: 1,
 			monthNames: [ 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' ],
 			dateFormat: 'yy-mm-dd',
+			minDate: now.clone().startOf( 'month' ).subtract( monthsBack, 'months' ).toDate(),
+			maxDate: now.clone().add( monthsAhead, 'months' ).endOf( 'month' ).toDate(),
 			onChangeMonthYear: loadMonthData,
 		} );
 
@@ -142,9 +151,10 @@
 		$( document ).on( 'click', '.et_minical_link', function ( e ) {
 			e.preventDefault();
 			var id = parseInt( $( this ).data( 'eventid' ), 10 ) || 0;
+			var sig = String( $( this ).attr( 'data-sig' ) || '' );
 			$.colorbox( {
 				iframe: true,
-				href: withQuery( detailUrl, 'ID=' + id ),
+				href: withQuery( detailUrl, $.param( { ID: id, sig: sig } ) ),
 				width: '100%',
 				height: '100%',
 				maxWidth: '900px',

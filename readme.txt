@@ -36,7 +36,7 @@ This plugin fetches the events live from an external service: Evangelische Termi
 * **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The output of `[et_teaser]` and of the widget is cached for 5 minutes. `[et_minical]` loads its data from your own site: its JavaScript calls two public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/events` and `/detail`), and your server fetches the data from the host in the settings. These answers are cached for 5 minutes too.
 * **What is sent:** the query parameters (organiser ID, region ID, filters, a visitor's search term and page number, the ID of an event), the URL of the requesting page as Referer and the plugin version in the User-Agent. This request is made by your server, so it does not contain the IP addresses of your visitors. For `[et_minical]` only known filter parameters are passed on (organiser, region, filters, search term), the month and the ID of an event.
 * **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries (jQuery, jQuery UI, Bootstrap, Font Awesome) are loaded from WordPress and from this plugin, not from the service.
-* **What the visitor's browser loads directly:** the images of events in `[et_panels]` and in the detail view, which are stored at the service's hosting provider (currently `et-live.obsv3.de-global-1.spacenet.cloud`) or at the service itself; the popup of `[et_minical]` (shown after a click on an event) additionally references stylesheets, scripts, fonts and images of the service. These servers receive the IP address and the user agent of the visitor. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
+* **What the visitor's browser loads directly:** the images of events in `[et_panels]` and in the detail view, which are stored at the service's hosting provider (currently `et-live.obsv3.de-global-1.spacenet.cloud`) or at the service itself, also in the popup of `[et_minical]` (shown after a click on an event). These servers receive the IP address and the user agent of the visitor. The popup loads no stylesheets, scripts or fonts of the service; its stylesheet comes from this plugin. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
 * **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
 
@@ -84,6 +84,10 @@ The request to the calendar failed or took too long. Check that your server may 
 = New events do not show up in the widget immediately. =
 
 The output of the widget and of `[et_teaser]` is cached for 5 minutes. The filter `evangtermine_cache_ttl` changes the lifetime in seconds; 0 switches the cache off.
+
+= How do I clear the cache, for example after an update? =
+
+The plugin's own cache (widget, `[et_teaser]`, `[et_minical]`) expires after 5 minutes and is renewed automatically after an update of the plugin. With WP-CLI you can clear it at once with `wp transient delete --all` (also clears the transients of other plugins; they are rebuilt). If your site uses a persistent object cache (Redis, Memcached), use `wp cache flush`. Also clear the cache of a caching plugin, of your hoster or of a CDN, then reload the page in the browser.
 
 = How do I use my own styles? =
 
@@ -145,6 +149,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 == Changelog ==
 
 = 3.5.1 =
+* Security: the popup of `[et_minical]` no longer loads stylesheets and scripts of the service; it uses a stylesheet bundled with the plugin, runs no scripts and can only be shown inside your own site.
+* Security: the REST routes of `[et_minical]` only answer requests created by the shortcode (signed parameters and event IDs, months near today), so visitors can no longer use them for other calendar queries or fill the cache. Clear the page cache after updating, otherwise cached pages keep the mini calendar without a signature.
+* Fixed: on AMP pages the event links of `[et_teaser]`, the widget and `[et_panels]` did nothing. AMP removes the JavaScript they relied on; there they are now plain links that open the event page of the calendar in a new tab. Normal pages are unchanged. Filter `evangtermine_is_amp` for other AMP solutions.
 * Updated: tested with WordPress 7.2.
 
 = 3.5.0 =
@@ -158,6 +165,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 3.5.1 =
+The mini calendar popup now uses a stylesheet of the plugin, and the mini calendar only accepts requests signed by the page. After updating, clear the cache of your caching plugin, hoster or CDN, or the mini calendar stays empty on cached pages. Then open a popup to check it.
 
 = 3.5.0 =
 The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating.

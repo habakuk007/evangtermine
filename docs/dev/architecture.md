@@ -36,7 +36,7 @@ Everything that is not needed at runtime is listed in `.distignore` and stays ou
 | `Evangtermine_ShortcodeVeranstalter` | List with filter form: reads the allowed request parameters |
 | `Evangtermine_ShortcodeTeaser`, `Evangtermine_ShortcodePanels` | Teaser and panels: no request parameters |
 | `Evangtermine_ShortcodeMinical` | Registers and enqueues scripts and styles; hands the parameters and the URLs of the two REST routes to the script |
-| `Evangtermine_MinicalProxy` | REST routes `evangtermine/v1/minical/events` (JSON) and `…/detail` (HTML, sent with a CSP `sandbox`): allowlisted parameters, fetch with `wp_remote_get()`, short transient cache |
+| `Evangtermine_MinicalProxy` | REST routes `evangtermine/v1/minical/events` (JSON) and `…/detail` (HTML without the host's scripts and stylesheets, with the bundled `et_minical_detail.css`, sent with a CSP `sandbox` without scripts and `frame-ancestors 'self'`): allowlisted parameters, fetch with `wp_remote_get()`, short transient cache |
 | `EtWidget` | `WP_Widget`; the class name is stored by WordPress in the database and must not change |
 | `Evangtermine_View` | Wraps the output in a `<div>` with the class `et_veranstalter`, `et_teaser`, `et_panel` or `et_sidebar` |
 | `Evangtermine_IncludeCSS` | Enqueues the custom CSS file from the settings |

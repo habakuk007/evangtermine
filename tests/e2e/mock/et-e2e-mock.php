@@ -203,6 +203,18 @@ function et_e2e_cache_ttl( $ttl ) {
 add_filter( 'evangtermine_cache_ttl', 'et_e2e_cache_ttl' );
 
 /**
+ * Simulates an AMP page (the AMP plugin is not installed in the tests): ?et_e2e_amp=1 makes the filter "evangtermine_is_amp" true.
+ *
+ * @param bool $is_amp Whether the plugin thinks the request is an AMP request.
+ * @return bool
+ */
+function et_e2e_is_amp( $is_amp ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test helper
+	return isset( $_GET['et_e2e_amp'] ) ? true : $is_amp;
+}
+add_filter( 'evangtermine_is_amp', 'et_e2e_is_amp' );
+
+/**
  * Starts a PHP session if the tests ask for it (to check that the plugin works with and without a session).
  */
 function et_e2e_maybe_start_session() {
@@ -484,6 +496,22 @@ function et_e2e_control() {
 
 		case 'state':
 			et_e2e_send( et_e2e_state() );
+			break;
+
+		// Signatures of the minical proxy (issue #147), as the shortcode and the events route create them:
+		// {"parameters": {...}, "ids": [1001]} -> {"sig": "...", "ids": {"1001": "..."}}.
+		case 'minical-sign':
+			$parameters = isset( $input['parameters'] ) && is_array( $input['parameters'] ) ? $input['parameters'] : array();
+			$ids        = array();
+			foreach ( isset( $input['ids'] ) && is_array( $input['ids'] ) ? $input['ids'] : array() as $id ) {
+				$ids[ (string) $id ] = Evangtermine_MinicalProxy::signEventId( $id );
+			}
+			et_e2e_send(
+				array(
+					'sig' => Evangtermine_MinicalProxy::signParameters( $parameters ),
+					'ids' => (object) $ids,
+				)
+			);
 			break;
 
 		case 'info':
