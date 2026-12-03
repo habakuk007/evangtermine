@@ -64,28 +64,28 @@ msgid "External service"
 msgstr "Externer Dienst"
 
 #. Found in description paragraph.
-msgid "This plugin fetches the events live from an external service: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). The host can be changed in the settings, for example for the calendar of another regional church."
-msgstr "Dieses Plugin ruft die Veranstaltungen live von einem externen Dienst ab: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). Der Host kann in den Einstellungen geändert werden, zum Beispiel für den Kalender einer anderen Landeskirche."
+msgid "This plugin fetches the events live from an external service: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). The host can be changed in the settings."
+msgstr "Dieses Plugin ruft die Veranstaltungen live von einem externen Dienst ab: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). Der Host kann in den Einstellungen geändert werden."
 
 #. Found in description list item.
-msgid "<strong>When:</strong> every time <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> or the widget is shown. The output of <code>[et_teaser]</code> and of the widget is cached for 5 minutes. <code>[et_minical]</code> loads its data from your own site: its JavaScript calls two public REST routes of this plugin (<code>/wp-json/evangtermine/v1/minical/events</code> and <code>/detail</code>), and your server fetches the data from the host in the settings. These answers are cached for 5 minutes too."
-msgstr "<strong>Wann:</strong> jedes Mal, wenn <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> oder das Widget angezeigt wird. Die Ausgabe von <code>[et_teaser]</code> und des Widgets wird 5 Minuten zwischengespeichert. <code>[et_minical]</code> lädt seine Daten von Ihrer eigenen Website: Sein JavaScript ruft zwei öffentliche REST-Routen dieses Plugins auf (<code>/wp-json/evangtermine/v1/minical/events</code> und <code>/detail</code>), und Ihr Server ruft die Daten vom Host aus den Einstellungen ab. Diese Antworten werden ebenfalls 5 Minuten zwischengespeichert."
+msgid "<strong>When:</strong> every time <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> or the widget is shown. The output of <code>[et_teaser]</code> and of the widget is cached for 5 minutes. <code>[et_minical]</code> loads its data from your own site: its JavaScript calls public REST routes of this plugin (<code>/wp-json/evangtermine/v1/minical/</code>), and your server fetches the data from the host in the settings (cached for 5 minutes too)."
+msgstr "<strong>Wann:</strong> jedes Mal, wenn <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> oder das Widget angezeigt wird. Die Ausgabe von <code>[et_teaser]</code> und des Widgets wird 5 Minuten zwischengespeichert. <code>[et_minical]</code> lädt seine Daten von Ihrer eigenen Website: Sein JavaScript ruft öffentliche REST-Routen dieses Plugins auf (<code>/wp-json/evangtermine/v1/minical/</code>), und Ihr Server ruft die Daten vom Host aus den Einstellungen ab (ebenfalls 5 Minuten zwischengespeichert)."
 
 #. Found in description list item.
-msgid "<strong>What is sent:</strong> the query parameters (organiser ID, region ID, filters, a visitor's search term and page number, the ID of an event), the URL of the requesting page as Referer (not for <code>[et_minical]</code>) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For <code>[et_minical]</code> only known filters, the month and the ID of an event are passed on."
-msgstr "<strong>Was gesendet wird:</strong> die Abfrageparameter (Veranstalter-ID, Regions-ID, Filter, der Suchbegriff und die Seitenzahl eines Besuchers, die ID einer Veranstaltung), die URL der aufrufenden Seite als Referer (nicht bei <code>[et_minical]</code>) und die Plugin-Version im User-Agent. Diese Anfrage stellt Ihr Server, daher enthält sie keine IP-Adressen von Besuchern. Bei <code>[et_minical]</code> werden nur bekannte Filter, der Monat und die ID einer Veranstaltung weitergegeben."
+msgid "<strong>What is sent:</strong> the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for <code>[et_minical]</code>) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For <code>[et_minical]</code> only known filters, the month and the ID of an event are passed on."
+msgstr "<strong>Was gesendet wird:</strong> die Abfrageparameter (Veranstalter-ID, Regions-ID, Filter, Suchbegriff, Seitenzahl, Veranstaltungs-ID), die URL der aufrufenden Seite als Referer (nicht bei <code>[et_minical]</code>) und die Plugin-Version im User-Agent. Diese Anfrage stellt Ihr Server, daher enthält sie keine IP-Adressen von Besuchern. Bei <code>[et_minical]</code> werden nur bekannte Filter, der Monat und die ID einer Veranstaltung weitergegeben."
 
 #. Found in description list item.
-msgid "<strong>Returned content:</strong> the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries (jQuery, jQuery UI, Bootstrap, Font Awesome) are loaded from WordPress and from this plugin, not from the service."
-msgstr "<strong>Zurückgelieferter Inhalt:</strong> das vom Dienst gelieferte HTML wird unverändert und ohne Filterung auf Ihrer Website angezeigt. Verwenden Sie nur einen Host, dem Sie vertrauen. Skripte und Bibliotheken (jQuery, jQuery UI, Bootstrap, Font Awesome) werden von WordPress und von diesem Plugin geladen, nicht vom Dienst."
+msgid "<strong>Returned content:</strong> the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin, not from the service."
+msgstr "<strong>Zurückgelieferter Inhalt:</strong> das vom Dienst gelieferte HTML wird unverändert und ohne Filterung auf Ihrer Website angezeigt. Verwenden Sie nur einen Host, dem Sie vertrauen. Skripte und Bibliotheken werden von WordPress und von diesem Plugin geladen, nicht vom Dienst."
 
 #. Found in description list item.
-msgid "<strong>What the visitor's browser loads directly:</strong> the images of events in <code>[et_panels]</code> and in the detail view, which are stored at the service's hosting provider (currently <code>et-live.obsv3.de-global-1.spacenet.cloud</code>) or at the service itself, also in the popup of <code>[et_minical]</code> (shown after a click on an event). These servers receive the IP address and the user agent of the visitor. The popup loads no stylesheets, scripts or fonts of the service; its stylesheet comes from this plugin. The calendar and the list of events of <code>[et_minical]</code>, <code>[et_teaser]</code> and the widget load nothing from other servers."
-msgstr "<strong>Was der Browser des Besuchers direkt lädt:</strong> die Bilder der Veranstaltungen in <code>[et_panels]</code> und in der Detailansicht, die beim Hosting-Anbieter des Dienstes (derzeit <code>et-live.obsv3.de-global-1.spacenet.cloud</code>) oder beim Dienst selbst gespeichert sind, ebenso im Pop-up von <code>[et_minical]</code> (wird nach einem Klick auf eine Veranstaltung angezeigt). Diese Server erhalten die IP-Adresse und den User-Agent des Besuchers. Das Pop-up lädt keine Stylesheets, Skripte oder Schriften des Dienstes; sein Stylesheet stammt von diesem Plugin. Der Kalender und die Veranstaltungsliste von <code>[et_minical]</code> sowie <code>[et_teaser]</code> und das Widget laden nichts von anderen Servern."
+msgid "<strong>What the visitor's browser loads directly:</strong> the images of events in <code>[et_panels]</code> and in the detail view, also in the popup of <code>[et_minical]</code>. They come from a server of the calendar host in the settings, which receives the IP address and the user agent of the visitor. The calendar and the list of events of <code>[et_minical]</code>, <code>[et_teaser]</code> and the widget load nothing from other servers."
+msgstr "<strong>Was der Browser des Besuchers direkt lädt:</strong> die Bilder der Veranstaltungen in <code>[et_panels]</code> und in der Detailansicht, ebenso im Pop-up von <code>[et_minical]</code>. Sie stammen von einem Server des Kalender-Hosts aus den Einstellungen, der die IP-Adresse und den User-Agent des Besuchers erhält. Der Kalender und die Veranstaltungsliste von <code>[et_minical]</code> sowie <code>[et_teaser]</code> und das Widget laden nichts von anderen Servern."
 
 #. Found in description list item.
-msgid "<strong>Privacy policy text:</strong> the plugin adds a suggested text about this data flow to the Privacy Policy Guide (\"Settings\" &gt; \"Privacy\" &gt; \"Policy Guide\")."
-msgstr "<strong>Text für die Datenschutzerklärung:</strong> Das Plugin fügt dem Datenschutz-Leitfaden von WordPress (unter „Einstellungen“ &gt; „Datenschutz“) einen Textvorschlag zu diesem Datenfluss hinzu."
+msgid "<strong>Privacy policy text:</strong> the plugin adds a suggested text about this data flow to the Privacy Policy Guide."
+msgstr "<strong>Text für die Datenschutzerklärung:</strong> Das Plugin fügt dem Datenschutz-Leitfaden von WordPress einen Textvorschlag zu diesem Datenfluss hinzu."
 
 #. Found in description list item.
 msgid "<strong>Privacy policy of the service:</strong> <a href=\"https://www.evangelische-termine.de/datenschutz\">https://www.evangelische-termine.de/datenschutz</a>"
@@ -208,20 +208,24 @@ msgid "Are there other plugins for this calendar?"
 msgstr "Gibt es andere Plugins für diesen Kalender?"
 
 #. Found in faq paragraph.
-msgid "Yes. The service has its own widget for any CMS. This plugin shows the live calendar and stores no events. These plugins import them instead:"
-msgstr "Ja. Der Dienst hat ein eigenes Widget für jedes CMS. Dieses Plugin zeigt den aktuellen Kalender an und speichert keine Veranstaltungen. Diese Plugins importieren sie stattdessen:"
+msgid "Yes. This plugin shows the live calendar and stores no events. Alternatives:"
+msgstr "Ja. Dieses Plugin zeigt den aktuellen Kalender an und speichert keine Veranstaltungen. Alternativen:"
 
 #. Found in faq list item.
-msgid "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>"
-msgstr "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>"
+msgid "The web widget of Evangelische Termine: JavaScript that runs in the visitor's browser and works in any CMS. Create it after logging in at <a href=\"https://www.evangelische-termine.de/Admin/widgetlist\">www.evangelische-termine.de/Admin/widgetlist</a>."
+msgstr "Das Web-Widget von Evangelische Termine: JavaScript, das im Browser des Besuchers läuft und in jedem CMS funktioniert. Erstellen Sie es nach der Anmeldung unter <a href=\"https://www.evangelische-termine.de/Admin/widgetlist\">www.evangelische-termine.de/Admin/widgetlist</a>."
 
 #. Found in faq list item.
-msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>"
-msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>"
+msgid "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: imports events into the plugin The Events Calendar, which is required. The free version imports 5 events, the import runs through a third-party service, last updated 2022."
+msgstr "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: importiert Veranstaltungen in das Plugin The Events Calendar, das dafür nötig ist. Die kostenlose Version importiert 5 Veranstaltungen, der Import läuft über einen Drittanbieter-Dienst, zuletzt aktualisiert 2022."
 
 #. Found in faq list item.
-msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (not on WordPress.org)"
-msgstr "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (nicht bei WordPress.org)"
+msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: imports events as its own post type, with a page per event and shortcodes for a list and a calendar. Images are stored locally. New in 2026."
+msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: importiert Veranstaltungen als eigenen Beitragstyp, mit einer Seite je Veranstaltung und Shortcodes für Liste und Kalender. Bilder werden lokal gespeichert. Neu seit 2026."
+
+#. Found in faq list item.
+msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (not on WordPress.org): shows the events live like this plugin, with a shortcode and a widget. Last updated 2019."
+msgstr "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (nicht bei WordPress.org): zeigt die Veranstaltungen wie dieses Plugin live an, mit Shortcode und Widget. Zuletzt aktualisiert 2019."
 
 #. Found in description header.
 msgid "Parameters"
