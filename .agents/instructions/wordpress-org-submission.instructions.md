@@ -87,7 +87,7 @@ around it (account, review, closure, re-opening, naming).
   - Bump the version for **every code** release; **not** for readme / icon / header-only changes (still update `trunk/` and the `tags/` folder).
   - Keep the **current major version + one back** in `== Changelog ==`; move older entries to `changelog.txt` (WordPress.org recommends [Keep a Changelog](https://keepachangelog.com/)).
   - `Tested up to:` ≤ the current release candidate (never a non-released version like a future RC).
-  - Keep `readme.txt` under about 10 KB (move old changelog entries to `changelog.txt`), tags ≤ 5, short description < 150 characters without markup.
+  - Keep every `readme.txt` section under 2500 words (FAQ and changelog 5000; the parser cuts longer ones, there is no byte limit; move old changelog entries to `changelog.txt`), tags ≤ 5, short description < 150 characters without markup.
   - Open point: the main plugin file header has no `Plugin URI`, `Text Domain` or `License URI`. Add `Text Domain: evangtermine` (matches the slug) and `License URI`; a unique `Plugin URI` is recommended.
   - Validate at the [readme-validator](https://wordpress.org/plugins/developers/readme-validator/).
 

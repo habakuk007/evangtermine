@@ -133,7 +133,11 @@ Start each bullet with one of: `Added` / `Fixed` / `Changed` / `Removed` / `Upda
 
 ### File size management
 
-WordPress.org flags readmes larger than 10 KB. When the file approaches that limit:
+There is no byte limit. The WordPress.org readme parser cuts a section that is too long (the cut text ends in "…") by **words**: 2500 words per section (Description, Installation, `== External service ==` and any other section), 5000 words for `== Frequently Asked Questions ==` and for `== Changelog ==`. Plugin Check reports a cut as a warning. The developer handbook still advises to keep the file small (it names 10k and warns of errors), so keep it compact anyway.
+
+Sources: the parser constants in [class-parser.php](https://github.com/WordPress/wordpress.org/blob/trunk/wordpress.org/public_html/wp-content/plugins/plugin-directory/readme/class-parser.php) (`$maximum_field_lengths`) and the checks in [Plugin_Readme_Check.php](https://github.com/WordPress/plugin-check/blob/trunk/includes/Checker/Checks/Plugin_Repo/Plugin_Readme_Check.php); re-check them when the numbers matter.
+
+When a section approaches its word limit, shorten it. Words per section: `awk '/^== /{s=$0} {w[s]+=NF} END{for(k in w) print w[k], k}' readme.txt | sort -rn`. For the changelog:
 
 1. Create `changelog.txt` in the plugin root.
 2. Move all entries older than the two most recent releases into `changelog.txt`.
@@ -147,7 +151,7 @@ Follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions for 
 
 ## 5) Upgrade Notice Rules
 
-- Maximum **150 characters** per version entry. The directory truncates longer notices.
+- Maximum **300 characters** per version entry (Plugin Check warns above that; the parser does not cut it). Shorter is better: it is shown in the update notice of the plugins screen.
 - Only add an entry when users need to **take action** or must be **aware of a breaking change**
   (renamed options, removed shortcodes, template changes).
 - Skip releases that contain only internal fixes, test updates, or CI changes.

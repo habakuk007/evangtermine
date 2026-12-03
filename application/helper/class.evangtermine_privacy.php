@@ -16,9 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Privacy {
 
 	/**
-	 * Hosting provider of the event images of the default host at the time of writing (see readme.txt, "External
-	 * service"). Checked on 2026-12-02: the other known calendar hosts serve their images from their own host (EKBO and
-	 * EKvW from its "www." variant), so the text names this provider for the default host only.
+	 * Hosting provider of the event images of the default host at the time of writing. Checked on 2026-12-02: the other
+	 * known calendar hosts serve their images from their own host (EKBO and EKvW from its "www." variant), so the text
+	 * names this provider for the default host only. The readme.txt ("External service") is deliberately more general
+	 * and names no provider.
 	 */
 	const IMAGE_HOST = 'et-live.obsv3.de-global-1.spacenet.cloud';
 
