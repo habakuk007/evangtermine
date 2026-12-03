@@ -583,6 +583,11 @@ class Evangtermine_Query
             );
         }
 
+        // Kacheln an die Breite der Spalte anpassen, nicht an die des Browserfensters (#177)
+        if (ET_PANEL_MODUL === $this->etFilename) {
+            $stream = $this->fitPanelsToColumn($stream);
+        }
+
         // Detailansicht des Teasermoduls im Hauptfenster
         // $etID = substr ( $stream, strpos($stream, 'veranstaltung_im_detail' ) + 23, strpos ( $stream, '.html') - strpos($stream, 'veranstaltung_im_detail') - 23);
         // $stream = str_replace ( 'href="javascript:;" ', 'href="' . get_permalink ( $post->ID ) . '?etID=' , $stream );
@@ -632,6 +637,39 @@ class Evangtermine_Query
         // $stream = str_replace('name="et_q"', 'name="q"', $stream);
 
         return $stream;
+    }
+
+    /**
+     * Passt die Zahl der Kacheln von [et_panels] an die Breite der Kachelzeile an (#177).
+     *
+     * Das Raster der Evangelischen Termine (Bootstrap 3, col-md-2 usw.) richtet sich nach der Breite des Browserfensters.
+     * In Themes mit schmaler Inhaltsspalte entstehen so sechs etwa 80 px breite Kacheln mit abgeschnittenen Texten.
+     * Die Container Query richtet sich nach der Kachelzeile #panels1; Browser ohne Container Queries behalten das
+     * bisherige Raster. Der Container ist bewusst nicht .et_panel: die Containment-Regeln würden das Detail-Fenster
+     * (#et_detailcontainer) an der Spalte statt an der Seite ausrichten, sein JavaScript rechnet mit der Seite.
+     * Die Regeln hängen am Markup des Dienstes (#panels1 und die Spalten direkt darunter, auch die "Mehr laden"-Kachel).
+     * Ändert der Dienst es, greifen sie nicht und das bisherige Raster bleibt (siehe FilterStreamTest).
+     * In AMP-Seiten werden keine Regeln eingefügt, AMP erlaubt dort kein eigenes CSS dieser Art.
+     * Die Regeln stehen vor dem ersten </style> des Moduls, sonst am Anfang der Ausgabe.
+     *
+     * @param string $stream
+     * @return string
+     */
+    private function fitPanelsToColumn($stream)
+    {
+        if (self::isAmpRequest()) {
+            return $stream;
+        }
+        $css = '#panels1{container-type:inline-size}'
+            . '@container (max-width:999px){#panels1>div{width:25%}}'
+            . '@container (max-width:799px){#panels1>div{width:33.333333%}}'
+            . '@container (max-width:499px){#panels1>div{width:50%}}';
+
+        $pos = stripos($stream, '</style>');
+        if (false === $pos) {
+            return '<style>' . $css . '</style>' . $stream;
+        }
+        return substr($stream, 0, $pos) . $css . substr($stream, $pos);
     }
 }
 ?>

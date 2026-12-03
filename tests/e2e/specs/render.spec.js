@@ -92,6 +92,38 @@ test.describe( 'shortcodes and widget render', () => {
 		await expect( page.locator( '.et_teaser .et_link_title' ).first() ).toHaveAttribute( 'href', 'javascript:;' );
 	} );
 
+	test( 'et_panels tiles follow the width of the column, not of the window (#177)', async ( { page } ) => {
+		await page.setViewportSize( { width: 1400, height: 900 } );
+		await visit( page, '/et-panels/' );
+		const tile = page.locator( '.et_panel .pan1' ).first();
+		const panel = page.locator( '.et_panel' );
+
+		// The container must not be an ancestor of the detail window: containment would make it the containing block of
+		// #et_detailcontainer, and its script positions it relative to the page.
+		const containers = await page.locator( '#et_detailcontainer' ).evaluate( ( node ) => {
+			const found = [];
+			for ( let el = node.parentElement; el; el = el.parentElement ) {
+				if ( 'normal' !== getComputedStyle( el ).containerType ) {
+					found.push( el.id || el.className );
+				}
+			}
+			return found;
+		} );
+		expect( containers, 'ancestors of the detail window that are containers' ).toEqual( [] );
+
+		// The width is rounded to whole tiles per row (padding and rounding of the pixel widths).
+		for ( const [ width, perRow ] of [ [ 400, 2 ], [ 600, 3 ], [ 900, 4 ], [ 1200, 6 ] ] ) {
+			await panel.evaluate( ( node, w ) => {
+				node.style.width = w + 'px';
+			}, width );
+			const tileWidth = await tile.evaluate( ( node ) => node.getBoundingClientRect().width );
+			expect( Math.round( width / tileWidth ), `${ width }px column` ).toBe( perRow );
+			// The "Mehr laden" tile has no .pan1 class and follows the same rule.
+			const moreWidth = await page.locator( '.et_panel .et_more' ).evaluate( ( node ) => node.parentElement.getBoundingClientRect().width );
+			expect( Math.abs( moreWidth - tileWidth ), `${ width }px column, "Mehr laden" tile` ).toBeLessThan( 2 );
+		}
+	} );
+
 	test( 'et_panels shows the panels and loads Bootstrap CSS and Font Awesome from the plugin', async ( { page, site } ) => {
 		await visit( page, '/et-panels/' );
 
