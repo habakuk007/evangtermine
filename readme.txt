@@ -72,7 +72,7 @@ Yes. `[et_veranstalter]` always shows the filter form. Use `[et_teaser]` for a p
 
 = My regional church runs its own calendar host. Can I use it? =
 
-Yes. Enter its host name under "Settings" > "Evangelische Termine" > "Calendar operator host" (see "Calendar hosts"). Local and private addresses are rejected.
+Yes. Enter its host name under "Settings" > "Evangelische Termine" > "Calendar operator host" (see "Calendar hosts" on the "Installation" tab). Local and private addresses are rejected.
 
 = The page shows "The event calendar is currently unavailable". =
 

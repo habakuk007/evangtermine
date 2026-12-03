@@ -32,8 +32,8 @@ msgid "The plugin's own cache expires after 5 minutes and is renewed after an up
 msgstr "Der eigene Cache des Plugins läuft nach 5 Minuten ab und wird nach einem Update erneuert. Um ihn sofort zu leeren, führe <code>wp transient delete --all</code> aus (WP-CLI; das löscht auch die Transients anderer Plugins) oder bei einem dauerhaften Objekt-Cache <code>wp cache flush</code>. Leere außerdem den Cache eines Caching-Plugins, deines Hosters oder eines CDN."
 
 #. Found in faq paragraph.
-msgid "Yes. Enter its host name under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Calendar operator host\" (see \"Calendar hosts\"). Local and private addresses are rejected."
-msgstr "Ja. Gib den Hostnamen unter „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Host des Kalenderbetreibers“ ein (siehe „Kalender-Hosts“). Lokale und private Adressen werden abgelehnt."
+msgid "Yes. Enter its host name under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Calendar operator host\" (see \"Calendar hosts\" on the \"Installation\" tab). Local and private addresses are rejected."
+msgstr "Ja. Gib den Hostnamen unter „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Host des Kalenderbetreibers“ ein (siehe „Kalender-Hosts“ im Tab „Installation“). Lokale und private Adressen werden abgelehnt."
 
 #. Found in faq list item.
 msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (not on WordPress.org)"
