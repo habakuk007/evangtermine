@@ -5,6 +5,7 @@
  * @package evangtermine
  */
 
+use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 
 class FilterStreamTest extends Et_Test_Case {
@@ -21,11 +22,19 @@ class FilterStreamTest extends Et_Test_Case {
 
 		// The rules go in front of the first </style> of the module.
 		$html = $this->call_private( $query, 'filterStream', array( '<style>a{}</style><div class="pan1"></div>' ) );
-		$this->assertMatchesRegularExpression( '#^<style>a\{\}\.et_panel\{container-type:inline-size\}.*@container \(max-width:499px\).*</style><div#s', $html );
+		$this->assertMatchesRegularExpression( '#^<style>a\{\}\#panels1\{container-type:inline-size\}.*@container \(max-width:499px\).*</style><div#s', $html );
 
 		// Without a style block they are added at the start.
 		$html = $this->call_private( $query, 'filterStream', array( '<div class="pan1"></div>' ) );
-		$this->assertStringStartsWith( '<style>.et_panel{container-type:inline-size}', $html );
+		$this->assertStringStartsWith( '<style>#panels1{container-type:inline-size}', $html );
+	}
+
+	public function test_panels_get_no_rules_on_amp_pages() {
+		Filters\expectApplied( 'evangtermine_is_amp' )->once()->with( false )->andReturn( true );
+		$query = $this->make_query( array( 'vid' => '1' ) );
+		$query->setFilename( ET_PANEL_MODUL );
+
+		$this->assertStringNotContainsString( 'container-type', $this->call_private( $query, 'filterStream', array( '<style>a{}</style>x' ) ) );
 	}
 
 	public function test_other_modules_get_no_panel_rules() {
