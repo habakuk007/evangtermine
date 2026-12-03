@@ -15,6 +15,23 @@ class FilterStreamTest extends Et_Test_Case {
 		return $this->call_private( $query, 'filterStream', array( $html ) );
 	}
 
+	public function test_panels_follow_the_width_of_the_column() {
+		$query = $this->make_query( array( 'vid' => '1' ) );
+		$query->setFilename( ET_PANEL_MODUL );
+
+		// The rules go in front of the first </style> of the module.
+		$html = $this->call_private( $query, 'filterStream', array( '<style>a{}</style><div class="pan1"></div>' ) );
+		$this->assertMatchesRegularExpression( '#^<style>a\{\}\.et_panel\{container-type:inline-size\}.*@container \(max-width:499px\).*</style><div#s', $html );
+
+		// Without a style block they are added at the start.
+		$html = $this->call_private( $query, 'filterStream', array( '<div class="pan1"></div>' ) );
+		$this->assertStringStartsWith( '<style>.et_panel{container-type:inline-size}', $html );
+	}
+
+	public function test_other_modules_get_no_panel_rules() {
+		$this->assertStringNotContainsString( 'container-type', $this->filter( '<style>a{}</style>x' ) );
+	}
+
 	public function test_nocss_links_are_removed() {
 		$html = 'a<link rel="stylesheet" type="text/css" href="nocss"  />b<link href="nocss" media="screen, projection" rel="stylesheet" type="text/css" />c';
 		$this->assertSame( 'abc', $this->filter( $html ) );

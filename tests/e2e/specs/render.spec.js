@@ -92,6 +92,21 @@ test.describe( 'shortcodes and widget render', () => {
 		await expect( page.locator( '.et_teaser .et_link_title' ).first() ).toHaveAttribute( 'href', 'javascript:;' );
 	} );
 
+	test( 'et_panels tiles follow the width of the column, not of the window (#177)', async ( { page } ) => {
+		await page.setViewportSize( { width: 1400, height: 900 } );
+		await visit( page, '/et-panels/' );
+		const tile = page.locator( '.et_panel .pan1' ).first();
+		const panel = page.locator( '.et_panel' );
+
+		for ( const [ width, perRow ] of [ [ 400, 2 ], [ 600, 3 ], [ 900, 4 ] ] ) {
+			await panel.evaluate( ( node, w ) => {
+				node.style.width = w + 'px';
+			}, width );
+			const tileWidth = await tile.evaluate( ( node ) => node.getBoundingClientRect().width );
+			expect( Math.round( width / tileWidth ), `${ width }px column` ).toBe( perRow );
+		}
+	} );
+
 	test( 'et_panels shows the panels and loads Bootstrap CSS and Font Awesome from the plugin', async ( { page, site } ) => {
 		await visit( page, '/et-panels/' );
 
