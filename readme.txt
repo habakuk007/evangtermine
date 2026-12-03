@@ -145,6 +145,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Changelog ==
 
+= 3.6.1 =
+* Fixed: the tiles of `[et_panels]` were far too narrow in themes with a narrow content column. The number of tiles per row now follows the width of the column, not of the browser window.
+
 = 3.6.0 =
 * Fixed: the popup of `[et_minical]` loaded stylesheets and scripts of the service; it now uses a stylesheet of the plugin.
 * Fixed: the REST routes of `[et_minical]` answered any request. They now only answer requests created by the shortcode (signed parameters and event IDs, months near today). Clear your page cache after updating: cached pages hold no signature.
