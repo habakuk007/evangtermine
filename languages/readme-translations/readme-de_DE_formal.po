@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Evangelische Termine - Stable Readme (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-11-24 12:00:00+0000\n"
+"PO-Revision-Date: 2026-12-03 22:00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -13,345 +13,338 @@ msgstr ""
 "Language: de_DE_formal\n"
 "Project-Id-Version: Plugins - Evangelische Termine - Stable Readme (latest release)\n"
 
-#. Plugin name.
-#, gp-priority: high
-msgid "Evangelische Termine"
-msgstr "Evangelische Termine"
-
 #. Short description.
 #, gp-priority: high
 msgid "Shows the events of the German Protestant event calendar &quot;Evangelische Termine&quot; on your site, with shortcodes and a widget."
 msgstr "Zeigt die Termine des deutschen evangelischen Veranstaltungskalenders „Evangelische Termine“ mit Shortcodes und einem Widget auf Ihrer Website an."
 
-#. Found in description paragraph.
-msgid "\"Evangelische Termine\" (<a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a>) is the event calendar of the Protestant churches in Germany. This plugin fetches the events of one or more organisers, or of a whole region (Dekanat), from that calendar and shows them in WordPress."
-msgstr "„Evangelische Termine“ (<a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a>) ist der Veranstaltungskalender der evangelischen Kirchen in Deutschland. Dieses Plugin ruft die Veranstaltungen eines oder mehrerer Veranstalter oder eines ganzen Dekanats aus diesem Kalender ab und zeigt sie in WordPress an."
+#. Plugin name.
+#, gp-priority: high
+msgid "Evangelische Termine"
+msgstr "Evangelische Termine"
 
-#. Found in description paragraph.
-msgid "The calendar and its output are in German."
-msgstr "Der Kalender und seine Ausgabe sind deutschsprachig."
+#. Found in faq paragraph.
+msgid "Yes. The service has its own widget for any CMS. This plugin shows the live calendar and stores no events. These plugins import them instead:"
+msgstr "Ja. Der Dienst hat ein eigenes Widget für jedes CMS. Dieses Plugin zeigt den Live-Kalender an und speichert keine Termine. Diese Plugins importieren sie stattdessen:"
 
-#. Found in description header.
-msgid "Shortcodes"
-msgstr "Shortcodes"
+#. Found in faq paragraph.
+msgid "The plugin's own cache expires after 5 minutes and is renewed after an update. To clear it at once, run <code>wp transient delete --all</code> (WP-CLI; it also clears the transients of other plugins), or <code>wp cache flush</code> with a persistent object cache. Also clear the cache of a caching plugin, your hoster or a CDN."
+msgstr "Der eigene Cache des Plugins läuft nach 5 Minuten ab und wird nach einem Update erneuert. Um ihn sofort zu leeren, führen Sie <code>wp transient delete --all</code> aus (WP-CLI; das löscht auch die Transients anderer Plugins) oder bei einem dauerhaften Objekt-Cache <code>wp cache flush</code>. Leeren Sie außerdem den Cache eines Caching-Plugins, Ihres Hosters oder eines CDN."
 
-#. Found in description list item.
-msgid "<code>[et_veranstalter]</code>: event list with a filter form, pagination and detail view, for example <code>[et_veranstalter vid=\"952\"]</code>"
-msgstr "<code>[et_veranstalter]</code>: Terminliste mit Filterformular, Seitennavigation und Detailansicht, zum Beispiel <code>[et_veranstalter vid=\"952\"]</code>"
+#. Found in faq paragraph.
+msgid "Yes. Enter its host name under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Calendar operator host\" (see \"Calendar hosts\"). Local and private addresses are rejected."
+msgstr "Ja. Geben Sie den Hostnamen unter „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Host des Kalenderbetreibers“ ein (siehe „Kalender-Hosts“). Lokale und private Adressen werden abgelehnt."
 
-#. Found in description list item.
-msgid "<code>[et_teaser]</code>: event list without a search form, for example <code>[et_teaser vid=\"952,988\" itemsperpage=\"5\"]</code>"
-msgstr "<code>[et_teaser]</code>: Terminliste ohne Suchformular, zum Beispiel <code>[et_teaser vid=\"952,988\" itemsperpage=\"5\"]</code>"
+#. Found in faq list item.
+msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (not on WordPress.org)"
+msgstr "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (nicht auf WordPress.org)"
 
-#. Found in description list item.
-msgid "<code>[et_panels]</code>: events as panels with their images, for example <code>[et_panels vid=\"952\"]</code>"
-msgstr "<code>[et_panels]</code>: Termine als Kacheln mit ihren Bildern, zum Beispiel <code>[et_panels vid=\"952\"]</code>"
+#. Found in faq list item.
+msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>"
+msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>"
 
-#. Found in description list item.
-msgid "<code>[et_minical]</code>: the mini calendar of Evangelische Termine, for example <code>[et_minical vid=\"952\"]</code>"
-msgstr "<code>[et_minical]</code>: der Mini-Kalender der Evangelischen Termine, zum Beispiel <code>[et_minical vid=\"952\"]</code>"
+#. Found in faq list item.
+msgid "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>"
+msgstr "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>"
 
-#. Found in description paragraph.
-msgid "The widget \"Evangelische Termine\" shows the next events in a widget area. Shortcode and widget attributes override the settings. <a href=\"https://github.com/habakuk007/evangtermine/tree/master/docs\">Documentation (German)</a>"
-msgstr "Das Widget „Evangelische Termine“ zeigt die nächsten Veranstaltungen in einem Widget-Bereich an. Attribute von Shortcode und Widget überschreiben die Einstellungen. <a href=\"https://github.com/habakuk007/evangtermine/tree/master/docs\">Dokumentation (deutsch)</a>"
+#. Found in faq header.
+msgid "Are there other plugins for this calendar?"
+msgstr "Gibt es andere Plugins für diesen Kalender?"
 
-#. Found in description paragraph.
-msgid "To hide the \"Mehr laden\" (load more) panel of <code>[et_panels]</code>, use the CSS <code>#load1 { display: none; }</code>."
-msgstr "Um das Feld „Mehr laden“ von <code>[et_panels]</code> auszublenden, verwenden Sie diese CSS-Regel: <code>#load1 { display: none; }</code>."
-
-#. Found in description header.
-msgid "External service"
-msgstr "Externer Dienst"
-
-#. Found in description paragraph.
-msgid "This plugin fetches the events live from an external service: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). The host can be changed in the settings."
-msgstr "Dieses Plugin ruft die Veranstaltungen live von einem externen Dienst ab: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). Der Host kann in den Einstellungen geändert werden."
-
-#. Found in description list item.
-msgid "<strong>When:</strong> every time <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> or the widget is shown. The output of <code>[et_teaser]</code> and of the widget is cached for 5 minutes. <code>[et_minical]</code> loads its data from your own site: its JavaScript calls public REST routes of this plugin (<code>/wp-json/evangtermine/v1/minical/</code>), and your server fetches the data from the host in the settings (cached for 5 minutes too)."
-msgstr "<strong>Wann:</strong> jedes Mal, wenn <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> oder das Widget angezeigt wird. Die Ausgabe von <code>[et_teaser]</code> und des Widgets wird 5 Minuten zwischengespeichert. <code>[et_minical]</code> lädt seine Daten von Ihrer eigenen Website: Sein JavaScript ruft öffentliche REST-Routen dieses Plugins auf (<code>/wp-json/evangtermine/v1/minical/</code>), und Ihr Server ruft die Daten vom Host aus den Einstellungen ab (ebenfalls 5 Minuten zwischengespeichert)."
-
-#. Found in description list item.
-msgid "<strong>What is sent:</strong> the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for <code>[et_minical]</code>) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For <code>[et_minical]</code> only known filters, the month and the ID of an event are passed on."
-msgstr "<strong>Was gesendet wird:</strong> die Abfrageparameter (Veranstalter-ID, Regions-ID, Filter, Suchbegriff, Seitenzahl, Veranstaltungs-ID), die URL der aufrufenden Seite als Referer (nicht bei <code>[et_minical]</code>) und die Plugin-Version im User-Agent. Diese Anfrage stellt Ihr Server, daher enthält sie keine IP-Adressen von Besuchern. Bei <code>[et_minical]</code> werden nur bekannte Filter, der Monat und die ID einer Veranstaltung weitergegeben."
-
-#. Found in description list item.
-msgid "<strong>Returned content:</strong> the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin, not from the service."
-msgstr "<strong>Zurückgelieferter Inhalt:</strong> das vom Dienst gelieferte HTML wird unverändert und ohne Filterung auf Ihrer Website angezeigt. Verwenden Sie nur einen Host, dem Sie vertrauen. Skripte und Bibliotheken werden von WordPress und von diesem Plugin geladen, nicht vom Dienst."
-
-#. Found in description list item.
-msgid "<strong>What the visitor's browser loads directly:</strong> the images of events in <code>[et_panels]</code> and in the detail view, also in the popup of <code>[et_minical]</code>. They come from a server of the calendar host in the settings, which receives the IP address and the user agent of the visitor. The calendar and the list of events of <code>[et_minical]</code>, <code>[et_teaser]</code> and the widget load nothing from other servers."
-msgstr "<strong>Was der Browser des Besuchers direkt lädt:</strong> die Bilder der Veranstaltungen in <code>[et_panels]</code> und in der Detailansicht, ebenso im Pop-up von <code>[et_minical]</code>. Sie stammen von einem Server des Kalender-Hosts aus den Einstellungen, der die IP-Adresse und den User-Agent des Besuchers erhält. Der Kalender und die Veranstaltungsliste von <code>[et_minical]</code> sowie <code>[et_teaser]</code> und das Widget laden nichts von anderen Servern."
-
-#. Found in description list item.
-msgid "<strong>Privacy policy text:</strong> the plugin adds a suggested text about this data flow to the Privacy Policy Guide."
-msgstr "<strong>Text für die Datenschutzerklärung:</strong> Das Plugin fügt dem Datenschutz-Leitfaden von WordPress einen Textvorschlag zu diesem Datenfluss hinzu."
-
-#. Found in description list item.
-msgid "<strong>Privacy policy of the service:</strong> <a href=\"https://www.evangelische-termine.de/datenschutz\">https://www.evangelische-termine.de/datenschutz</a>"
-msgstr "<strong>Datenschutzerklärung des Dienstes:</strong> <a href=\"https://www.evangelische-termine.de/datenschutz\">https://www.evangelische-termine.de/datenschutz</a>"
-
-#. Found in description list item.
-msgid "<strong>Terms of use of the service:</strong> <a href=\"https://www.evangelische-termine.de/nutzungsbedingungen\">https://www.evangelische-termine.de/nutzungsbedingungen</a> (announced, not yet published)"
-msgstr "<strong>Nutzungsbedingungen des Dienstes:</strong> <a href=\"https://www.evangelische-termine.de/nutzungsbedingungen\">https://www.evangelische-termine.de/nutzungsbedingungen</a> (angekündigt, noch nicht veröffentlicht)"
-
-#. Found in installation list item.
-msgid "Upload the folder <code>evangtermine</code> to <code>/wp-content/plugins/</code>, or install it from the \"Plugins\" screen."
-msgstr "Laden Sie den Ordner <code>evangtermine</code> nach <code>/wp-content/plugins/</code> hoch oder installieren Sie das Plugin über „Plugins“."
-
-#. Found in installation list item.
-msgid "Activate the plugin on the \"Plugins\" screen."
-msgstr "Aktivieren Sie das Plugin unter „Plugins“."
-
-#. Found in installation list item.
-msgid "Enter your organiser ID under \"Settings\" &gt; \"Evangelische Termine\"."
-msgstr "Tragen Sie Ihre Veranstalter-ID unter „Einstellungen“ &gt; „Evangelische Termine“ ein."
-
-#. Found in installation list item.
-msgid "Add a shortcode to a page or post, or add the widget \"Evangelische Termine\" to a widget area."
-msgstr "Fügen Sie einer Seite oder einem Beitrag einen Shortcode hinzu oder fügen Sie einem Widget-Bereich das Widget „Evangelische Termine“ hinzu."
-
-#. Found in installation header.
-msgid "Where do I find my organiser ID?"
-msgstr "Wo finde ich meine Veranstalter-ID?"
-
-#. Found in installation paragraph.
-msgid "Log in at <a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a>. The organiser ID (Veranstalter-ID) is shown at the top right."
-msgstr "Melden Sie sich unter <a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a> an. Die Veranstalter-ID wird oben rechts angezeigt."
-
-#. Found in installation header.
-msgid "Calendar hosts"
-msgstr "Kalender-Hosts"
+#. Found in faq header.
+msgid "How do I clear the cache, for example after an update?"
+msgstr "Wie leere ich den Cache, zum Beispiel nach einem Update?"
 
 #. Found in installation paragraph.
 msgid "Enter one of these domain names as \"Calendar operator host\" to show the calendar of another regional church. The list may change."
 msgstr "Geben Sie einen dieser Domainnamen als „Host des Kalenderbetreibers“ ein, um den Kalender einer anderen Landeskirche anzuzeigen. Die Liste kann sich ändern."
 
-#. Found in installation list item.
-msgid "Bavaria (ELKB, default): <code>www.evangelische-termine.de</code>"
-msgstr "Bayern (ELKB, Standard): <code>www.evangelische-termine.de</code>"
+#. Found in installation paragraph.
+msgid "Log in at <a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a>. The organiser ID (Veranstalter-ID) is shown at the top right."
+msgstr "Melden Sie sich unter <a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a> an. Die Veranstalter-ID wird oben rechts angezeigt."
 
 #. Found in installation list item.
-msgid "Rhineland (EKiR): <code>termine.ekir.de</code>"
-msgstr "Rheinland (EKiR): <code>termine.ekir.de</code>"
-
-#. Found in installation list item.
-msgid "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
-msgstr "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
-
-#. Found in installation list item.
-msgid "Hesse and Nassau (EKHN): <code>termine.ekhn.de</code>"
-msgstr "Hessen und Nassau (EKHN): <code>termine.ekhn.de</code>"
-
-#. Found in installation list item.
-msgid "Saxony (EVLKS): <code>kalender.evlks.de</code>"
-msgstr "Sachsen (EVLKS): <code>kalender.evlks.de</code>"
+msgid "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
+msgstr "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
 
 #. Found in installation list item.
 msgid "Westphalia (EKvW): <code>veranstaltungen-ekvw.de</code>"
 msgstr "Westfalen (EKvW): <code>veranstaltungen-ekvw.de</code>"
 
 #. Found in installation list item.
-msgid "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
-msgstr "Oldenburg (ELKiO): <code>termine.kirche-oldenburg.de</code>"
+msgid "Saxony (EVLKS): <code>kalender.evlks.de</code>"
+msgstr "Sachsen (EVLKS): <code>kalender.evlks.de</code>"
 
-#. Found in faq header.
-msgid "Can I show a list without the search form?"
-msgstr "Kann ich eine Liste ohne Suchformular anzeigen?"
+#. Found in installation list item.
+msgid "Hesse and Nassau (EKHN): <code>termine.ekhn.de</code>"
+msgstr "Hessen und Nassau (EKHN): <code>termine.ekhn.de</code>"
 
-#. Found in faq paragraph.
-msgid "Yes. <code>[et_veranstalter]</code> always shows the filter form. Use <code>[et_teaser]</code> for a plain list."
-msgstr "Ja. <code>[et_veranstalter]</code> zeigt immer das Filterformular. Für eine einfache Liste verwenden Sie <code>[et_teaser]</code>."
+#. Found in installation list item.
+msgid "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
+msgstr "Berlin-Brandenburg (EKBO): <code>ekbo-termine.de</code>"
 
-#. Found in faq header.
-msgid "My regional church runs its own calendar host. Can I use it?"
-msgstr "Meine Landeskirche betreibt einen eigenen Kalender-Host. Kann ich ihn verwenden?"
+#. Found in installation list item.
+msgid "Rhineland (EKiR): <code>termine.ekir.de</code>"
+msgstr "Rheinland (EKiR): <code>termine.ekir.de</code>"
 
-#. Found in faq paragraph.
-msgid "Yes. Enter its host name under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Calendar operator host\" (see \"Calendar hosts\"). Local and private addresses are rejected."
-msgstr "Ja. Geben Sie den Hostnamen unter „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Host des Kalenderbetreibers“ ein (siehe „Kalender-Hosts“). Lokale und private Adressen werden abgelehnt."
+#. Found in installation list item.
+msgid "Bavaria (ELKB, default): <code>www.evangelische-termine.de</code>"
+msgstr "Bayern (ELKB, Standard): <code>www.evangelische-termine.de</code>"
+
+#. Found in installation header.
+msgid "Calendar hosts"
+msgstr "Kalender-Hosts"
+
+#. Found in description paragraph.
+msgid "Originally developed by Norbert Räbiger (<a href=\"https://profiles.wordpress.org/regibaer\">profiles.wordpress.org/regibaer</a>)."
+msgstr "Ursprünglich entwickelt von Norbert Räbiger (<a href=\"https://profiles.wordpress.org/regibaer\">profiles.wordpress.org/regibaer</a>)."
+
+#. Found in description paragraph.
+msgid "<strong>auswahl</strong>: <code>eb</code> for adult education events in Bavaria."
+msgstr "<strong>auswahl</strong>: <code>eb</code> für Veranstaltungen der Erwachsenenbildung in Bayern."
+
+#. Found in description paragraph.
+msgid "The widget \"Evangelische Termine\" shows the next events in a widget area. Shortcode and widget attributes override the settings. <a href=\"https://github.com/habakuk007/evangtermine/tree/master/docs\">Documentation (German)</a>"
+msgstr "Das Widget „Evangelische Termine“ zeigt die nächsten Veranstaltungen in einem Widget-Bereich an. Attribute von Shortcode und Widget überschreiben die Einstellungen. <a href=\"https://github.com/habakuk007/evangtermine/tree/master/docs\">Dokumentation (deutsch)</a>"
+
+#. Found in description paragraph.
+msgid "The calendar and its output are in German."
+msgstr "Der Kalender und seine Ausgabe sind deutschsprachig."
+
+#. Found in description paragraph.
+msgid "\"Evangelische Termine\" (<a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a>) is the event calendar of the Protestant churches in Germany. This plugin fetches the events of one or more organisers, or of a whole region (Dekanat), from that calendar and shows them in WordPress."
+msgstr "„Evangelische Termine“ (<a href=\"https://www.evangelische-termine.de/\">www.evangelische-termine.de</a>) ist der Veranstaltungskalender der evangelischen Kirchen in Deutschland. Dieses Plugin ruft die Veranstaltungen eines oder mehrerer Veranstalter oder eines ganzen Dekanats aus diesem Kalender ab und zeigt sie in WordPress an."
+
+#. Found in description list item.
+msgid "<strong>Terms of use of the service:</strong> <a href=\"https://www.evangelische-termine.de/nutzungsbedingungen\">https://www.evangelische-termine.de/nutzungsbedingungen</a> (announced, not yet published)"
+msgstr "<strong>Nutzungsbedingungen des Dienstes:</strong> <a href=\"https://www.evangelische-termine.de/nutzungsbedingungen\">https://www.evangelische-termine.de/nutzungsbedingungen</a> (angekündigt, noch nicht veröffentlicht)"
+
+#. Found in description list item.
+msgid "<strong>Privacy policy text:</strong> the plugin adds a suggested text about this data flow to the Privacy Policy Guide (\"Settings\" &gt; \"Privacy\" &gt; \"Policy Guide\")."
+msgstr "<strong>Text für die Datenschutzerklärung:</strong> Das Plugin fügt dem Datenschutz-Leitfaden von WordPress („Einstellungen“ &gt; „Datenschutz“ &gt; „Leitfaden zur Datenschutzerklärung“) einen Textvorschlag zu diesem Datenfluss hinzu."
+
+#. Found in description list item.
+msgid "<strong>What is sent:</strong> the query parameters (organiser ID, region ID, filters, a visitor's search term and page number, the ID of an event), the URL of the requesting page as Referer (not for <code>[et_minical]</code>) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For <code>[et_minical]</code> only known filters, the month and the ID of an event are passed on."
+msgstr "<strong>Was gesendet wird:</strong> die Abfrageparameter (Veranstalter-ID, Regions-ID, Filter, Suchbegriff und Seitenzahl eines Besuchers, ID einer Veranstaltung), die URL der aufrufenden Seite als Referer (nicht bei <code>[et_minical]</code>) und die Plugin-Version im User-Agent. Diese Anfrage stellt Ihr Server, daher enthält sie keine IP-Adressen von Besuchern. Bei <code>[et_minical]</code> werden nur bekannte Filter, der Monat und die ID einer Veranstaltung weitergegeben."
 
 #. Found in faq header.
 msgid "The page shows \"The event calendar is currently unavailable\"."
 msgstr "Auf der Seite steht „Der Veranstaltungskalender ist derzeit nicht verfügbar“."
 
-#. Found in faq paragraph.
-msgid "The request to the calendar failed or took too long. Check that your server may open outgoing HTTPS connections to the host and that the \"Calendar operator host\" setting is correct. The plugin waits up to 15 seconds; the filter <code>evangtermine_http_timeout</code> changes that (1 to 30)."
-msgstr "Die Anfrage an den Kalender ist fehlgeschlagen oder hat zu lange gedauert. Prüfen Sie, ob Ihr Server ausgehende HTTPS-Verbindungen zum Host aufbauen darf und ob die Einstellung „Host des Kalenderbetreibers“ stimmt. Das Plugin wartet bis zu 15 Sekunden; der Filter <code>evangtermine_http_timeout</code> ändert das (1 bis 30)."
-
-#. Found in faq header.
-msgid "New events do not show up in the widget immediately."
-msgstr "Neue Termine erscheinen nicht sofort im Widget."
-
-#. Found in faq paragraph.
-msgid "The output of the widget and of <code>[et_teaser]</code> is cached for 5 minutes. The filter <code>evangtermine_cache_ttl</code> changes the lifetime in seconds; 0 switches the cache off."
-msgstr "Die Ausgabe des Widgets und von <code>[et_teaser]</code> wird 5 Minuten zwischengespeichert. Mit dem Filter <code>evangtermine_cache_ttl</code> ändern Sie die Dauer in Sekunden; 0 schaltet den Cache aus."
-
-#. Found in faq header.
-msgid "How do I clear the cache, for example after an update?"
-msgstr "Wie leere ich den Cache, zum Beispiel nach einem Update?"
-
-#. Found in faq paragraph.
-msgid "The plugin's own cache expires after 5 minutes and is renewed after an update. To clear it at once, run <code>wp transient delete --all</code> (WP-CLI; it also clears the transients of other plugins), or <code>wp cache flush</code> with a persistent object cache. Also clear the cache of a caching plugin, your hoster or a CDN."
-msgstr "Der eigene Cache des Plugins läuft nach 5 Minuten ab und wird nach einem Update erneuert. Um ihn sofort zu leeren, führen Sie <code>wp transient delete --all</code> aus (WP-CLI; das löscht auch die Transients anderer Plugins) oder bei einem dauerhaften Objekt-Cache <code>wp cache flush</code>. Leeren Sie außerdem den Cache eines Caching-Plugins, Ihres Hosters oder eines CDN."
-
-#. Found in faq header.
-msgid "How do I use my own styles?"
-msgstr "Wie verwende ich eigene Stile?"
-
-#. Found in faq paragraph.
-msgid "Enter the URL of your CSS file under \"CSS-Datei\" in the settings. It replaces the stylesheet of Evangelische Termine; <code>nocss</code> loads none. The elements use class names starting with <code>et_</code>."
-msgstr "Geben Sie unter „CSS-Datei“ in den Einstellungen die URL Ihrer CSS-Datei an. Sie ersetzt das Stylesheet der Evangelischen Termine; mit <code>nocss</code> wird keines geladen. Die Elemente verwenden Klassennamen, die mit <code>et_</code> beginnen."
-
-#. Found in faq header.
-msgid "Are there other plugins for this calendar?"
-msgstr "Gibt es andere Plugins für diesen Kalender?"
-
-#. Found in faq paragraph.
-msgid "Yes. This plugin shows the live calendar and stores no events. Alternatives:"
-msgstr "Ja. Dieses Plugin zeigt den aktuellen Kalender an und speichert keine Veranstaltungen. Alternativen:"
-
-#. Found in faq list item.
-msgid "The web widget of Evangelische Termine: JavaScript that runs in the visitor's browser and works in any CMS. Create it after logging in at <a href=\"https://www.evangelische-termine.de/Admin/widgetlist\">www.evangelische-termine.de/Admin/widgetlist</a>."
-msgstr "Das Web-Widget von Evangelische Termine: JavaScript, das im Browser des Besuchers läuft und in jedem CMS funktioniert. Erstellen Sie es nach der Anmeldung unter <a href=\"https://www.evangelische-termine.de/Admin/widgetlist\">www.evangelische-termine.de/Admin/widgetlist</a>."
-
-#. Found in faq list item.
-msgid "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: imports events into the plugin The Events Calendar, which is required. The free version imports 5 events, the import runs through a third-party service, last updated 2022."
-msgstr "<a href=\"https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/\">Evangelische Termine für The Events Calendar</a>: importiert Veranstaltungen in das Plugin The Events Calendar, das dafür nötig ist. Die kostenlose Version importiert 5 Veranstaltungen, der Import läuft über einen Drittanbieter-Dienst, zuletzt aktualisiert 2022."
-
-#. Found in faq list item.
-msgid "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: imports events as its own post type, with a page per event and shortcodes for a list and a calendar. Images are stored locally. New in 2026."
-msgstr "<a href=\"https://wordpress.org/plugins/ev-kirchen-termine/\">Ev. Kirchen Termine</a>: importiert Veranstaltungen als eigenen Beitragstyp, mit einer Seite je Veranstaltung und Shortcodes für Liste und Kalender. Bilder werden lokal gespeichert. Neu seit 2026."
-
-#. Found in faq list item.
-msgid "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (not on WordPress.org): shows the events live like this plugin, with a shortcode and a widget. Last updated 2019."
-msgstr "<a href=\"https://github.com/Byggvir/evangelische_termine\">Evangelische Termine / EKiR</a> (nicht bei WordPress.org): zeigt die Veranstaltungen wie dieses Plugin live an, mit Shortcode und Widget. Zuletzt aktualisiert 2019."
-
-#. Found in description header.
-msgid "Parameters"
-msgstr "Parameter"
-
 #. Found in description paragraph.
-msgid "The parameters are described in the <a href=\"https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter\">manual of Evangelische Termine</a> (German). The plugin supports:"
-msgstr "Die Parameter sind im <a href=\"https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter\">Handbuch der Evangelischen Termine</a> beschrieben (auf Deutsch). Das Plugin unterstützt:"
-
-#. Found in description paragraph.
-msgid "<strong>vid</strong>: organiser ID or several IDs separated by commas, for example <code>[et_teaser vid=\"952,988\"]</code>."
-msgstr "<strong>vid</strong>: Veranstalter-ID oder mehrere IDs, durch Kommas getrennt, zum Beispiel <code>[et_teaser vid=\"952,988\"]</code>."
-
-#. Found in description list item.
-msgid "<strong>region</strong>: three-digit region number, or several separated by commas. <code>[et_veranstalter]</code> then shows a field to choose the organiser; set <code>vid</code> to <code>all</code> or to a preselected organiser."
-msgstr "<strong>region</strong>: dreistellige Regionsnummer oder mehrere, durch Kommas getrennt. <code>[et_veranstalter]</code> zeigt dann ein Feld zur Auswahl des Veranstalters; setzen Sie <code>vid</code> auf <code>all</code> oder auf einen vorausgewählten Veranstalter."
-
-#. Found in description paragraph.
-msgid "<strong>eventtype</strong>: ID of the event category. A leading <code>-</code> excludes it. Several IDs can be separated by commas."
-msgstr "<strong>eventtype</strong>: ID der Veranstaltungskategorie. Ein vorangestelltes <code>-</code> schließt sie aus. Mehrere IDs können durch Kommas getrennt werden."
-
-#. Found in description paragraph.
-msgid "<strong>highlight</strong>: <code>all</code> or <code>high</code> (only highlighted events)."
-msgstr "<strong>highlight</strong>: <code>all</code> oder <code>high</code> (nur Highlight-Termine)."
-
-#. Found in description paragraph.
-msgid "<strong>people</strong>, <strong>person</strong>, <strong>place</strong>, <strong>ipm</strong>, <strong>cha</strong>: comma-separated IDs of target groups, contact persons, venues, event types (input masks) and channels."
-msgstr "<strong>people</strong>, <strong>person</strong>, <strong>place</strong>, <strong>ipm</strong>, <strong>cha</strong>: kommagetrennte IDs von Zielgruppen, Ansprechpersonen, Orten, Veranstaltungstypen (Eingabemasken) und Kanälen."
-
-#. Found in description paragraph.
-msgid "<strong>itemsperpage</strong>: number of events. For <code>[et_veranstalter]</code> use 5, 10, 20, 30, 40, 50 or 100. Default: 20."
-msgstr "<strong>itemsperpage</strong>: Anzahl der Termine. Für <code>[et_veranstalter]</code> verwenden Sie 5, 10, 20, 30, 40, 50 oder 100. Standard: 20."
-
-#. Found in description paragraph.
-msgid "<strong>dest</strong>: <code>extern</code> (public only, default), <code>intern</code> or <code>all</code>."
-msgstr "<strong>dest</strong>: <code>extern</code> (nur öffentliche, Standard), <code>intern</code> oder <code>all</code>."
+msgid "The widget form offers these parameters except <code>people</code> and <code>person</code>, plus a field for additional parameters in the form <code>param1=value1&amp;param2=value2</code>."
+msgstr "Das Widget-Formular bietet diese Parameter außer <code>people</code> und <code>person</code>, dazu ein Feld für weitere Parameter in der Form <code>param1=value1&amp;param2=value2</code>."
 
 #. Found in description paragraph.
 msgid "<strong>until</strong>: show an event until its end date (<code>yes</code>, default) or not (<code>no</code>)."
 msgstr "<strong>until</strong>: einen Termin bis zu seinem Ende anzeigen (<code>yes</code>, Standard) oder nicht (<code>no</code>)."
 
 #. Found in description paragraph.
-msgid "<strong>q</strong>: search terms, separated by spaces."
-msgstr "<strong>q</strong>: Suchbegriffe, durch Leerzeichen getrennt."
+msgid "<strong>dest</strong>: <code>extern</code> (public only, default), <code>intern</code> or <code>all</code>."
+msgstr "<strong>dest</strong>: <code>extern</code> (nur öffentliche, Standard), <code>intern</code> oder <code>all</code>."
 
 #. Found in description paragraph.
-msgid "<strong>auswahl</strong>: <code>eb</code> for adult education events in Bavaria."
-msgstr "<strong>auswahl</strong>: <code>eb</code> für Veranstaltungen der Erwachsenenbildung in Bayern."
-
-#. Found in description header.
-msgid "Widget"
-msgstr "Widget"
+msgid "<strong>people</strong>, <strong>person</strong>, <strong>place</strong>, <strong>ipm</strong>, <strong>cha</strong>: comma-separated IDs of target groups, contact persons, venues, event types (input masks) and channels."
+msgstr "<strong>people</strong>, <strong>person</strong>, <strong>place</strong>, <strong>ipm</strong>, <strong>cha</strong>: kommagetrennte IDs von Zielgruppen, Ansprechpersonen, Orten, Veranstaltungstypen (Eingabemasken) und Kanälen."
 
 #. Found in description paragraph.
-msgid "The widget form offers these parameters except <code>people</code> and <code>person</code>, plus a field for additional parameters in the form <code>param1=value1&amp;param2=value2</code>."
-msgstr "Das Widget-Formular bietet diese Parameter außer <code>people</code> und <code>person</code>, dazu ein Feld für weitere Parameter in der Form <code>param1=value1&amp;param2=value2</code>."
+msgid "<strong>highlight</strong>: <code>all</code> or <code>high</code> (only highlighted events)."
+msgstr "<strong>highlight</strong>: <code>all</code> oder <code>high</code> (nur Highlight-Termine)."
 
-#. Found in description header.
-msgid "Filters for developers"
-msgstr "Filter für Entwickler"
+#. Found in description paragraph.
+msgid "To hide the \"Mehr laden\" (load more) panel of <code>[et_panels]</code>, use the CSS <code>#load1 { display: none; }</code>."
+msgstr "Um das Feld „Mehr laden“ von <code>[et_panels]</code> auszublenden, verwenden Sie diese CSS-Regel: <code>#load1 { display: none; }</code>."
+
+#. Found in description list item.
+msgid "<code>evangtermine_cache_ttl</code>: cache lifetime of <code>[et_teaser]</code> and the widget in seconds (default 300, 0 = off)."
+msgstr "<code>evangtermine_cache_ttl</code>: Lebensdauer des Caches von <code>[et_teaser]</code> und des Widgets in Sekunden (Standard 300, 0 = aus)."
 
 #. Found in description list item.
 msgid "<code>evangtermine_http_timeout</code>: request timeout in seconds (default 15, 1 to 30)."
 msgstr "<code>evangtermine_http_timeout</code>: Zeitlimit der Anfrage in Sekunden (Standard 15, 1 bis 30)."
 
 #. Found in description list item.
-msgid "<code>evangtermine_cache_ttl</code>: cache lifetime of <code>[et_teaser]</code> and the widget in seconds (default 300, 0 = off)."
-msgstr "<code>evangtermine_cache_ttl</code>: Lebensdauer des Caches von <code>[et_teaser]</code> und des Widgets in Sekunden (Standard 300, 0 = aus)."
+msgid "<strong>What the visitor's browser loads directly:</strong> the images of events in <code>[et_panels]</code> and in the detail view, which are stored at the service's hosting provider (currently <code>et-live.obsv3.de-global-1.spacenet.cloud</code>) or at the service itself, also in the popup of <code>[et_minical]</code> (shown after a click on an event). These servers receive the IP address and the user agent of the visitor. The popup loads no stylesheets, scripts or fonts of the service; its stylesheet comes from this plugin. The calendar and the list of events of <code>[et_minical]</code>, <code>[et_teaser]</code> and the widget load nothing from other servers."
+msgstr "<strong>Was der Browser des Besuchers direkt lädt:</strong> die Bilder der Veranstaltungen in <code>[et_panels]</code> und in der Detailansicht, auch im Pop-up von <code>[et_minical]</code> (nach einem Klick auf eine Veranstaltung). Sie liegen beim Hosting-Anbieter des Dienstes (derzeit <code>et-live.obsv3.de-global-1.spacenet.cloud</code>) oder beim Dienst selbst. Diese Server erhalten die IP-Adresse und den User-Agent des Besuchers. Das Pop-up lädt keine Stylesheets, Skripte oder Schriftarten des Dienstes; sein Stylesheet stammt von diesem Plugin. Der Kalender und die Veranstaltungsliste von <code>[et_minical]</code> sowie <code>[et_teaser]</code> und das Widget laden nichts von anderen Servern."
+
+#. Found in description list item.
+msgid "<strong>When:</strong> every time <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> or the widget is shown. The output of <code>[et_teaser]</code> and of the widget is cached for 5 minutes. <code>[et_minical]</code> loads its data from your own site: its JavaScript calls two public REST routes of this plugin (<code>/wp-json/evangtermine/v1/minical/events</code> and <code>/detail</code>), and your server fetches the data from the host in the settings. These answers are cached for 5 minutes too."
+msgstr "<strong>Wann:</strong> jedes Mal, wenn <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> oder das Widget angezeigt wird. Die Ausgabe von <code>[et_teaser]</code> und des Widgets wird 5 Minuten zwischengespeichert. <code>[et_minical]</code> lädt seine Daten von Ihrer eigenen Website: Sein JavaScript ruft zwei öffentliche REST-Routen dieses Plugins auf (<code>/wp-json/evangtermine/v1/minical/events</code> und <code>/detail</code>), und Ihr Server ruft die Daten vom Host aus den Einstellungen ab. Diese Antworten werden ebenfalls 5 Minuten zwischengespeichert."
+
+#. Found in description list item.
+msgid "<code>[et_minical]</code>: the mini calendar of Evangelische Termine, for example <code>[et_minical vid=\"952\"]</code>"
+msgstr "<code>[et_minical]</code>: der Mini-Kalender der Evangelischen Termine, zum Beispiel <code>[et_minical vid=\"952\"]</code>"
+
+#. Found in description list item.
+msgid "<code>[et_panels]</code>: events as panels with their images, for example <code>[et_panels vid=\"952\"]</code>"
+msgstr "<code>[et_panels]</code>: Termine als Kacheln mit ihren Bildern, zum Beispiel <code>[et_panels vid=\"952\"]</code>"
+
+#. Found in description list item.
+msgid "<code>[et_teaser]</code>: event list without a search form, for example <code>[et_teaser vid=\"952,988\" itemsperpage=\"5\"]</code>"
+msgstr "<code>[et_teaser]</code>: Terminliste ohne Suchformular, zum Beispiel <code>[et_teaser vid=\"952,988\" itemsperpage=\"5\"]</code>"
+
+#. Found in description list item.
+msgid "<code>[et_veranstalter]</code>: event list with a filter form, pagination and detail view, for example <code>[et_veranstalter vid=\"952\"]</code>"
+msgstr "<code>[et_veranstalter]</code>: Terminliste mit Filterformular, Seitennavigation und Detailansicht, zum Beispiel <code>[et_veranstalter vid=\"952\"]</code>"
+
+#. Found in faq paragraph.
+msgid "Enter the URL of your CSS file under \"CSS-Datei\" in the settings. It replaces the stylesheet of Evangelische Termine; <code>nocss</code> loads none. The elements use class names starting with <code>et_</code>."
+msgstr "Geben Sie unter „CSS-Datei“ in den Einstellungen die URL Ihrer CSS-Datei an. Sie ersetzt das Stylesheet der Evangelischen Termine; mit <code>nocss</code> wird keines geladen. Die Elemente verwenden Klassennamen, die mit <code>et_</code> beginnen."
+
+#. Found in faq paragraph.
+msgid "The output of the widget and of <code>[et_teaser]</code> is cached for 5 minutes. The filter <code>evangtermine_cache_ttl</code> changes the lifetime in seconds; 0 switches the cache off."
+msgstr "Die Ausgabe des Widgets und von <code>[et_teaser]</code> wird 5 Minuten zwischengespeichert. Mit dem Filter <code>evangtermine_cache_ttl</code> ändern Sie die Dauer in Sekunden; 0 schaltet den Cache aus."
+
+#. Found in faq paragraph.
+msgid "The request to the calendar failed or took too long. Check that your server may open outgoing HTTPS connections to the host and that the \"Calendar operator host\" setting is correct. The plugin waits up to 15 seconds; the filter <code>evangtermine_http_timeout</code> changes that (1 to 30)."
+msgstr "Die Anfrage an den Kalender ist fehlgeschlagen oder hat zu lange gedauert. Prüfen Sie, ob Ihr Server ausgehende HTTPS-Verbindungen zum Host aufbauen darf und ob die Einstellung „Host des Kalenderbetreibers“ stimmt. Das Plugin wartet bis zu 15 Sekunden; der Filter <code>evangtermine_http_timeout</code> ändert das (1 bis 30)."
+
+#. Found in faq paragraph.
+msgid "Yes. <code>[et_veranstalter]</code> always shows the filter form. Use <code>[et_teaser]</code> for a plain list."
+msgstr "Ja. <code>[et_veranstalter]</code> zeigt immer das Filterformular. Für eine einfache Liste verwenden Sie <code>[et_teaser]</code>."
+
+#. Found in faq header.
+msgid "How do I use my own styles?"
+msgstr "Wie verwende ich eigene Stile?"
+
+#. Found in faq header.
+msgid "New events do not show up in the widget immediately."
+msgstr "Neue Termine erscheinen nicht sofort im Widget."
+
+#. Found in faq header.
+msgid "My regional church runs its own calendar host. Can I use it?"
+msgstr "Meine Landeskirche betreibt einen eigenen Kalender-Host. Kann ich ihn verwenden?"
+
+#. Found in faq header.
+msgid "Can I show a list without the search form?"
+msgstr "Kann ich eine Liste ohne Suchformular anzeigen?"
+
+#. Found in installation header.
+msgid "Where do I find my organiser ID?"
+msgstr "Wo finde ich meine Veranstalter-ID?"
+
+#. Found in installation list item.
+msgid "Add a shortcode to a page or post, or add the widget \"Evangelische Termine\" to a widget area."
+msgstr "Fügen Sie einer Seite oder einem Beitrag einen Shortcode hinzu oder fügen Sie einem Widget-Bereich das Widget „Evangelische Termine“ hinzu."
+
+#. Found in installation list item.
+msgid "Enter your organiser ID under \"Settings\" &gt; \"Evangelische Termine\"."
+msgstr "Tragen Sie Ihre Veranstalter-ID unter „Einstellungen“ &gt; „Evangelische Termine“ ein."
+
+#. Found in installation list item.
+msgid "Activate the plugin on the \"Plugins\" screen."
+msgstr "Aktivieren Sie das Plugin unter „Plugins“."
+
+#. Found in installation list item.
+msgid "Upload the folder <code>evangtermine</code> to <code>/wp-content/plugins/</code>, or install it from the \"Plugins\" screen."
+msgstr "Laden Sie den Ordner <code>evangtermine</code> nach <code>/wp-content/plugins/</code> hoch oder installieren Sie das Plugin über „Plugins“."
+
+#. Found in description paragraph.
+msgid "<strong>q</strong>: search terms, separated by spaces."
+msgstr "<strong>q</strong>: Suchbegriffe, durch Leerzeichen getrennt."
+
+#. Found in description paragraph.
+msgid "<strong>itemsperpage</strong>: number of events. For <code>[et_veranstalter]</code> use 5, 10, 20, 30, 40, 50 or 100. Default: 20."
+msgstr "<strong>itemsperpage</strong>: Anzahl der Termine. Für <code>[et_veranstalter]</code> verwenden Sie 5, 10, 20, 30, 40, 50 oder 100. Standard: 20."
+
+#. Found in description paragraph.
+msgid "<strong>eventtype</strong>: ID of the event category. A leading <code>-</code> excludes it. Several IDs can be separated by commas."
+msgstr "<strong>eventtype</strong>: ID der Veranstaltungskategorie. Ein vorangestelltes <code>-</code> schließt sie aus. Mehrere IDs können durch Kommas getrennt werden."
+
+#. Found in description paragraph.
+msgid "<strong>region</strong>: three-digit region number, or several separated by commas. <code>[et_veranstalter]</code> then shows a field to choose the organiser; set <code>vid</code> to <code>all</code> or to a preselected organiser."
+msgstr "<strong>region</strong>: dreistellige Regionsnummer oder mehrere, durch Kommas getrennt. <code>[et_veranstalter]</code> zeigt dann ein Feld zur Auswahl des Veranstalters; setzen Sie <code>vid</code> auf <code>all</code> oder auf einen vorausgewählten Veranstalter."
+
+#. Found in description paragraph.
+msgid "<strong>vid</strong>: organiser ID or several IDs separated by commas, for example <code>[et_teaser vid=\"952,988\"]</code>."
+msgstr "<strong>vid</strong>: Veranstalter-ID oder mehrere IDs, durch Kommas getrennt, zum Beispiel <code>[et_teaser vid=\"952,988\"]</code>."
+
+#. Found in description paragraph.
+msgid "The parameters are described in the <a href=\"https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter\">manual of Evangelische Termine</a> (German). The plugin supports:"
+msgstr "Die Parameter sind im <a href=\"https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter\">Handbuch der Evangelischen Termine</a> beschrieben (auf Deutsch). Das Plugin unterstützt:"
+
+#. Found in description paragraph.
+msgid "This plugin fetches the events live from an external service: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). The host can be changed in the settings, for example for the calendar of another regional church."
+msgstr "Dieses Plugin ruft die Veranstaltungen live von einem externen Dienst ab: Evangelische Termine (<a href=\"https://www.evangelische-termine.de\">www.evangelische-termine.de</a>). Der Host kann in den Einstellungen geändert werden, zum Beispiel für den Kalender einer anderen Landeskirche."
+
+#. Found in description list item.
+msgid "<strong>Privacy policy of the service:</strong> <a href=\"https://www.evangelische-termine.de/datenschutz\">https://www.evangelische-termine.de/datenschutz</a>"
+msgstr "<strong>Datenschutzerklärung des Dienstes:</strong> <a href=\"https://www.evangelische-termine.de/datenschutz\">https://www.evangelische-termine.de/datenschutz</a>"
+
+#. Found in description list item.
+msgid "<strong>Returned content:</strong> the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries (jQuery, jQuery UI, Bootstrap, Font Awesome) are loaded from WordPress and from this plugin, not from the service."
+msgstr "<strong>Zurückgelieferter Inhalt:</strong> das vom Dienst gelieferte HTML wird unverändert und ohne Filterung auf Ihrer Website angezeigt. Verwenden Sie nur einen Host, dem Sie vertrauen. Skripte und Bibliotheken (jQuery, jQuery UI, Bootstrap, Font Awesome) werden von WordPress und von diesem Plugin geladen, nicht vom Dienst."
 
 #. Found in description header.
 msgid "Credits"
 msgstr "Mitwirkende"
 
-#. Found in description paragraph.
-msgid "Originally developed by Norbert Räbiger (<a href=\"https://profiles.wordpress.org/regibaer\">profiles.wordpress.org/regibaer</a>)."
-msgstr "Ursprünglich entwickelt von Norbert Räbiger (<a href=\"https://profiles.wordpress.org/regibaer\">profiles.wordpress.org/regibaer</a>)."
+#. Found in description header.
+msgid "Filters for developers"
+msgstr "Filter für Entwickler"
+
+#. Found in description header.
+msgid "External service"
+msgstr "Externer Dienst"
 
 #. Screenshot description.
-msgid "Settings of the plugin"
-msgstr "Einstellungen des Plugins"
-
-#. Screenshot description.
-msgid "Output of the shortcode <code>[et_veranstalter]</code>"
-msgstr "Ausgabe des Shortcodes <code>[et_veranstalter]</code>"
-
-#. Screenshot description.
-msgid "Output of the shortcode <code>[et_teaser]</code>"
-msgstr "Ausgabe des Shortcodes <code>[et_teaser]</code>"
+msgid "Output of the widget"
+msgstr "Ausgabe des Widgets"
 
 #. Screenshot description.
 msgid "Widget settings"
 msgstr "Widget-Einstellungen"
 
 #. Screenshot description.
-msgid "Output of the widget"
-msgstr "Ausgabe des Widgets"
+msgid "Output of the shortcode <code>[et_teaser]</code>"
+msgstr "Ausgabe des Shortcodes <code>[et_teaser]</code>"
+
+#. Screenshot description.
+msgid "Output of the shortcode <code>[et_veranstalter]</code>"
+msgstr "Ausgabe des Shortcodes <code>[et_veranstalter]</code>"
+
+#. Screenshot description.
+msgid "Settings of the plugin"
+msgstr "Einstellungen des Plugins"
+
+#. Found in description header.
+msgid "Widget"
+msgstr "Widget"
+
+#. Found in description header.
+msgid "Parameters"
+msgstr "Parameter"
+
+#. Found in description header.
+msgid "Shortcodes"
+msgstr "Shortcodes"
 
 #. Found in changelog list item.
-msgid "Fixed: the popup of <code>[et_minical]</code> loaded stylesheets and scripts of the service; it now uses a stylesheet of the plugin."
-msgstr "Behoben: Das Pop-up von <code>[et_minical]</code> lud Stylesheets und Skripte des Dienstes; es verwendet jetzt ein Stylesheet des Plugins."
+#, gp-priority: low
+msgid "Updated: tested with WordPress 7.2."
+msgstr "Aktualisiert: Mit WordPress 7.2 getestet."
 
 #. Found in changelog list item.
-msgid "Fixed: the REST routes of <code>[et_minical]</code> answered any request. They now only answer requests created by the shortcode (signed parameters and event IDs, months near today). Clear your page cache after updating: cached pages hold no signature."
-msgstr "Behoben: Die REST-Routen von <code>[et_minical]</code> beantworteten jede Anfrage. Jetzt beantworten sie nur noch Anfragen, die der Shortcode erzeugt hat (signierte Parameter und Veranstaltungs-IDs, Monate in der Nähe von heute). Leeren Sie nach dem Update den Seiten-Cache: Gecachte Seiten enthalten keine Signatur."
+#, gp-priority: low
+msgid "Added: suggested text for your privacy policy (\"Settings\" &gt; \"Privacy\" &gt; \"Policy Guide\")."
+msgstr "Hinzugefügt: Textvorschlag für die Datenschutzerklärung („Einstellungen“ &gt; „Datenschutz“ &gt; „Leitfaden zur Datenschutzerklärung“)."
 
 #. Found in changelog list item.
+#, gp-priority: low
 msgid "Fixed: on AMP pages the event links of <code>[et_teaser]</code>, the widget and <code>[et_panels]</code> did nothing. AMP removes the JavaScript they relied on, so they are now plain links that open the event page of the calendar in a new tab. Normal pages are unchanged."
 msgstr "Behoben: Auf AMP-Seiten taten die Veranstaltungslinks von <code>[et_teaser]</code>, Widget und <code>[et_panels]</code> nichts. AMP entfernt das JavaScript, auf das sie sich stützten; sie sind dort jetzt einfache Links, die die Veranstaltungsseite des Kalenders in einem neuen Tab öffnen. Normale Seiten bleiben unverändert."
 
 #. Found in changelog list item.
-msgid "Added: suggested text for your privacy policy (\"Settings\" &gt; \"Privacy\" &gt; \"Policy Guide\")."
-msgstr "Hinzugefügt: Textvorschlag für die Datenschutzerklärung (unter „Einstellungen“ &gt; „Datenschutz“)."
+#, gp-priority: low
+msgid "Fixed: the REST routes of <code>[et_minical]</code> answered any request. They now only answer requests created by the shortcode (signed parameters and event IDs, months near today). Clear your page cache after updating: cached pages hold no signature."
+msgstr "Behoben: Die REST-Routen von <code>[et_minical]</code> beantworteten jede Anfrage. Jetzt beantworten sie nur noch Anfragen, die der Shortcode erzeugt hat (signierte Parameter und Veranstaltungs-IDs, Monate in der Nähe von heute). Leeren Sie nach dem Update den Seiten-Cache: Gecachte Seiten enthalten keine Signatur."
 
 #. Found in changelog list item.
-msgid "Updated: tested with WordPress 7.2."
-msgstr "Aktualisiert: Mit WordPress 7.2 getestet."
+#, gp-priority: low
+msgid "Fixed: the popup of <code>[et_minical]</code> loaded stylesheets and scripts of the service; it now uses a stylesheet of the plugin."
+msgstr "Behoben: Das Pop-up von <code>[et_minical]</code> lud Stylesheets und Skripte des Dienstes; es verwendet jetzt ein Stylesheet des Plugins."
 
 #. Found in changelog paragraph.
 #, gp-priority: low
 msgid "See changelog.txt for older entries."
 msgstr "Ältere Einträge stehen in der Datei changelog.txt."
-
-#. Found in upgrade notice paragraph.
-msgid "Mini calendar: stricter requests. After updating, clear the page cache (plugin, hoster, CDN), or cached pages show an empty mini calendar."
-msgstr "Mini-Kalender: strengere Anfragen. Leeren Sie nach dem Update den Seiten-Cache (Plugin, Hoster, CDN), sonst zeigen gecachte Seiten einen leeren Mini-Kalender."
-
-#. Found in upgrade notice paragraph.
-msgid "The mini calendar no longer contacts the calendar from the visitor's browser; your server fetches the data. Please check it after updating."
-msgstr "Der Mini-Kalender ruft den Kalender nicht mehr aus dem Browser des Besuchers auf; Ihr Server holt die Daten. Bitte prüfen Sie das nach dem Update."
