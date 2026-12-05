@@ -2,7 +2,7 @@
 
 Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.5). Sie beschreibt den Stand der Version 3.5; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
 
-Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `readme.txt` (die Seite des Plugins auf [WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
+Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt` (die Seite des Plugins auf [WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
 
 ## Für Anwender (Deutsch)
 
@@ -26,7 +26,7 @@ Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `rea
 | [Release process](dev/release.md) | Branches, release and deploy to WordPress.org |
 | [Platform background](dev/et-platform.md) | Concepts, roles, interfaces, import fields and privacy facts of the Evangelische Termine platform (from the handbook) |
 
-Wie man zum Plugin beiträgt und die Tests ausführt, steht in [CONTRIBUTING.md](../CONTRIBUTING.md) und in [tests/e2e/README.md](../tests/e2e/README.md). Sicherheitsprobleme bitte nach [SECURITY.md](../SECURITY.md) melden.
+Wie man zum Plugin beiträgt und die Tests ausführt, steht in [CONTRIBUTING.md](https://github.com/habakuk007/evangtermine/blob/master/CONTRIBUTING.md) und in [tests/e2e/README.md](https://github.com/habakuk007/evangtermine/blob/master/tests/e2e/README.md). Sicherheitsprobleme bitte nach [SECURITY.md](https://github.com/habakuk007/evangtermine/blob/master/SECURITY.md) melden.
 
 ## Weitere Quellen
 

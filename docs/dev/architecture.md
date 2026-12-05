@@ -126,4 +126,4 @@ The libraries the browser needs are shipped in `assets/` (no CDN). jQuery, the d
 ## Tests and tooling
 
 - PHP syntax and compatibility (PHP 7.4 to 8.5) and the WordPress Coding Standard run in CI (`composer lint:compat`, `composer lint:php`).
-- End-to-end tests run in WordPress Playground with a mocked calendar host: see [tests/e2e/README.md](../../tests/e2e/README.md).
+- End-to-end tests run in WordPress Playground with a mocked calendar host: see [tests/e2e/README.md](https://github.com/habakuk007/evangtermine/blob/master/tests/e2e/README.md).

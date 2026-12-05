@@ -29,7 +29,7 @@ if ( ! defined( 'ET_DEFAULT_CHARSET' ) ) {
 }
 
 // Index der Dokumentation (nur ein Link in der Administration, es wird nichts von dort geladen).
-define( 'ET_DOCS_URL', 'https://github.com/habakuk007/evangtermine/blob/master/docs/README.md' );
+define( 'ET_DOCS_URL', 'https://habakuk007.github.io/evangtermine/' );
 
 define( 'ET_OPTION_AID', '' );
 define( 'ET_OPTION_EVENTTYPE', '' );

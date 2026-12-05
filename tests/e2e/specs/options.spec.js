@@ -20,7 +20,7 @@ test.describe( 'options page', () => {
 	} );
 
 	test( 'links to the documentation on the settings page and in the plugin row', async ( { page } ) => {
-		const DOCS = 'https://github.com/habakuk007/evangtermine/blob/master/docs/README.md';
+		const DOCS = 'https://habakuk007.github.io/evangtermine/';
 		for ( const url of [ OPTIONS_PAGE, '/wp-admin/plugins.php' ] ) {
 			await visit( page, url );
 			const link = page.locator( `a[href="${ DOCS }"]` );
