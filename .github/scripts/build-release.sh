@@ -59,7 +59,7 @@ unwanted="$(cd "${PKG}" && find . -mindepth 1 \( \
 	-name '.*' -o -name 'vendor' -o -name 'node_modules' -o -name 'tests' -o -name 'build' \
 	-o -name 'composer.lock' \
 	-o -name 'package.json' -o -name 'package-lock.json' \
-	-o -name 'phpcs.xml*' -o -name 'phpunit.xml*' -o -name 'opencode.json' \
+	-o -name 'phpcs.xml*' -o -name 'phpunit.xml*' -o -name 'opencode.json' -o -name 'mkdocs.yml' \
 	-o -name '*.md' -o -name '*.zip' -o -name '*.log' \
 	\) -print | sort)"
 if [ -n "${unwanted}" ]; then

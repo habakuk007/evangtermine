@@ -1,0 +1,49 @@
+# MkDocs configuration for the documentation on GitHub Pages
+# (https://habakuk007.github.io/evangtermine/). Dev tooling only, not part of the release.
+site_name: Evangelische Termine
+site_description: Dokumentation des WordPress-Plugins Evangelische Termine
+site_url: https://habakuk007.github.io/evangtermine/
+repo_url: https://github.com/habakuk007/evangtermine
+repo_name: habakuk007/evangtermine
+edit_uri: edit/develop/docs/
+docs_dir: docs
+use_directory_urls: true
+
+theme:
+  name: material
+  language: de
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.action.edit
+    - search.highlight
+
+# Design specs are working documents and not published.
+exclude_docs: |
+  specs/
+
+nav:
+  - Start: README.md
+  - Benutzerhandbuch:
+      - Installation: de/installation.md
+      - Einstellungen: de/einstellungen.md
+      - Shortcodes: de/shortcodes.md
+      - Widget: de/widget.md
+      - Parameter: de/parameter.md
+      - Werte der Parameter: de/parameter-werte.md
+      - Eigenes CSS: de/eigenes-css.md
+      - Häufige Fragen und Probleme: de/faq.md
+  - Entwickler:
+      - Architecture: dev/architecture.md
+      - Security model: dev/security-model.md
+      - Release process: dev/release.md
+      - Platform background: dev/et-platform.md
+
+# Keep umlauts in heading anchors (like GitHub), so existing #anchor links keep working.
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
