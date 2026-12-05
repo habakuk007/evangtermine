@@ -104,8 +104,8 @@ msgid "<strong>auswahl</strong>: <code>eb</code> for adult education events in B
 msgstr "<strong>auswahl</strong>: <code>eb</code> für Veranstaltungen der Erwachsenenbildung in Bayern."
 
 #. Found in description paragraph.
-msgid "The widget \"Evangelische Termine\" shows the next events in a widget area. Shortcode and widget attributes override the settings. <a href=\"https://github.com/habakuk007/evangtermine/tree/master/docs\">Documentation (German)</a>"
-msgstr "Das Widget „Evangelische Termine“ zeigt die nächsten Veranstaltungen in einem Widget-Bereich an. Attribute von Shortcode und Widget überschreiben die Einstellungen. <a href=\"https://github.com/habakuk007/evangtermine/tree/master/docs\">Dokumentation (deutsch)</a>"
+msgid "The widget \"Evangelische Termine\" shows the next events in a widget area. Shortcode and widget attributes override the settings. <a href=\"https://habakuk007.github.io/evangtermine/\">Documentation (German)</a>"
+msgstr "Das Widget „Evangelische Termine“ zeigt die nächsten Veranstaltungen in einem Widget-Bereich an. Attribute von Shortcode und Widget überschreiben die Einstellungen. <a href=\"https://habakuk007.github.io/evangtermine/\">Dokumentation (deutsch)</a>"
 
 #. Found in description paragraph.
 msgid "The calendar and its output are in German."

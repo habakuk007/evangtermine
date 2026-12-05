@@ -102,7 +102,7 @@ msgid "<strong>auswahl</strong>: <code>eb</code> for adult education events in B
 msgstr ""
 
 #. Found in description paragraph.
-msgid "The widget \"Evangelische Termine\" shows the next events in a widget area. Shortcode and widget attributes override the settings. <a href=\"https://github.com/habakuk007/evangtermine/tree/master/docs\">Documentation (German)</a>"
+msgid "The widget \"Evangelische Termine\" shows the next events in a widget area. Shortcode and widget attributes override the settings. <a href=\"https://habakuk007.github.io/evangtermine/\">Documentation (German)</a>"
 msgstr ""
 
 #. Found in description paragraph.

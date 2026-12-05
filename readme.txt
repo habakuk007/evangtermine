@@ -25,7 +25,7 @@ The calendar and its output are in German.
 * `[et_panels]`: events as panels with their images, for example `[et_panels vid="952"]`
 * `[et_minical]`: the mini calendar of Evangelische Termine, for example `[et_minical vid="952"]`
 
-The widget "Evangelische Termine" shows the next events in a widget area. Shortcode and widget attributes override the settings. [Documentation (German)](https://github.com/habakuk007/evangtermine/tree/master/docs)
+The widget "Evangelische Termine" shows the next events in a widget area. Shortcode and widget attributes override the settings. [Documentation (German)](https://habakuk007.github.io/evangtermine/)
 
 To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`.
 
@@ -148,6 +148,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 = 3.6.1 =
 * Fixed: the tiles of `[et_panels]` were far too narrow in themes with a narrow content column. The number of tiles per row now follows the width of the column, not of the browser window.
+* Changed: the documentation moved to https://habakuk007.github.io/evangtermine/ (GitHub Pages); the links in the plugin point there.
 
 = 3.6.0 =
 * Fixed: the popup of `[et_minical]` loaded stylesheets and scripts of the service; it now uses a stylesheet of the plugin.
