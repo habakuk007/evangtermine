@@ -1,13 +1,15 @@
 <?php
+/**
+ * Default values (host, protocol, options) of the plugin.
+ *
+ * @package evangtermine
+ */
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// if(file_exists(__DIR__ . '/../../defaults-local.php')){
-// require_once (__DIR__ . '/../../defaults-local.php');
-// }
-
-// set defaults
+// Set defaults.
 if ( ! defined( 'ET_DEFAULT_HOST' ) ) {
 	define( 'ET_DEFAULT_HOST', 'www.evangelische-termine.de' );
 }

@@ -1,9 +1,17 @@
 <?php
+/**
+ * Shortcode et_teaser.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Shortcode et_teaser: teaser list of the upcoming events.
+ */
 class Evangtermine_ShortcodeTeaser {
 
 	/**
@@ -16,21 +24,21 @@ class Evangtermine_ShortcodeTeaser {
 	public static function etTeaser( $attr, $content = null ) {
 
 		$etstream = new Evangtermine_Query( ET_TEMPLATE_TEASER_SHORTCODE );
-		$etstream->setNoDetail( true ); // Detailansicht für dieses Modul unterdrücken
-		if ( get_option( 'css' ) != '' ) {
+		$etstream->setNoDetail( true ); // Detailansicht für dieses Modul unterdrücken.
+		if ( '' !== (string) get_option( 'css' ) ) {
 			$etstream->setLoadCSS( false );
 		}
 
-		// Optionen und Parameter zusammenführen
+		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
 
-		// Querystring erstellen
+		// Querystring erstellen.
 		$querystring = $etstream->getQuerystring();
 
-		// Daten von den Evangelischen Terminen abrufen
+		// Daten von den Evangelischen Terminen abrufen.
 		$content = $etstream->retrieveStream( $querystring );
 
-		// View für die Ausgabe aufrufen
+		// View für die Ausgabe aufrufen.
 		$view    = new Evangtermine_View( 'et_teaser' );
 		$content = $view->buildView( $content );
 

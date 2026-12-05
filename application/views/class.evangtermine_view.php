@@ -3,13 +3,23 @@
  * View für den Shortcode et_veranstalter. Dem Konstruktor wird die Klasse für den <div>-Wrapper übergeben.
  *
  * @author Norbert Räbiger
+ * @package evangtermine
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Wraps the content of the shortcode in a div.
+ */
 class Evangtermine_View {
+
+	/**
+	 * Wrapper with placeholders for class and content.
+	 *
+	 * @var string
+	 */
 	private $wrapcontent = '<div class="###etwrapperclass###">###content###</div>';
 
 	/**
@@ -19,7 +29,7 @@ class Evangtermine_View {
 	 * @param string $etwrapperclass
 	 */
 	public function __construct( $etwrapperclass = null ) {
-		if ( $etwrapperclass != null ) {
+		if ( null !== $etwrapperclass && '' !== $etwrapperclass ) {
 			$this->wrapcontent = str_replace( '###etwrapperclass###', $etwrapperclass, $this->wrapcontent );
 		} else {
 			$this->wrapcontent = str_replace( '###etwrapperclass###', 'et_evangtermine', $this->wrapcontent );
@@ -27,7 +37,7 @@ class Evangtermine_View {
 	}
 
 	/**
-	 * buildView fügt den $content in den umschließenden <div>-Container ein.
+	 * Fügt den $content in den umschließenden <div>-Container ein.
 	 *
 	 * @param string $content
 	 * @return string

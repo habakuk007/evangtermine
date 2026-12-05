@@ -1,17 +1,28 @@
 <?php
-// Exit if accessed directly
+/**
+ * Settings page of the plugin.
+ *
+ * @package evangtermine
+ */
+
+// Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// TODO Thumbnail in der Detailansicht ja/nein integrieren
+// TODO Thumbnail in der Detailansicht ja/nein integrieren.
 
-// Optionsmenü hinzufügen
+/**
+ * Optionsmenü hinzufügen.
+ */
 function evangtermine_menu() {
 	add_options_page( __( 'Evangelische Termine – Settings', 'evangtermine' ), 'Evangelische Termine', 'manage_options', 'options.php', 'evangtermine_options' );
 }
 add_action( 'admin_menu', 'evangtermine_menu' );
 
+/**
+ * Gibt die Beschreibung der Einstellungsseite aus.
+ */
 function evangtermine_show_section() {
 	echo '<p>' . esc_html__( 'Here you set the basic settings for the plugin. They apply to all shortcodes and the widget unless a value is given there: the shortcode parameters and the widget settings take precedence.', 'evangtermine' ) . '</p>';
 }
@@ -42,23 +53,29 @@ function evangtermine_show_select( $id, $name, $items, $current ) {
 	echo '</select>';
 }
 
-// Inputfelder
-// Veranstalter-ID(s): kommagetrennte Liste der Veranstalter-IDs der Evangelischen Termine
+/**
+ * Inputfelder.
+ * Veranstalter-ID(s): kommagetrennte Liste der Veranstalter-IDs der Evangelischen Termine.
+ */
 function evangtermine_show_vid() {
 	$vid = get_option( 'vid' );
 	echo '<input id="et_option_vid" name="vid" type="text" value="' . esc_attr( $vid ) . '" aria-describedby="et_option_vid_description" />';
 	evangtermine_show_description( 'et_option_vid', __( 'The ID of your organizer at Evangelische Termine. It is shown at the top right after you log in there. Enter several IDs separated by commas and without spaces, for example 952,988. Without an organizer ID no events are shown.', 'evangtermine' ) );
 }
 
-// Dekanats-ID: Dekanatsnummer. Wird als Parameter "region" an die Evangelischen Termine übergeben.
+/**
+ * Dekanats-ID: Dekanatsnummer. Wird als Parameter "region" an die Evangelischen Termine übergeben.
+ */
 function evangtermine_show_region() {
 	$region = get_option( 'region' );
 	echo '<input id="et_option_region" name="region" type="text" value="' . esc_attr( $region ) . '" aria-describedby="et_option_region_description" />';
 	evangtermine_show_description( 'et_option_region', __( 'The number of a deanery (Dekanat) at Evangelische Termine. The events of all organizers of this deanery are shown. Enter several numbers separated by commas. Leave the field empty if only the events of the organizers above should appear.', 'evangtermine' ) );
 }
 
-// Über diesen Schalter wird eingestellt, ob ein Termin bis zum Ablauf angezeigt wird oder mit Beginn
-// des Termins von der Anzeige ausgeschlossen wird.
+/**
+ * Über diesen Schalter wird eingestellt, ob ein Termin bis zum Ablauf angezeigt wird oder mit Beginn.
+ * des Termins von der Anzeige ausgeschlossen wird.
+ */
 function evangtermine_show_until() {
 	$until = (string) get_option( 'until' );
 	if ( '' === $until ) {
@@ -72,14 +89,18 @@ function evangtermine_show_until() {
 	evangtermine_show_description( 'et_option_until', __( 'With “yes” an event stays visible until it has ended. With “no” it disappears from the list as soon as it has started. Default: yes.', 'evangtermine' ) );
 }
 
-// Eigene CSS-Datei. Dadurch werden die CSS-Einstellungen der Evangelischen Termine überschrieben.
+/**
+ * Eigene CSS-Datei. Dadurch werden die CSS-Einstellungen der Evangelischen Termine überschrieben.
+ */
 function evangtermine_show_css() {
 	$css = get_option( 'css' );
 	echo '<input id="et_option_css" name="css" type="text" value="' . esc_attr( $css ) . '" size="40" aria-describedby="et_option_css_description" />';
 	evangtermine_show_description( 'et_option_css', __( 'The address (URL) of your own CSS file. It is loaded instead of the Evangelische Termine stylesheet. Empty: the Evangelische Termine stylesheet is used. With the value nocss no stylesheet is loaded at all, for example if the styling is already part of your theme.', 'evangtermine' ) );
 }
 
-// Encoding der Website einstellen
+/**
+ * Encoding der Website einstellen.
+ */
 function evangtermine_show_encoding() {
 	$encoding = (string) get_option( 'encoding' );
 	if ( '' === $encoding ) {
@@ -93,7 +114,7 @@ function evangtermine_show_encoding() {
 	evangtermine_show_description( 'et_option_encoding', __( 'The character encoding of your website. Evangelische Termine delivers the data in this encoding. UTF-8 is correct for almost all WordPress sites; only change the value if umlauts are displayed incorrectly. Default: UTF-8.', 'evangtermine' ) );
 }
 
-/*
+/**
  * Protokoll und Host des jeweiligen Kalenderbetreibers
  * Optional: Ist das Feld leer, wird ET_DEFAULT_PROTOCOL (https://) verwendet.
  */
@@ -109,6 +130,9 @@ function evangtermine_show_etprotocol() {
 	evangtermine_show_description( 'et_option_protocol', __( 'The protocol your server uses to fetch the events from the calendar operator. Choose http:// only if the calendar operator does not offer https://; the connection is then unencrypted.', 'evangtermine' ) );
 }
 
+/**
+ * Gibt das Eingabefeld für den Host der Evangelischen Termine aus.
+ */
 function evangtermine_show_ethost() {
 	$ethost = get_option( 'ethost' );
 	echo '<input id="et_option_ethost" name="ethost" type="text" value="' . esc_attr( $ethost ) . '" size="40" aria-describedby="et_option_ethost_description" />';
@@ -117,7 +141,9 @@ function evangtermine_show_ethost() {
 	evangtermine_show_description( 'et_option_ethost', sprintf( $description, ET_DEFAULT_HOST ) );
 }
 
-// Aufbau der Optionen
+/**
+ * Aufbau der Optionen.
+ */
 function evangtermine_options() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'evangtermine' ) );
@@ -162,14 +188,32 @@ function evangtermine_sanitize_choice( $value, $allowed, $default ) {
 	return in_array( $value, $allowed, true ) ? $value : $default;
 }
 
+/**
+ * Bereinigt die Option until (yes oder no).
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
 function evangtermine_sanitize_until( $value ) {
 	return evangtermine_sanitize_choice( $value, array( 'yes', 'no' ), 'yes' );
 }
 
+/**
+ * Bereinigt die Option encoding (utf8 oder latin1).
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
 function evangtermine_sanitize_encoding( $value ) {
 	return evangtermine_sanitize_choice( $value, array( 'utf8', 'latin1' ), 'utf8' );
 }
 
+/**
+ * Bereinigt die Option etprotocol (leer, https:// oder http://).
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
 function evangtermine_sanitize_etprotocol( $value ) {
 	$value = evangtermine_sanitize_choice( $value, array( '', 'https://', 'http://' ), '' );
 	if ( 'http://' === $value ) {
@@ -208,7 +252,9 @@ function evangtermine_sanitize_ethost( $value ) {
 	return $value;
 }
 
-// Optionsseite initialisieren
+/**
+ * Optionsseite initialisieren.
+ */
 function evangtermine_admin_init() {
 	add_settings_section( 'et_section', __( 'Basic settings', 'evangtermine' ), 'evangtermine_show_section', 'et_menu_slug' );
 

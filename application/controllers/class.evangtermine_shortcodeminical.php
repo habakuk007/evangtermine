@@ -1,9 +1,17 @@
 <?php
+/**
+ * Shortcode et_minical.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Shortcode et_minical: month calendar with the events of the month.
+ */
 class Evangtermine_ShortcodeMinical {
 
 
@@ -45,7 +53,7 @@ class Evangtermine_ShortcodeMinical {
 	public static function etMinical( $attr, $content = null ) {
 		$etstream = new Evangtermine_Query();
 
-		// Optionen und Parameter zusammenführen
+		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
 
 		if ( ! wp_script_is( 'evangtermine-minical', 'registered' ) ) {
@@ -65,7 +73,7 @@ class Evangtermine_ShortcodeMinical {
 				array(
 					'parameters'  => $parameters,
 					'sig'         => Evangtermine_MinicalProxy::signParameters( $parameters ),
-					// Monate, die der Proxy beantwortet (vor und nach dem aktuellen Monat)
+					// Monate, die der Proxy beantwortet (vor und nach dem aktuellen Monat).
 					'monthsBack'  => Evangtermine_MinicalProxy::MONTH_WINDOW_PAST,
 					'monthsAhead' => Evangtermine_MinicalProxy::MONTH_WINDOW_FUTURE,
 				),
@@ -78,7 +86,7 @@ class Evangtermine_ShortcodeMinical {
 			);
 		}
 
-		// Hier erscheint der Minikalender:
+		// Hier erscheint der Minikalender:.
 		$content .= '<div id="et_minicalendar"></div>';
 
 		return $content;

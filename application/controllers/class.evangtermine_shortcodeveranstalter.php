@@ -1,9 +1,17 @@
 <?php
+/**
+ * Shortcode et_veranstalter.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Shortcode et_veranstalter: event list with filters and detail view.
+ */
 class Evangtermine_ShortcodeVeranstalter {
 
 	/**
@@ -45,11 +53,11 @@ class Evangtermine_ShortcodeVeranstalter {
 
 		// @TODO Default-Werte festlegen und an Evangtermine_Query übermitteln
 		$etstream = new Evangtermine_Query();
-		if ( get_option( 'css' ) != '' ) {
+		if ( '' !== (string) get_option( 'css' ) ) {
 			$etstream->setLoadCSS( false );
 		}
 
-		// Optionen und Parameter zusammenführen
+		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
 
 		// Die Filterwerte stehen nur in der URL, es gibt keine PHP-Session: Die Links und das Formular im HTML der
@@ -78,17 +86,17 @@ class Evangtermine_ShortcodeVeranstalter {
 			}
 		}
 
-		// Querystring erstellen
+		// Querystring erstellen.
 		$querystring = $etstream->getQuerystring();
 
 		// Andere Request-Parameter werden bewusst nicht an die Evangelischen Termine weitergegeben (Allowlist): Gibt der
 		// Kalenderserver einen Wert ungefiltert wieder, wäre das sonst reflektiertes XSS auf dieser Seite (Issue #41).
 		// Weitere Parameter setzt der Seitenautor über Shortcode-Attribute.
 
-		// Daten von den Evangelischen Terminen abrufen
+		// Daten von den Evangelischen Terminen abrufen.
 		$content = $etstream->retrieveStream( $querystring );
 
-		// View für die Ausgabe aufrufen
+		// View für die Ausgabe aufrufen.
 		$view    = new Evangtermine_View( 'et_veranstalter' );
 		$content = $view->buildView( $content );
 

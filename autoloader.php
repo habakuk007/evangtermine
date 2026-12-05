@@ -1,10 +1,17 @@
 <?php
+/**
+ * Class autoloader of the plugin.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Klassen automatisch laden
+/**
+ * Loads the classes of the plugin automatically.
+ */
 class Evangtermine_Autoloader {
 
 	/**
@@ -18,9 +25,10 @@ class Evangtermine_Autoloader {
 	}
 
 	/**
+	 * Loads the file of a class.
 	 *
-	 * @param string $class
-	 * @return boolean (false - Klassendatei existiert nicht oder ist nicht lesbar)
+	 * @param string $class Class name.
+	 * @return boolean False if the class file does not exist or is not readable.
 	 */
 	private static function Load( $class ) {
 		if ( class_exists( $class, false ) ) {
