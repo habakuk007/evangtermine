@@ -57,7 +57,7 @@ composer lint:php
 composer lint:php -- --report=summary
 ```
 
-Not blocking in CI until issue #13 (existing violations) is done. New and changed code should still be clean.
+Blocking in CI. Exclusions (legacy camelCase names, file names, param descriptions) are listed in `phpcs.xml` with a reason; new code should use snake_case and English doc comments.
 
 ### Lint a single file or directory
 

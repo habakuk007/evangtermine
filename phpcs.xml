@@ -31,4 +31,39 @@
 			</property>
 		</properties>
 	</rule>
+	<!--
+		Exclusions with reason. Renaming here would break existing installs, user custom
+		code or the autoloader mapping (see "Do Not Change" in CLAUDE.md).
+	-->
+
+	<!-- Class files are named class.<lowercase name>.php and mapped by Evangtermine_Autoloader; the entry file and the autoloader keep their names. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+
+	<!-- Public camelCase methods and class names (EtWidget, Evangtermine_*) are called by registration code and tests; the widget class name is stored in the database. -->
+	<rule ref="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid">
+		<severity>0</severity>
+	</rule>
+	<rule ref="PEAR.NamingConventions.ValidClassName.StartWithCapital">
+		<severity>0</severity>
+	</rule>
+
+	<!-- camelCase variables and properties are the legacy style of the plugin; renaming gives no benefit and noise in the 4.0 PRs. New code should use snake_case. -->
+	<rule ref="WordPress.NamingConventions.ValidVariableName">
+		<exclude name="WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase"/>
+		<exclude name="WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase"/>
+		<exclude name="WordPress.NamingConventions.ValidVariableName.PropertyNotSnakeCase"/>
+	</rule>
+
+	<!-- Parameter names such as $match/$class/$default are public API of existing methods. -->
+	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames">
+		<severity>0</severity>
+	</rule>
+	<!-- @param tags carry the type; a description is only required where the name is not self-explanatory. Existing comments are German, new code documents in English. -->
+	<rule ref="Squiz.Commenting.FunctionComment">
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+		<exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+	</rule>
 </ruleset>
