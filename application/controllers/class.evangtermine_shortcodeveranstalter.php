@@ -29,9 +29,9 @@ class Evangtermine_ShortcodeVeranstalter {
 	 * @return string|null
 	 */
 	public static function getRequestValue( $key ) {
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- öffentliche Filter-Parameter, kein Formular mit Nonce
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- öffentliche Filter-Parameter, kein Formular mit Nonce
 		$source = array_merge( $_GET, $_POST );
-        // phpcs:enable
+		// phpcs:enable
 		if ( ! isset( $source[ $key ] ) || ! is_scalar( $source[ $key ] ) ) {
 			return null;
 		}
