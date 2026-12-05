@@ -56,11 +56,14 @@ Read-only requests to the seven hosts that run the software (see #62): `www.evan
 **Effect of the allowlist.** 15 of 222 `detail` values changed; nothing of substance was removed:
 
 - bare `&` became `&amp;` (4 values);
-- in 11 values the place image is written with a malformed end `class="img-fluid"/ >`; `wp_kses()` drops that last attribute and closes the tag (`class="img-fluid"` is lost, the image stays). The plugin CSS must therefore not depend on `img-fluid` from remote HTML;
+- in 11 values the place image is written with a malformed end `class="img-fluid"/ >`; `wp_kses()` drops that last attribute and closes the tag (`class="img-fluid"` is lost, the image stays). The plugin CSS must therefore not depend on `img-fluid` from remote HTML.
 
 The allowlist is wider than today's real data (links, lists, headings, tables) on purpose: the fields are free text maintained by many organisers, and the sample is small (36 events). Widening later is easy; a missed tag only costs formatting.
 
 ## Decisions to know
+
+- `class` is allowed on every tag because the place image and pictograms use it (`equipicon`, `et_caption`). A remote class can pick up theme or Bootstrap classes (`sr-only`, `hidden`); restrict it with the filter if that matters for a site.
+- An empty list from the protocols filter is treated like a wrong type (defaults), because `wp_kses()` would otherwise fall back to the wider `wp_allowed_protocols()`.
 
 - `id` on `div` and `span` is allowed because the place image block uses it together with `aria-describedby` (caption). A remote `id` could clash with an id on the page; for the same reason templates should render the block once per page, or rewrite the ids.
 - `img` is allowed because the hosts deliver the pictograms and the place image as `<img>`. A visitor's browser then contacts the calendar host (see the image proxy issue #121); a template that must avoid that has to rewrite or drop the `src` after filtering, or remove `img` with the filter.

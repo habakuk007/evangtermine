@@ -10,7 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Central allowlist for remote HTML fields: the long description and the `detail` block of an event.
+ * Central allowlist for remote HTML fields: the values of the `detail` block of an event (json?ID=).
+ *
+ * The long description of the list JSON (`_event_LONG_DESCRIPTION`) is plain text, not HTML: escape it with esc_html()
+ * and add line breaks with nl2br() or wpautop(); do not pass it to filter().
  *
  * Every template that prints such a field (event page, event list, popup) calls
  * Evangtermine_Kses::filter() instead of building its own wp_kses() call. See docs/dev/kses-allowlist.md for the
@@ -146,7 +149,8 @@ class Evangtermine_Kses {
 	public static function allowed_protocols() {
 		$protocols = apply_filters( self::FILTER_ALLOWED_PROTOCOLS, array( 'http', 'https', 'mailto', 'tel' ) );
 
-		return is_array( $protocols ) ? array_values( $protocols ) : array( 'http', 'https', 'mailto', 'tel' );
+		// An empty list would make wp_kses() fall back to wp_allowed_protocols() (ftp, sms, ...), which is wider: use the defaults.
+		return ( is_array( $protocols ) && array() !== $protocols ) ? array_values( $protocols ) : array( 'http', 'https', 'mailto', 'tel' );
 	}
 
 	/**

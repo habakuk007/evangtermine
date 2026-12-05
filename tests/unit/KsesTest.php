@@ -88,6 +88,11 @@ class KsesTest extends Et_Test_Case {
 		$this->assertSame( array( 'http', 'https', 'mailto', 'tel' ), Evangtermine_Kses::allowed_protocols() );
 	}
 
+	public function test_an_empty_protocol_list_falls_back_to_the_defaults(): void {
+		Filters\expectApplied( Evangtermine_Kses::FILTER_ALLOWED_PROTOCOLS )->once()->andReturn( array() );
+		$this->assertSame( array( 'http', 'https', 'mailto', 'tel' ), Evangtermine_Kses::allowed_protocols() );
+	}
+
 	public function test_filter_returns_an_empty_string_for_non_strings(): void {
 		$this->assertSame( '', Evangtermine_Kses::filter( null ) );
 		$this->assertSame( '', Evangtermine_Kses::filter( array( '<b>x</b>' ) ) );
@@ -133,8 +138,9 @@ class KsesTest extends Et_Test_Case {
 
 	public function test_style_and_target_attributes_and_style_elements_are_removed(): void {
 		$out = $this->kses( '<p style="position:fixed;top:0">a</p><a href="https://example.org/" target="_blank">b</a><style>body{display:none}</style>' );
-		$this->assertStringNotContainsString( 'style', $out );
-		$this->assertStringNotContainsString( 'target', $out );
+		$this->assertStringNotContainsStringIgnoringCase( '<style', $out );
+		$this->assertStringNotContainsStringIgnoringCase( ' style=', $out );
+		$this->assertStringNotContainsStringIgnoringCase( ' target=', $out );
 	}
 
 	public function test_normal_formatting_survives(): void {
