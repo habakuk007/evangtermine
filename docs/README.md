@@ -25,6 +25,7 @@ Eine kurze Beschreibung steht auch in der [README](../README.md) und in der `rea
 | [Security model](dev/security-model.md) | Trust boundaries and guarantees |
 | [Release process](dev/release.md) | Branches, release and deploy to WordPress.org |
 | [Platform background](dev/et-platform.md) | Concepts, roles, interfaces, import fields and privacy facts of the Evangelische Termine platform (from the handbook) |
+| [Allowlist for remote HTML](dev/kses-allowlist.md) | The one `wp_kses()` allowlist for remote HTML fields (`Evangtermine_Kses`): what is allowed, what real data contains, what is stripped |
 
 Wie man zum Plugin beiträgt und die Tests ausführt, steht in [CONTRIBUTING.md](../CONTRIBUTING.md) und in [tests/e2e/README.md](../tests/e2e/README.md). Sicherheitsprobleme bitte nach [SECURITY.md](../SECURITY.md) melden.
 
