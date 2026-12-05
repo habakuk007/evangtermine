@@ -1,33 +1,80 @@
 <?php
+/**
+ * Builds the query, fetches and post-processes the remote HTML.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Builds the query string, fetches the remote HTML and post-processes it.
+ */
 class Evangtermine_Query {
 
 
 	// Regex-Teil: Anfang der Adresse einer Datei aus /bundles/vket/ der Evangelischen Termine, mit oder ohne Protokoll und Host.
 	const REMOTE_BUNDLE_PREFIX = '(?:(?:https?:)?//[a-z0-9.:-]+)?/bundles/vket/';
 
-	// Timeout für den Abruf in Sekunden. Eine Suche dauert bei den Evangelischen Terminen oft länger als 5 Sekunden.
+	/**
+	 * Timeout für den Abruf in Sekunden. Eine Suche dauert bei den Evangelischen Terminen oft länger als 5 Sekunden.
+	 *
+	 * @var int
+	 */
 	private $connectionTimeout = 15;
+
+	/**
+	 * Name des Moduls bei den Evangelischen Terminen (veranstaltungen-php, detail-php, teaser, ...).
+	 *
+	 * @var string
+	 */
 	private $etFilename;
+
+	/**
+	 * Parameter der Abfrage.
+	 *
+	 * @var array
+	 */
 	private $etParameters;
 
-	// Defaultwerte
+	/**
+	 * Protokoll des Abrufs (Option etprotocol oder Default).
+	 *
+	 * @var string
+	 */
 	private $etProtocol;
+
+	/**
+	 * Host des Abrufs (Option ethost oder Default).
+	 *
+	 * @var string
+	 */
 	private $etHost;
-	private $noDetail  = false;
+
+	/**
+	 * Detailansicht unterdrücken.
+	 *
+	 * @var bool
+	 */
+	private $noDetail = false;
+
+	/**
+	 * Stylesheet der Evangelischen Termine laden.
+	 *
+	 * @var bool
+	 */
 	private $etLoadCSS = true;
 
 	/**
+	 * Fasst die Werte der Optionsseite und die Defaultwerte zusammen.
 	 *
 	 * @param int $tpl
 	 *            Template für die Teaser/Widget-Module (Contentbereich => ET_TEMPLATE_TEASER_SHORTCODE, Sidebar => ET_TEMPLATE_TEASER_WIDGET)
 	 */
 	public function __construct( $tpl = null ) {
-		// Werte aus der Optionsseite und den Defaultwerten zusammenführen
+		// Werte aus der Optionsseite und den Defaultwerten zusammenführen.
 		$this->etParameters = array(
 			'vid'          => get_option( 'vid' ),
 			'region'       => get_option( 'region' ),
@@ -42,7 +89,7 @@ class Evangtermine_Query {
 			'dest'         => ET_OPTION_DEST,
 			'until'        => get_option( 'until' ) ? get_option( 'until' ) : ET_OPTION_UNTIL,
 			'q'            => get_option( 'q' ) ? get_option( 'q' ) : '',
-			'css'          => 'nocss', // unterbindet das CSS des Teasers in der Sidebar
+			'css'          => 'nocss', // unterbindet das CSS des Teasers in der Sidebar.
 			'encoding'     => get_option( 'encoding' ) ? get_option( 'encoding' ) : ET_DEFAULT_CHARSET,
 		);
 
@@ -52,11 +99,11 @@ class Evangtermine_Query {
 			unset( $this->etParameters['css'] );
 		}
 
-		// Protokoll für den Abruf der Evangelischen Termine übernehmen und Default-Host setzen
+		// Protokoll für den Abruf der Evangelischen Termine übernehmen und Default-Host setzen.
 		$this->etProtocol = get_option( 'etprotocol' ) ? get_option( 'etprotocol' ) : ET_DEFAULT_PROTOCOL;
 		$this->etHost     = get_option( 'ethost' ) ? get_option( 'ethost' ) : ET_DEFAULT_HOST;
 
-		// Filename für den Abruf bei den Evangelischen Terminen setzen, bei Teaser-Abrufen auch das zu verwendende Template setzen
+		// Filename für den Abruf bei den Evangelischen Terminen setzen, bei Teaser-Abrufen auch das zu verwendende Template setzen.
 		if ( ! $tpl ) {
 			$this->setFilename( ET_VERANSTALTER_MODUL );
 		} else {
@@ -150,21 +197,19 @@ class Evangtermine_Query {
 	 *
 	 * @param boolean $loadCSS
 	 */
-	function setLoadCSS( $loadCSS ) {
+	public function setLoadCSS( $loadCSS ) {
 		$this->etLoadCSS = $loadCSS;
 	}
 
 	/**
 	 * Setzt einen einzelnen Parameter
 	 *
-	 * @param
-	 *            $key
-	 * @param
-	 *            $value
+	 * @param string $key   Name des Parameters.
+	 * @param mixed  $value Wert des Parameters.
 	 */
 	public function setEtParameter( $key, $value ) {
 		if ( $key && $value ) {
-			if ( $key == 'et_q' ) {
+			if ( 'et_q' === $key ) {
 				$key = 'q';
 			}
 			$this->etParameters[ $key ] = $value;
@@ -250,6 +295,7 @@ class Evangtermine_Query {
 			}
 
 			// Werte werden URL-kodiert (Leerzeichen werden dabei zu '+', wie es die Evangelischen Termine für die Suche erwarten).
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.urlencode_urlencode -- '+' for spaces is what the calendar search expects.
 			$queryString .= '&' . $cleanKey . '=' . urlencode( (string) $value );
 		}
 
@@ -271,27 +317,27 @@ class Evangtermine_Query {
 		global $wp;
 
 		if ( $this->etParameters['vid'] ) {
-			// Dateinamen für den Abruf setzen
+			// Dateinamen für den Abruf setzen.
 			$filename = $this->etFilename;
 
 			$host = $this->etHost;
 
-			// Wenn etID übergeben wurde, Detailseite aufrufen
+			// Wenn etID übergeben wurde, Detailseite aufrufen.
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- öffentlicher Parameter, kein Formular mit Nonce
 			$etID = isset( $_GET['etID'] ) && is_scalar( $_GET['etID'] ) ? absint( $_GET['etID'] ) : 0;
 			if ( $etID > 0 && ! $this->noDetail ) {
-				// TODO eigenes CSS an den $queryString anhängen (Detailansicht)
+				// TODO eigenes CSS an den $queryString anhängen (Detailansicht).
 				$queryString .= '&ID=' . $etID;
 				$filename     = ET_DETAILS_MODUL;
 			}
 
 			Evangtermine_Debugging::consoleLog( 'Querystring: ', $queryString );
 
-			// TODO Prüfen, ob etHost mit dem angegebenen Protokoll erreichbar ist, wenn nicht, das andere Protokoll testen
+			// TODO Prüfen, ob etHost mit dem angegebenen Protokoll erreichbar ist, wenn nicht, das andere Protokoll testen.
 			$url = $this->etProtocol . $host . '/' . $filename . '?' . $queryString;
 			Evangtermine_Debugging::consoleLog( 'URL: ', $url );
 
-			// Ziel prüfen (Host aus den Einstellungen): keine lokalen/privaten Adressen
+			// Ziel prüfen (Host aus den Einstellungen): keine lokalen/privaten Adressen.
 			if ( ! self::isSafeHost( $host ) ) {
 				self::logFetchFailure( $host, 'host rejected (local or private address)' );
 				return '<div>' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</div>';
@@ -303,12 +349,12 @@ class Evangtermine_Query {
 			$stream   = false === $cacheKey ? false : get_transient( $cacheKey );
 
 			if ( false === $stream || ! is_string( $stream ) ) {
-				// Abfrage der Evangelischen Termine über die http-Api von WordPress
+				// Abfrage der Evangelischen Termine über die http-Api von WordPress.
 				$response = wp_remote_get(
 					$url,
 					array(
 						'timeout'            => $this->getConnectionTimeout(),
-						'reject_unsafe_urls' => true, // lehnt Ziele im lokalen Netz, Loopback und ungewöhnliche Ports ab
+						'reject_unsafe_urls' => true, // lehnt Ziele im lokalen Netz, Loopback und ungewöhnliche Ports ab.
 						'user-agent'         => 'evangtermine/' . ET_VERSION . ' Wordpress-Plugin',
 						'headers'            => array(
 							'Referer' => home_url( $wp->request ),
@@ -318,14 +364,14 @@ class Evangtermine_Query {
 
 				if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
 					$stream = wp_remote_retrieve_body( $response );
-					if ( '[{' != substr( $stream, 0, 2 ) ) {
+					if ( '[{' !== substr( $stream, 0, 2 ) ) {
 						$stream = $this->filterStream( $stream );
 					}
 					if ( false !== $cacheKey && '' !== $stream ) {
 						set_transient( $cacheKey, $stream, $cacheTtl );
 					}
 				} else {
-					// Fehlermeldung $host ist vorübergehend nicht erreichbar (wird nicht zwischengespeichert)
+					// Fehlermeldung $host ist vorübergehend nicht erreichbar (wird nicht zwischengespeichert).
 					if ( is_wp_error( $response ) ) {
 						self::logFetchFailure( $host, $response->get_error_code() . ': ' . $response->get_error_message() );
 					} else {
@@ -443,7 +489,7 @@ class Evangtermine_Query {
 		$first  = true;
 		$result = preg_replace_callback(
 			$pattern,
-			function ( $match ) use ( &$first, $tags ) {
+			function ( $match ) use ( &$first, $tags ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- callback signature.
 				if ( $first ) {
 					$first = false;
 					return $tags;
@@ -527,7 +573,7 @@ class Evangtermine_Query {
 	 * @return string $stream
 	 */
 	private function filterStream( $stream ) {
-		// nocss entfernen - verursacht eine Warnung
+		// nocss entfernen - verursacht eine Warnung.
         // phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Suchmuster: die Tags werden aus dem empfangenen HTML entfernt, nicht ausgegeben
 		$stream = str_replace( '<link rel="stylesheet" type="text/css" href="nocss"  />', '', $stream );
 		$stream = str_replace( '<link href="nocss" media="screen, projection" rel="stylesheet" type="text/css" />', '', $stream );
@@ -542,7 +588,7 @@ class Evangtermine_Query {
 			'css/panels/bootstrap-theme3.3.7.min.css' => 'styles/bootstrap-theme3.3.7.min.css',
 			'css/font-awesome.min.css'                => 'font-awesome-4.7.0/css/font-awesome.min.css',
 			'css/jquery-ui.min.css'                   => 'ui/1.12.1/themes/base/jquery-ui.css',
-			// Standard-CSS der Evangelischen Termine (Kopie, Hintergrundbild liegt in styles/images/) und Platzhalterbild (#33)
+			// Standard-CSS der Evangelischen Termine (Kopie, Hintergrundbild liegt in styles/images/) und Platzhalterbild (#33).
 			'css/publicintegration.css'               => 'styles/publicintegration.css',
 			'images/placeholder.png'                  => 'images/placeholder.png',
 		);
@@ -569,7 +615,7 @@ class Evangtermine_Query {
 			);
 		}
 
-		// Kacheln an die Breite der Spalte anpassen, nicht an die des Browserfensters (#177)
+		// Kacheln an die Breite der Spalte anpassen, nicht an die des Browserfensters (#177).
 		if ( ET_PANEL_MODUL === $this->etFilename ) {
 			$stream = $this->fitPanelsToColumn( $stream );
 		}
@@ -580,38 +626,38 @@ class Evangtermine_Query {
 		// $stream = str_replace ( 'OnClick="ET_openWindow(\'http://www.evangelische-termine.de/veranstaltung_im_detail', '', $stream );
 		// zwischen .html und dem Ende der URL alles ersetzen
 		// .html?PHPSESSID=fvro05sp1he2294iq431do0972&popup=1&css=none','Detail','toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=600,height=650,top=10,left=200');
-		// ggf. über eine Schleife alle Ersetzungen durchführen
+		// ggf. über eine Schleife alle Ersetzungen durchführen.
 
-		// URLs umschreiben
+		// URLs umschreiben.
 		$stream = str_replace( '/Upload/', $this->etProtocol . $this->etHost . '/Upload/', $stream );
 		$stream = str_replace( 'http://_HOST_/?', esc_attr( get_permalink() . '?' . $this->getQuerystring() ) . '&amp;', $stream );
 
-		// Überschrift "Veranstaltungen" entfernen und <h1>-Überschrift der Evangelischen Termine in ein <h2> umwandeln
+		// Überschrift "Veranstaltungen" entfernen und <h1>-Überschrift der Evangelischen Termine in ein <h2> umwandeln.
 		$stream = str_replace( '<div id="et_headline"><h1>Veranstaltungen</h1></div>', '', $stream );
-		// Öffnende Tags auch mit Attributen (z. B. id="et_detail_title"), damit öffnendes und schließendes Tag zusammenpassen
+		// Öffnende Tags auch mit Attributen (z. B. id="et_detail_title"), damit öffnendes und schließendes Tag zusammenpassen.
 		$stream = preg_replace( '/<h1(\s[^>]*)?>/i', '<h2$1>', $stream );
 		$stream = preg_replace( '/<\/h1\s*>/i', '</h2>', $stream );
 
-		// Doppelpunkte nach dem Titel korrigieren
+		// Doppelpunkte nach dem Titel korrigieren.
 		$stream = str_replace( ' : <span class="et_content_subtitle">', ': <span class="et_content_subtitle">', $stream );
 
 		// Google-Maps über SSL abrufen
-		// $stream = str_replace('http://maps.googleapis.com', 'https://maps.googleapis.com', $stream);
+		// $stream = str_replace('http://maps.googleapis.com', 'https://maps.googleapis.com', $stream);.
 
-		// Obsolete Elemente entfernen
+		// Obsolete Elemente entfernen.
 		$stream = str_replace( ' language="javascript"', '', $stream );
 		$stream = str_replace( ' align="absmiddle"', '', $stream );
 		$stream = str_replace( '<a name="veranstaltungen" ></a>', '', $stream );
 
-		// SSL für die Icons der Barrierefreiheit anpassen
-		if ( ( $this->etProtocol == 'https://' ) && ( strstr( $stream, 'http://' . $this->etHost . '/' ) ) ) {
+		// SSL für die Icons der Barrierefreiheit anpassen.
+		if ( ( 'https://' === $this->etProtocol ) && ( strstr( $stream, 'http://' . $this->etHost . '/' ) ) ) {
 			$stream = str_replace( 'http://' . $this->etHost, $this->etProtocol . $this->etHost, $stream );
 		}
 
 		// Hintergrundbilder in der Detailansicht umschreiben
 		// @deprecated deprecated since version 2.2.2
 		// $stream = str_replace ( '<div id="et_detail_header" style="background-image:url(', '<div id="et_detail_header"><img class="et_header_image" src="', $stream );
-		// $stream = str_replace ( ') ">', '"/>', $stream );
+		// $stream = str_replace ( ') ">', '"/>', $stream );.
 
 		// Bild des Ortes in der Detailansicht
 		// Dauerhaft groß anzeigen - Problem: der Defaultzustand wird nicht angezeigt.
@@ -620,7 +666,7 @@ class Evangtermine_Query {
 		// TODO Thumbnail abhängig von den Einstellungen im Optionsmenü ein-/ausschalten
 		// $stream = str_replace('id="et_place_image_th"', '"id="et_place_image_th" style="display: none;"', $stream);
 		// $stream = str_replace('id="et_place_image"', '"id="et_place_image" style="display: inline;"', $stream);
-		// $stream = str_replace('name="et_q"', 'name="q"', $stream);
+		// $stream = str_replace('name="et_q"', 'name="q"', $stream);.
 
 		return $stream;
 	}

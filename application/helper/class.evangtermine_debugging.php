@@ -1,16 +1,24 @@
 <?php
+/**
+ * Debugging helper (active only if ET_DEBUG is true).
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Debugging helper, active only if ET_DEBUG is true.
+ */
 class Evangtermine_Debugging {
 
 	/**
-	 * consoleLog
+	 * Writes a value to the browser console.
 	 *
-	 * @param string $key
-	 * @param mixed  $data
+	 * @param string $description Label of the value.
+	 * @param mixed  $data        Value.
 	 */
 	public static function consoleLog( $description, $data ) {
 		if ( ET_DEBUG ) {

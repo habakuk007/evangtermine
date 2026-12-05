@@ -1,15 +1,23 @@
 <?php
+/**
+ * Sidebar widget with the list of the upcoming events.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Sidebar widget with the list of the upcoming events (the class name is stored in the database).
+ */
 class EtWidget extends WP_Widget {
 
 	/**
 	 * EtWidget in WordPress registrieren
 	 */
-	function __construct() {
+	public function __construct() {
 		parent::__construct(
 			'EtWidget',
 			'Evangelische Termine',
@@ -22,7 +30,7 @@ class EtWidget extends WP_Widget {
 	 *
 	 * @param array $instance
 	 */
-	function form( $instance ) {
+	public function form( $instance ) {
 		$etstream = new Evangtermine_Query( ET_TEMPLATE_TEASER_WIDGET );
 		$etstream->setEtParameters( $instance );
 
@@ -30,7 +38,7 @@ class EtWidget extends WP_Widget {
 		if ( ! is_array( $instance ) || ! array_key_exists( 'title', $instance ) ) {
 			$etstream->setEtParameter( 'title', __( 'Upcoming events', 'evangtermine' ) );
 		}
-		// Felder, die nicht in den Grundeinstellungen vorkommen, vorbelegen (sonst "Undefined array key" ab PHP 8)
+		// Felder, die nicht in den Grundeinstellungen vorkommen, vorbelegen (sonst "Undefined array key" ab PHP 8).
 		$instance = wp_parse_args(
 			$etstream->getEtParameters(),
 			array(
@@ -40,7 +48,7 @@ class EtWidget extends WP_Widget {
 		);
 
 		// Formular einbinden
-		// TODO evtl. eigene Klasse für das Formular entwickeln
+		// TODO evtl. eigene Klasse für das Formular entwickeln.
 		include ET_BASE_PATH . '/application/forms/form.etwidget.php';
 	}
 
@@ -51,7 +59,7 @@ class EtWidget extends WP_Widget {
 	 * @param array $old_instance
 	 * @return array
 	 */
-	function update( $new_instance, $old_instance ) {
+	public function update( $new_instance, $old_instance ) {
 		$new_instance = is_array( $new_instance ) ? $new_instance : array();
 		$old_instance = is_array( $old_instance ) ? $old_instance : array();
 
@@ -108,7 +116,7 @@ class EtWidget extends WP_Widget {
 	 * @param array $args
 	 * @param array $instance
 	 */
-	function widget( $args, $instance ) {
+	public function widget( $args, $instance ) {
 		// $args in Variablen umwandeln ($before_widget, $after_widget, $before_title, $after_title)
 		// => https://codex.wordpress.org/Function_Reference/the_widget
 		// => https://developer.wordpress.org/themes/functionality/widgets/
@@ -123,8 +131,8 @@ class EtWidget extends WP_Widget {
 		);
 
 		$etstream = new Evangtermine_Query( ET_TEMPLATE_TEASER_WIDGET );
-		$etstream->setNoDetail( true ); // Detailansicht für dieses Modul unterdrücken
-		if ( get_option( 'css' ) != '' ) {
+		$etstream->setNoDetail( true ); // Detailansicht für dieses Modul unterdrücken.
+		if ( '' !== (string) get_option( 'css' ) ) {
 			$etstream->setLoadCSS( false );
 		}
 
@@ -136,7 +144,7 @@ class EtWidget extends WP_Widget {
 		$queryString = $etstream->getQuerystring();
 		$content     = $etstream->retrieveStream( $queryString );
 
-		// View für die Ausgabe aufrufen
+		// View für die Ausgabe aufrufen.
 		$view    = new Evangtermine_View( 'et_sidebar' );
 		$content = $view->buildView( $content );
 

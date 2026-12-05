@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Suggested privacy policy text of the plugin.
+ */
 class Evangtermine_Privacy {
 
 	/**

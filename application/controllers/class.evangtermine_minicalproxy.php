@@ -1,4 +1,9 @@
 <?php
+/**
+ * REST proxy for the mini calendar.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -80,7 +85,7 @@ class Evangtermine_MinicalProxy {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( __CLASS__, 'handleEvents' ),
-				'permission_callback' => '__return_true', // öffentlich, nur lesend
+				'permission_callback' => '__return_true', // öffentlich, nur lesend.
 			)
 		);
 		register_rest_route(
@@ -188,7 +193,7 @@ class Evangtermine_MinicalProxy {
 
 		$query = self::cleanFilterParameters( $params );
 
-		// Monat im Format M.JJ oder MM.JJ, im erlaubten Fenster um den aktuellen Monat
+		// Monat im Format M.JJ oder MM.JJ, im erlaubten Fenster um den aktuellen Monat.
 		$month = isset( $params['month'] ) && is_scalar( $params['month'] ) ? trim( (string) $params['month'] ) : '';
 		if ( ! self::isMonthInWindow( $month, $now ) ) {
 			return new WP_Error( 'evangtermine_bad_request', 'Invalid month.', array( 'status' => 400 ) );
@@ -327,9 +332,9 @@ class Evangtermine_MinicalProxy {
 		// Header der Route (ohne allow-scripts) bleibt die eigentliche Schutzmaßnahme.
 		$patterns = array(
 			'#<script\b[^>]*/>#i',                     // <script .../>
-			'#<script\b[^>]*>.*?</script\s*>#is',      // Skripte mit Inhalt oder src
-			'#<script\b[^>]*>#i',                      // Rest: <script> ohne schließendes Tag
-			'#<style\b[^>]*>.*?</style\s*>#is',        // eingebettete Stylesheets (könnten @import enthalten)
+			'#<script\b[^>]*>.*?</script\s*>#is',      // Skripte mit Inhalt oder src.
+			'#<script\b[^>]*>#i',                      // Rest: <script> ohne schließendes Tag.
+			'#<style\b[^>]*>.*?</style\s*>#is',        // eingebettete Stylesheets (könnten @import enthalten).
 			'#<style\b[^>]*>#i',
 			'#<link\b[^>]*>#i',                        // Stylesheets, Favicon, canonical, preload ...
 			'#<meta\b[^>]*\bhttp-equiv\s*=\s*(["\']?)refresh\1[^>]*>#i',
@@ -374,7 +379,7 @@ class Evangtermine_MinicalProxy {
 	 * @param WP_REST_Server   $server
 	 * @return bool
 	 */
-	public static function serveRaw( $served, $result, $request, $server ) {
+	public static function serveRaw( $served, $result, $request, $server ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- filter signature.
 		if ( ! is_string( $result->get_data() ) || false === strpos( (string) $request->get_route(), '/minical/detail' ) ) {
 			return $served;
 		}

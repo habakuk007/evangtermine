@@ -1,9 +1,17 @@
 <?php
+/**
+ * Includes the stylesheet in wp_head.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Includes the stylesheet in wp_head.
+ */
 class Evangtermine_IncludeCSS {
 
 	/**

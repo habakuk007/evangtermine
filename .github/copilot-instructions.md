@@ -72,7 +72,7 @@ composer install
 # PHP compatibility check for PHP 7.4+ (blocking in CI)
 composer lint:compat
 
-# WordPress Coding Standard, full ruleset from phpcs.xml (not blocking in CI until issue #13)
+# WordPress Coding Standard, full ruleset from phpcs.xml (blocking in CI)
 composer lint:php
 
 # Auto-fix
