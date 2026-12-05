@@ -73,7 +73,7 @@ function evangtermine_show_region() {
 }
 
 /**
- * Über diesen Schalter wird eingestellt, ob ein Termin bis zum Ablauf angezeigt wird oder mit Beginn.
+ * Über diesen Schalter wird eingestellt, ob ein Termin bis zum Ablauf angezeigt wird oder mit Beginn
  * des Termins von der Anzeige ausgeschlossen wird.
  */
 function evangtermine_show_until() {

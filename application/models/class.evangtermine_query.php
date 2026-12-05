@@ -641,9 +641,6 @@ class Evangtermine_Query {
 		// Doppelpunkte nach dem Titel korrigieren.
 		$stream = str_replace( ' : <span class="et_content_subtitle">', ': <span class="et_content_subtitle">', $stream );
 
-		// Google-Maps über SSL abrufen
-		// $stream = str_replace('http://maps.googleapis.com', 'https://maps.googleapis.com', $stream);.
-
 		// Obsolete Elemente entfernen.
 		$stream = str_replace( ' language="javascript"', '', $stream );
 		$stream = str_replace( ' align="absmiddle"', '', $stream );
@@ -654,19 +651,11 @@ class Evangtermine_Query {
 			$stream = str_replace( 'http://' . $this->etHost, $this->etProtocol . $this->etHost, $stream );
 		}
 
-		// Hintergrundbilder in der Detailansicht umschreiben
-		// @deprecated deprecated since version 2.2.2
-		// $stream = str_replace ( '<div id="et_detail_header" style="background-image:url(', '<div id="et_detail_header"><img class="et_header_image" src="', $stream );
-		// $stream = str_replace ( ') ">', '"/>', $stream );.
-
 		// Bild des Ortes in der Detailansicht
 		// Dauerhaft groß anzeigen - Problem: der Defaultzustand wird nicht angezeigt.
 		// img-Tags werden durch die Style-Parameter ergänzt -> kein Zugriff von jquery auf die styles.
 		// TODO Defaultwert für jquery herausfinden
-		// TODO Thumbnail abhängig von den Einstellungen im Optionsmenü ein-/ausschalten
-		// $stream = str_replace('id="et_place_image_th"', '"id="et_place_image_th" style="display: none;"', $stream);
-		// $stream = str_replace('id="et_place_image"', '"id="et_place_image" style="display: inline;"', $stream);
-		// $stream = str_replace('name="et_q"', 'name="q"', $stream);.
+		// TODO Thumbnail abhängig von den Einstellungen im Optionsmenü ein-/ausschalten.
 
 		return $stream;
 	}
