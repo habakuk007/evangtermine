@@ -1,0 +1,752 @@
+<?php
+/**
+ * Data layer of 4.0 (issue #108): client for the JSON/XML interface of the calendar host with parallel requests and cache.
+ *
+ * @package evangtermine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Fetches lists, single events, counts and lookup lists from the configured calendar host and caches them.
+ *
+ * Every public method returns a result array: array( 'status' => STATUS_*, 'data' => mixed, 'stale' => bool, 'cached' => bool ).
+ * Nothing is thrown and no PHP warning is raised for remote errors: without stale copy the status is STATUS_ERROR.
+ */
+class Evangtermine_Datalayer {
+
+	const STATUS_OK           = 'ok';
+	const STATUS_DELETED      = 'deleted';
+	const STATUS_OUT_OF_SCOPE = 'out_of_scope';
+	const STATUS_ERROR        = 'error';
+	const STATUS_RATE_LIMITED = 'rate_limited';
+	const STATUS_INVALID      = 'invalid';
+	const STATUS_UNSAFE_HOST  = 'unsafe_host';
+
+	const TIMEOUT_LIST  = 5;
+	const TIMEOUT_EVENT = 3;
+	const TIMEOUT_DAY   = 3;
+
+	const MAX_ITEMS_PER_PAGE     = 3000;
+	const DEFAULT_ITEMS_PER_PAGE = 20;
+	const MAX_EVENT_FILL         = 100;
+	const MAX_RESPONSE_BYTES     = 16777216;
+
+	// Protocol marker of the calendar host (HTTP 200, plain text). If the host ever changes the wording, deleted
+	// events become STATUS_ERROR instead of STATUS_DELETED.
+	const NOT_FOUND_TEXT = 'Diese Veranstaltung existiert nicht.';
+
+	const LOOKUPS = array( 'eventtypes', 'people', 'subregions', 'channels' );
+
+	/**
+	 * Base URL of the calendar host (protocol and host, no trailing slash); empty if the host is not allowed.
+	 *
+	 * @var string
+	 */
+	private $base_url = '';
+
+	/**
+	 * Creates the client for a calendar host.
+	 *
+	 * @param string|null $host     Host; the setting `ethost` (default ET_DEFAULT_HOST) if null.
+	 * @param string|null $protocol `http://` or `https://`; the setting `etprotocol` (default ET_DEFAULT_PROTOCOL) if null.
+	 */
+	public function __construct( $host = null, $protocol = null ) {
+		if ( null === $host ) {
+			$host = (string) get_option( 'ethost', ET_DEFAULT_HOST );
+			$host = '' === trim( $host ) ? ET_DEFAULT_HOST : $host;
+		}
+		if ( null === $protocol ) {
+			$protocol = (string) get_option( 'etprotocol', ET_DEFAULT_PROTOCOL );
+		}
+		$host     = strtolower( trim( (string) $host ) );
+		$protocol = in_array( $protocol, array( 'http://', 'https://' ), true ) ? $protocol : ET_DEFAULT_PROTOCOL;
+
+		if ( preg_match( '/^[a-z0-9.-]+(:[0-9]{1,5})?$/', $host ) && Evangtermine_Query::isSafeHost( $host ) ) {
+			$this->base_url = $protocol . $host;
+		}
+	}
+
+	/**
+	 * Event list (`json?<params>`).
+	 *
+	 * @param array $params Query parameters of the calendar (vid, region, date, ...).
+	 * @param array $opts   Options: `visitor_input` (bool, 5 min TTL), `ttl`, `limit_cold` (bool).
+	 * @return array Result; data is a list of normalised events (Evangtermine_Eventmodel).
+	 */
+	public function get_list( array $params, array $opts = array() ) {
+		$results = $this->resolve( array( 'list' => $this->list_job( $params, $opts ) ), $opts );
+		return $results['list'];
+	}
+
+	/**
+	 * Total number of events and the month list (`xml?<params>&itemsPerPage=1`).
+	 *
+	 * @param array $params Query parameters as for the list.
+	 * @param array $opts   Options as for get_list().
+	 * @return array Result; data is array( 'total' => int, 'months' => array( key => label ) ).
+	 */
+	public function get_count( array $params, array $opts = array() ) {
+		$results = $this->resolve( array( 'count' => $this->count_job( $params, $opts ) ), $opts );
+		return $results['count'];
+	}
+
+	/**
+	 * List and total count of the same query, requested in parallel.
+	 *
+	 * @param array $params Query parameters.
+	 * @param array $opts   Options as for get_list().
+	 * @return array array( 'list' => result, 'count' => result ).
+	 */
+	public function get_list_and_count( array $params, array $opts = array() ) {
+		return $this->resolve(
+			array(
+				'list'  => $this->list_job( $params, $opts ),
+				'count' => $this->count_job( $params, $opts ),
+			),
+			$opts
+		);
+	}
+
+	/**
+	 * Single event with its `detail` block (`json?ID=`).
+	 *
+	 * The calendar answers an unknown ID with HTTP 200 and a plain text; this gives STATUS_DELETED (and is cached
+	 * for 10 minutes). Locked events (`status` other than `ok`) are returned as they are; the caller decides.
+	 *
+	 * @param string|int $id   Event ID (date occurrence).
+	 * @param array      $opts Options: `need_detail` (default true; false also accepts the list-derived copy without
+	 *                         `detail`), `limit_cold` (bool, per-client limit for IDs that are not cached).
+	 * @return array Result; data is a normalised event.
+	 */
+	public function get_event( $id, array $opts = array() ) {
+		$job = $this->event_job( $id, $opts );
+		if ( null === $job ) {
+			return $this->result( self::STATUS_INVALID );
+		}
+		$results = $this->resolve( array( 'event' => $job ), $opts );
+		return $results['event'];
+	}
+
+	/**
+	 * Single event and the day list of the scope check, requested in parallel.
+	 *
+	 * @param string|int $id         Event ID.
+	 * @param array      $day_params Parameters of the day list, see build_day_params().
+	 * @param array      $opts       Options as for get_event().
+	 * @return array array( 'event' => result, 'day' => result ); the day list data is a list of normalised events.
+	 */
+	public function get_event_and_day( $id, array $day_params, array $opts = array() ) {
+		$job = $this->event_job( $id, $opts );
+		if ( null === $job ) {
+			return array(
+				'event' => $this->result( self::STATUS_INVALID ),
+				'day'   => $this->result( self::STATUS_INVALID ),
+			);
+		}
+		$params = $this->normalise_params( $day_params );
+		return $this->resolve(
+			array(
+				'event' => $job,
+				'day'   => $this->make_job( 'day', 'json', $params, 'parse_list', self::TIMEOUT_DAY, Evangtermine_Datacache::TTL_DAY, Evangtermine_Datacache::STALE_TTL ),
+			),
+			$opts
+		);
+	}
+
+	/**
+	 * Lookup list of the calendar: event types, target groups, sub-regions (Dekanate) or channels of an organiser.
+	 *
+	 * @param string          $name One of LOOKUPS.
+	 * @param string|int|null $vid  Organiser ID, required for `channels`.
+	 * @param array           $opts Options.
+	 * @return array Result; data is a list of array( 'id' => string, 'name' => string, 'description' => string ).
+	 */
+	public function get_lookup( $name, $vid = null, array $opts = array() ) {
+		if ( ! in_array( $name, self::LOOKUPS, true ) ) {
+			return $this->result( self::STATUS_INVALID );
+		}
+		$file = $name;
+		if ( 'channels' === $name ) {
+			if ( ! preg_match( '/^[0-9]+$/', (string) $vid ) ) {
+				return $this->result( self::STATUS_INVALID );
+			}
+			$file = 'channels-' . $vid;
+		}
+		$job     = $this->make_job( 'lookup', 'service/' . $file . '.json', array(), 'parse_lookup', self::TIMEOUT_LIST, Evangtermine_Datacache::TTL_LOOKUP, Evangtermine_Datacache::STALE_TTL_LOOKUP );
+		$results = $this->resolve( array( 'lookup' => $job ), $opts );
+		return $results['lookup'];
+	}
+
+	/**
+	 * Parameters of the day list for the scope check: `json?<scope>&date=DD.MM.YYYY&past=2&highlight=all&own=all&itemsPerPage=3000`.
+	 *
+	 * @param array  $scope Scope parameters (vid, region, kk).
+	 * @param string $date  Date as YYYY-MM-DD.
+	 * @return array Parameters for get_event_and_day(), empty if the date is invalid.
+	 */
+	public static function build_day_params( array $scope, $date ) {
+		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $date, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+			return array();
+		}
+		return array_merge(
+			$scope,
+			array(
+				'date'         => $m[3] . '.' . $m[2] . '.' . $m[1],
+				'past'         => 2,
+				'highlight'    => 'all',
+				'own'          => 'all',
+				'itemsPerPage' => self::MAX_ITEMS_PER_PAGE,
+			)
+		);
+	}
+
+	/**
+	 * Normalises query parameters: only scalar values and plain names, no empty values, sorted, `highlight=all`
+	 * unless the caller sets a highlight on purpose and always an explicit `itemsPerPage` (without it the calendar
+	 * returns up to 3,000 items).
+	 *
+	 * @param array $params Parameters.
+	 * @return array
+	 */
+	public function normalise_params( array $params ) {
+		$clean = array();
+		foreach ( $params as $key => $value ) {
+			if ( ! is_string( $key ) || ! preg_match( '/^[A-Za-z0-9_]{1,32}$/', $key ) || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$value = trim( preg_replace( '/[\x00-\x1F\x7F]/', '', (string) $value ) );
+			if ( '' === $value ) {
+				continue;
+			}
+			$clean[ $key ] = substr( $value, 0, 200 );
+		}
+		if ( ! isset( $clean['highlight'] ) ) {
+			$clean['highlight'] = 'all';
+		}
+		$per_page = isset( $clean['itemsPerPage'] ) ? (int) $clean['itemsPerPage'] : self::DEFAULT_ITEMS_PER_PAGE;
+		if ( $per_page < 1 ) {
+			$per_page = self::DEFAULT_ITEMS_PER_PAGE;
+		}
+		$clean['itemsPerPage'] = (string) min( $per_page, self::MAX_ITEMS_PER_PAGE );
+		ksort( $clean );
+		return $clean;
+	}
+
+	/**
+	 * Builds the job of a list request.
+	 *
+	 * @param array $params Parameters.
+	 * @param array $opts   Options.
+	 * @return array
+	 */
+	private function list_job( array $params, array $opts ) {
+		$ttl = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::TTL_LIST : Evangtermine_Datacache::TTL_LIST_VISITOR );
+		return $this->make_job( 'list', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
+	}
+
+	/**
+	 * Builds the job of a count request (`xml?<params>&itemsPerPage=1`). Paging does not change the total.
+	 *
+	 * @param array $params Parameters.
+	 * @param array $opts   Options.
+	 * @return array
+	 */
+	private function count_job( array $params, array $opts ) {
+		unset( $params['pageID'] );
+		$params                 = $this->normalise_params( $params );
+		$params['itemsPerPage'] = '1';
+		$ttl                    = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::TTL_LIST : Evangtermine_Datacache::TTL_LIST_VISITOR );
+		return $this->make_job( 'count', 'xml', $params, 'parse_count', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
+	}
+
+	/**
+	 * Builds the job of a single event; null for an invalid ID.
+	 *
+	 * @param string|int $id   Event ID.
+	 * @param array      $opts Options.
+	 * @return array|null
+	 */
+	private function event_job( $id, array $opts ) {
+		$id = (string) $id;
+		if ( ! preg_match( '/^[0-9]{1,12}$/', $id ) ) {
+			return null;
+		}
+		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : Evangtermine_Datacache::TTL_EVENT;
+		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, Evangtermine_Datacache::STALE_TTL );
+		$job['cache_id'] = $this->base_url . '|' . $id;
+		$job['detail']   = ! isset( $opts['need_detail'] ) || $opts['need_detail'];
+		return $job;
+	}
+
+	/**
+	 * Builds a job: what to fetch, how long to cache it and how to parse the answer.
+	 *
+	 * @param string $type      Entry type.
+	 * @param string $path      Path below the host.
+	 * @param array  $params    Query parameters.
+	 * @param string $parser    Parser method.
+	 * @param int    $timeout   Timeout in seconds.
+	 * @param int    $ttl       Fresh TTL.
+	 * @param int    $stale_ttl TTL of the stale copy.
+	 * @return array
+	 */
+	private function make_job( $type, $path, array $params, $parser, $timeout, $ttl, $stale_ttl ) {
+		return array(
+			'type'      => $type,
+			'cache_id'  => $this->base_url . '|' . $path . '?' . http_build_query( $params, '', '&', PHP_QUERY_RFC3986 ),
+			'url'       => $this->url( $path, $params ),
+			'parser'    => $parser,
+			'timeout'   => $timeout,
+			'ttl'       => $ttl,
+			'stale_ttl' => $stale_ttl,
+			'detail'    => false,
+		);
+	}
+
+	/**
+	 * Full URL of a request; empty if the host is not allowed.
+	 *
+	 * @param string $path   Path below the host.
+	 * @param array  $params Query parameters.
+	 * @return string
+	 */
+	private function url( $path, array $params ) {
+		if ( '' === $this->base_url ) {
+			return '';
+		}
+		$query = empty( $params ) ? '' : '?' . http_build_query( $params, '', '&', PHP_QUERY_RFC3986 );
+		return $this->base_url . '/' . $path . $query;
+	}
+
+	/**
+	 * Resolves jobs: fresh cache, negative cache, cold-miss limit, refresh lock, one parallel remote round for all
+	 * jobs that are missing, parsing, caching, stale copy on errors.
+	 *
+	 * @param array $jobs Jobs by name.
+	 * @param array $opts Options (`limit_cold`).
+	 * @return array Results by name.
+	 */
+	private function resolve( array $jobs, array $opts ) {
+		$results = array();
+		$pending = array();
+
+		foreach ( $jobs as $name => $job ) {
+			if ( '' === $job['url'] ) {
+				$results[ $name ] = $this->result( self::STATUS_UNSAFE_HOST );
+				continue;
+			}
+			$fresh = Evangtermine_Datacache::get_fresh( $job['type'], $job['cache_id'] );
+			if ( null !== $fresh && null !== $fresh['neg'] ) {
+				$status           = Evangtermine_Datacache::NEGATIVE_NOT_FOUND === $fresh['neg'] ? self::STATUS_DELETED : self::STATUS_OUT_OF_SCOPE;
+				$results[ $name ] = $this->result( $status, null, false, true );
+				continue;
+			}
+			if ( null !== $fresh && ! ( $job['detail'] && 'event' === $job['type'] && is_array( $fresh['data'] ) && null === $fresh['data']['detail'] ) ) {
+				$results[ $name ] = $this->result( self::STATUS_OK, $fresh['data'], false, true );
+				continue;
+			}
+			$pending[ $name ] = $job;
+		}
+
+		$limit_cold = ! empty( $opts['limit_cold'] );
+		$counted    = false;
+		$allowed    = true;
+		$to_fetch   = array();
+
+		foreach ( $pending as $name => $job ) {
+			$stale = Evangtermine_Datacache::get_stale( $job['type'], $job['cache_id'] );
+			$stale = ( null !== $stale && null === $stale['neg'] ) ? $stale['data'] : null;
+
+			if ( $limit_cold && null === $stale ) {
+				if ( ! $counted ) {
+					$counted = true;
+					$allowed = Evangtermine_Datacache::cold_miss_allowed( Evangtermine_Datacache::client_id() );
+				}
+				if ( ! $allowed ) {
+					$results[ $name ] = $this->result( self::STATUS_RATE_LIMITED );
+					continue;
+				}
+			}
+
+			$locked = Evangtermine_Datacache::acquire_lock( $job['type'], $job['cache_id'] );
+			if ( ! $locked && null !== $stale ) {
+				// Another request refreshes this entry: serve the stale copy instead of one more remote call. Without
+				// a stale copy there is nothing to serve, so the request fetches itself (the lock is best-effort).
+				$results[ $name ] = $this->result( self::STATUS_OK, $stale, true, true );
+				continue;
+			}
+			$job['locked']     = $locked;
+			$job['stale_data'] = $stale;
+			$to_fetch[ $name ] = $job;
+		}
+
+		if ( ! empty( $to_fetch ) ) {
+			$requests = array();
+			foreach ( $to_fetch as $name => $job ) {
+				$requests[ $name ] = array(
+					'url'     => $job['url'],
+					'timeout' => $job['timeout'],
+				);
+			}
+			$responses = $this->http_get_many( $requests );
+
+			foreach ( $to_fetch as $name => $job ) {
+				try {
+					$response = isset( $responses[ $name ] ) ? $responses[ $name ] : array(
+						'code'  => 0,
+						'body'  => '',
+						'error' => 'no response',
+					);
+					$parsed   = array( 'kind' => 'error' );
+					if ( 200 === $response['code'] && '' === $response['error'] ) {
+						try {
+							$parsed = $this->{$job['parser']}( $response['body'] );
+						} catch ( Throwable $e ) {
+							$parsed = array( 'kind' => 'error' );
+						}
+					}
+
+					if ( 'ok' === $parsed['kind'] ) {
+						Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $parsed['data'], $job['ttl'], $job['stale_ttl'] );
+						if ( 'list' === $job['type'] ) {
+							$this->fill_event_cache( $parsed['data'] );
+						}
+						$results[ $name ] = $this->result( self::STATUS_OK, $parsed['data'] );
+					} elseif ( 'deleted' === $parsed['kind'] ) {
+						Evangtermine_Datacache::store_negative( $job['type'], $job['cache_id'], Evangtermine_Datacache::NEGATIVE_NOT_FOUND );
+						$results[ $name ] = $this->result( self::STATUS_DELETED );
+					} else {
+						// Fires for every failed fetch, also when the stale copy is served instead.
+							do_action( 'evangtermine_remote_error', $job['type'], (int) $response['code'], $response['error'] );
+						$results[ $name ] = null !== $job['stale_data']
+							? $this->result( self::STATUS_OK, $job['stale_data'], true, true )
+							: $this->result( self::STATUS_ERROR, null, false, false, (int) $response['code'] );
+					}
+				} finally {
+					if ( $job['locked'] ) {
+						Evangtermine_Datacache::release_lock( $job['type'], $job['cache_id'] );
+					}
+				}
+			}
+		}
+
+		// Same order as the jobs.
+		$ordered = array();
+		foreach ( array_keys( $jobs ) as $name ) {
+			$ordered[ $name ] = $results[ $name ];
+		}
+		return $ordered;
+	}
+
+	/**
+	 * List items also fill the single-event cache, without the `detail` block (that comes from `json?ID=` only and
+	 * is never replaced by a list item). Only the fresh copy is written, no stale copy.
+	 *
+	 * @param array $events Normalised events.
+	 */
+	private function fill_event_cache( array $events ) {
+		// A cap keeps a large list from causing thousands of transient writes; day lists (scope check) do not fill it.
+		foreach ( array_slice( $events, 0, self::MAX_EVENT_FILL ) as $event ) {
+			$cache_id = $this->base_url . '|' . $event['id'];
+			$existing = Evangtermine_Datacache::get_fresh( 'event', $cache_id );
+			if ( null !== $existing ) {
+				continue;
+			}
+			Evangtermine_Datacache::store( 'event', $cache_id, $event, Evangtermine_Datacache::TTL_EVENT, 0 );
+		}
+	}
+
+	/**
+	 * Parses a list: JSON array of `{"Veranstaltung": {...}}`.
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_list( $body ) {
+		$json = json_decode( $body, true );
+		if ( ! is_array( $json ) ) {
+			return array( 'kind' => 'error' );
+		}
+		$events = array();
+		foreach ( $json as $item ) {
+			if ( is_array( $item ) && isset( $item['Veranstaltung'] ) && is_array( $item['Veranstaltung'] ) ) {
+				$event = Evangtermine_Eventmodel::normalise( $item['Veranstaltung'] );
+				if ( null !== $event ) {
+					$events[] = $event;
+				}
+			}
+		}
+		if ( ! empty( $json ) && empty( $events ) ) {
+			return array( 'kind' => 'error' );
+		}
+		return array(
+			'kind' => 'ok',
+			'data' => $events,
+		);
+	}
+
+	/**
+	 * Parses a single event: `{"detail": {...}, "0": {"Veranstaltung": {...}}}`, or the plain text for unknown IDs.
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_event( $body ) {
+		if ( 0 === strpos( trim( $body ), self::NOT_FOUND_TEXT ) ) {
+			return array( 'kind' => 'deleted' );
+		}
+		$json = json_decode( $body, true );
+		if ( ! is_array( $json ) || ! isset( $json['0']['Veranstaltung'] ) || ! is_array( $json['0']['Veranstaltung'] ) ) {
+			return array( 'kind' => 'error' );
+		}
+		$detail = ( isset( $json['detail'] ) && is_array( $json['detail'] ) ) ? $json['detail'] : array();
+		$event  = Evangtermine_Eventmodel::normalise( $json['0']['Veranstaltung'], $detail );
+		if ( null === $event ) {
+			return array( 'kind' => 'error' );
+		}
+		return array(
+			'kind' => 'ok',
+			'data' => $event,
+		);
+	}
+
+	/**
+	 * Parses the XML count: `<meta><totalItems>` and `<months>`.
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_count( $body ) {
+		// The calendar never sends a DTD; refusing it rules out entity attacks on every PHP version.
+		if ( preg_match( '/<!(DOCTYPE|ENTITY)/i', $body ) ) {
+			return array( 'kind' => 'error' );
+		}
+		$previous = libxml_use_internal_errors( true );
+		$xml      = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $previous );
+
+		if ( false === $xml || ! isset( $xml->Export->meta->totalItems ) ) {
+			return array( 'kind' => 'error' );
+		}
+		$months = array();
+		if ( isset( $xml->Export->meta->months->month ) ) {
+			foreach ( $xml->Export->meta->months->month as $month ) {
+				$months[ (string) $month['key'] ] = (string) $month;
+			}
+		}
+		return array(
+			'kind' => 'ok',
+			'data' => array(
+				'total'  => max( 0, (int) $xml->Export->meta->totalItems ),
+				'months' => $months,
+			),
+		);
+	}
+
+	/**
+	 * Parses a lookup list: JSON array of `{"id": ..., "name": ...}`.
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_lookup( $body ) {
+		$json = json_decode( $body, true );
+		if ( ! is_array( $json ) ) {
+			return array( 'kind' => 'error' );
+		}
+		$entries = array();
+		foreach ( $json as $item ) {
+			if ( is_array( $item ) && isset( $item['id'], $item['name'] ) && is_scalar( $item['id'] ) && is_scalar( $item['name'] ) ) {
+				$entries[] = array(
+					'id'          => (string) $item['id'],
+					'name'        => (string) $item['name'],
+					'description' => isset( $item['description'] ) && is_scalar( $item['description'] ) ? (string) $item['description'] : '',
+				);
+			}
+		}
+		if ( ! empty( $json ) && empty( $entries ) ) {
+			return array( 'kind' => 'error' );
+		}
+		return array(
+			'kind' => 'ok',
+			'data' => $entries,
+		);
+	}
+
+	/**
+	 * Fetches several URLs, in parallel if possible: `WpOrg\Requests\Requests::request_multiple()` (WordPress 6.2+),
+	 * `Requests::request_multiple()` (Requests 1.x, WordPress 5.8-6.1), sequential `wp_remote_get()` as last fallback
+	 * and for every request that failed in the parallel round.
+	 *
+	 * @param array $requests Requests by name: array( 'url' => string, 'timeout' => int ).
+	 * @return array Responses by name: array( 'code' => int, 'body' => string, 'error' => string ).
+	 */
+	protected function http_get_many( array $requests ) {
+		$responses = array();
+		if ( count( $requests ) > 1 ) {
+			$responses = $this->request_multiple( $requests );
+		}
+		foreach ( $requests as $name => $request ) {
+			if ( isset( $responses[ $name ] ) && '' === $responses[ $name ]['error'] ) {
+				continue;
+			}
+			$responses[ $name ] = $this->request_single( $request );
+		}
+		return $responses;
+	}
+
+	/**
+	 * Tells whether the parallel round may bypass the WordPress HTTP API. `Requests::request_multiple()` does not run
+	 * the HTTP API filters, so it is used only when the site does not rely on them: no blocked external requests
+	 * (`WP_HTTP_BLOCK_EXTERNAL`, `WP_ACCESSIBLE_HOSTS`), no proxy, no `pre_http_request`, `http_request_args` or
+	 * `http_api_curl` filter. Otherwise all requests go through `wp_remote_get()`. The filter
+	 * `evangtermine_parallel_requests` can switch the parallel round off.
+	 *
+	 * @param array $requests Requests by name.
+	 * @return boolean
+	 */
+	protected function parallel_allowed( array $requests ) {
+		if ( ( defined( 'WP_HTTP_BLOCK_EXTERNAL' ) && WP_HTTP_BLOCK_EXTERNAL ) || defined( 'WP_PROXY_HOST' ) ) {
+			return false;
+		}
+		if ( has_filter( 'pre_http_request' ) || has_filter( 'http_request_args' ) || has_filter( 'http_api_curl' ) ) {
+			return false;
+		}
+		if ( class_exists( 'WP_Http' ) ) {
+			$http = new WP_Http();
+			foreach ( $requests as $request ) {
+				if ( $http->block_request( $request['url'] ) ) {
+					return false;
+				}
+			}
+		}
+		return (bool) apply_filters( 'evangtermine_parallel_requests', true );
+	}
+
+	/**
+	 * Parallel requests with the Requests library bundled with WordPress. Returns what succeeded; anything missing
+	 * or failed is repeated sequentially by the caller. Never throws.
+	 *
+	 * @param array $requests Requests by name.
+	 * @return array Responses by name.
+	 */
+	protected function request_multiple( array $requests ) {
+		if ( ! $this->parallel_allowed( $requests ) ) {
+			return array();
+		}
+		$class = null;
+		if ( class_exists( 'WpOrg\Requests\Requests' ) ) {
+			$class = 'WpOrg\Requests\Requests';
+		} elseif ( class_exists( 'Requests' ) ) {
+			$class = 'Requests';
+		}
+		if ( null === $class ) {
+			return array();
+		}
+
+		$batch = array();
+		foreach ( $requests as $name => $request ) {
+			// URL check of the WordPress HTTP API (reject_unsafe_urls), which does not apply to Requests directly.
+			// Redirects are not followed here; the sequential retry (wp_remote_get) is the only place that follows a few.
+			if ( ! wp_http_validate_url( $request['url'] ) ) {
+				continue;
+			}
+			$batch[ $name ] = array(
+				'url'     => $request['url'],
+				'headers' => array( 'User-Agent' => $this->user_agent() ),
+				'type'    => 'GET',
+				'options' => array(
+					'timeout'         => $request['timeout'],
+					'connect_timeout' => $request['timeout'],
+					'redirects'       => 0,
+				),
+			);
+		}
+		if ( empty( $batch ) ) {
+			return array();
+		}
+
+		$responses = array();
+		try {
+			$raw = call_user_func( array( $class, 'request_multiple' ), $batch );
+			foreach ( $raw as $name => $response ) {
+				if ( is_object( $response ) && isset( $response->status_code ) ) {
+					$code = (int) $response->status_code;
+					// Redirects are not followed here; the sequential retry follows a few of them.
+					$responses[ $name ] = array(
+						'code'  => $code,
+						'body'  => (string) $response->body,
+						'error' => ( $code >= 300 && $code < 400 ) ? 'redirect' : '',
+					);
+				}
+			}
+		} catch ( Throwable $e ) {
+			return array();
+		}
+		return $responses;
+	}
+
+	/**
+	 * Single request with the WordPress HTTP API.
+	 *
+	 * @param array $request array( 'url' => string, 'timeout' => int ).
+	 * @return array array( 'code' => int, 'body' => string, 'error' => string ).
+	 */
+	protected function request_single( array $request ) {
+		$response = wp_remote_get(
+			$request['url'],
+			array(
+				'timeout'             => $request['timeout'],
+				'redirection'         => 2,
+				'reject_unsafe_urls'  => true,
+				'limit_response_size' => self::MAX_RESPONSE_BYTES,
+				'user-agent'          => $this->user_agent(),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return array(
+				'code'  => 0,
+				'body'  => '',
+				'error' => $response->get_error_message(),
+			);
+		}
+		return array(
+			'code'  => (int) wp_remote_retrieve_response_code( $response ),
+			'body'  => (string) wp_remote_retrieve_body( $response ),
+			'error' => '',
+		);
+	}
+
+	/**
+	 * User agent of the requests.
+	 *
+	 * @return string
+	 */
+	private function user_agent() {
+		return 'evangtermine/' . ET_VERSION . ' Wordpress-Plugin';
+	}
+
+	/**
+	 * Builds a result.
+	 *
+	 * @param string $status STATUS_*.
+	 * @param mixed  $data   Data.
+	 * @param bool   $stale  True if the data is a stale copy.
+	 * @param bool   $cached True if the data comes from the cache.
+	 * @param int    $http   HTTP code of a failed request.
+	 * @return array
+	 */
+	private function result( $status, $data = null, $stale = false, $cached = false, $http = 0 ) {
+		return array(
+			'status' => $status,
+			'data'   => $data,
+			'stale'  => $stale,
+			'cached' => $cached,
+			'http'   => $http,
+		);
+	}
+}
