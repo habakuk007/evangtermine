@@ -138,7 +138,9 @@ class Evangtermine_Datacache {
 
 	/**
 	 * Takes the refresh lock of an entry. Only the request that gets the lock fetches from the remote host; parallel
-	 * requests get the stale copy. The lock expires after 30 seconds, so a crashed request cannot block the entry.
+	 * requests get the stale copy (without a stale copy they fetch as well). The lock expires after 30 seconds, so a
+	 * crashed request cannot block the entry. It is best-effort: check and set on a transient are not atomic, so two
+	 * requests can occasionally both get it. The stale copy is the safety net, not the lock.
 	 *
 	 * @param string $type Entry type.
 	 * @param string $id   Identifier.
@@ -166,6 +168,8 @@ class Evangtermine_Datacache {
 	/**
 	 * Counts a remote fetch caused by a cold miss (an ID that is not cached, triggered by an event URL or the REST
 	 * endpoint) and tells whether the client is still below the limit (30 per minute).
+	 *
+	 * The counter is best-effort as well (not atomic). The transient holds a hash of the address for one minute.
 	 *
 	 * @param string $client Client identifier, normally the IP address.
 	 * @return boolean False above the limit: the caller answers 429 without contacting the remote host.

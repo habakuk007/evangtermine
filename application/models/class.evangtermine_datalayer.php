@@ -31,7 +31,12 @@ class Evangtermine_Datalayer {
 
 	const MAX_ITEMS_PER_PAGE     = 3000;
 	const DEFAULT_ITEMS_PER_PAGE = 20;
-	const NOT_FOUND_TEXT         = 'Diese Veranstaltung existiert nicht.';
+	const MAX_EVENT_FILL         = 100;
+	const MAX_RESPONSE_BYTES     = 16777216;
+
+	// Protocol marker of the calendar host (HTTP 200, plain text). If the host ever changes the wording, deleted
+	// events become STATUS_ERROR instead of STATUS_DELETED.
+	const NOT_FOUND_TEXT = 'Diese Veranstaltung existiert nicht.';
 
 	const LOOKUPS = array( 'eventtypes', 'people', 'subregions', 'channels' );
 
@@ -339,7 +344,7 @@ class Evangtermine_Datalayer {
 				$results[ $name ] = $this->result( $status, null, false, true );
 				continue;
 			}
-			if ( null !== $fresh && ! ( $job['detail'] && is_array( $fresh['data'] ) && null === $fresh['data']['detail'] ) ) {
+			if ( null !== $fresh && ! ( $job['detail'] && 'event' === $job['type'] && is_array( $fresh['data'] ) && null === $fresh['data']['detail'] ) ) {
 				$results[ $name ] = $this->result( self::STATUS_OK, $fresh['data'], false, true );
 				continue;
 			}
@@ -368,7 +373,8 @@ class Evangtermine_Datalayer {
 
 			$locked = Evangtermine_Datacache::acquire_lock( $job['type'], $job['cache_id'] );
 			if ( ! $locked && null !== $stale ) {
-				// Another request refreshes this entry: serve the stale copy instead of one more remote call.
+				// Another request refreshes this entry: serve the stale copy instead of one more remote call. Without
+				// a stale copy there is nothing to serve, so the request fetches itself (the lock is best-effort).
 				$results[ $name ] = $this->result( self::STATUS_OK, $stale, true, true );
 				continue;
 			}
@@ -388,31 +394,41 @@ class Evangtermine_Datalayer {
 			$responses = $this->http_get_many( $requests );
 
 			foreach ( $to_fetch as $name => $job ) {
-				$response = isset( $responses[ $name ] ) ? $responses[ $name ] : array(
-					'code'  => 0,
-					'body'  => '',
-					'error' => 'no response',
-				);
-				$parsed   = ( 200 === $response['code'] && '' === $response['error'] ) ? $this->{$job['parser']}( $response['body'] ) : array( 'kind' => 'error' );
-
-				if ( 'ok' === $parsed['kind'] ) {
-					Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $parsed['data'], $job['ttl'], $job['stale_ttl'] );
-					if ( 'list' === $job['type'] || 'day' === $job['type'] ) {
-						$this->fill_event_cache( $parsed['data'] );
+				try {
+					$response = isset( $responses[ $name ] ) ? $responses[ $name ] : array(
+						'code'  => 0,
+						'body'  => '',
+						'error' => 'no response',
+					);
+					$parsed   = array( 'kind' => 'error' );
+					if ( 200 === $response['code'] && '' === $response['error'] ) {
+						try {
+							$parsed = $this->{$job['parser']}( $response['body'] );
+						} catch ( Throwable $e ) {
+							$parsed = array( 'kind' => 'error' );
+						}
 					}
-					$results[ $name ] = $this->result( self::STATUS_OK, $parsed['data'] );
-				} elseif ( 'deleted' === $parsed['kind'] ) {
-					Evangtermine_Datacache::store_negative( $job['type'], $job['cache_id'], Evangtermine_Datacache::NEGATIVE_NOT_FOUND );
-					$results[ $name ] = $this->result( self::STATUS_DELETED );
-				} else {
-					do_action( 'evangtermine_remote_error', $job['type'], (int) $response['code'], $response['error'] );
-					$results[ $name ] = null !== $job['stale_data']
-						? $this->result( self::STATUS_OK, $job['stale_data'], true, true )
-						: $this->result( self::STATUS_ERROR, null, false, false, (int) $response['code'] );
-				}
 
-				if ( $job['locked'] ) {
-					Evangtermine_Datacache::release_lock( $job['type'], $job['cache_id'] );
+					if ( 'ok' === $parsed['kind'] ) {
+						Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $parsed['data'], $job['ttl'], $job['stale_ttl'] );
+						if ( 'list' === $job['type'] ) {
+							$this->fill_event_cache( $parsed['data'] );
+						}
+						$results[ $name ] = $this->result( self::STATUS_OK, $parsed['data'] );
+					} elseif ( 'deleted' === $parsed['kind'] ) {
+						Evangtermine_Datacache::store_negative( $job['type'], $job['cache_id'], Evangtermine_Datacache::NEGATIVE_NOT_FOUND );
+						$results[ $name ] = $this->result( self::STATUS_DELETED );
+					} else {
+						// Fires for every failed fetch, also when the stale copy is served instead.
+							do_action( 'evangtermine_remote_error', $job['type'], (int) $response['code'], $response['error'] );
+						$results[ $name ] = null !== $job['stale_data']
+							? $this->result( self::STATUS_OK, $job['stale_data'], true, true )
+							: $this->result( self::STATUS_ERROR, null, false, false, (int) $response['code'] );
+					}
+				} finally {
+					if ( $job['locked'] ) {
+						Evangtermine_Datacache::release_lock( $job['type'], $job['cache_id'] );
+					}
 				}
 			}
 		}
@@ -432,7 +448,8 @@ class Evangtermine_Datalayer {
 	 * @param array $events Normalised events.
 	 */
 	private function fill_event_cache( array $events ) {
-		foreach ( $events as $event ) {
+		// A cap keeps a large list from causing thousands of transient writes; day lists (scope check) do not fill it.
+		foreach ( array_slice( $events, 0, self::MAX_EVENT_FILL ) as $event ) {
 			$cache_id = $this->base_url . '|' . $event['id'];
 			$existing = Evangtermine_Datacache::get_fresh( 'event', $cache_id );
 			if ( null !== $existing ) {
@@ -583,6 +600,34 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
+	 * Tells whether the parallel round may bypass the WordPress HTTP API. `Requests::request_multiple()` does not run
+	 * the HTTP API filters, so it is used only when the site does not rely on them: no blocked external requests
+	 * (`WP_HTTP_BLOCK_EXTERNAL`, `WP_ACCESSIBLE_HOSTS`), no proxy, no `pre_http_request`, `http_request_args` or
+	 * `http_api_curl` filter. Otherwise all requests go through `wp_remote_get()`. The filter
+	 * `evangtermine_parallel_requests` can switch the parallel round off.
+	 *
+	 * @param array $requests Requests by name.
+	 * @return boolean
+	 */
+	protected function parallel_allowed( array $requests ) {
+		if ( ( defined( 'WP_HTTP_BLOCK_EXTERNAL' ) && WP_HTTP_BLOCK_EXTERNAL ) || defined( 'WP_PROXY_HOST' ) ) {
+			return false;
+		}
+		if ( has_filter( 'pre_http_request' ) || has_filter( 'http_request_args' ) || has_filter( 'http_api_curl' ) ) {
+			return false;
+		}
+		if ( class_exists( 'WP_Http' ) ) {
+			$http = new WP_Http();
+			foreach ( $requests as $request ) {
+				if ( $http->block_request( $request['url'] ) ) {
+					return false;
+				}
+			}
+		}
+		return (bool) apply_filters( 'evangtermine_parallel_requests', true );
+	}
+
+	/**
 	 * Parallel requests with the Requests library bundled with WordPress. Returns what succeeded; anything missing
 	 * or failed is repeated sequentially by the caller. Never throws.
 	 *
@@ -590,6 +635,9 @@ class Evangtermine_Datalayer {
 	 * @return array Responses by name.
 	 */
 	protected function request_multiple( array $requests ) {
+		if ( ! $this->parallel_allowed( $requests ) ) {
+			return array();
+		}
 		$class = null;
 		if ( class_exists( 'WpOrg\Requests\Requests' ) ) {
 			$class = 'WpOrg\Requests\Requests';
@@ -602,7 +650,8 @@ class Evangtermine_Datalayer {
 
 		$batch = array();
 		foreach ( $requests as $name => $request ) {
-			// Same check as reject_unsafe_urls of the WordPress HTTP API, which does not apply to Requests directly.
+			// URL check of the WordPress HTTP API (reject_unsafe_urls), which does not apply to Requests directly.
+			// Redirects are not followed here; the sequential retry (wp_remote_get) is the only place that follows a few.
 			if ( ! wp_http_validate_url( $request['url'] ) ) {
 				continue;
 			}
@@ -651,10 +700,11 @@ class Evangtermine_Datalayer {
 		$response = wp_remote_get(
 			$request['url'],
 			array(
-				'timeout'            => $request['timeout'],
-				'redirection'        => 2,
-				'reject_unsafe_urls' => true,
-				'user-agent'         => $this->user_agent(),
+				'timeout'             => $request['timeout'],
+				'redirection'         => 2,
+				'reject_unsafe_urls'  => true,
+				'limit_response_size' => self::MAX_RESPONSE_BYTES,
+				'user-agent'          => $this->user_agent(),
 			)
 		);
 		if ( is_wp_error( $response ) ) {

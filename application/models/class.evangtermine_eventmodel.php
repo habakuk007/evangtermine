@@ -11,6 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Turns the raw `Veranstaltung` fields of the JSON interface into a small, stable array that the templates use.
+ *
+ * Output contract: the values are remote data and are only trimmed, not sanitised (like the remote HTML of 3.x, which
+ * is returned unfiltered by design). The templates escape at the output point: plain text with `esc_html()`, URLs with
+ * `esc_url()` (http/https only), the HTML of `detail`, `description` and `description_short` with `wp_kses()` and an
+ * allowlist. Sanitising here would not reach entries that are already cached.
  */
 class Evangtermine_Eventmodel {
 

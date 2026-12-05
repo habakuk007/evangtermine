@@ -135,6 +135,7 @@ abstract class Et_Data_Test_Case extends Et_Test_Case {
 		Functions\when( 'wp_unslash' )->returnArg();
 		Functions\when( 'apply_filters' )->returnArg( 2 );
 		Functions\when( 'do_action' )->justReturn( null );
+		Functions\when( 'has_filter' )->justReturn( false );
 	}
 
 	/**

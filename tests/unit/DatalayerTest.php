@@ -589,6 +589,71 @@ class DatalayerTest extends Et_Data_Test_Case {
 		Requests::$answer = array();
 	}
 
+	public function test_parallel_round_is_skipped_when_the_site_relies_on_http_api_filters(): void {
+		Functions\when( 'wp_http_validate_url' )->justReturn( true );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'has_filter' )->alias(
+			function ( $hook ) {
+				return 'pre_http_request' === $hook;
+			}
+		);
+		$calls = array();
+		Functions\when( 'wp_remote_get' )->alias(
+			function ( $url ) use ( &$calls ) {
+				$calls[] = $url;
+				return array( 'body' => 'S' );
+			}
+		);
+		Functions\when( 'wp_remote_retrieve_response_code' )->justReturn( 200 );
+		Functions\when( 'wp_remote_retrieve_body' )->justReturn( 'S' );
+		Requests::$batches = array();
+		Requests::$answer  = array();
+
+		$this->make_layer()->real_http_get_many(
+			array(
+				'a' => array(
+					'url'     => 'https://calendar.example.test/json?a=1',
+					'timeout' => 5,
+				),
+				'b' => array(
+					'url'     => 'https://calendar.example.test/xml?b=1',
+					'timeout' => 3,
+				),
+			)
+		);
+		$this->assertSame( array(), Requests::$batches, 'Requests must not be used directly.' );
+		$this->assertCount( 2, $calls );
+	}
+
+	public function test_parallel_round_can_be_switched_off_with_a_filter(): void {
+		Functions\when( 'wp_http_validate_url' )->justReturn( true );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value ) {
+				return 'evangtermine_parallel_requests' === $hook ? false : $value;
+			}
+		);
+		Functions\when( 'wp_remote_get' )->justReturn( array( 'body' => 'S' ) );
+		Functions\when( 'wp_remote_retrieve_response_code' )->justReturn( 200 );
+		Functions\when( 'wp_remote_retrieve_body' )->justReturn( 'S' );
+		Requests::$batches = array();
+
+		$responses = $this->make_layer()->real_http_get_many(
+			array(
+				'a' => array(
+					'url'     => 'https://calendar.example.test/json?a=1',
+					'timeout' => 5,
+				),
+				'b' => array(
+					'url'     => 'https://calendar.example.test/xml?b=1',
+					'timeout' => 3,
+				),
+			)
+		);
+		$this->assertSame( array(), Requests::$batches );
+		$this->assertSame( 'S', $responses['b']['body'] );
+	}
+
 	/**
 	 * Expires all fresh entries but keeps the stale copies.
 	 */
