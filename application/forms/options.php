@@ -119,7 +119,7 @@ function evangtermine_show_ethost() {
 
 // Aufbau der Optionen
 function evangtermine_options() {
-	if( !current_user_can( 'manage_options' ) ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'evangtermine' ) );
 	}
 	?>
@@ -132,7 +132,7 @@ function evangtermine_options() {
 		<?php submit_button(); ?>
 	</form>
 </div>
-<?php
+	<?php
 }
 
 /**
