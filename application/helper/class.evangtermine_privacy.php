@@ -32,7 +32,20 @@ class Evangtermine_Privacy {
 	const PRIVACY_PATH = '/datenschutz';
 
 	/**
-	 * Adds the suggested text (hooked on admin_init in evangtermine.php). Does nothing on a WordPress version without the function (before 4.9.6).
+	 * Hooks the text on the two screens that show it. Not on admin_init: that also runs for every admin-ajax.php and
+	 * admin-post.php request (logged out too), and building the text can resolve the calendar host (issue #174).
+	 * wp_add_privacy_policy_content() accepts calls after admin_init has fired, and both screens read the collected text
+	 * only when they render, after these load-* hooks.
+	 *
+	 * @return void
+	 */
+	public static function register() {
+		add_action( 'load-options-privacy.php', array( __CLASS__, 'addPolicyContent' ) );
+		add_action( 'load-privacy-policy-guide.php', array( __CLASS__, 'addPolicyContent' ) );
+	}
+
+	/**
+	 * Adds the suggested text (hooked by register()). Does nothing on a WordPress version without the function (before 4.9.6).
 	 *
 	 * @return void
 	 */
