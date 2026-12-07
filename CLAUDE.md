@@ -20,7 +20,7 @@ composer install
 # PHP compatibility check for PHP 7.4+ (blocking in CI)
 composer lint:compat
 
-# WordPress Coding Standard, full ruleset from phpcs.xml (not blocking in CI until issue #13)
+# WordPress Coding Standard, full ruleset from phpcs.xml (blocking in CI)
 composer lint:php
 
 # Auto-fix
@@ -37,6 +37,9 @@ npm run test:e2e:live
 
 # Start the test site for manual testing: http://127.0.0.1:8881
 npm run playground
+
+# Docs site (MkDocs Material, versions pinned in docs/requirements.txt); the strict build is the CI check, master deploys to GitHub Pages
+pip install -r docs/requirements.txt && mkdocs build --strict
 
 # Generate translations (WP-CLI comes from Composer)
 composer make:pot   # -> languages/evangtermine.pot (WP-CLI i18n from Composer, no global wp)
@@ -67,7 +70,8 @@ application/
 assets/                                  ← bundled Bootstrap 3.3.7, jQuery, Font Awesome 4.7.0, CSS
 languages/readme-translations/                     ← readme.txt translations (de, de formal) for translate.wordpress.org; not in the release
 tests/e2e/                               ← Playwright tests against WordPress Playground (blueprint, mock of the calendar host, fixtures); not in the release
-docs/specs/                              ← design specs; not in the release
+docs/specs/                              ← design specs; not in the release, not published on Pages
+mkdocs.yml                               ← MkDocs Material config for the docs site (GitHub Pages); not in the release
 ```
 
 **4.0.0 (planned, epic #107):** every event gets its own page on the WordPress site, data from the JSON interface, own templates. The design and all decisions are in [docs/specs/4.0-event-pages.md](docs/specs/4.0-event-pages.md); read it before working on any 4.0 issue and change decisions only through a PR against that file.

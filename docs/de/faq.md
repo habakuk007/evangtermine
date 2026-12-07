@@ -130,4 +130,4 @@ Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, ste
 
 ## Wo melde ich einen Fehler?
 
-Als [Issue auf GitHub](https://github.com/habakuk007/evangtermine/issues). Sicherheitsprobleme melden Sie bitte nicht öffentlich, sondern wie in [SECURITY.md](../../SECURITY.md) beschrieben.
+Als [Issue auf GitHub](https://github.com/habakuk007/evangtermine/issues). Sicherheitsprobleme melden Sie bitte nicht öffentlich, sondern wie in [SECURITY.md](https://github.com/habakuk007/evangtermine/blob/master/SECURITY.md) beschrieben.

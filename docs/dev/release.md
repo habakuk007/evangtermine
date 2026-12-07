@@ -1,6 +1,6 @@
 # Release process
 
-This page describes how a version gets from a branch to WordPress.org. The step-by-step checklist for the person who releases is the `/wp-release` skill ([.agents/skills/wp-release/SKILL.md](../../.agents/skills/wp-release/SKILL.md)); this page explains the process behind it.
+This page describes how a version gets from a branch to WordPress.org. The step-by-step checklist for the person who releases is the `/wp-release` skill ([.agents/skills/wp-release/SKILL.md](https://github.com/habakuk007/evangtermine/blob/master/.agents/skills/wp-release/SKILL.md)); this page explains the process behind it.
 
 ## Branches
 
@@ -10,12 +10,12 @@ This page describes how a version gets from a branch to WordPress.org. The step-
 | `develop` | Integration branch for further development. Protected like `master` |
 | `fix/<issue>-<topic>`, `feat/<issue>-<topic>`, `chore/<issue>-<topic>`, `docs/<issue>-<topic>` | Short-lived work branches. Pull requests go against `develop` |
 
-Urgent security fixes may go to `master` first (branch `hotfix/*`) and are merged back into `develop`. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the workflow and the commit identity.
+Urgent security fixes may go to `master` first (branch `hotfix/*`) and are merged back into `develop`. See [CONTRIBUTING.md](https://github.com/habakuk007/evangtermine/blob/master/CONTRIBUTING.md) for the workflow and the commit identity.
 
 ## Release
 
 1. **Prepare on `develop`:** all changes are merged and CI is green. Run the Plugin Check including the runtime checks, and run `/wp-security-review` on the release diff.
-2. **Version and changelog:** in a pull request, set `Version:` in `evangtermine.php`, `ET_VERSION`, `Stable tag:` in `readme.txt` (all identical), update `Tested up to`, and add the changelog entry (and an Upgrade Notice only for breaking changes). Follow [.agents/instructions/readme-txt.instructions.md](../../.agents/instructions/readme-txt.instructions.md); `readme.txt` has a size limit of about 10 KB.
+2. **Version and changelog:** in a pull request, set `Version:` in `evangtermine.php`, `ET_VERSION`, `Stable tag:` in `readme.txt` (all identical), update `Tested up to`, and add the changelog entry (and an Upgrade Notice only for breaking changes). Follow [.agents/instructions/readme-txt.instructions.md](https://github.com/habakuk007/evangtermine/blob/master/.agents/instructions/readme-txt.instructions.md); the WordPress.org readme parser cuts sections above 2500 words (FAQ and changelog 5000), there is no byte limit.
 3. **Release pull request:** `develop` into `master`. Open it with `bash .agents/skills/gh-bot/gh-bot.sh pr develop "Release X.Y.Z" --body-file <path>` (as the bot, so the developer can approve). CI must pass, including the job "Release files" that builds the file set and the ZIP.
 4. **Tag:** create the tag (`X.Y` or `X.Y.Z`) on the merge commit on `master` and push it.
 
@@ -34,4 +34,19 @@ The package contains the plugin code, `application/`, `assets/`, `languages/` (`
 
 ## Documentation
 
-`docs/` is not part of the release. The documentation is read on GitHub, on the default branch (`master`); it reaches readers with the release merge. Pull requests that change behaviour should update the pages in `docs/de/` and `readme.txt` together. CI checks the Markdown (markdownlint) and the relative links in `docs/` and `README.md`.
+`docs/` is not part of the release. It is published with GitHub Pages at <https://habakuk007.github.io/evangtermine/>, built with MkDocs Material from `mkdocs.yml`. The site is deployed when a change to `docs/` or `mkdocs.yml` lands on `master`, so the public docs match the released state and reach readers with the release merge. Pull requests that change behaviour should update the pages in `docs/de/` and `readme.txt` together. CI checks the Markdown (markdownlint) and the relative links in `docs/` and `README.md`.
+
+### Build the docs
+
+Needs Python 3.12 or newer. The versions are pinned in `docs/requirements.txt`.
+
+```bash
+pip install -r docs/requirements.txt
+mkdocs serve          # live preview at http://127.0.0.1:8000
+mkdocs build --strict # the check CI runs; warnings (broken links, pages missing from the nav) fail it
+```
+
+- `docs/specs/` is excluded from the site (`exclude_docs`). Links from published pages to files outside `docs/` and to `docs/specs/` are absolute GitHub URLs, otherwise the strict build fails.
+- A new page must be added to `nav` in `mkdocs.yml`.
+- Workflow `.github/workflows/docs.yml`: on pull requests that touch `docs/**` or `mkdocs.yml` it runs the strict build; on a push to `master` it builds and deploys to Pages. The repository setting Settings -> Pages -> Source must be "GitHub Actions".
+- `mkdocs.yml` and `docs/requirements.txt` are not shipped: `.distignore` excludes `mkdocs.yml` and the whole `docs/` folder (the release file check in CI fails if `mkdocs.yml` gets in).

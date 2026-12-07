@@ -1,41 +1,47 @@
 <?php
+/**
+ * Shortcode et_teaser.
+ *
+ * @package evangtermine
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Shortcode et_teaser: teaser list of the upcoming events.
+ */
 class Evangtermine_ShortcodeTeaser {
-	
+
 	/**
 	 * Verarbeitet die Attribute aus dem Shortcode et_teaser und gibt die Daten aus den Evangelischen Terminen aus.
-	 * 
-	 * @param array $attr
+	 *
+	 * @param array  $attr
 	 * @param string $content
 	 * @return string
 	 */
-	public static function etTeaser($attr, $content = null) {
-		
-		$etstream = new Evangtermine_Query(ET_TEMPLATE_TEASER_SHORTCODE);
-		$etstream->setNoDetail(true); // Detailansicht für dieses Modul unterdrücken
-		if(get_option ('css') != '') {
-			$etstream->setLoadCSS(false);
+	public static function etTeaser( $attr, $content = null ) {
+
+		$etstream = new Evangtermine_Query( ET_TEMPLATE_TEASER_SHORTCODE );
+		$etstream->setNoDetail( true ); // Detailansicht für dieses Modul unterdrücken.
+		if ( '' !== (string) get_option( 'css' ) ) {
+			$etstream->setLoadCSS( false );
 		}
-		
-		// Optionen und Parameter zusammenführen
-		$etstream->setEtParameters($attr);
-		
-		// Querystring erstellen
+
+		// Optionen und Parameter zusammenführen.
+		$etstream->setEtParameters( $attr );
+
+		// Querystring erstellen.
 		$querystring = $etstream->getQuerystring();
-		
-		// Daten von den Evangelischen Terminen abrufen
-		$content = $etstream->retrieveStream($querystring);
-		
-		// View für die Ausgabe aufrufen
-		$view = new Evangtermine_View('et_teaser');
-		$content = $view->buildView($content);
-		
+
+		// Daten von den Evangelischen Terminen abrufen.
+		$content = $etstream->retrieveStream( $querystring );
+
+		// View für die Ausgabe aufrufen.
+		$view    = new Evangtermine_View( 'et_teaser' );
+		$content = $view->buildView( $content );
+
 		return $content;
 	}
-	
 }
-?>

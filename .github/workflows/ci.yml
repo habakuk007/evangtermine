@@ -108,9 +108,7 @@ jobs:
       - name: PHP compatibility (PHPCompatibilityWP, PHP 7.4+)
         run: composer lint:compat
 
-      # Not blocking until issue #13 (PHPCS violations) is done.
       - name: WordPress Coding Standards (phpcs.xml)
-        continue-on-error: true
         run: composer lint:php
 
   # ── Unit tests: PHPUnit + Brain Monkey (issue #99) ───────────────
@@ -226,7 +224,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 

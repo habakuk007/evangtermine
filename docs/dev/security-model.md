@@ -1,6 +1,6 @@
 # Security model
 
-This page states what the plugin guarantees and what it trusts. It contains no exploit details. To report a problem, follow [SECURITY.md](../../SECURITY.md); please do not open a public issue.
+This page states what the plugin guarantees and what it trusts. It contains no exploit details. To report a problem, follow [SECURITY.md](https://github.com/habakuk007/evangtermine/blob/master/SECURITY.md); please do not open a public issue.
 
 ## Trust boundaries
 
@@ -28,7 +28,7 @@ This page states what the plugin guarantees and what it trusts. It contains no e
 
 The HTML delivered by the calendar host is output **as it is**, without filtering. It contains forms, inline scripts and links that the plugin cannot sanitize without breaking the calendar. The administrator chooses the host, so the host in the settings must be a server the site owner trusts. A host that is compromised can inject content into the page. The mini calendar escapes the texts of the calendar in its tooltip.
 
-The plan for 4.0 replaces this by JSON data and templates owned by the plugin (see [../specs/4.0-event-pages.md](../specs/4.0-event-pages.md)).
+The plan for 4.0 replaces this by JSON data and templates owned by the plugin (see [../specs/4.0-event-pages.md](https://github.com/habakuk007/evangtermine/blob/master/docs/specs/4.0-event-pages.md)).
 
 ## What the visitor's browser contacts
 

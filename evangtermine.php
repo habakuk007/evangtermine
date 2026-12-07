@@ -1,14 +1,17 @@
 <?php
 /**
+ * Entry point of the plugin: constants, shortcodes, widget and CSS hook.
+ *
  * @package evangtermine
- * @version 3.6.0
+ * @version 3.6.1
  */
+
 /*
  * Plugin Name: Evangelische Termine
  * Plugin URI: https://github.com/habakuk007/evangtermine
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
- * Version: 3.6.0
+ * Version: 3.6.1
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
@@ -32,67 +35,72 @@
  * Boston, MA 02110-1301, USA.
  */
 
-// Exit if accessed directly
+// Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define ('ET_VERSION', '3.6.0');
+define( 'ET_VERSION', '3.6.1' );
 
-define('ET_DEBUG', false);
+define( 'ET_DEBUG', false );
 
+/**
+ * Main class of the plugin (the lower-case class name is kept for backwards compatibility).
+ */
 class evangtermine {
-	
+
+	/**
+	 * Loads the defaults and the classes and registers shortcodes, widget and hooks.
+	 */
 	public function __construct() {
-		
-		// Defaulteinstellungen laden
-		require_once (__DIR__ . '/application/configs/defaults.php');
-		
+
+		// Defaulteinstellungen laden.
+		require_once __DIR__ . '/application/configs/defaults.php';
+
 		// Autoloader aufrufen - über diesen werden die einzelnen Klassen registriert.
-		if (!defined('ET_BASE_PATH')) {
-			define('ET_BASE_PATH', __DIR__);
+		if ( ! defined( 'ET_BASE_PATH' ) ) {
+			define( 'ET_BASE_PATH', __DIR__ );
 			require_once ET_BASE_PATH . '/autoloader.php';
 			Evangtermine_Autoloader::Register();
 		}
-		
+
 		// No load_plugin_textdomain(): since WordPress 4.6 translations of plugins hosted on
 		// WordPress.org (text domain = slug) are loaded automatically from the language packs.
 
-		// integrate the options menu if an admin ist logged in
-		if (is_admin ()) {
-			require_once (__DIR__ . '/application/forms/options.php');
+		// integrate the options menu if an admin ist logged in.
+		if ( is_admin() ) {
+			require_once __DIR__ . '/application/forms/options.php';
 		}
-		// Options-Seite über das Backend-Menü Plugins aufrufen
-		add_filter ('plugin_action_links_' . plugin_basename(__FILE__), array('Evangtermine_PluginOptionsPage', 'etPluginActions'));
+		// Options-Seite über das Backend-Menü Plugins aufrufen.
+		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( 'Evangtermine_PluginOptionsPage', 'etPluginActions' ) );
 
-		// Vorschlagstext für die Datenschutzerklärung (Einstellungen > Datenschutz > Hilfe für die Datenschutzerklärung)
-		add_action ('admin_init', array('Evangtermine_Privacy', 'addPolicyContent'));
+		// Vorschlagstext für die Datenschutzerklärung (Einstellungen > Datenschutz > Hilfe für die Datenschutzerklärung).
+		Evangtermine_Privacy::register();
 
-		// Eigene CSS-Datei aus den Einstellungen einbinden (nach den Stylesheets des Themes)
-		add_action ('wp_enqueue_scripts', array('Evangtermine_IncludeCSS', 'etIncludeCSS'), 20);
+		// Eigene CSS-Datei aus den Einstellungen einbinden (nach den Stylesheets des Themes).
+		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_IncludeCSS', 'etIncludeCSS' ), 20 );
 
-		// Skripte und Stylesheets des Mini-Kalenders registrieren
-		add_action ('wp_enqueue_scripts', array('Evangtermine_ShortcodeMinical', 'registerAssets'));
-		
-		// shortcode für den Teaser einbinden
-		add_shortcode('et_teaser', array('Evangtermine_ShortcodeTeaser', 'etTeaser'));
-		
-		// shortcode für das Veranstaltermodul einbinden
-		add_shortcode('et_veranstalter', array('Evangtermine_ShortcodeVeranstalter', 'etVeranstalter'));
-		
-		// shortcode für das Panelsmodul einbinden
-		add_shortcode('et_panels', array('Evangtermine_ShortcodePanels', 'etPanels'));
-		
-		// Proxy für die Abrufe des Mini-Kalenders (der Browser der Besucher ruft die Evangelischen Termine nicht direkt ab)
-		add_action ('rest_api_init', array('Evangtermine_MinicalProxy', 'registerRoutes'));
+		// Skripte und Stylesheets des Mini-Kalenders registrieren.
+		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_ShortcodeMinical', 'registerAssets' ) );
 
-		// shortcode für den Mini-Kalender
-		add_shortcode('et_minical', array('Evangtermine_ShortcodeMinical', 'etMinical'));
-		
-		// Widget einbinden
+		// shortcode für den Teaser einbinden.
+		add_shortcode( 'et_teaser', array( 'Evangtermine_ShortcodeTeaser', 'etTeaser' ) );
+
+		// shortcode für das Veranstaltermodul einbinden.
+		add_shortcode( 'et_veranstalter', array( 'Evangtermine_ShortcodeVeranstalter', 'etVeranstalter' ) );
+
+		// shortcode für das Panelsmodul einbinden.
+		add_shortcode( 'et_panels', array( 'Evangtermine_ShortcodePanels', 'etPanels' ) );
+
+		// Proxy für die Abrufe des Mini-Kalenders (der Browser der Besucher ruft die Evangelischen Termine nicht direkt ab).
+		add_action( 'rest_api_init', array( 'Evangtermine_MinicalProxy', 'registerRoutes' ) );
+
+		// shortcode für den Mini-Kalender.
+		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
+
+		// Widget einbinden.
 		add_action( 'widgets_init', 'evangtermine_register_widget' );
 	}
-	
 }
 
 /**
@@ -100,9 +108,8 @@ class evangtermine {
  *
  * @return void
  */
-function evangtermine_register_widget() {
+function evangtermine_register_widget() { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- Hook callback next to the entry class.
 	register_widget( 'EtWidget' );
 }
 
 new evangtermine();
-?>

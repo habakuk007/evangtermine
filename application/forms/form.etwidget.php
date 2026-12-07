@@ -1,8 +1,9 @@
 <?php
-
 /**
- * Formular für die Widget-Einstellungen im Wordpress-Backend
+ * Formular für die Widget-Einstellungen im WordPress-Backend
  * Design -> Widgets -> Evangelische Termine
+ *
+ * @package evangtermine
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

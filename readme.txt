@@ -5,7 +5,7 @@ Tags: events, calendar, church, evangelische termine, elkb
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.6.0
+Stable tag: 3.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://trumpkin.de/donate
@@ -25,19 +25,19 @@ The calendar and its output are in German.
 * `[et_panels]`: events as panels with their images, for example `[et_panels vid="952"]`
 * `[et_minical]`: the mini calendar of Evangelische Termine, for example `[et_minical vid="952"]`
 
-The widget "Evangelische Termine" shows the next events in a widget area. Shortcode and widget attributes override the settings. [Documentation (German)](https://github.com/habakuk007/evangtermine/tree/master/docs)
+The widget "Evangelische Termine" shows the next events in a widget area. Shortcode and widget attributes override the settings. [Documentation (German)](https://habakuk007.github.io/evangtermine/)
 
 To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`.
 
 == External service ==
 
-This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings, for example for the calendar of another regional church.
+This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
 
-* **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The output of `[et_teaser]` and of the widget is cached for 5 minutes. `[et_minical]` loads its data from your own site: its JavaScript calls two public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/events` and `/detail`), and your server fetches the data from the host in the settings. These answers are cached for 5 minutes too.
-* **What is sent:** the query parameters (organiser ID, region ID, filters, a visitor's search term and page number, the ID of an event), the URL of the requesting page as Referer (not for `[et_minical]`) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For `[et_minical]` only known filters, the month and the ID of an event are passed on.
-* **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries (jQuery, jQuery UI, Bootstrap, Font Awesome) are loaded from WordPress and from this plugin, not from the service.
-* **What the visitor's browser loads directly:** the images of events in `[et_panels]` and in the detail view, which are stored at the service's hosting provider (currently `et-live.obsv3.de-global-1.spacenet.cloud`) or at the service itself, also in the popup of `[et_minical]` (shown after a click on an event). These servers receive the IP address and the user agent of the visitor. The popup loads no stylesheets, scripts or fonts of the service; its stylesheet comes from this plugin. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
-* **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide ("Settings" > "Privacy" > "Policy Guide").
+* **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The output of `[et_teaser]` and of the widget is cached for 5 minutes. `[et_minical]` loads its data from your own site: its JavaScript calls public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/`), and your server fetches the data from the host in the settings (cached for 5 minutes too).
+* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for `[et_minical]`) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For `[et_minical]` only known filters, the month and the ID of an event are passed on.
+* **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin, not from the service.
+* **What the visitor's browser loads directly:** the images of events in `[et_panels]` and in the detail view, also in the popup of `[et_minical]`. They come from a server of the calendar host in the settings, which receives the IP address and the user agent of the visitor. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
+* **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
 * **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
 
@@ -72,7 +72,7 @@ Yes. `[et_veranstalter]` always shows the filter form. Use `[et_teaser]` for a p
 
 = My regional church runs its own calendar host. Can I use it? =
 
-Yes. Enter its host name under "Settings" > "Evangelische Termine" > "Calendar operator host" (see "Calendar hosts"). Local and private addresses are rejected.
+Yes. Enter its host name under "Settings" > "Evangelische Termine" > "Calendar operator host" (see "Calendar hosts" on the "Installation" tab). Addresses of your own computer or local network (for example `localhost` or `192.168.x.x`) are rejected.
 
 = The page shows "The event calendar is currently unavailable". =
 
@@ -92,11 +92,12 @@ Enter the URL of your CSS file under "CSS-Datei" in the settings. It replaces th
 
 = Are there other plugins for this calendar? =
 
-Yes. The service has its own widget for any CMS. This plugin shows the live calendar and stores no events. These plugins import them instead:
+Yes. This plugin shows the live calendar and stores no events. Alternatives:
 
-* [Evangelische Termine für The Events Calendar](https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/)
-* [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/)
-* [Evangelische Termine / EKiR](https://github.com/Byggvir/evangelische_termine) (not on WordPress.org)
+* The web widget of Evangelische Termine: JavaScript that runs in the visitor's browser and works in any CMS. Create it after logging in at [www.evangelische-termine.de/Admin/widgetlist](https://www.evangelische-termine.de/Admin/widgetlist).
+* [Evangelische Termine für The Events Calendar](https://wordpress.org/plugins/evangelische-termine-for-the-events-calendar/): imports events into the plugin The Events Calendar, which is required. The free version imports 5 events, the import runs through a third-party service, last updated 2022.
+* [Ev. Kirchen Termine](https://wordpress.org/plugins/ev-kirchen-termine/): imports events as its own post type, with a page per event and shortcodes for a list and a calendar. Images are stored locally. New in 2026.
+* [Evangelische Termine / EKiR](https://github.com/Byggvir/evangelische_termine) (not on WordPress.org): shows the events live like this plugin, with a shortcode and a widget. Last updated 2019.
 
 == Parameters ==
 
@@ -144,6 +145,11 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 5. Output of the widget
 
 == Changelog ==
+
+= 3.6.1 =
+* Fixed: the tiles of `[et_panels]` were far too narrow in themes with a narrow content column. The number of tiles per row now follows the width of the column, not of the browser window.
+* Fixed: the suggested privacy text is no longer built on `admin-ajax.php` and `admin-post.php` requests (including those of logged-out visitors).
+* Changed: the documentation moved to https://habakuk007.github.io/evangtermine/ (GitHub Pages); the links in the plugin point there.
 
 = 3.6.0 =
 * Fixed: the popup of `[et_minical]` loaded stylesheets and scripts of the service; it now uses a stylesheet of the plugin.

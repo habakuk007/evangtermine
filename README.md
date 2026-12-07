@@ -8,7 +8,7 @@ The calendar is in German, so the output of the plugin and its settings page are
 
 - WordPress.org page (German): <https://de.wordpress.org/plugins/evangtermine/>
 - Issues: <https://github.com/habakuk007/evangtermine/issues>
-- Documentation (user guide in German, developer pages in English): [docs/README.md](docs/README.md)
+- Documentation (user guide in German, developer pages in English): <https://habakuk007.github.io/evangtermine/> (source: [docs/](docs/README.md))
 - Short description, FAQ and changelog: [readme.txt](readme.txt)
 
 ## Status

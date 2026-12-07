@@ -1,6 +1,6 @@
 # Evangelische Termine platform: background
 
-Facts about the calendar platform behind the plugin, taken from the [handbook](https://handbuch.evangelische-termine.de) (read in November 2026; the handbook has no version date, so re-check before relying on a detail). The platform is run for the Evangelisch-Lutherische Kirche in Bayern; the same software runs on other church hosts (see [4.0-event-pages.md](../specs/4.0-event-pages.md)). Measured behaviour of the JSON/XML interfaces (single event fetch, scope hole of `ID=`, caching headers) is in the [4.0 spec](../specs/4.0-event-pages.md); where the handbook and a measurement differ, the measurement wins.
+Facts about the calendar platform behind the plugin, taken from the [handbook](https://handbuch.evangelische-termine.de) (read in November 2026; the handbook has no version date, so re-check before relying on a detail). The platform is run for the Evangelisch-Lutherische Kirche in Bayern; the same software runs on other church hosts (see [4.0-event-pages.md](https://github.com/habakuk007/evangtermine/blob/master/docs/specs/4.0-event-pages.md)). Measured behaviour of the JSON/XML interfaces (single event fetch, scope hole of `ID=`, caching headers) is in the [4.0 spec](https://github.com/habakuk007/evangtermine/blob/master/docs/specs/4.0-event-pages.md); where the handbook and a measurement differ, the measurement wins.
 
 The user-facing value tables (categories, target groups, regions) are in German in [../de/parameter-werte.md](../de/parameter-werte.md).
 
