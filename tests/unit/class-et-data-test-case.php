@@ -35,7 +35,7 @@ class Et_Test_Datalayer extends Evangtermine_Datalayer {
 				'body'  => '',
 				'error' => '',
 			);
-			$answers = $this->answers;
+			$answers            = $this->answers;
 			uksort(
 				$answers,
 				function ( $a, $b ) {
@@ -142,6 +142,7 @@ abstract class Et_Data_Test_Case extends Et_Test_Case {
 			}
 		);
 		Evangtermine_Cachestats::reset_request();
+		Evangtermine_Datacache::reset_generation();
 		Functions\when( 'wp_unslash' )->returnArg();
 		Functions\when( 'apply_filters' )->returnArg( 2 );
 		Functions\when( 'do_action' )->justReturn( null );
@@ -166,23 +167,23 @@ abstract class Et_Data_Test_Case extends Et_Test_Case {
 	protected function raw_event( array $overrides = array() ) {
 		return array_merge(
 			array(
-				'ID'                    => '8160643',
-				'START'                 => '2026-11-23 19:30:00',
-				'END'                   => '0000-00-00 21:30:00',
-				'MODE'                  => 'vonbis',
-				'START_RFC'             => '2026-11-23T19:30:00.000+01:00',
-				'END_RFC'               => '2026-11-23T21:30:00.000+01:00',
-				'allDay'                => '',
-				'_event_ID'             => '2567671',
-				'_event_TITLE'          => 'Stammtisch',
-				'_event_STATUS'         => 'ok',
-				'_event_HIGHLIGHT'      => 'low',
-				'_event_MODIFIED'       => '16.07.2026 15:49',
-				'_place_NAME'           => 'Gemeindehaus',
-				'_user_ID'              => '3123',
-				'_user_REALNAME'        => 'Kirchengemeinde',
-				'CHANNELS'              => 'Jugend, Familie',
-				'TAGS'                  => '',
+				'ID'               => '8160643',
+				'START'            => '2026-11-23 19:30:00',
+				'END'              => '0000-00-00 21:30:00',
+				'MODE'             => 'vonbis',
+				'START_RFC'        => '2026-11-23T19:30:00.000+01:00',
+				'END_RFC'          => '2026-11-23T21:30:00.000+01:00',
+				'allDay'           => '',
+				'_event_ID'        => '2567671',
+				'_event_TITLE'     => 'Stammtisch',
+				'_event_STATUS'    => 'ok',
+				'_event_HIGHLIGHT' => 'low',
+				'_event_MODIFIED'  => '16.07.2026 15:49',
+				'_place_NAME'      => 'Gemeindehaus',
+				'_user_ID'         => '3123',
+				'_user_REALNAME'   => 'Kirchengemeinde',
+				'CHANNELS'         => 'Jugend, Familie',
+				'TAGS'             => '',
 			),
 			$overrides
 		);

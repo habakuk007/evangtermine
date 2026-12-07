@@ -37,10 +37,11 @@ class Evangtermine_Datacache {
 	const TRANSIENT_COLD     = 'evangtermine_dc_';
 	const NEGATIVE_NOT_FOUND = 'not_found';
 
-	const OPTION_TTL_LIST  = 'evangtermine_ttl_list';
-	const OPTION_TTL_EVENT = 'evangtermine_ttl_event';
-	const TTL_MIN_MINUTES  = 1;
-	const TTL_MAX_MINUTES  = 1440;
+	const OPTION_GENERATION = 'evangtermine_cache_gen';
+	const OPTION_TTL_LIST   = 'evangtermine_ttl_list';
+	const OPTION_TTL_EVENT  = 'evangtermine_ttl_event';
+	const TTL_MIN_MINUTES   = 1;
+	const TTL_MAX_MINUTES   = 1440;
 
 	/**
 	 * Fresh TTL of lists in seconds, from the setting (minutes; default 15, validated).
@@ -85,6 +86,46 @@ class Evangtermine_Datacache {
 	}
 
 	/**
+	 * Generation of the cache, read once per request.
+	 *
+	 * @var int|null
+	 */
+	private static $generation = null;
+
+	/**
+	 * Generation number that is part of every cache key. "Clear cache" raises it, so entries of an older generation
+	 * are never read again, with or without a persistent object cache and however many entries there are. They
+	 * expire on their own; the clearing also deletes the ones it knows as a best-effort cleanup of space.
+	 *
+	 * @return int
+	 */
+	public static function generation() {
+		if ( null === self::$generation ) {
+			self::$generation = max( 1, (int) get_option( self::OPTION_GENERATION, 1 ) );
+		}
+		return self::$generation;
+	}
+
+	/**
+	 * Starts a new generation (called by "Clear cache").
+	 *
+	 * @return int The new generation.
+	 */
+	public static function new_generation() {
+		$current          = max( self::generation(), (int) get_option( self::OPTION_GENERATION, 1 ) );
+		self::$generation = $current + 1;
+		update_option( self::OPTION_GENERATION, self::$generation, true );
+		return self::$generation;
+	}
+
+	/**
+	 * Forgets the generation read in this request (tests).
+	 */
+	public static function reset_generation() {
+		self::$generation = null;
+	}
+
+	/**
 	 * Cache key (transient name, at most 172 characters) of an entry.
 	 *
 	 * @param string $prefix One of the TRANSIENT_* prefixes.
@@ -93,7 +134,7 @@ class Evangtermine_Datacache {
 	 * @return string
 	 */
 	public static function key( $prefix, $type, $id ) {
-		return $prefix . substr( preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $type ) ), 0, 12 ) . '_' . md5( (string) $id );
+		return $prefix . self::generation() . '_' . substr( preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $type ) ), 0, 12 ) . '_' . md5( (string) $id );
 	}
 
 	/**

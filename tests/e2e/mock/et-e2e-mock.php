@@ -425,6 +425,7 @@ function et_e2e_control() {
 				array(
 					'entries' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_evangtermine_d[ls]_'" ),
 					'fired'   => (int) get_option( 'et_e2e_cleared_fired', 0 ),
+					'gen'     => (int) get_option( 'evangtermine_cache_gen', 1 ),
 				)
 			);
 			break;

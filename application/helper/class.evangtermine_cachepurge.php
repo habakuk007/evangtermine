@@ -160,11 +160,14 @@ class Evangtermine_Cachepurge {
 	}
 
 	/**
-	 * Clears the plugin data, purges the page caches and fires the action.
+	 * Clears the plugin data (new cache generation, then a best-effort deletion), purges the page caches and fires the action.
 	 *
 	 * @return string[] Names of the purged page-cache plugins.
 	 */
 	public static function clear_all() {
+		// A new generation makes every old entry unreachable, whatever the index knows (it is capped) and whether a
+		// persistent object cache is used. The deletion below only frees the space of the entries it can find.
+		Evangtermine_Datacache::new_generation();
 		self::delete_data();
 		$purged = self::purge_page_caches();
 		Evangtermine_Cachestats::after_clear( $purged );

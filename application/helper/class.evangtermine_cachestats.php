@@ -50,6 +50,13 @@ class Evangtermine_Cachestats {
 	);
 
 	/**
+	 * True if the last prune had to drop entries (the index is a diagnostics aid and bounded in size).
+	 *
+	 * @var boolean
+	 */
+	private static $truncated = false;
+
+	/**
 	 * True once the shutdown hook is registered.
 	 *
 	 * @var boolean
@@ -150,6 +157,7 @@ class Evangtermine_Cachestats {
 			'error'    => null,
 			'external' => 0,
 			'cleared'  => null,
+			'cut'      => false,
 		);
 	}
 
@@ -215,6 +223,9 @@ class Evangtermine_Cachestats {
 			$index['entries'][ $key ] = $entry;
 		}
 		$index['entries'] = self::prune( $index['entries'], $now );
+		if ( self::$truncated ) {
+			$index['cut'] = true;
+		}
 		$index['last_ok'] = max( (int) $index['last_ok'], (int) $request['ok'] );
 
 		if ( $now - (int) $index['merged'] >= self::MERGE_INTERVAL ) {
@@ -271,7 +282,9 @@ class Evangtermine_Cachestats {
 				unset( $entries[ $key ] );
 			}
 		}
+		self::$truncated = false;
 		if ( count( $entries ) > self::MAX_ENTRIES ) {
+			self::$truncated = true;
 			uasort(
 				$entries,
 				function ( $a, $b ) {
@@ -363,6 +376,7 @@ class Evangtermine_Cachestats {
 	 *     @type int     $since    Time of the last reset.
 	 *     @type boolean $ext      Persistent object cache active.
 	 *     @type int     $external Time an external flush was found, 0 if none.
+	 *     @type boolean $truncated The index dropped entries (more than MAX_ENTRIES), the numbers are approximate.
 	 *     @type array   $cleared  Last clearing (time, purged) or null.
 	 *     @type array   $error    Last remote error or null.
 	 *     @type int     $last_ok  Time of the last successful fetch, 0 if none.
@@ -400,19 +414,20 @@ class Evangtermine_Cachestats {
 			$error = $pending['error'];
 		}
 		return array(
-			'types'    => $types,
-			'count'    => $count,
-			'size'     => $size,
-			'oldest'   => $oldest,
-			'newest'   => $newest,
-			'hits'     => (int) $index['hits'] + (int) $pending['hits'],
-			'misses'   => (int) $index['misses'] + (int) $pending['misses'],
-			'since'    => (int) $index['since'],
-			'ext'      => (bool) wp_using_ext_object_cache(),
-			'external' => (int) $index['external'],
-			'cleared'  => $index['cleared'],
-			'error'    => $error,
-			'last_ok'  => (int) $index['last_ok'],
+			'types'     => $types,
+			'count'     => $count,
+			'size'      => $size,
+			'oldest'    => $oldest,
+			'newest'    => $newest,
+			'hits'      => (int) $index['hits'] + (int) $pending['hits'],
+			'misses'    => (int) $index['misses'] + (int) $pending['misses'],
+			'since'     => (int) $index['since'],
+			'ext'       => (bool) wp_using_ext_object_cache(),
+			'external'  => (int) $index['external'],
+			'truncated' => (bool) $index['cut'],
+			'cleared'   => $index['cleared'],
+			'error'     => $error,
+			'last_ok'   => (int) $index['last_ok'],
 		);
 	}
 }

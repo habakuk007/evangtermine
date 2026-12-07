@@ -61,7 +61,8 @@ test.describe( 'cache settings and diagnostics', () => {
 
 	test( 'the button clears the data and fires the action', async ( { page, site } ) => {
 		await site.call( 'cache-seed' );
-		expect( ( await site.call( 'cache-state' ) ).entries ).toBeGreaterThan( 0 );
+		const before = await site.call( 'cache-state' );
+		expect( before.entries ).toBeGreaterThan( 0 );
 
 		await visit( page, OPTIONS_PAGE );
 		await page.getByRole( 'button', { name: 'Clear cache' } ).click();
@@ -71,6 +72,8 @@ test.describe( 'cache settings and diagnostics', () => {
 		const state = await site.call( 'cache-state' );
 		expect( state.entries ).toBe( 0 );
 		expect( state.fired ).toBe( 1 );
+		// The generation is part of every cache key: a clear makes older entries unreachable.
+		expect( state.gen ).toBeGreaterThan( before.gen );
 		await expect( row( page, 'Total' ) ).toContainText( '0 entries' );
 		await expect( row( page, 'Hits and misses' ) ).toContainText( '0 hits, 0 misses' );
 		await expect( row( page, 'Last cleared' ) ).toContainText( 'no page cache purged' );

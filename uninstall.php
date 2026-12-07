@@ -21,7 +21,7 @@ function evangtermine_uninstall_site() {
 	}
 
 	// Cache-Einstellungen und Cache-Index.
-	foreach ( array( 'evangtermine_ttl_list', 'evangtermine_ttl_event', 'evangtermine_cache_index' ) as $option ) {
+	foreach ( array( 'evangtermine_ttl_list', 'evangtermine_ttl_event', 'evangtermine_cache_index', 'evangtermine_cache_gen' ) as $option ) {
 		delete_option( $option );
 	}
 

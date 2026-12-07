@@ -238,6 +238,11 @@ function evangtermine_show_diagnostics() {
 	evangtermine_diagnostics_row( __( 'Last error', 'evangtermine' ), evangtermine_describe_error( $data['error'] ) );
 	echo '</tbody></table>';
 
+	if ( $data['truncated'] ) {
+		/* translators: %d: maximum number of entries the index keeps */
+		$cut = __( 'Index shortened: more than %d entries. The numbers above are approximate. "Clear cache" still removes everything.', 'evangtermine' );
+		echo '<p>' . esc_html( sprintf( $cut, Evangtermine_Cachestats::MAX_ENTRIES ) ) . '</p>';
+	}
 	if ( ! $data['ext'] ) {
 		echo '<p>' . esc_html__( 'Without a persistent object cache the hits are an estimate: only some of the page views that were served from the cache are counted.', 'evangtermine' ) . '</p>';
 	}

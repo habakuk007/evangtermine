@@ -112,10 +112,10 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$list_key  = null;
 		$event_key = null;
 		foreach ( array_keys( $this->expiry ) as $key ) {
-			if ( 0 === strpos( $key, 'evangtermine_dl_list_' ) ) {
+			if ( 0 === strpos( $key, 'evangtermine_dl_1_list_' ) ) {
 				$list_key = $key;
 			}
-			if ( 0 === strpos( $key, 'evangtermine_dl_event_' ) ) {
+			if ( 0 === strpos( $key, 'evangtermine_dl_1_event_' ) ) {
 				$event_key = $key;
 			}
 		}
@@ -325,6 +325,42 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$this->assertSame( 0, $data['hits'] + $data['misses'] );
 		$this->assertSame( array( 'WP Rocket', 'W3 Total Cache' ), $data['cleared']['purged'] );
 		$this->assertArrayHasKey( 'evangtermine_dg_marker', $this->transients, 'A clear is not an external flush.' );
+	}
+
+	public function test_clear_is_complete_with_a_persistent_object_cache_and_an_index_above_the_cap(): void {
+		// With a persistent object cache there are no options rows to find by LIKE: only the index and the
+		// generation can make the clearing complete.
+		Functions\when( 'wp_using_ext_object_cache' )->justReturn( true );
+		$total = Evangtermine_Cachestats::MAX_ENTRIES + 25;
+		for ( $i = 0; $i < $total; $i++ ) {
+			Evangtermine_Datacache::store( 'event', 'e' . $i, array( 'i' => $i ), 3600 );
+		}
+		Evangtermine_Cachestats::flush();
+		$data = Evangtermine_Cachestats::diagnostics();
+		$this->assertSame( Evangtermine_Cachestats::MAX_ENTRIES, $data['count'], 'The index is capped.' );
+		$this->assertTrue( $data['truncated'] );
+		$this->assertNotNull( Evangtermine_Datacache::get_fresh( 'event', 'e0' ) );
+
+		Evangtermine_Cachepurge::clear_all();
+
+		for ( $i = 0; $i < $total; $i++ ) {
+			$this->assertNull( Evangtermine_Datacache::get_fresh( 'event', 'e' . $i ), "Entry $i survived the clearing." );
+			$this->assertNull( Evangtermine_Datacache::get_stale( 'event', 'e' . $i ), "Stale copy $i survived the clearing." );
+		}
+		$this->assertFalse( Evangtermine_Cachestats::diagnostics()['truncated'], 'A clear resets the note.' );
+	}
+
+	public function test_clear_changes_the_generation_and_with_it_every_key(): void {
+		$before = Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_PREFIX, 'event', 'x' );
+		$lock   = Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_LOCK, 'event', 'x' );
+		$this->assertSame( $before, Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_PREFIX, 'event', 'x' ), 'The generation is stable within a request.' );
+
+		Evangtermine_Cachepurge::clear_all();
+
+		$this->assertNotSame( $before, Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_PREFIX, 'event', 'x' ) );
+		$this->assertNotSame( $lock, Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_LOCK, 'event', 'x' ) );
+		$this->assertGreaterThan( 1, (int) $this->options['evangtermine_cache_gen'] );
+		$this->assertLessThanOrEqual( 172, strlen( Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_STALE, 'lookup', 'x' ) ) );
 	}
 
 	public function test_clear_without_page_cache_plugin_still_clears(): void {
