@@ -95,6 +95,9 @@ class evangtermine {
 		// Proxy für die Abrufe des Mini-Kalenders (der Browser der Besucher ruft die Evangelischen Termine nicht direkt ab).
 		add_action( 'rest_api_init', array( 'Evangtermine_MinicalProxy', 'registerRoutes' ) );
 
+		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
+		Evangtermine_Imageproxy::registerHooks();
+
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
 

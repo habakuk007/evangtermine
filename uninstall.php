@@ -32,7 +32,33 @@ function evangtermine_uninstall_site() {
 			$wpdb->esc_like( '_transient_timeout_et_stream_' ) . '%'
 		)
 	);
+
+	// Lokal gespeicherte Bilder (Evangtermine_Imageproxy) und ihre Fehler-Marker.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+			$wpdb->esc_like( '_transient_et_img_f_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_et_img_f_' ) . '%'
+		)
+	);
+	$upload = wp_upload_dir( null, false );
+	if ( empty( $upload['error'] ) && ! empty( $upload['basedir'] ) ) {
+		$dir = rtrim( $upload['basedir'], '/\\' ) . '/evangtermine';
+		if ( is_dir( $dir ) ) {
+			// Nur Dateien direkt im eigenen Ordner (Bilder, Schutzdateien); kein rekursives Löschen.
+			foreach ( (array) scandir( $dir ) as $name ) {
+				if ( is_file( $dir . '/' . $name ) ) {
+					wp_delete_file( $dir . '/' . $name );
+				}
+			}
+			@rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- Folder is empty at this point.
+		}
+	}
 }
+
+// Täglicher Aufräum-Job der Bilder (gilt für das ganze Netzwerk).
+wp_clear_scheduled_hook( 'evangtermine_image_cleanup' );
 
 if ( is_multisite() ) {
 	$evangtermine_site_ids = get_sites(
