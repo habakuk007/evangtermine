@@ -75,7 +75,7 @@ class evangtermine {
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( 'Evangtermine_PluginOptionsPage', 'etPluginActions' ) );
 
 		// Vorschlagstext für die Datenschutzerklärung (Einstellungen > Datenschutz > Hilfe für die Datenschutzerklärung).
-		add_action( 'admin_init', array( 'Evangtermine_Privacy', 'addPolicyContent' ) );
+		Evangtermine_Privacy::register();
 
 		// Eigene CSS-Datei aus den Einstellungen einbinden (nach den Stylesheets des Themes).
 		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_IncludeCSS', 'etIncludeCSS' ), 20 );

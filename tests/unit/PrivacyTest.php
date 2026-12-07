@@ -5,6 +5,7 @@
  * @package evangtermine
  */
 
+use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_privacy.php';
@@ -19,6 +20,14 @@ class PrivacyTest extends Et_Test_Case {
 			}
 		);
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+	}
+
+	public function test_text_is_hooked_on_the_privacy_screens_only() {
+		Actions\expectAdded( 'load-options-privacy.php' )->once();
+		Actions\expectAdded( 'load-privacy-policy-guide.php' )->once();
+		Actions\expectAdded( 'admin_init' )->never();
+		Evangtermine_Privacy::register();
+		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_names_the_default_host_and_the_operator_privacy_policy() {
