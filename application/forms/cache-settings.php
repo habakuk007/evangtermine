@@ -44,7 +44,7 @@ function evangtermine_show_ttl_list() {
 function evangtermine_show_ttl_event() {
 	evangtermine_show_minutes( 'et_option_ttl_event', Evangtermine_Datacache::OPTION_TTL_EVENT, 60 );
 	/* translators: 1: shortest value in minutes, 2: longest value in minutes */
-	$description = __( 'How long a single event (detail view) is kept before it is fetched again. Allowed: %1$d to %2$d minutes. Default: 60.', 'evangtermine' );
+	$description = __( 'How long a single event (detail view, and the check whether an event belongs to your calendar) is kept before it is fetched again. Allowed: %1$d to %2$d minutes. Default: 60.', 'evangtermine' );
 	evangtermine_show_description( 'et_option_ttl_event', sprintf( $description, Evangtermine_Datacache::TTL_MIN_MINUTES, Evangtermine_Datacache::TTL_MAX_MINUTES ) );
 }
 
@@ -111,6 +111,20 @@ function evangtermine_sanitize_ttl_event( $value ) {
 }
 
 /**
+ * Formatiert einen Zeitstempel in der Zeitzone der Website (wp_date() gibt es erst seit WordPress 5.2).
+ *
+ * @param string $format Datumsformat.
+ * @param int    $time   Unix-Zeitstempel.
+ * @return string
+ */
+function evangtermine_date( $format, $time ) {
+	if ( function_exists( 'wp_date' ) ) {
+		return wp_date( $format, $time );
+	}
+	return date_i18n( $format, $time + (int) ( (float) get_option( 'gmt_offset' ) * 3600 ) );
+}
+
+/**
  * Gibt einen Zeitpunkt als Datum mit Uhrzeit und als Alter aus.
  *
  * @param int $time Unix-Zeitstempel, 0 für "nie".
@@ -121,7 +135,7 @@ function evangtermine_format_time( $time ) {
 		return __( 'never', 'evangtermine' );
 	}
 	/* translators: 1: date and time, 2: age, e.g. "12 minutes" */
-	return sprintf( __( '%1$s (%2$s ago)', 'evangtermine' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $time ), human_time_diff( $time, time() ) );
+	return sprintf( __( '%1$s (%2$s ago)', 'evangtermine' ), evangtermine_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $time ), human_time_diff( $time, time() ) );
 }
 
 /**
@@ -170,7 +184,7 @@ function evangtermine_diagnostics_row( $label, $value ) {
  * @return string
  */
 function evangtermine_describe_error( $error ) {
-	if ( ! is_array( $error ) ) {
+	if ( ! is_array( $error ) || ! isset( $error['time'], $error['code'], $error['error'] ) ) {
 		return __( 'none', 'evangtermine' );
 	}
 	if ( (int) $error['code'] > 0 ) {
@@ -202,7 +216,7 @@ function evangtermine_show_diagnostics() {
 	evangtermine_diagnostics_row( __( 'Newest entry', 'evangtermine' ), evangtermine_format_time( $data['newest'] ) );
 	/* translators: 1: cache hits, 2: cache misses, 3: date of the last reset */
 	$counters = __( '%1$d hits, %2$d misses (since %3$s)', 'evangtermine' );
-	evangtermine_diagnostics_row( __( 'Hits and misses', 'evangtermine' ), sprintf( $counters, $data['hits'], $data['misses'], wp_date( $format, $data['since'] ) ) );
+	evangtermine_diagnostics_row( __( 'Hits and misses', 'evangtermine' ), sprintf( $counters, $data['hits'], $data['misses'], evangtermine_date( $format, $data['since'] ) ) );
 	evangtermine_diagnostics_row( __( 'Persistent object cache', 'evangtermine' ), $data['ext'] ? __( 'yes', 'evangtermine' ) : __( 'no', 'evangtermine' ) );
 	if ( $data['external'] > 0 ) {
 		evangtermine_diagnostics_row( __( 'Cache flushed externally', 'evangtermine' ), evangtermine_format_time( $data['external'] ) );
@@ -223,7 +237,7 @@ function evangtermine_show_diagnostics() {
 	echo '</tbody></table>';
 
 	if ( $data['external'] > 0 ) {
-		echo '<p>' . esc_html__( 'Another plugin or the server emptied the cache (for example a flush of the object cache). The plugin fetches the data again when it is needed.', 'evangtermine' ) . '</p>';
+		echo '<p>' . esc_html__( 'Another plugin or the server may have emptied the cache (for example a flush of the object cache). The plugin fetches the data again when it is needed.', 'evangtermine' ) . '</p>';
 	}
 
 	echo '<h2>' . esc_html__( 'Clear cache', 'evangtermine' ) . '</h2>';

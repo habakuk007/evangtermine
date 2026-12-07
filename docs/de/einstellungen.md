@@ -90,11 +90,11 @@ Unter den Einstellungen zeigt die Seite:
 
 - die Anzahl der gespeicherten Einträge je Art (Terminlisten, Anzahlen, einzelne Termine, Tagesprüfungen, Auswahllisten) und ihre Größe,
 - den ältesten und den neuesten Eintrag,
-- Treffer und Fehlschläge seit dem letzten Zurücksetzen (die Zähler werden alle 5 Minuten zusammengeführt),
+- Treffer und Fehlschläge seit dem letzten Zurücksetzen (die Zähler sind Näherungswerte und werden alle 5 Minuten zusammengeführt),
 - ob ein dauerhafter Objekt-Cache aktiv ist,
 - „Cache wurde extern geleert“, wenn ein anderes Plugin oder der Server den Cache geleert hat,
 - den Zeitpunkt des letzten Leerens, den letzten erfolgreichen Abruf und den letzten Fehler (HTTP-Status oder Zeitüberschreitung).
 
-Der Knopf **Cache leeren** löscht die gespeicherten Daten des Plugins, setzt die Zähler zurück und leert den Seiten-Cache der erkannten Cache-Plugins. Danach löst das Plugin die Aktion `evangtermine_cache_cleared` aus. Der Knopf ist nur für Benutzer mit dem Recht `manage_options` verfügbar.
+Der Knopf **Cache leeren** löscht die gespeicherten Daten des Plugins, setzt die Zähler zurück und leert den Seiten-Cache der erkannten Cache-Plugins. Danach löst das Plugin die Aktion `evangtermine_cache_cleared` aus. Mit einem dauerhaften Objekt-Cache werden nur Einträge gelöscht, die das Plugin in seinem Index kennt; übrige laufen von selbst ab. Der Knopf ist nur für Benutzer mit dem Recht `manage_options` verfügbar.
 
 Ein Seiten-Cache kann die Antwort 200 einer Seite weiter ausliefern, nachdem der Termin verschoben oder gelöscht wurde, bis die gespeicherte Seite abläuft. „Cache leeren“ räumt auch das auf.
