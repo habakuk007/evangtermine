@@ -293,6 +293,7 @@ class Evangtermine_Imageproxy {
 		if ( null === $dir || ! is_dir( $dir['path'] ) ) {
 			return 0;
 		}
+		clearstatcache();
 		$now     = time();
 		$deleted = 0;
 		foreach ( (array) scandir( $dir['path'] ) as $name ) {
@@ -389,6 +390,7 @@ class Evangtermine_Imageproxy {
 	 * @return void
 	 */
 	private static function touchFile( $file ) {
+		clearstatcache( true, $file ); // Older PHP versions keep the stat of an earlier check.
 		$time = filemtime( $file );
 		if ( false !== $time && time() - $time > self::TOUCH_INTERVAL ) {
 			touch( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Own file, only the modification time.

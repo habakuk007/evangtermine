@@ -328,8 +328,10 @@ class ImageproxyTest extends Et_Test_Case {
 		Evangtermine_Imageproxy::getUrl( $remote );
 		$file = $this->dir . '/evangtermine/' . sha1( $remote ) . '.png';
 		touch( $file, time() - 20 * self::DAY );
+		clearstatcache();
 
 		Evangtermine_Imageproxy::getUrl( $remote );
+		clearstatcache();
 		$this->assertGreaterThan( time() - 60, filemtime( $file ) );
 	}
 }
