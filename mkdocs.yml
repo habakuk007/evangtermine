@@ -12,6 +12,8 @@ use_directory_urls: true
 theme:
   name: material
   language: de
+  logo: assets/logo.png
+  favicon: assets/favicon.png
   features:
     - navigation.sections
     - navigation.top

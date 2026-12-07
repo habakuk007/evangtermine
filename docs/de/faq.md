@@ -126,7 +126,7 @@ Verwenden Sie `[et_teaser]` statt `[et_veranstalter]`. `[et_veranstalter]` zeigt
 
 ## Datenschutz: Was wird an den Kalender gesendet?
 
-Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der [Seite des Plugins bei WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz).
+Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der [Seite des Plugins bei WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz). Für Ihre eigene Datenschutzerklärung schlägt das Plugin seit Version 3.6.0 einen Text vor: im Leitfaden zur Datenschutzerklärung von WordPress (unter „Einstellungen“ > „Datenschutz“).
 
 ## Wo melde ich einen Fehler?
 
