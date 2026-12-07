@@ -35,10 +35,10 @@ class Evangtermine_Imageproxy {
 	const UNUSED_SECONDS            = 2592000;
 	const TOUCH_INTERVAL            = 86400;
 	const TMP_MAX_AGE               = 86400;
-	const DOWNLOAD_TIMEOUT          = 8;
+	const DOWNLOAD_TIMEOUT          = 4;
 	const FAILURE_TTL               = 600;
 	const FAILURE_PREFIX            = 'et_img_f_';
-	const MAX_DOWNLOADS_PER_REQUEST = 6;
+	const MAX_DOWNLOADS_PER_REQUEST = 4;
 
 	/**
 	 * Image hosts besides the calendar host itself, by calendar host. All other known calendar hosts serve their images
@@ -76,6 +76,13 @@ class Evangtermine_Imageproxy {
 	private static $downloads = 0;
 
 	/**
+	 * Allowlist of this request (null = not built yet).
+	 *
+	 * @var string[]|null
+	 */
+	private static $allowed_hosts = null;
+
+	/**
 	 * Registers the clean-up job (hooked in evangtermine.php).
 	 *
 	 * @return void
@@ -94,6 +101,15 @@ class Evangtermine_Imageproxy {
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );
 		}
+	}
+
+	/**
+	 * Removes the clean-up job (deactivation hook in evangtermine.php).
+	 *
+	 * @return void
+	 */
+	public static function unscheduleCleanup() {
+		wp_clear_scheduled_hook( self::CRON_HOOK );
 	}
 
 	/**
@@ -127,7 +143,10 @@ class Evangtermine_Imageproxy {
 		$order = isset( self::VARIANTS[ $variant ] ) ? self::VARIANTS[ $variant ] : self::VARIANTS['scaled'];
 		foreach ( $order as $key ) {
 			if ( ! empty( $image[ $key ] ) && is_string( $image[ $key ] ) ) {
-				return self::getUrl( $image[ $key ] );
+				$url = self::getUrl( $image[ $key ] );
+				if ( '' !== $url ) {
+					return $url;
+				}
 			}
 		}
 		return '';
@@ -195,6 +214,18 @@ class Evangtermine_Imageproxy {
 	 * @return string[]
 	 */
 	public static function getAllowedHosts() {
+		if ( null === self::$allowed_hosts ) {
+			self::$allowed_hosts = self::buildAllowedHosts();
+		}
+		return self::$allowed_hosts;
+	}
+
+	/**
+	 * Builds the allowlist (see getAllowedHosts()).
+	 *
+	 * @return string[]
+	 */
+	private static function buildAllowedHosts() {
 		$query = new Evangtermine_Query();
 		$base  = $query->getRemoteBaseUrl();
 		$host  = '' === $base ? null : wp_parse_url( $base, PHP_URL_HOST );
@@ -204,8 +235,10 @@ class Evangtermine_Imageproxy {
 		$host  = strtolower( $host );
 		$other = 'www.' === substr( $host, 0, 4 ) ? substr( $host, 4 ) : 'www.' . $host;
 		$hosts = array( $host, $other );
-		if ( isset( self::EXTRA_IMAGE_HOSTS[ $host ] ) ) {
-			$hosts = array_merge( $hosts, self::EXTRA_IMAGE_HOSTS[ $host ] );
+		foreach ( array( $host, $other ) as $calendar_host ) {
+			if ( isset( self::EXTRA_IMAGE_HOSTS[ $calendar_host ] ) ) {
+				$hosts = array_merge( $hosts, self::EXTRA_IMAGE_HOSTS[ $calendar_host ] );
+			}
 		}
 		return array_values( array_unique( $hosts ) );
 	}
@@ -266,7 +299,7 @@ class Evangtermine_Imageproxy {
 			$file = $dir['path'] . '/' . $name;
 			if ( preg_match( '/^[a-f0-9]{40}\.(?:jpg|png|webp)$/', $name ) ) {
 				$limit = self::UNUSED_SECONDS;
-			} elseif ( preg_match( '/^[a-f0-9]{40}\.tmp$/', $name ) ) {
+			} elseif ( preg_match( '/^[a-f0-9]{40}\.(?:[a-f0-9]{8}\.)?tmp$/', $name ) ) {
 				$limit = self::TMP_MAX_AGE;
 			} else {
 				continue;
@@ -310,7 +343,7 @@ class Evangtermine_Imageproxy {
 		}
 
 		$name = $hash . '.' . $ext;
-		$tmp  = $path . '/' . $hash . '.tmp';
+		$tmp  = $path . '/' . $hash . '.' . bin2hex( random_bytes( 4 ) ) . '.tmp';
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Own folder, validated content, atomic rename below.
 		if ( false === file_put_contents( $tmp, $body, LOCK_EX ) ) {
 			return null;
@@ -397,13 +430,14 @@ class Evangtermine_Imageproxy {
 		}
 		$files = array(
 			'index.php'  => "<?php\n// Silence is golden.\n",
-			'.htaccess'  => "Options -Indexes\n<FilesMatch \"\\.(?i:php|phtml|phar|pl|py|cgi|sh)\\d?$\">\n\t<IfModule mod_authz_core.c>\n\t\tRequire all denied\n\t</IfModule>\n\t<IfModule !mod_authz_core.c>\n\t\tOrder allow,deny\n\t\tDeny from all\n\t</IfModule>\n</FilesMatch>\n",
+			'.htaccess'  => "Options -Indexes\n<IfModule mod_headers.c>\n\tHeader set X-Content-Type-Options \"nosniff\"\n</IfModule>\n<FilesMatch \"\\.(?i:php|phtml|phar|pl|py|cgi|sh)\\d?$\">\n\t<IfModule mod_authz_core.c>\n\t\tRequire all denied\n\t</IfModule>\n\t<IfModule !mod_authz_core.c>\n\t\tOrder allow,deny\n\t\tDeny from all\n\t</IfModule>\n</FilesMatch>\n",
 			'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n\t<system.webServer>\n\t\t<directoryBrowse enabled=\"false\" />\n\t\t<handlers>\n\t\t\t<clear />\n\t\t\t<add name=\"StaticFile\" path=\"*\" verb=\"GET,HEAD\" modules=\"StaticFileModule\" resourceType=\"File\" requireAccess=\"Read\" />\n\t\t</handlers>\n\t</system.webServer>\n</configuration>\n",
 		);
 		foreach ( $files as $name => $content ) {
-			if ( ! file_exists( $path . '/' . $name ) ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Own folder, fixed content.
-				file_put_contents( $path . '/' . $name, $content );
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Own folder, fixed content.
+			if ( ! file_exists( $path . '/' . $name ) && false === file_put_contents( $path . '/' . $name, $content ) ) {
+				// The folder cannot be protected: store nothing in it.
+				return false;
 			}
 		}
 		return true;
@@ -415,6 +449,7 @@ class Evangtermine_Imageproxy {
 	 * @return void
 	 */
 	public static function resetRequestState() {
-		self::$downloads = 0;
+		self::$downloads     = 0;
+		self::$allowed_hosts = null;
 	}
 }

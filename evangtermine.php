@@ -115,4 +115,7 @@ function evangtermine_register_widget() { // phpcs:ignore Universal.Files.Separa
 	register_widget( 'EtWidget' );
 }
 
+// Aufräum-Job der Bilder beim Deaktivieren entfernen (Issue #121).
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
+
 new evangtermine();

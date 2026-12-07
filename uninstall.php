@@ -33,6 +33,9 @@ function evangtermine_uninstall_site() {
 		)
 	);
 
+	// Täglicher Aufräum-Job der Bilder (WP-Cron-Ereignisse sind pro Website gespeichert).
+	wp_clear_scheduled_hook( 'evangtermine_image_cleanup' );
+
 	// Lokal gespeicherte Bilder (Evangtermine_Imageproxy) und ihre Fehler-Marker.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->query(
@@ -56,9 +59,6 @@ function evangtermine_uninstall_site() {
 		}
 	}
 }
-
-// Täglicher Aufräum-Job der Bilder (gilt für das ganze Netzwerk).
-wp_clear_scheduled_hook( 'evangtermine_image_cleanup' );
 
 if ( is_multisite() ) {
 	$evangtermine_site_ids = get_sites(

@@ -204,6 +204,7 @@ class ImageproxyTest extends Et_Test_Case {
 		$this->assertFileExists( $this->dir . '/evangtermine/index.php' );
 		$htaccess = file_get_contents( $this->dir . '/evangtermine/.htaccess' );
 		$this->assertStringContainsString( 'Options -Indexes', $htaccess );
+		$this->assertStringContainsString( 'nosniff', $htaccess );
 		$this->assertStringContainsString( 'php', $htaccess );
 		$this->assertFileExists( $this->dir . '/evangtermine/web.config' );
 	}
@@ -265,13 +266,19 @@ class ImageproxyTest extends Et_Test_Case {
 			'big'       => '',
 			'square'    => '',
 		);
-		// The thumbnail host is not allowed: nothing is hotlinked, the request makes no call.
-		$this->assertSame( '', Evangtermine_Imageproxy::getUrlForVariant( $image, 'thumbnail' ) );
-		$this->assertSame( array(), $this->requests );
-
-		// "big" is empty and falls back to the scaled variant.
-		$this->assertStringContainsString( sha1( $image['url'] ), Evangtermine_Imageproxy::getUrlForVariant( $image, 'big' ) );
+		// The thumbnail host is not allowed: nothing is requested from it, the next variant is used.
+		$this->assertStringContainsString( sha1( $image['url'] ), Evangtermine_Imageproxy::getUrlForVariant( $image, 'thumbnail' ) );
 		$this->assertSame( array( $image['url'] ), array_column( $this->requests, 0 ) );
+
+		// Only a rejected variant: no image and no request.
+		$this->requests = array();
+		$this->assertSame( '', Evangtermine_Imageproxy::getUrlForVariant( array( 'thumbnail' => 'https://evil.example/t.jpg' ), 'thumbnail' ) );
+		$this->assertSame( array(), $this->requests );
+	}
+
+	public function test_extra_image_host_applies_to_the_calendar_host_without_www() {
+		$this->options = array( 'ethost' => 'evangelische-termine.de' );
+		$this->assertContains( 'et-live.obsv3.de-global-1.spacenet.cloud', Evangtermine_Imageproxy::getAllowedHosts() );
 	}
 
 	public function test_get_image_keeps_credits_and_falls_back_to_title_for_alt() {
@@ -297,7 +304,7 @@ class ImageproxyTest extends Et_Test_Case {
 		mkdir( $dir );
 		$old     = $dir . '/' . str_repeat( 'a', 40 ) . '.png';
 		$fresh   = $dir . '/' . str_repeat( 'b', 40 ) . '.jpg';
-		$tmp     = $dir . '/' . str_repeat( 'c', 40 ) . '.tmp';
+		$tmp     = $dir . '/' . str_repeat( 'c', 40 ) . '.1a2b3c4d.tmp';
 		$other   = $dir . '/index.php';
 		$foreign = $dir . '/readme.png';
 		foreach ( array( $old, $fresh, $tmp, $other, $foreign ) as $file ) {
