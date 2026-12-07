@@ -138,6 +138,13 @@ jobs:
       - name: Install dev dependencies
         run: composer install --no-interaction --no-progress
 
+      # The wp_kses() tests (issue #141) run the real kses.php of WordPress core, pinned to a release tag.
+      - name: Fetch wp-includes/kses.php for the wp_kses() tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/wp-core/wp-includes"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wp-core/wp-includes/kses.php" https://raw.githubusercontent.com/WordPress/wordpress-develop/6.9/src/wp-includes/kses.php
+          echo "WP_CORE_DIR=$RUNNER_TEMP/wp-core" >> "$GITHUB_ENV"
+
       - name: Run the unit tests
         run: composer test:unit
 
