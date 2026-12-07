@@ -80,8 +80,8 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$this->assertSame( 300, Evangtermine_Datacache::ttl_list_visitor() );
 
 		$this->options = array(
-			'et_ttl_list'  => '2',
-			'et_ttl_event' => '120',
+			'evangtermine_ttl_list'  => '2',
+			'evangtermine_ttl_event' => '120',
 		);
 		$this->assertSame( 120, Evangtermine_Datacache::ttl_list() );
 		$this->assertSame( 7200, Evangtermine_Datacache::ttl_event() );
@@ -90,21 +90,21 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 
 	public function test_invalid_stored_ttl_falls_back_and_range_is_enforced(): void {
 		$this->options = array(
-			'et_ttl_list'  => 'abc',
-			'et_ttl_event' => '99999',
+			'evangtermine_ttl_list'  => 'abc',
+			'evangtermine_ttl_event' => '99999',
 		);
 		$this->assertSame( 900, Evangtermine_Datacache::ttl_list() );
 		$this->assertSame( 86400, Evangtermine_Datacache::ttl_event() );
-		$this->options['et_ttl_list'] = '0';
+		$this->options['evangtermine_ttl_list'] = '0';
 		$this->assertSame( 60, Evangtermine_Datacache::ttl_list() );
-		$this->options['et_ttl_list'] = array( '5' );
+		$this->options['evangtermine_ttl_list'] = array( '5' );
 		$this->assertSame( 900, Evangtermine_Datacache::ttl_list() );
 	}
 
 	public function test_data_layer_uses_the_ttl_settings(): void {
 		$this->options = array(
-			'et_ttl_list'  => '10',
-			'et_ttl_event' => '30',
+			'evangtermine_ttl_list'  => '10',
+			'evangtermine_ttl_event' => '30',
 		);
 		$layer         = $this->layer();
 		$layer->get_list( array( 'vid' => '1' ) );
@@ -112,10 +112,10 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$list_key  = null;
 		$event_key = null;
 		foreach ( array_keys( $this->expiry ) as $key ) {
-			if ( 0 === strpos( $key, 'et_dl_list_' ) ) {
+			if ( 0 === strpos( $key, 'evangtermine_dl_list_' ) ) {
 				$list_key = $key;
 			}
-			if ( 0 === strpos( $key, 'et_dl_event_' ) ) {
+			if ( 0 === strpos( $key, 'evangtermine_dl_event_' ) ) {
 				$event_key = $key;
 			}
 		}
@@ -139,7 +139,7 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 	}
 
 	public function test_sanitize_minutes_keeps_the_previous_value_for_text(): void {
-		$this->options = array( 'et_ttl_event' => '90' );
+		$this->options = array( 'evangtermine_ttl_event' => '90' );
 		Functions\expect( 'add_settings_error' )->twice();
 		$this->assertSame( '90', evangtermine_sanitize_ttl_event( 'soon' ) );
 		$this->assertSame( '15', evangtermine_sanitize_ttl_list( '1.5' ) );
@@ -151,13 +151,14 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$layer->get_event( '1', array( 'need_detail' => false ) );
 		Evangtermine_Cachestats::flush();
 
-		$this->assertSame( 1, $this->writes['et_cache_index'] );
-		$index = $this->options['et_cache_index'];
+		$this->assertSame( 1, $this->writes['evangtermine_cache_index'] );
+		$index = $this->options['evangtermine_cache_index'];
 		$this->assertCount( 2, $index['entries'], 'The list and the event filled from it.' );
 		$this->assertGreaterThan( 0, $index['last_ok'] );
 	}
 
 	public function test_cache_hits_never_write_the_index(): void {
+		Functions\when( 'wp_using_ext_object_cache' )->justReturn( true );
 		$layer = $this->layer();
 		$layer->get_list( array( 'vid' => '1' ) );
 		Evangtermine_Cachestats::flush();
@@ -168,24 +169,52 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		Evangtermine_Cachestats::flush();
 
 		$this->assertSame( array(), $this->writes );
-		$this->assertSame( 2, $this->transients['et_dg_stats']['hits'] );
+		$this->assertSame( 2, $this->transients['evangtermine_dg_stats']['hits'] );
+	}
+
+	public function test_hit_only_requests_are_sampled_without_a_persistent_object_cache(): void {
+		$layer = $this->layer();
+		$layer->get_list( array( 'vid' => '1' ) );
+		Evangtermine_Cachestats::flush();
+		$stats = Evangtermine_Cachestats::diagnostics()['hits'];
+
+		// Not in the sample: no write at all.
+		Functions\when( 'wp_rand' )->justReturn( 2 );
+		$layer->get_list( array( 'vid' => '1' ) );
+		Evangtermine_Cachestats::flush();
+		$this->assertSame( $stats, Evangtermine_Cachestats::diagnostics()['hits'] );
+
+		// In the sample: counted ten times.
+		Functions\when( 'wp_rand' )->justReturn( 1 );
+		$layer->get_list( array( 'vid' => '1' ) );
+		Evangtermine_Cachestats::flush();
+		$this->assertSame( $stats + 10, Evangtermine_Cachestats::diagnostics()['hits'] );
+	}
+
+	public function test_requests_with_a_miss_are_counted_exactly_without_a_persistent_object_cache(): void {
+		Functions\when( 'wp_rand' )->justReturn( 2 );
+		$layer = $this->layer();
+		$layer->get_list( array( 'vid' => '1' ) );
+		Evangtermine_Cachestats::flush();
+		$data = Evangtermine_Cachestats::diagnostics();
+		$this->assertSame( 1, $data['misses'] );
 	}
 
 	public function test_counters_are_merged_into_the_index_at_most_every_five_minutes(): void {
 		$layer = $this->layer();
 		$layer->get_list( array( 'vid' => '1' ) );
 		Evangtermine_Cachestats::flush();
-		$index = $this->options['et_cache_index'];
+		$index = $this->options['evangtermine_cache_index'];
 		$this->assertSame( 1, $index['misses'], 'The first write merges (nothing was merged before).' );
 
 		// Within five minutes a new store does not merge the counters, they stay in the transient.
 		$layer->get_list( array( 'vid' => '1' ) );
 		$layer->get_list( array( 'vid' => '2' ) );
 		Evangtermine_Cachestats::flush();
-		$index = $this->options['et_cache_index'];
+		$index = $this->options['evangtermine_cache_index'];
 		$this->assertSame( 1, $index['misses'] );
-		$this->assertSame( 1, $index['hits'] + $this->transients['et_dg_stats']['hits'] );
-		$this->assertSame( 1, $this->transients['et_dg_stats']['misses'] );
+		$this->assertSame( 1, $index['hits'] + $this->transients['evangtermine_dg_stats']['hits'] );
+		$this->assertSame( 1, $this->transients['evangtermine_dg_stats']['misses'] );
 
 		// The diagnostics add both parts.
 		$data = Evangtermine_Cachestats::diagnostics();
@@ -193,12 +222,12 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$this->assertSame( 2, $data['misses'] );
 
 		// After five minutes the next store merges.
-		$this->options['et_cache_index']['merged'] = time() - 301;
+		$this->options['evangtermine_cache_index']['merged'] = time() - 301;
 		$layer->get_list( array( 'vid' => '3' ) );
 		Evangtermine_Cachestats::flush();
-		$index = $this->options['et_cache_index'];
+		$index = $this->options['evangtermine_cache_index'];
 		$this->assertSame( 3, $index['misses'] );
-		$this->assertArrayNotHasKey( 'et_dg_stats', $this->transients );
+		$this->assertArrayNotHasKey( 'evangtermine_dg_stats', $this->transients );
 	}
 
 	public function test_diagnostics_count_entries_per_type_and_size(): void {
@@ -246,7 +275,7 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$layer = $this->layer();
 		$layer->get_list( array( 'vid' => '1' ) );
 		Evangtermine_Cachestats::flush();
-		$this->assertArrayHasKey( 'et_dg_marker', $this->transients );
+		$this->assertArrayHasKey( 'evangtermine_dg_marker', $this->transients );
 		$this->assertSame( 0, Evangtermine_Cachestats::diagnostics()['external'] );
 
 		// Another plugin flushes the object cache: transients are gone, the option stays.
@@ -256,7 +285,7 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$data = Evangtermine_Cachestats::diagnostics();
 		$this->assertGreaterThan( 0, $data['external'] );
 		$this->assertSame( 0, $data['count'], 'The index forgot the entries that no longer exist.' );
-		$this->assertArrayHasKey( 'et_dg_marker', $this->transients, 'The marker is set again.' );
+		$this->assertArrayHasKey( 'evangtermine_dg_marker', $this->transients, 'The marker is set again.' );
 	}
 
 	public function test_no_external_flush_is_reported_without_entries(): void {
@@ -281,7 +310,7 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$layer = $this->layer();
 		$layer->get_list( array( 'vid' => '1' ) );
 		Evangtermine_Cachestats::flush();
-		$this->assertNotEmpty( preg_grep( '/^et_d[ls]_/', array_keys( $this->transients ) ) );
+		$this->assertNotEmpty( preg_grep( '/^evangtermine_d[ls]_/', array_keys( $this->transients ) ) );
 
 		$this->assertSame( array( 'WP Rocket', 'W3 Total Cache' ), Evangtermine_Cachepurge::detected() );
 		$result = Evangtermine_Cachepurge::clear_all();
@@ -290,12 +319,12 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$this->assertSame( array( 'rocket', 'w3tc' ), $purged );
 		$this->assertSame( 1, $this->actions['evangtermine_cache_cleared'] );
 		$this->assertCount( 4, $GLOBALS['wpdb']->queries, 'Orphaned entries, locks and counters are removed from the options table.' );
-		$this->assertSame( array(), preg_grep( '/^et_d[ls]_/', array_keys( $this->transients ) ) );
+		$this->assertSame( array(), preg_grep( '/^evangtermine_d[ls]_/', array_keys( $this->transients ) ) );
 		$data = Evangtermine_Cachestats::diagnostics();
 		$this->assertSame( 0, $data['count'] );
 		$this->assertSame( 0, $data['hits'] + $data['misses'] );
 		$this->assertSame( array( 'WP Rocket', 'W3 Total Cache' ), $data['cleared']['purged'] );
-		$this->assertArrayHasKey( 'et_dg_marker', $this->transients, 'A clear is not an external flush.' );
+		$this->assertArrayHasKey( 'evangtermine_dg_marker', $this->transients, 'A clear is not an external flush.' );
 	}
 
 	public function test_clear_without_page_cache_plugin_still_clears(): void {

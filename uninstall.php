@@ -21,7 +21,7 @@ function evangtermine_uninstall_site() {
 	}
 
 	// Cache-Einstellungen und Cache-Index.
-	foreach ( array( 'et_ttl_list', 'et_ttl_event', 'et_cache_index' ) as $option ) {
+	foreach ( array( 'evangtermine_ttl_list', 'evangtermine_ttl_event', 'evangtermine_cache_index' ) as $option ) {
 		delete_option( $option );
 	}
 
@@ -29,8 +29,8 @@ function evangtermine_uninstall_site() {
 	delete_option( 'widget_etwidget' );
 
 	// Zwischengespeicherte Abrufe (Evangtermine_Query::getCacheKey) inklusive ihrer Ablaufzeiten.
-	// Zusätzlich die Transients der Daten-Ebene (et_dl_, et_ds_, et_dk_, et_dc_) und der Diagnose (et_dg_).
-	foreach ( array( 'et_stream_', 'et_dl_', 'et_ds_', 'et_dk_', 'et_dc_', 'et_dg_' ) as $evangtermine_prefix ) {
+	// Zusätzlich die Transients der Daten-Ebene (evangtermine_dl_, evangtermine_ds_, evangtermine_dk_, evangtermine_dc_) und der Diagnose (evangtermine_dg_).
+	foreach ( array( 'et_stream_', 'evangtermine_dl_', 'evangtermine_ds_', 'evangtermine_dk_', 'evangtermine_dc_', 'evangtermine_dg_' ) as $evangtermine_prefix ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query(
 			$wpdb->prepare(

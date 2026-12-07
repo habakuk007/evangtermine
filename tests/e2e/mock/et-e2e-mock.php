@@ -285,11 +285,11 @@ add_action( 'init', 'et_e2e_place_widget', 100 );
  */
 function et_e2e_clear_cache() {
 	global $wpdb;
-	// Also the data layer (et_dl_, et_ds_, et_dk_, et_dc_), the diagnostics (et_dg_), the cache index and the cache settings.
-	$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et%stream%' OR option_name REGEXP 'transient(_timeout)?_et_d[lskcg]_'" );
-	delete_option( 'et_cache_index' );
-	delete_option( 'et_ttl_list' );
-	delete_option( 'et_ttl_event' );
+	// Also the data layer (evangtermine_dl_, evangtermine_ds_, evangtermine_dk_, evangtermine_dc_), the diagnostics (evangtermine_dg_), the cache index and the cache settings.
+	$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et%stream%' OR option_name REGEXP 'transient(_timeout)?_evangtermine_d[lskcg]_'" );
+	delete_option( 'evangtermine_cache_index' );
+	delete_option( 'evangtermine_ttl_list' );
+	delete_option( 'evangtermine_ttl_event' );
 	foreach ( $names as $name ) {
 		delete_option( $name );
 	}
@@ -413,7 +413,7 @@ function et_e2e_control() {
 		// Simulates another plugin that empties the cache: the transients disappear, the option with the index stays.
 		case 'cache-flush-external':
 			global $wpdb;
-			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name REGEXP 'transient(_timeout)?_et_d[lskcg]_'" );
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name REGEXP 'transient(_timeout)?_evangtermine_d[lskcg]_'" );
 			wp_cache_flush();
 			et_e2e_send( array( 'ok' => true ) );
 			break;
@@ -423,7 +423,7 @@ function et_e2e_control() {
 			global $wpdb;
 			et_e2e_send(
 				array(
-					'entries' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_et_d[ls]_'" ),
+					'entries' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_evangtermine_d[ls]_'" ),
 					'fired'   => (int) get_option( 'et_e2e_cleared_fired', 0 ),
 				)
 			);

@@ -90,7 +90,7 @@ Unter den Einstellungen zeigt die Seite:
 
 - die Anzahl der gespeicherten Einträge je Art (Terminlisten, Anzahlen, einzelne Termine, Tagesprüfungen, Auswahllisten) und ihre Größe,
 - den ältesten und den neuesten Eintrag,
-- Treffer und Fehlschläge seit dem letzten Zurücksetzen (die Zähler sind Näherungswerte und werden alle 5 Minuten zusammengeführt),
+- Treffer und Fehlschläge seit dem letzten Zurücksetzen (ohne dauerhaften Objekt-Cache werden Treffer nur stichprobenartig gezählt und hochgerechnet; die Zähler werden alle 5 Minuten zusammengeführt),
 - ob ein dauerhafter Objekt-Cache aktiv ist,
 - „Cache wurde extern geleert“, wenn ein anderes Plugin oder der Server den Cache geleert hat,
 - den Zeitpunkt des letzten Leerens, den letzten erfolgreichen Abruf und den letzten Fehler (HTTP-Status oder Zeitüberschreitung).

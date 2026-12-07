@@ -21,14 +21,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Evangtermine_Cachestats {
 
-	const OPTION_INDEX   = 'et_cache_index';
-	const TRANSIENT_PEND = 'et_dg_stats';
-	const TRANSIENT_MARK = 'et_dg_marker';
+	const OPTION_INDEX   = 'evangtermine_cache_index';
+	const TRANSIENT_PEND = 'evangtermine_dg_stats';
+	const TRANSIENT_MARK = 'evangtermine_dg_marker';
 	const MERGE_INTERVAL = 300;
 	const MAX_ENTRIES    = 2000;
 	const MARKER_TTL     = 2592000;
 	const PENDING_TTL    = 86400;
 	const ERROR_MAX_LEN  = 200;
+	const HIT_SAMPLE     = 10;
 
 	/**
 	 * Entry types in the order of the diagnostics table.
@@ -178,6 +179,17 @@ class Evangtermine_Cachestats {
 		$has_counts = $request['hits'] > 0 || $request['misses'] > 0 || null !== $request['error'];
 		if ( ! $has_counts && empty( $request['entries'] ) ) {
 			return;
+		}
+
+		// Without a persistent object cache every transient write is a write to the options table, and a page that is
+		// served from the cache should cost none. Requests that only had hits are therefore counted on a sample
+		// (one in HIT_SAMPLE, counted HIT_SAMPLE times); requests with a miss, an error or a store already caused a
+		// remote fetch and are counted exactly. With a persistent object cache every request is counted exactly.
+		if ( $request['hits'] > 0 && 0 === $request['misses'] && null === $request['error'] && empty( $request['entries'] ) && ! wp_using_ext_object_cache() ) {
+			if ( 1 !== wp_rand( 1, self::HIT_SAMPLE ) ) {
+				return;
+			}
+			$request['hits'] *= self::HIT_SAMPLE;
 		}
 
 		$pending = self::pending();

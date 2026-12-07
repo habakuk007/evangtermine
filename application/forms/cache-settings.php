@@ -77,7 +77,7 @@ function evangtermine_sanitize_minutes( $value, $option, $default ) {
 		return (string) $default;
 	}
 	if ( ! preg_match( '/^[0-9]{1,6}$/', $value ) ) {
-		add_settings_error( $option, 'et_ttl_invalid_' . $option, __( 'The cache duration must be a whole number of minutes. The previous value was kept.', 'evangtermine' ) );
+		add_settings_error( $option, 'evangtermine_ttl_invalid_' . $option, __( 'The cache duration must be a whole number of minutes. The previous value was kept.', 'evangtermine' ) );
 		$previous = (string) get_option( $option, '' );
 		return '' === $previous ? (string) $default : $previous;
 	}
@@ -85,13 +85,13 @@ function evangtermine_sanitize_minutes( $value, $option, $default ) {
 	if ( (int) $value !== $minutes ) {
 		/* translators: 1: shortest value in minutes, 2: longest value in minutes, 3: value that was saved */
 		$message = __( 'The cache duration must be between %1$d and %2$d minutes. %3$d minutes were saved.', 'evangtermine' );
-		add_settings_error( $option, 'et_ttl_range_' . $option, sprintf( $message, Evangtermine_Datacache::TTL_MIN_MINUTES, Evangtermine_Datacache::TTL_MAX_MINUTES, $minutes ), 'warning' );
+		add_settings_error( $option, 'evangtermine_ttl_range_' . $option, sprintf( $message, Evangtermine_Datacache::TTL_MIN_MINUTES, Evangtermine_Datacache::TTL_MAX_MINUTES, $minutes ), 'warning' );
 	}
 	return (string) $minutes;
 }
 
 /**
- * Bereinigt die Option et_ttl_list (Minuten).
+ * Bereinigt die Option evangtermine_ttl_list (Minuten).
  *
  * @param mixed $value Wert aus dem Formular.
  * @return string
@@ -101,7 +101,7 @@ function evangtermine_sanitize_ttl_list( $value ) {
 }
 
 /**
- * Bereinigt die Option et_ttl_event (Minuten).
+ * Bereinigt die Option evangtermine_ttl_event (Minuten).
  *
  * @param mixed $value Wert aus dem Formular.
  * @return string
@@ -219,7 +219,9 @@ function evangtermine_show_diagnostics() {
 	evangtermine_diagnostics_row( __( 'Hits and misses', 'evangtermine' ), sprintf( $counters, $data['hits'], $data['misses'], evangtermine_date( $format, $data['since'] ) ) );
 	evangtermine_diagnostics_row( __( 'Persistent object cache', 'evangtermine' ), $data['ext'] ? __( 'yes', 'evangtermine' ) : __( 'no', 'evangtermine' ) );
 	if ( $data['external'] > 0 ) {
-		evangtermine_diagnostics_row( __( 'Cache flushed externally', 'evangtermine' ), evangtermine_format_time( $data['external'] ) );
+		/* translators: %s: date and time the flush was noticed */
+		$noticed = __( 'noticed %s', 'evangtermine' );
+		evangtermine_diagnostics_row( __( 'External flush detected', 'evangtermine' ), sprintf( $noticed, evangtermine_format_time( $data['external'] ) ) );
 	}
 	if ( is_array( $data['cleared'] ) ) {
 		if ( empty( $data['cleared']['purged'] ) ) {
@@ -236,6 +238,9 @@ function evangtermine_show_diagnostics() {
 	evangtermine_diagnostics_row( __( 'Last error', 'evangtermine' ), evangtermine_describe_error( $data['error'] ) );
 	echo '</tbody></table>';
 
+	if ( ! $data['ext'] ) {
+		echo '<p>' . esc_html__( 'Without a persistent object cache the hits are an estimate: only some of the page views that were served from the cache are counted.', 'evangtermine' ) . '</p>';
+	}
 	if ( $data['external'] > 0 ) {
 		echo '<p>' . esc_html__( 'Another plugin or the server may have emptied the cache (for example a flush of the object cache). The plugin fetches the data again when it is needed.', 'evangtermine' ) . '</p>';
 	}
@@ -268,8 +273,8 @@ add_action( 'admin_post_evangtermine_clear_cache', 'evangtermine_handle_clear_ca
  */
 function evangtermine_cache_settings_init() {
 	add_settings_section( 'et_cache_section', __( 'Cache', 'evangtermine' ), 'evangtermine_show_cache_section', 'et_menu_slug' );
-	add_settings_field( 'et_ttl_list', __( 'Cache duration of event lists', 'evangtermine' ), 'evangtermine_show_ttl_list', 'et_menu_slug', 'et_cache_section', array( 'label_for' => 'et_option_ttl_list' ) );
-	add_settings_field( 'et_ttl_event', __( 'Cache duration of single events', 'evangtermine' ), 'evangtermine_show_ttl_event', 'et_menu_slug', 'et_cache_section', array( 'label_for' => 'et_option_ttl_event' ) );
+	add_settings_field( 'evangtermine_ttl_list', __( 'Cache duration of event lists', 'evangtermine' ), 'evangtermine_show_ttl_list', 'et_menu_slug', 'et_cache_section', array( 'label_for' => 'et_option_ttl_list' ) );
+	add_settings_field( 'evangtermine_ttl_event', __( 'Cache duration of single events', 'evangtermine' ), 'evangtermine_show_ttl_event', 'et_menu_slug', 'et_cache_section', array( 'label_for' => 'et_option_ttl_event' ) );
 
 	register_setting( 'et_group', Evangtermine_Datacache::OPTION_TTL_LIST, array( 'sanitize_callback' => 'evangtermine_sanitize_ttl_list' ) );
 	register_setting( 'et_group', Evangtermine_Datacache::OPTION_TTL_EVENT, array( 'sanitize_callback' => 'evangtermine_sanitize_ttl_event' ) );

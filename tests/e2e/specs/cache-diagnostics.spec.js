@@ -74,7 +74,7 @@ test.describe( 'cache settings and diagnostics', () => {
 		await expect( row( page, 'Total' ) ).toContainText( '0 entries' );
 		await expect( row( page, 'Hits and misses' ) ).toContainText( '0 hits, 0 misses' );
 		await expect( row( page, 'Last cleared' ) ).toContainText( 'no page cache purged' );
-		await expect( row( page, 'Cache flushed externally' ) ).toHaveCount( 0 );
+		await expect( row( page, 'External flush detected' ) ).toHaveCount( 0 );
 	} );
 
 	test( 'the button works with the keyboard', async ( { page, site } ) => {
@@ -106,7 +106,7 @@ test.describe( 'cache settings and diagnostics', () => {
 
 		await site.call( 'cache-flush-external' );
 		await visit( page, OPTIONS_PAGE );
-		await expect( row( page, 'Cache flushed externally' ) ).toBeVisible();
+		await expect( row( page, 'External flush detected' ) ).toBeVisible();
 		await expect( row( page, 'Total' ) ).toContainText( '0 entries' );
 	} );
 } );

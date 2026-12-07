@@ -31,14 +31,14 @@ class Evangtermine_Datacache {
 	const JITTER_PERCENT     = 10;
 	const COLD_MISS_LIMIT    = 30;
 	const COLD_MISS_WINDOW   = 60;
-	const TRANSIENT_PREFIX   = 'et_dl_';
-	const TRANSIENT_STALE    = 'et_ds_';
-	const TRANSIENT_LOCK     = 'et_dk_';
-	const TRANSIENT_COLD     = 'et_dc_';
+	const TRANSIENT_PREFIX   = 'evangtermine_dl_';
+	const TRANSIENT_STALE    = 'evangtermine_ds_';
+	const TRANSIENT_LOCK     = 'evangtermine_dk_';
+	const TRANSIENT_COLD     = 'evangtermine_dc_';
 	const NEGATIVE_NOT_FOUND = 'not_found';
 
-	const OPTION_TTL_LIST  = 'et_ttl_list';
-	const OPTION_TTL_EVENT = 'et_ttl_event';
+	const OPTION_TTL_LIST  = 'evangtermine_ttl_list';
+	const OPTION_TTL_EVENT = 'evangtermine_ttl_event';
 	const TTL_MIN_MINUTES  = 1;
 	const TTL_MAX_MINUTES  = 1440;
 
