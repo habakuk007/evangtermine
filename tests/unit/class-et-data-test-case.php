@@ -132,6 +132,16 @@ abstract class Et_Data_Test_Case extends Et_Test_Case {
 			}
 		);
 		Functions\when( 'wp_rand' )->alias( 'mt_rand' );
+		Functions\when( 'maybe_serialize' )->alias( 'serialize' );
+		Functions\when( 'add_action' )->justReturn( true );
+		Functions\when( 'wp_using_ext_object_cache' )->justReturn( false );
+		Functions\when( 'update_option' )->alias(
+			function ( $name, $value ) {
+				$this->options[ $name ] = $value;
+				return true;
+			}
+		);
+		Evangtermine_Cachestats::reset_request();
 		Functions\when( 'wp_unslash' )->returnArg();
 		Functions\when( 'apply_filters' )->returnArg( 2 );
 		Functions\when( 'do_action' )->justReturn( null );

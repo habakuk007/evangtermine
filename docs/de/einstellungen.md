@@ -72,3 +72,29 @@ Aus Sicherheitsgründen gelten diese Einschränkungen:
 Die Prüfung wird bei jedem Abruf wiederholt. Wird ein unzulässiger Host erkannt, erscheint „Der Veranstaltungskalender ist derzeit nicht verfügbar.“ statt der Termine.
 
 Das HTML, das der Kalenderserver liefert, wird ungefiltert auf Ihrer Website ausgegeben. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
+
+## Cache
+
+Das Plugin speichert die abgerufenen Termine für eine einstellbare Zeit auf Ihrer Website. Besucher warten so nicht auf den Kalenderserver, und der Kalenderserver wird geschont. Die Dauer wird in Minuten eingestellt (1 bis 1440):
+
+- **Cache-Dauer der Terminlisten:** Standard 15 Minuten. Listen mit Eingaben von Besuchern (Filter, Suche) werden höchstens 5 Minuten gehalten.
+- **Cache-Dauer der einzelnen Termine:** Standard 60 Minuten.
+
+Fällt der Kalenderserver aus, zeigt das Plugin die zuletzt gespeicherten Daten (bis zu 7 Tage alt) weiter an.
+
+Erkennt das Plugin ein Cache-Plugin für ganze Seiten (WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, Cache Enabler, SiteGround Speed Optimizer, Breeze), weist die Einstellungsseite darauf hin: Wie alt die Daten auf einer Seite höchstens sein können, ergibt sich aus der Cache-Dauer des Plugins plus der Lebensdauer des Seiten-Caches.
+
+### Cache-Diagnose und „Cache leeren“
+
+Unter den Einstellungen zeigt die Seite:
+
+- die Anzahl der gespeicherten Einträge je Art (Terminlisten, Anzahlen, einzelne Termine, Tagesprüfungen, Auswahllisten) und ihre Größe,
+- den ältesten und den neuesten Eintrag,
+- Treffer und Fehlschläge seit dem letzten Zurücksetzen (die Zähler werden alle 5 Minuten zusammengeführt),
+- ob ein dauerhafter Objekt-Cache aktiv ist,
+- „Cache wurde extern geleert“, wenn ein anderes Plugin oder der Server den Cache geleert hat,
+- den Zeitpunkt des letzten Leerens, den letzten erfolgreichen Abruf und den letzten Fehler (HTTP-Status oder Zeitüberschreitung).
+
+Der Knopf **Cache leeren** löscht die gespeicherten Daten des Plugins, setzt die Zähler zurück und leert den Seiten-Cache der erkannten Cache-Plugins. Danach löst das Plugin die Aktion `evangtermine_cache_cleared` aus. Der Knopf ist nur für Benutzer mit dem Recht `manage_options` verfügbar.
+
+Ein Seiten-Cache kann die Antwort 200 einer Seite weiter ausliefern, nachdem der Termin verschoben oder gelöscht wurde, bis die gespeicherte Seite abläuft. „Cache leeren“ räumt auch das auf.

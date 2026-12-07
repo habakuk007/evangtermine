@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/cache-settings.php';
+
 // TODO Thumbnail in der Detailansicht ja/nein integrieren.
 
 /**
@@ -152,11 +154,15 @@ function evangtermine_options() {
 <div class="wrap">
 	<h1>Evangelische Termine</h1>
 	<p><a href="<?php echo esc_url( ET_DOCS_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'evangtermine' ); ?></a></p>
+	<?php if ( isset( $_GET['et_cache_cleared'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message. ?>
+	<div class="notice notice-success is-dismissible" role="status"><p><?php esc_html_e( 'The cache was cleared.', 'evangtermine' ); ?></p></div>
+	<?php endif; ?>
 	<form method="post" action="options.php">
 		<?php settings_fields( 'et_group' ); ?>
 		<?php do_settings_sections( 'et_menu_slug' ); ?>
 		<?php submit_button(); ?>
 	</form>
+	<?php evangtermine_show_diagnostics(); ?>
 </div>
 	<?php
 }

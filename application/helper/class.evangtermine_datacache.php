@@ -37,6 +37,53 @@ class Evangtermine_Datacache {
 	const TRANSIENT_COLD     = 'et_dc_';
 	const NEGATIVE_NOT_FOUND = 'not_found';
 
+	const OPTION_TTL_LIST  = 'et_ttl_list';
+	const OPTION_TTL_EVENT = 'et_ttl_event';
+	const TTL_MIN_MINUTES  = 1;
+	const TTL_MAX_MINUTES  = 1440;
+
+	/**
+	 * Fresh TTL of lists in seconds, from the setting (minutes; default 15, validated).
+	 *
+	 * @return int
+	 */
+	public static function ttl_list() {
+		return self::minutes_option( self::OPTION_TTL_LIST, self::TTL_LIST ) * 60;
+	}
+
+	/**
+	 * Fresh TTL of lists with visitor input (filters, search): 5 minutes, but never longer than the list TTL.
+	 *
+	 * @return int
+	 */
+	public static function ttl_list_visitor() {
+		return min( self::TTL_LIST_VISITOR, self::ttl_list() );
+	}
+
+	/**
+	 * Fresh TTL of single events and day lists in seconds, from the setting (minutes; default 60, validated).
+	 *
+	 * @return int
+	 */
+	public static function ttl_event() {
+		return self::minutes_option( self::OPTION_TTL_EVENT, self::TTL_EVENT ) * 60;
+	}
+
+	/**
+	 * Reads a TTL setting in minutes and returns a value inside the allowed range (the default if it is not a number).
+	 *
+	 * @param string $option  Option name.
+	 * @param int    $default Default in seconds.
+	 * @return int Minutes.
+	 */
+	private static function minutes_option( $option, $default ) {
+		$value = get_option( $option, '' );
+		if ( ! is_scalar( $value ) || ! preg_match( '/^[0-9]{1,6}$/', trim( (string) $value ) ) ) {
+			return (int) ( $default / 60 );
+		}
+		return max( self::TTL_MIN_MINUTES, min( self::TTL_MAX_MINUTES, (int) $value ) );
+	}
+
 	/**
 	 * Cache key (transient name, at most 172 characters) of an entry.
 	 *
@@ -101,10 +148,13 @@ class Evangtermine_Datacache {
 			'neg'  => null,
 			'time' => time(),
 		);
-		set_transient( self::key( self::TRANSIENT_PREFIX, $type, $id ), $envelope, self::jitter( $ttl ) );
+		$key      = self::key( self::TRANSIENT_PREFIX, $type, $id );
+		$fresh    = self::jitter( $ttl );
+		set_transient( $key, $envelope, $fresh );
 		if ( $stale_ttl > 0 ) {
 			set_transient( self::key( self::TRANSIENT_STALE, $type, $id ), $envelope, $stale_ttl );
 		}
+		Evangtermine_Cachestats::stored( $key, $type, $fresh, $stale_ttl, strlen( maybe_serialize( $envelope ) ) );
 	}
 
 	/**
@@ -120,7 +170,10 @@ class Evangtermine_Datacache {
 			'neg'  => (string) $reason,
 			'time' => time(),
 		);
-		set_transient( self::key( self::TRANSIENT_PREFIX, $type, $id ), $envelope, self::jitter( self::TTL_NEGATIVE ) );
+		$key      = self::key( self::TRANSIENT_PREFIX, $type, $id );
+		$fresh    = self::jitter( self::TTL_NEGATIVE );
+		set_transient( $key, $envelope, $fresh );
+		Evangtermine_Cachestats::stored( $key, $type, $fresh, 0, strlen( maybe_serialize( $envelope ) ) );
 		// A deleted event must not be served from an old stale copy.
 		delete_transient( self::key( self::TRANSIENT_STALE, $type, $id ) );
 	}
