@@ -1,0 +1,4 @@
+# Pinned tooling for the documentation build (mkdocs.yml). Dev only, not part of the release.
+mkdocs==1.6.1
+mkdocs-material==9.8.2
+pymdown-extensions==13.1.2

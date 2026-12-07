@@ -6,3 +6,6 @@ contact_links:
   - name: Ask a question or get help with using the plugin
     url: https://de.wordpress.org/support/plugin/evangtermine/
     about: For questions about setup and usage, please use the WordPress.org support forum.
+  - name: Read the documentation
+    url: https://habakuk007.github.io/evangtermine/
+    about: User guide (German) and developer pages. Setup, shortcodes, parameters and common problems are explained there.
