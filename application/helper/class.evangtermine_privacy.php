@@ -32,25 +32,38 @@ class Evangtermine_Privacy {
 	const PRIVACY_PATH = '/datenschutz';
 
 	/**
-	 * Hooks the text on the two screens that show it. Not on admin_init: that also runs for every admin-ajax.php and
-	 * admin-post.php request (logged out too), and building the text can resolve the calendar host (issue #174).
-	 * wp_add_privacy_policy_content() accepts calls after admin_init has fired, and both screens read the collected text
-	 * only when they render, after these load-* hooks.
+	 * Hooks the text on admin_init. It must be there: WordPress compares the collected texts with the stored ones on
+	 * admin_init (priority 100, WP_Privacy_Policy_Content::text_change_check()) and would show a "text has changed" notice
+	 * if this text were registered later, for example on a load-* hook.
 	 *
 	 * @return void
 	 */
 	public static function register() {
-		add_action( 'load-options-privacy.php', array( __CLASS__, 'addPolicyContent' ) );
-		add_action( 'load-privacy-policy-guide.php', array( __CLASS__, 'addPolicyContent' ) );
+		add_action( 'admin_init', array( __CLASS__, 'addPolicyContent' ) );
 	}
 
 	/**
-	 * Adds the suggested text (hooked by register()). Does nothing on a WordPress version without the function (before 4.9.6).
+	 * Whether the request is one that never shows the privacy text: admin-ajax.php and admin-post.php also run
+	 * admin_init, for logged-out visitors too, and building the text can resolve the calendar host (issue #174).
+	 *
+	 * @return bool
+	 */
+	public static function isBackgroundRequest() {
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+			return true;
+		}
+		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) : '';
+		return 'admin-post.php' === basename( $script );
+	}
+
+	/**
+	 * Adds the suggested text (hooked by register()). Does nothing on a background request (see isBackgroundRequest())
+	 * and on a WordPress version without the function (before 4.9.6).
 	 *
 	 * @return void
 	 */
 	public static function addPolicyContent() {
-		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) || self::isBackgroundRequest() ) {
 			return;
 		}
 		wp_add_privacy_policy_content( 'Evangelische Termine', self::getContent() );
