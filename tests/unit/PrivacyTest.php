@@ -22,12 +22,37 @@ class PrivacyTest extends Et_Test_Case {
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
 	}
 
-	public function test_text_is_hooked_on_the_privacy_screens_only() {
-		Actions\expectAdded( 'load-options-privacy.php' )->once();
-		Actions\expectAdded( 'load-privacy-policy-guide.php' )->once();
-		Actions\expectAdded( 'admin_init' )->never();
+	public function test_text_is_hooked_on_admin_init() {
+		Actions\expectAdded( 'admin_init' )->once()->with( array( 'Evangtermine_Privacy', 'addPolicyContent' ) );
 		Evangtermine_Privacy::register();
 		$this->addToAssertionCount( 1 );
+	}
+
+	public function test_background_request_does_not_build_the_text() {
+		$added = array();
+		Functions\when( 'wp_add_privacy_policy_content' )->alias(
+			function ( $plugin, $text ) use ( &$added ) {
+				$added[] = array( $plugin, $text );
+			}
+		);
+		Functions\when( 'wp_doing_ajax' )->justReturn( true );
+		Evangtermine_Privacy::addPolicyContent();
+		$this->assertSame( array(), $added );
+	}
+
+	public function test_admin_request_adds_the_text() {
+		$added = array();
+		Functions\when( 'wp_add_privacy_policy_content' )->alias(
+			function ( $plugin, $text ) use ( &$added ) {
+				$added[] = $plugin;
+			}
+		);
+		Functions\when( 'wp_doing_ajax' )->justReturn( false );
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'wp_unslash' )->returnArg();
+		$_SERVER['SCRIPT_NAME'] = '/wp-admin/options-privacy.php';
+		Evangtermine_Privacy::addPolicyContent();
+		$this->assertSame( array( 'Evangelische Termine' ), $added );
 	}
 
 	public function test_names_the_default_host_and_the_operator_privacy_policy() {
@@ -80,6 +105,10 @@ class PrivacyTest extends Et_Test_Case {
 	}
 
 	public function test_registers_the_text_with_the_privacy_guide() {
+		Functions\when( 'wp_doing_ajax' )->justReturn( false );
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'wp_unslash' )->returnArg();
+		$_SERVER['SCRIPT_NAME'] = '/wp-admin/options-privacy.php';
 		Functions\expect( 'wp_add_privacy_policy_content' )->once()->with( 'Evangelische Termine', \Mockery::type( 'string' ) );
 		Evangtermine_Privacy::addPolicyContent();
 		$this->addToAssertionCount( 1 );
