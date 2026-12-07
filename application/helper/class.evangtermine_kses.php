@@ -22,16 +22,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Kses {
 
 	/**
-	 * Filter for the allowed tags and attributes (the array format of wp_kses()).
-	 */
-	const FILTER_ALLOWED_HTML = 'evangtermine_kses_allowed_html';
-
-	/**
-	 * Filter for the allowed URL protocols (a list of scheme names without the colon).
-	 */
-	const FILTER_ALLOWED_PROTOCOLS = 'evangtermine_kses_allowed_protocols';
-
-	/**
 	 * Allowed tags with their allowed attributes (wp_kses() format).
 	 *
 	 * Not allowed on purpose: script, style, iframe, object, embed, form and input elements, h1 (the page has its own),
@@ -134,7 +124,7 @@ class Evangtermine_Kses {
 	 * @return array
 	 */
 	public static function allowed_html() {
-		$allowed = apply_filters( self::FILTER_ALLOWED_HTML, self::default_allowed_html() );
+		$allowed = apply_filters( 'evangtermine_kses_allowed_html', self::default_allowed_html() );
 
 		return is_array( $allowed ) ? $allowed : self::default_allowed_html();
 	}
@@ -147,7 +137,7 @@ class Evangtermine_Kses {
 	 * @return string[]
 	 */
 	public static function allowed_protocols() {
-		$protocols = apply_filters( self::FILTER_ALLOWED_PROTOCOLS, array( 'http', 'https', 'mailto', 'tel' ) );
+		$protocols = apply_filters( 'evangtermine_kses_allowed_protocols', array( 'http', 'https', 'mailto', 'tel' ) );
 
 		// An empty list would make wp_kses() fall back to wp_allowed_protocols() (ftp, sms, ...), which is wider: use the defaults.
 		return ( is_array( $protocols ) && array() !== $protocols ) ? array_values( $protocols ) : array( 'http', 'https', 'mailto', 'tel' );

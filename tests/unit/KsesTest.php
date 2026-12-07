@@ -72,24 +72,24 @@ class KsesTest extends Et_Test_Case {
 	}
 
 	public function test_allowlist_is_filterable(): void {
-		Filters\expectApplied( Evangtermine_Kses::FILTER_ALLOWED_HTML )->once()->andReturn( array( 'b' => array() ) );
+		Filters\expectApplied( 'evangtermine_kses_allowed_html' )->once()->andReturn( array( 'b' => array() ) );
 		$this->assertSame( array( 'b' => array() ), Evangtermine_Kses::allowed_html() );
 	}
 
 	public function test_protocols_are_filterable(): void {
-		Filters\expectApplied( Evangtermine_Kses::FILTER_ALLOWED_PROTOCOLS )->once()->andReturn( array( 'https' ) );
+		Filters\expectApplied( 'evangtermine_kses_allowed_protocols' )->once()->andReturn( array( 'https' ) );
 		$this->assertSame( array( 'https' ), Evangtermine_Kses::allowed_protocols() );
 	}
 
 	public function test_a_filter_that_breaks_the_type_falls_back_to_the_defaults(): void {
-		Filters\expectApplied( Evangtermine_Kses::FILTER_ALLOWED_HTML )->once()->andReturn( 'nonsense' );
-		Filters\expectApplied( Evangtermine_Kses::FILTER_ALLOWED_PROTOCOLS )->once()->andReturn( null );
+		Filters\expectApplied( 'evangtermine_kses_allowed_html' )->once()->andReturn( 'nonsense' );
+		Filters\expectApplied( 'evangtermine_kses_allowed_protocols' )->once()->andReturn( null );
 		$this->assertSame( Evangtermine_Kses::default_allowed_html(), Evangtermine_Kses::allowed_html() );
 		$this->assertSame( array( 'http', 'https', 'mailto', 'tel' ), Evangtermine_Kses::allowed_protocols() );
 	}
 
 	public function test_an_empty_protocol_list_falls_back_to_the_defaults(): void {
-		Filters\expectApplied( Evangtermine_Kses::FILTER_ALLOWED_PROTOCOLS )->once()->andReturn( array() );
+		Filters\expectApplied( 'evangtermine_kses_allowed_protocols' )->once()->andReturn( array() );
 		$this->assertSame( array( 'http', 'https', 'mailto', 'tel' ), Evangtermine_Kses::allowed_protocols() );
 	}
 
@@ -183,7 +183,7 @@ class KsesTest extends Et_Test_Case {
 
 	public function test_a_widened_allowlist_is_used(): void {
 		$this->require_real_kses();
-		Filters\expectApplied( Evangtermine_Kses::FILTER_ALLOWED_HTML )->once()->andReturn( array( 'mark' => array() ) );
+		Filters\expectApplied( 'evangtermine_kses_allowed_html' )->once()->andReturn( array( 'mark' => array() ) );
 		$this->assertSame( '<mark>x</mark>b', Evangtermine_Kses::filter( '<mark>x</mark><b>b</b>' ) );
 	}
 }
