@@ -3,7 +3,7 @@
  * Entry point of the plugin: constants, shortcodes, widget and CSS hook.
  *
  * @package evangtermine
- * @version 3.6.0
+ * @version 3.6.1
  */
 
 /*
@@ -11,7 +11,7 @@
  * Plugin URI: https://github.com/habakuk007/evangtermine
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
- * Version: 3.6.0
+ * Version: 3.6.1
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
@@ -40,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ET_VERSION', '3.6.0' );
+define( 'ET_VERSION', '3.6.1' );
 
 define( 'ET_DEBUG', false );
 
