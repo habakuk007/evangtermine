@@ -144,7 +144,7 @@ class EtWidget extends WP_Widget {
 
 		// Ausgabemodus: Das Feld "mode" überschreibt die Einstellung ("global" oder fehlend: Einstellung). In 3.7.0 gibt es noch
 		// keine JSON-Vorlagen (#116, #117, #120): Der JSON-Modus liefert vorerst dieselbe Ausgabe wie der Kompatibilitätsmodus.
-		$jsonMode = Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $instance ) );
+		// Dann: Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $instance ) ).
 
 		$etstream->setEtParameters( $instance );
 

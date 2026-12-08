@@ -106,7 +106,8 @@ class Evangtermine_Mode {
 	 * Why the activation hook and not an "installed version" option: 3.6.x stored no version, so a missing version
 	 * cannot tell a 3.6.x site without any setting (everything in shortcode attributes) from a new install. The
 	 * activation hook does not run on an update, which is exactly the distinction needed, and an absent option already
-	 * means compatibility mode. Network activation: the hook runs for every site that exists at that moment; sites
+	 * means compatibility mode. Limitation: a 3.6.x site without any stored setting (everything in shortcode
+	 * attributes) that is deactivated and activated again, or deleted and reinstalled, counts as new and starts in the JSON mode. Network activation: the hook runs for every site that exists at that moment; sites
 	 * created later start in the compatibility mode until an admin chooses.
 	 *
 	 * @param bool $network_wide Whether the plugin is activated for the whole network.

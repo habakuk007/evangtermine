@@ -27,11 +27,11 @@ The calendar and its output are in German.
 
 The widget "Evangelische Termine" shows the next events in a widget area. Shortcode and widget attributes override the settings. [Documentation (German)](https://habakuk007.github.io/evangtermine/)
 
+To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`.
+
 = Output mode =
 
 Under "Settings" > "Evangelische Termine" > "Output mode" you choose between the JSON mode and the compatibility mode (the HTML of the calendar server, as in the versions up to 3.6). A new install starts in the JSON mode; a site updated from 3.6.x keeps the compatibility mode until you switch. In this version the JSON mode still delivers the compatibility output. The shortcode attribute `mode` and the widget field "Output mode" override the setting for one place.
-
-To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`.
 
 == External service ==
 
