@@ -16,7 +16,7 @@ function evangtermine_uninstall_site() {
 	global $wpdb;
 
 	// Die Namen der Optionen haben aus historischen Gründen kein Präfix.
-	foreach ( array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost' ) as $option ) {
+	foreach ( array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'et_mode', 'et_mode_notice_dismissed' ) as $option ) {
 		delete_option( $option );
 	}
 

@@ -23,6 +23,7 @@ Die Felder eines neuen Widgets sind mit den [Einstellungen](einstellungen.md) vo
 | Anzeige (extern/intern/alle) | `dest` | `extern` |
 | Anzeige der Veranstaltung bis zum Enddatum (ja/nein) | `until` | aus den Einstellungen (ja) |
 | Suchbegriffe (durch Leerzeichen getrennt) | `q` | leer |
+| Ausgabemodus (global / JSON / Kompatibilität) | `mode` (wird nicht an den Kalender gesendet) | global, das heißt die Einstellung „Ausgabemodus“; Widgets, die vor 3.7.0 gespeichert wurden, haben das Feld nicht und verwenden ebenfalls die Einstellung |
 | Weitere Parameter | `additionalParameters` | leer |
 
 Das Widget hat keine Felder für `people` (Zielgruppe) und `person` (Ansprechpartner). Verwenden Sie dafür das Feld „Weitere Parameter“.

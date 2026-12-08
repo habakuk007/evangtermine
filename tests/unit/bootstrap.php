@@ -25,6 +25,8 @@ require_once ET_BASE_PATH . '/application/models/class.evangtermine_query.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_datacache.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_eventmodel.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_datalayer.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_mode.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_modenotice.php';
 require_once ET_BASE_PATH . '/application/controllers/class.etwidget.php';
 require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_minicalproxy.php';
 require_once __DIR__ . '/class-et-test-case.php';

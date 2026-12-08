@@ -249,6 +249,8 @@ class Evangtermine_Query {
 			if ( array_key_exists( 'css', $etParameters ) && 'nocss' !== $etParameters['css'] ) {
 				unset( $etParameters['css'] );
 			}
+			// Der Ausgabemodus (Shortcode-Attribut, Widget-Feld) ist keine Abfrage an den Kalenderserver (siehe Evangtermine_Mode).
+			unset( $etParameters['mode'] );
 			$this->etParameters = array_merge( $this->etParameters, $etParameters );
 			if ( array_key_exists( 'itemsperpage', $this->etParameters ) ) {
 				if ( $etParameters['itemsperpage'] ) {

@@ -10,7 +10,7 @@ test.describe( 'uninstall', () => {
 
 		// The test data was really there ...
 		expect( [ ...before.options ].sort() ).toEqual(
-			[ 'css', 'encoding', 'et_e2e_unrelated', 'ethost', 'etprotocol', 'region', 'until', 'vid', 'widget_etwidget' ].sort()
+			[ 'css', 'encoding', 'et_e2e_unrelated', 'et_mode', 'et_mode_notice_dismissed', 'ethost', 'etprotocol', 'region', 'until', 'vid', 'widget_etwidget' ].sort()
 		);
 		expect( before.cache.length ).toBeGreaterThan( 0 );
 		expect( before.unrelated.length ).toBeGreaterThan( 0 );

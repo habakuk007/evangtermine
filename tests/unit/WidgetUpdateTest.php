@@ -19,6 +19,7 @@ class WidgetUpdateTest extends Et_Test_Case {
 				'auswahl'              => '',
 				'dest'                 => 'extern',
 				'until'                => 'yes',
+				'mode'                 => 'global',
 				'additionalParameters' => '',
 				'tpl'                  => ET_TEMPLATE_TEASER_WIDGET,
 			),
@@ -108,5 +109,13 @@ class WidgetUpdateTest extends Et_Test_Case {
 	public function test_tpl_cannot_be_overridden() {
 		$result = $this->update( array( 'tpl' => '1' ) );
 		$this->assertSame( ET_TEMPLATE_TEASER_WIDGET, $result['tpl'] );
+	}
+
+	public function test_mode_accepts_only_known_values() {
+		$this->assertSame( 'json', $this->update( array( 'mode' => 'json' ) )['mode'] );
+		$this->assertSame( 'compat', $this->update( array( 'mode' => 'compat' ) )['mode'] );
+		$this->assertSame( 'global', $this->update( array( 'mode' => 'evil' ) )['mode'] );
+		// Without a new value the old one stays; an invalid one falls back to the old value.
+		$this->assertSame( 'compat', $this->update( array(), array( 'mode' => 'compat' ) )['mode'] );
 	}
 }
