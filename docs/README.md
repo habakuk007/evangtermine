@@ -16,7 +16,7 @@ Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007
 
 ## Alternative Kalender-Server und Landeskirchen
 
-Mehrere Landeskirchen betreiben dieselbe Software auf eigenen Servern. Wenn Sie deren Termine anzeigen wollen, tragen Sie den Host unter „Einstellungen“ > „Evangelische Termine“ > „Host des Kalenderbetreibers“ ein (geprüft am 9.12.2026: alle Hosts sind erreichbar und beantworten die Schnittstelle):
+Mehrere Landeskirchen betreiben dieselbe Software auf eigenen Servern. Wenn Sie deren Termine anzeigen wollen, tragen Sie den Host unter „Einstellungen“ > „Evangelische Termine“ > „Host des Kalenderbetreibers“ ein (geprüft am 09.12.2026: alle Hosts sind erreichbar und beantworten die Schnittstelle):
 
 | Landeskirche | Host |
 |--------------|------|
