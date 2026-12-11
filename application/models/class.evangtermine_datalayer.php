@@ -150,7 +150,7 @@ class Evangtermine_Datalayer {
 		return $this->resolve(
 			array(
 				'event' => $job,
-				'day'   => $this->make_job( 'day', 'json', $params, 'parse_list', self::TIMEOUT_DAY, Evangtermine_Datacache::TTL_DAY, Evangtermine_Datacache::STALE_TTL ),
+				'day'   => $this->make_job( 'day', 'json', $params, 'parse_list', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_event(), Evangtermine_Datacache::STALE_TTL ),
 			),
 			$opts
 		);
@@ -243,7 +243,7 @@ class Evangtermine_Datalayer {
 	 * @return array
 	 */
 	private function list_job( array $params, array $opts ) {
-		$ttl = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::TTL_LIST : Evangtermine_Datacache::TTL_LIST_VISITOR );
+		$ttl = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor() );
 		return $this->make_job( 'list', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
 	}
 
@@ -258,7 +258,7 @@ class Evangtermine_Datalayer {
 		unset( $params['pageID'] );
 		$params                 = $this->normalise_params( $params );
 		$params['itemsPerPage'] = '1';
-		$ttl                    = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::TTL_LIST : Evangtermine_Datacache::TTL_LIST_VISITOR );
+		$ttl                    = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor() );
 		return $this->make_job( 'count', 'xml', $params, 'parse_count', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
 	}
 
@@ -274,7 +274,7 @@ class Evangtermine_Datalayer {
 		if ( ! preg_match( '/^[0-9]{1,12}$/', $id ) ) {
 			return null;
 		}
-		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : Evangtermine_Datacache::TTL_EVENT;
+		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : Evangtermine_Datacache::ttl_event();
 		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, Evangtermine_Datacache::STALE_TTL );
 		$job['cache_id'] = $this->base_url . '|' . $id;
 		$job['detail']   = ! isset( $opts['need_detail'] ) || $opts['need_detail'];
@@ -340,14 +340,17 @@ class Evangtermine_Datalayer {
 			}
 			$fresh = Evangtermine_Datacache::get_fresh( $job['type'], $job['cache_id'] );
 			if ( null !== $fresh && null !== $fresh['neg'] ) {
-				$status           = Evangtermine_Datacache::NEGATIVE_NOT_FOUND === $fresh['neg'] ? self::STATUS_DELETED : self::STATUS_OUT_OF_SCOPE;
+				$status = Evangtermine_Datacache::NEGATIVE_NOT_FOUND === $fresh['neg'] ? self::STATUS_DELETED : self::STATUS_OUT_OF_SCOPE;
+				Evangtermine_Cachestats::hit();
 				$results[ $name ] = $this->result( $status, null, false, true );
 				continue;
 			}
 			if ( null !== $fresh && ! ( $job['detail'] && 'event' === $job['type'] && is_array( $fresh['data'] ) && null === $fresh['data']['detail'] ) ) {
+				Evangtermine_Cachestats::hit();
 				$results[ $name ] = $this->result( self::STATUS_OK, $fresh['data'], false, true );
 				continue;
 			}
+			Evangtermine_Cachestats::miss();
 			$pending[ $name ] = $job;
 		}
 
@@ -420,7 +423,8 @@ class Evangtermine_Datalayer {
 						$results[ $name ] = $this->result( self::STATUS_DELETED );
 					} else {
 						// Fires for every failed fetch, also when the stale copy is served instead.
-							do_action( 'evangtermine_remote_error', $job['type'], (int) $response['code'], $response['error'] );
+						Evangtermine_Cachestats::error( $job['type'], (int) $response['code'], $response['error'] );
+						do_action( 'evangtermine_remote_error', $job['type'], (int) $response['code'], $response['error'] );
 						$results[ $name ] = null !== $job['stale_data']
 							? $this->result( self::STATUS_OK, $job['stale_data'], true, true )
 							: $this->result( self::STATUS_ERROR, null, false, false, (int) $response['code'] );
@@ -455,7 +459,7 @@ class Evangtermine_Datalayer {
 			if ( null !== $existing ) {
 				continue;
 			}
-			Evangtermine_Datacache::store( 'event', $cache_id, $event, Evangtermine_Datacache::TTL_EVENT, 0 );
+			Evangtermine_Datacache::store( 'event', $cache_id, $event, Evangtermine_Datacache::ttl_event(), 0 );
 		}
 	}
 

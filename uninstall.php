@@ -20,18 +20,26 @@ function evangtermine_uninstall_site() {
 		delete_option( $option );
 	}
 
+	// Cache-Einstellungen und Cache-Index.
+	foreach ( array( 'evangtermine_ttl_list', 'evangtermine_ttl_event', 'evangtermine_cache_index', 'evangtermine_cache_gen' ) as $option ) {
+		delete_option( $option );
+	}
+
 	// Gespeicherte Instanzen des Widgets (EtWidget; WordPress speichert sie unter "widget_" + kleingeschriebener id_base).
 	delete_option( 'widget_etwidget' );
 
 	// Zwischengespeicherte Abrufe (Evangtermine_Query::getCacheKey) inklusive ihrer Ablaufzeiten.
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$wpdb->query(
-		$wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-			$wpdb->esc_like( '_transient_et_stream_' ) . '%',
-			$wpdb->esc_like( '_transient_timeout_et_stream_' ) . '%'
-		)
-	);
+	// Zusätzlich die Transients der Daten-Ebene (evangtermine_dl_, evangtermine_ds_, evangtermine_dk_, evangtermine_dc_) und der Diagnose (evangtermine_dg_).
+	foreach ( array( 'et_stream_', 'evangtermine_dl_', 'evangtermine_ds_', 'evangtermine_dk_', 'evangtermine_dc_', 'evangtermine_dg_' ) as $evangtermine_prefix ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_' . $evangtermine_prefix ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . $evangtermine_prefix ) . '%'
+			)
+		);
+	}
 
 	// Täglicher Aufräum-Job der Bilder (WP-Cron-Ereignisse sind pro Website gespeichert).
 	wp_clear_scheduled_hook( 'evangtermine_image_cleanup' );

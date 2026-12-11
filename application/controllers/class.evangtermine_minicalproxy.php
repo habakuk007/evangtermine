@@ -410,7 +410,7 @@ class Evangtermine_MinicalProxy {
 		$url = $base . '/' . $module . '?' . http_build_query( $query );
 
 		$ttl      = self::getCacheTtl();
-		$cacheKey = 'et_stream_minical_' . md5( wp_json_encode( array( ET_VERSION, $url ) ) );
+		$cacheKey = 'et_stream_minical_' . md5( wp_json_encode( array( ET_VERSION, Evangtermine_Datacache::generation(), $url ) ) );
 		if ( $ttl > 0 ) {
 			$cached = get_transient( $cacheKey );
 			if ( is_array( $cached ) && isset( $cached['body'], $cached['contentType'] ) ) {

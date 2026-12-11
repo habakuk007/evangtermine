@@ -541,6 +541,7 @@ class Evangtermine_Query {
 		}
 		$variant = array(
 			ET_VERSION,
+			Evangtermine_Datacache::generation(), // "Cache leeren" startet eine neue Generation.
 			$url,
 			$this->etLoadCSS ? 1 : 0,
 			(string) get_permalink(),
