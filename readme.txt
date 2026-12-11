@@ -5,7 +5,7 @@ Tags: events, calendar, church, evangelische termine, elkb
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.6.0
+Stable tag: 3.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://trumpkin.de/donate
@@ -148,6 +148,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 = 3.6.1 =
 * Fixed: the tiles of `[et_panels]` were far too narrow in themes with a narrow content column. The number of tiles per row now follows the width of the column, not of the browser window.
+* Fixed: the suggested privacy text is no longer built on `admin-ajax.php` and `admin-post.php` requests (including those of logged-out visitors).
 * Changed: the documentation moved to https://habakuk007.github.io/evangtermine/ (GitHub Pages); the links in the plugin point there.
 
 = 3.6.0 =

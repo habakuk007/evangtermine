@@ -1,8 +1,34 @@
 # Dokumentation: Evangelische Termine
 
-Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.5). Sie beschreibt den Stand der Version 3.5; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
+Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.6). Sie beschreibt den Stand der Version 3.6; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
 
 Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt` (die Seite des Plugins auf [WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
+
+## Was ist Evangelische Termine?
+
+[www.evangelische-termine.de](https://www.evangelische-termine.de) ist der evangelische Veranstaltungskalender der Evangelisch-Lutherischen Kirche in Bayern, betrieben von der „Vernetzten Kirche“. Kirchengemeinden und Einrichtungen tragen ihre Veranstaltungen dort ein; der Kalender zeigt sie auf seiner Website und stellt sie über Schnittstellen und Widgets für andere Websites bereit. Das Plugin holt die Termine live von dort und zeigt sie auf Ihrer WordPress-Website an. Es speichert keine Termine.
+
+## Was Sie für den Zugang brauchen
+
+- **Zum Anzeigen von Terminen** brauchen Sie keinen Zugang zum Kalender, nur eine ID: die **Veranstalter-ID** eines Veranstalters oder die Nummer eines **Dekanats**. Die ID eines fremden Veranstalters steht ganz unten auf der Detailseite eines seiner Termine.
+- **Eigene Termine** pflegen Sie im Kalender selbst. Dafür brauchen Sie ein Veranstalter-Konto, in Bayern kostenlos: Gehört Ihre Einrichtung oder Kirchengemeinde zur Evangelisch-Lutherischen Kirche in Bayern, beantragen Sie den Zugang auf [www.evangelische-termine.de](https://www.evangelische-termine.de) („Zugang beantragen“). Ihre Veranstalter-ID steht nach der Anmeldung oben rechts. Gehören Sie zu einer anderen Landeskirche, wenden Sie sich an deren Kalender (siehe unten).
+- Ihr Webserver muss sich mit dem Kalender verbinden dürfen (verschlüsselte Verbindung über https). Das ist bei fast allen Hostern der Fall. Einzelheiten stehen unter [Installation](de/installation.md).
+
+## Alternative Kalender-Server und Landeskirchen
+
+Mehrere Landeskirchen betreiben dieselbe Software auf eigenen Servern. Wenn Sie deren Termine anzeigen wollen, tragen Sie die Internetadresse ihres Kalenders (den „Host“) unter „Einstellungen“ > „Evangelische Termine“ > „Host des Kalenderbetreibers“ ein (geprüft am 09.12.2026: alle Hosts sind erreichbar und beantworten die Schnittstelle):
+
+| Landeskirche | Host |
+|--------------|------|
+| Evangelisch-Lutherische Kirche in Bayern (ELKB), Standard | `www.evangelische-termine.de` |
+| Evangelische Kirche im Rheinland (EKiR) | `termine.ekir.de` |
+| Evangelische Kirche Berlin-Brandenburg-schlesische Oberlausitz (EKBO) | `ekbo-termine.de` |
+| Evangelische Kirche in Hessen und Nassau (EKHN) | `termine.ekhn.de` |
+| Evangelisch-Lutherische Landeskirche Sachsens (EVLKS) | `kalender.evlks.de` |
+| Evangelische Kirche von Westfalen (EKvW) | `veranstaltungen-ekvw.de` |
+| Evangelisch-Lutherische Kirche in Oldenburg (ELKiO) | `termine.kirche-oldenburg.de` |
+
+Die Liste ist nicht vollständig und kann sich ändern. Für Westfalen ist nur `veranstaltungen-ekvw.de` gültig. Die Kalender von Baden, Württemberg, Braunschweig, Mitteldeutschland und der Konföderation in Niedersachsen laufen auf anderen Systemen und funktionieren mit dem Plugin nicht. Mehr dazu, auch zur Einstellung „Host des Kalenderbetreibers“, steht unter [Einstellungen](de/einstellungen.md#bekannte-kalender-hosts).
 
 ## Für Anwender (Deutsch)
 

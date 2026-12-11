@@ -3,7 +3,7 @@
  * Entry point of the plugin: constants, shortcodes, widget and CSS hook.
  *
  * @package evangtermine
- * @version 3.6.0
+ * @version 3.6.1
  */
 
 /*
@@ -11,7 +11,7 @@
  * Plugin URI: https://github.com/habakuk007/evangtermine
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
- * Version: 3.6.0
+ * Version: 3.6.1
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
@@ -40,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ET_VERSION', '3.6.0' );
+define( 'ET_VERSION', '3.6.1' );
 
 define( 'ET_DEBUG', false );
 
@@ -75,7 +75,7 @@ class evangtermine {
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( 'Evangtermine_PluginOptionsPage', 'etPluginActions' ) );
 
 		// Vorschlagstext für die Datenschutzerklärung (Einstellungen > Datenschutz > Hilfe für die Datenschutzerklärung).
-		add_action( 'admin_init', array( 'Evangtermine_Privacy', 'addPolicyContent' ) );
+		Evangtermine_Privacy::register();
 
 		// Eigene CSS-Datei aus den Einstellungen einbinden (nach den Stylesheets des Themes).
 		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_IncludeCSS', 'etIncludeCSS' ), 20 );
@@ -95,6 +95,9 @@ class evangtermine {
 		// Proxy für die Abrufe des Mini-Kalenders (der Browser der Besucher ruft die Evangelischen Termine nicht direkt ab).
 		add_action( 'rest_api_init', array( 'Evangtermine_MinicalProxy', 'registerRoutes' ) );
 
+		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
+		Evangtermine_Imageproxy::registerHooks();
+
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
 
@@ -111,5 +114,8 @@ class evangtermine {
 function evangtermine_register_widget() { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- Hook callback next to the entry class.
 	register_widget( 'EtWidget' );
 }
+
+// Aufräum-Job der Bilder beim Deaktivieren entfernen (Issue #121).
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
 
 new evangtermine();
