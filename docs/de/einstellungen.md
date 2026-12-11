@@ -24,7 +24,7 @@ Das Plugin kennt zwei Arten, die Termine auszugeben:
 - **JSON (neu):** Die Listen werden aus den Daten der Evangelischen Termine mit den Vorlagen des Plugins aufgebaut. In Version 3.7.0 liefert dieser Modus noch dieselbe Ausgabe wie der Kompatibilitätsmodus; die JSON-Vorlagen folgen in späteren Versionen des 3.7-Zweigs.
 - **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6.
 
-Eine **Neuinstallation** startet im JSON-Modus. Wenn Sie **von 3.6.x aktualisieren**, bleibt der Kompatibilitätsmodus eingestellt, bis Sie selbst wechseln; nach dem Update weist ein einmaliger Hinweis im Administrationsbereich darauf hin (er lässt sich schließen). Im JSON-Modus entfällt die Einstellung „Zeichenkodierung“, weil JSON immer UTF-8 ist; ihr Wert bleibt erhalten, wenn Sie zurückwechseln.
+Eine **Neuinstallation** startet im JSON-Modus. Wenn Sie **von 3.6.x aktualisieren**, bleibt der Kompatibilitätsmodus eingestellt, bis Sie selbst wechseln; nach dem Update weist ein einmaliger Hinweis im Administrationsbereich darauf hin (er lässt sich schließen). Speichern Sie die Einstellungen, ohne den Modus zu ändern, gilt der Modus weiter als nicht gewählt.
 
 Für einzelne Stellen überschreiben Sie den Modus mit dem Shortcode-Attribut `mode="json"` oder `mode="compat"` und im Widget mit dem Feld „Ausgabemodus“ (global / JSON / Kompatibilität). Ein ungültiger Wert im Attribut gilt als nicht gesetzt.
 

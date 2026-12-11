@@ -112,6 +112,16 @@ class ModeTest extends Et_Test_Case {
 		$this->assertSame( 'json', evangtermine_sanitize_mode( null ) );
 	}
 
+	public function test_saving_the_default_does_not_create_the_mode_option() {
+		require_once ET_BASE_PATH . '/application/forms/options.php';
+		// Absent option, form sends the default: update_option() gets the old value back and writes nothing.
+		$this->assertFalse( evangtermine_keep_mode_unset( 'compat', false ) );
+		// A real choice is stored.
+		$this->assertSame( 'json', evangtermine_keep_mode_unset( 'json', false ) );
+		// Once stored, every change is written.
+		$this->assertSame( 'compat', evangtermine_keep_mode_unset( 'compat', 'json' ) );
+	}
+
 	public function test_hidden_encoding_field_keeps_its_value() {
 		require_once ET_BASE_PATH . '/application/forms/options.php';
 		$this->options['encoding'] = 'latin1';

@@ -62,7 +62,7 @@ function evangtermine_show_mode() {
 		Evangtermine_Mode::COMPAT => __( 'Compatibility mode (remote HTML, deprecated)', 'evangtermine' ),
 	);
 	evangtermine_show_select( 'et_option_mode', Evangtermine_Mode::OPTION, $items, Evangtermine_Mode::get_global() );
-	evangtermine_show_description( 'et_option_mode', __( 'The JSON mode builds the lists from the data of Evangelische Termine with the templates of this plugin. The compatibility mode shows the HTML of the calendar server unchanged, as the earlier versions did. A shortcode attribute mode="json" or mode="compat" and the widget field “Output mode” override this setting for a single place. The character encoding is only needed in the compatibility mode and is hidden in the JSON mode; its value is kept.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_mode', __( 'The JSON mode builds the lists from the data of Evangelische Termine with the templates of this plugin. The compatibility mode shows the HTML of the calendar server unchanged, as the earlier versions did. A shortcode attribute mode="json" or mode="compat" and the widget field “Output mode” override this setting for a single place.', 'evangtermine' ) );
 }
 
 /**
@@ -236,6 +236,23 @@ function evangtermine_sanitize_mode( $value ) {
 }
 
 /**
+ * Legt evangtermine_mode nicht an, wenn die Einstellungen nur gespeichert werden und der Modus der bisherige
+ * Standard bleibt. Ein fehlender Wert heißt "nicht gewählt": Der Hinweis nach dem Update bleibt, und der
+ * Wechsel des Standards beim Upgrade auf 4.0 (#123) erreicht auch Sites, die nur andere Felder gespeichert haben.
+ *
+ * @param mixed $value     Neuer Wert (bereinigt).
+ * @param mixed $old_value Bisheriger Wert, false wenn die Option fehlt.
+ * @return mixed Der bisherige Wert (false) bricht update_option() ohne Schreiben ab.
+ */
+function evangtermine_keep_mode_unset( $value, $old_value ) {
+	if ( false === $old_value && Evangtermine_Mode::COMPAT === $value ) {
+		return $old_value;
+	}
+	return $value;
+}
+add_filter( 'pre_update_option_' . Evangtermine_Mode::OPTION, 'evangtermine_keep_mode_unset', 10, 2 );
+
+/**
  * Bereinigt die Option etprotocol (leer, https:// oder http://).
  *
  * @param mixed $value Wert aus dem Formular.
@@ -290,10 +307,9 @@ function evangtermine_admin_init() {
 	add_settings_field( 'region', __( 'Deanery ID', 'evangtermine' ), 'evangtermine_show_region', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_region' ) );
 	add_settings_field( 'until', __( 'Show events until they end', 'evangtermine' ), 'evangtermine_show_until', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_until' ) );
 	add_settings_field( 'css', __( 'CSS file', 'evangtermine' ), 'evangtermine_show_css', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_css' ) );
-	// Die JSON-Daten sind immer UTF-8: Im JSON-Modus entfällt die Zeichenkodierung.
-	if ( ! Evangtermine_Mode::is_json() ) {
-		add_settings_field( 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_encoding' ) );
-	}
+	// In 3.7.0 liefert auch der JSON-Modus noch das HTML des Kalenderservers, die Zeichenkodierung wird also in beiden
+	// Modi gebraucht. Ausblenden erst mit den JSON-Templates (#116, #120); JSON ist immer UTF-8.
+	add_settings_field( 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_encoding' ) );
 	add_settings_field( 'etprotocol', __( 'Protocol', 'evangtermine' ), 'evangtermine_show_etprotocol', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_protocol' ) );
 	add_settings_field( 'ethost', __( 'Calendar operator host', 'evangtermine' ), 'evangtermine_show_ethost', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_ethost' ) );
 

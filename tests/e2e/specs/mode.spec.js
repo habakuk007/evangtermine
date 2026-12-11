@@ -40,7 +40,17 @@ test.describe( 'defaults', () => {
 } );
 
 test.describe( 'setting', () => {
-	test( 'the field is labelled and described, the encoding is hidden in the JSON mode and keeps its value', async ( { page, site } ) => {
+	test( 'saving other settings does not store a mode', async ( { page, site } ) => {
+		await visit( page, OPTIONS_PAGE );
+		await page.locator( 'input[name="vid"]' ).fill( '1475' );
+		await save( page );
+		const result = await site.call( 'activate', {} );
+		expect( result.mode ).toBe( false );
+		// The notice is still due: the mode was not chosen.
+		await expect( page.locator( '#evangtermine_mode_notice' ) ).toHaveCount( 1 );
+	} );
+
+	test( 'the field is labelled and described, the encoding stays in both modes and keeps its value', async ( { page, site } ) => {
 		await site.reset( { options: { encoding: 'latin1' } } );
 		await visit( page, OPTIONS_PAGE );
 
@@ -52,10 +62,10 @@ test.describe( 'setting', () => {
 		await page.locator( '#et_option_mode' ).selectOption( 'json' );
 		await save( page );
 		expect( await modeOption( page ) ).toBe( 'json' );
-		await expect( page.locator( 'select[name="encoding"]' ) ).toHaveCount( 0 );
+		// In 3.7.0 the JSON mode still shows the remote HTML: the encoding is still needed.
+		await expect( page.locator( 'select[name="encoding"]' ) ).toHaveValue( 'latin1' );
 
-		// Saving without the encoding field and switching back loses nothing.
-		await save( page );
+		// Switching back loses nothing.
 		await page.locator( '#et_option_mode' ).selectOption( 'compat' );
 		await save( page );
 		await expect( page.locator( 'select[name="encoding"]' ) ).toHaveValue( 'latin1' );
