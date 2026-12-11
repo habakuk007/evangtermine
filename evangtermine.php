@@ -70,6 +70,8 @@ class evangtermine {
 		// integrate the options menu if an admin ist logged in.
 		if ( is_admin() ) {
 			require_once __DIR__ . '/application/forms/options.php';
+			// Einmaliger Hinweis auf den neuen Ausgabemodus nach dem Update.
+			Evangtermine_ModeNotice::register();
 		}
 		// Options-Seite über das Backend-Menü Plugins aufrufen.
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( 'Evangtermine_PluginOptionsPage', 'etPluginActions' ) );
@@ -119,3 +121,6 @@ function evangtermine_register_widget() { // phpcs:ignore Universal.Files.Separa
 register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
 
 new evangtermine();
+
+// Neue Installation: JSON-Modus als Standard. Ein Update löst den Hook nicht aus und bleibt im Kompatibilitätsmodus.
+register_activation_hook( __FILE__, array( 'Evangtermine_Mode', 'on_activation' ) );

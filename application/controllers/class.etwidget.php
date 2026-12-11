@@ -31,6 +31,9 @@ class EtWidget extends WP_Widget {
 	 * @param array $instance
 	 */
 	public function form( $instance ) {
+		// Der Modus ist kein Abfrageparameter (Evangtermine_Query::setEtParameters entfernt ihn), das Formular braucht ihn trotzdem.
+		$mode = Evangtermine_Mode::override_from( $instance );
+
 		$etstream = new Evangtermine_Query( ET_TEMPLATE_TEASER_WIDGET );
 		$etstream->setEtParameters( $instance );
 
@@ -46,6 +49,8 @@ class EtWidget extends WP_Widget {
 				'additionalParameters' => '',
 			)
 		);
+		// Widgets ohne das Feld (und "global") verwenden den globalen Modus.
+		$instance['mode'] = null === $mode ? 'global' : $mode;
 
 		// Formular einbinden
 		// TODO evtl. eigene Klasse für das Formular entwickeln.
@@ -71,6 +76,7 @@ class EtWidget extends WP_Widget {
 			'auswahl'   => array( '', 'eb' ),
 			'dest'      => array( 'extern', 'intern', 'all' ),
 			'until'     => array( 'yes', 'no' ),
+			'mode'      => array( 'global', 'json', 'compat' ),
 		);
 
 		$instance = array();
@@ -135,6 +141,10 @@ class EtWidget extends WP_Widget {
 		if ( '' !== (string) get_option( 'css' ) ) {
 			$etstream->setLoadCSS( false );
 		}
+
+		// Ausgabemodus: Das Feld "mode" überschreibt die Einstellung ("global" oder fehlend: Einstellung). In 3.7.0 gibt es noch
+		// keine JSON-Vorlagen (#116, #117, #120): Der JSON-Modus liefert vorerst dieselbe Ausgabe wie der Kompatibilitätsmodus.
+		// Dann: Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $instance ) ).
 
 		$etstream->setEtParameters( $instance );
 

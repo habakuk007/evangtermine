@@ -303,7 +303,7 @@ function et_e2e_clear_cache() {
  */
 function et_e2e_set_options( $options ) {
 	foreach ( $options as $name => $value ) {
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost' ), true ) ) {
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ), true ) ) {
 			update_option( $name, (string) $value );
 		}
 	}
@@ -316,7 +316,7 @@ function et_e2e_set_options( $options ) {
  */
 function et_e2e_uninstall_state() {
 	global $wpdb;
-	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'widget_etwidget', 'et_e2e_unrelated' );
+	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'widget_etwidget', 'et_e2e_unrelated' );
 	$found = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name IN ('" . implode( "','", $names ) . "') ORDER BY option_name" );
 	$cache = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_stream_%' ORDER BY option_name" );
 	$other = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_e2e_unrelated'" );
@@ -386,14 +386,66 @@ function et_e2e_control() {
 			delete_option( 'et_e2e_cleared_fired' );
 			et_e2e_clear_cache();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
+			// The widget of the test site has no mode (= global) at the start of a test.
+			$instances = get_option( 'widget_etwidget' );
+			if ( is_array( $instances ) && isset( $instances[2]['mode'] ) ) {
+				unset( $instances[2]['mode'] );
+				update_option( 'widget_etwidget', $instances );
+			}
 			if ( file_exists( WP_CONTENT_DIR . '/debug.log' ) ) {
 				file_put_contents( WP_CONTENT_DIR . '/debug.log', '' );
 			}
 			et_e2e_send( et_e2e_config() );
+			break;
+
+		// Activation as WordPress does it. "fresh": remove the settings of 3.6.x first (a new install); without it the
+		// settings stay (re-activation of an existing site). The test site's own data is put back afterwards.
+		case 'activate':
+			$widgets = get_option( 'widget_etwidget' );
+			$vid     = get_option( 'vid' );
+			if ( ! empty( $input['fresh'] ) ) {
+				foreach ( Evangtermine_Mode::LEGACY_OPTIONS as $name ) {
+					delete_option( $name );
+				}
+			}
+			do_action( 'activate_' . plugin_basename( ET_BASE_PATH . '/evangtermine.php' ), false );
+			$mode = get_option( 'evangtermine_mode' );
+			update_option( 'widget_etwidget', $widgets );
+			update_option( 'vid', $vid );
+			et_e2e_send( array( 'mode' => $mode ) );
+			break;
+
+		// Widget: the instance 2 of the test site gets the given mode ("json", "compat", "global" or none), or the widget form
+		// and update() are exercised with the given values.
+		case 'widget-mode':
+			$widgets = get_option( 'widget_etwidget' );
+			if ( isset( $input['mode'] ) ) {
+				$widgets[2]['mode'] = $input['mode'];
+			} else {
+				unset( $widgets[2]['mode'] );
+			}
+			update_option( 'widget_etwidget', $widgets );
+			et_e2e_send( array( 'ok' => true ) );
+			break;
+
+		case 'widget-mode-form':
+			$widget = new EtWidget();
+			$widget->id        = 'etwidget-2';
+			$widget->number    = 2;
+			$old               = isset( $input['instance'] ) ? $input['instance'] : array();
+			ob_start();
+			$widget->form( $old );
+			$html = ob_get_clean();
+			et_e2e_send(
+				array(
+					'html'    => $html,
+					'updated' => $widget->update( isset( $input['new'] ) ? $input['new'] : array(), $old ),
+				)
+			);
 			break;
 
 		// Cache diagnostics (issue #109): stores entries the way the data layer does, without a remote request.
@@ -444,6 +496,8 @@ function et_e2e_control() {
 					'encoding'   => 'utf-8',
 					'etprotocol' => 'https://',
 					'ethost'     => 'www.evangelische-termine.de',
+					'evangtermine_mode'    => 'json',
+					'evangtermine_mode_notice_dismissed' => '1',
 				)
 			);
 			// Cached answers of the plugin and data that does not belong to it.

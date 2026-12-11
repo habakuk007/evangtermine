@@ -57,6 +57,10 @@ class Evangtermine_ShortcodeVeranstalter {
 			$etstream->setLoadCSS( false );
 		}
 
+		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. In 3.7.0 gibt es noch keine JSON-Vorlagen (#116, #117, #120):
+		// Der JSON-Modus liefert vorerst dieselbe Ausgabe wie der Kompatibilitätsmodus. Hier wird später die JSON-Ausgabe eingehängt.
+		// Dann: Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ).
+
 		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
 

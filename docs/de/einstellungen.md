@@ -6,6 +6,7 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
+| Ausgabemodus | `evangtermine_mode` | JSON bei einer Neuinstallation, Kompatibilitätsmodus nach einem Update | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
 | Veranstalter-ID | `vid` | leer | eine ID, mehrere IDs mit Komma getrennt, oder `all` zusammen mit einer Dekanats-ID |
 | Dekanats-ID | `region` | leer | eine dreistellige Dekanatsnummer, mehrere mit Komma getrennt |
 | Termine bis zu ihrem Ende anzeigen | `until` | ja | `yes` (ja) oder `no` (nein) |
@@ -14,7 +15,18 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 | Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
 | Host des Kalenderbetreibers | `ethost` | leer, das heißt `www.evangelische-termine.de` | ein Hostname, optional mit Port |
 
-Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Sie haben aus historischen Gründen kein Präfix.
+Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neue Option `evangtermine_mode` hat eines.
+
+## Ausgabemodus
+
+Das Plugin kennt zwei Arten, die Termine auszugeben:
+
+- **JSON (neu):** Die Listen werden aus den Daten der Evangelischen Termine mit den Vorlagen des Plugins aufgebaut. In Version 3.7.0 liefert dieser Modus noch dieselbe Ausgabe wie der Kompatibilitätsmodus; die JSON-Vorlagen folgen in späteren Versionen des 3.7-Zweigs.
+- **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6.
+
+Eine **Neuinstallation** startet im JSON-Modus. Wenn Sie **von 3.6.x aktualisieren**, bleibt der Kompatibilitätsmodus eingestellt, bis Sie selbst wechseln; nach dem Update weist ein einmaliger Hinweis im Administrationsbereich darauf hin (er lässt sich schließen). Speichern Sie die Einstellungen, ohne den Modus zu ändern, gilt der Modus weiter als nicht gewählt.
+
+Für einzelne Stellen überschreiben Sie den Modus mit dem Shortcode-Attribut `mode="json"` oder `mode="compat"` und im Widget mit dem Feld „Ausgabemodus“ (global / JSON / Kompatibilität). Ein ungültiger Wert im Attribut gilt als nicht gesetzt.
 
 ## Veranstalter-ID
 

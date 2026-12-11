@@ -23,6 +23,7 @@ Diese Attribute gelten für alle vier Shortcodes: `[et_veranstalter]`, `[et_teas
 | `dest` | `extern` (öffentliche Termine), `intern` oder `all` | `extern` | `dest="all"` |
 | `until` | `yes`: Termin bis zu seinem Ende anzeigen; `no`: nur bis zum Beginn | Einstellung „Termine bis zu ihrem Ende anzeigen“ (`yes`) | `until="no"` |
 | `q` | Suchbegriffe, durch Leerzeichen getrennt (nicht durch Komma); durchsucht unter anderem Titel, Beschreibung, Ort und Person | leer | `q="Senioren Konzert"` |
+| `mode` | Ausgabemodus nur für diesen Shortcode: `json` oder `compat` (siehe [Ausgabemodus](einstellungen.md#ausgabemodus)). Wird nicht an den Kalender gesendet | Einstellung „Ausgabemodus“ | `mode="compat"` |
 | `auswahl` | Vordefinierte Auswahl; `eb` zeigt die Termine der Erwachsenenbildung in Bayern (Veranstaltungstyp oder Kanal „Erwachsenenbildung“) | nicht gesetzt | `auswahl="eb"` |
 
 Beispiel mit mehreren Attributen:

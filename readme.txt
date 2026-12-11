@@ -29,6 +29,10 @@ The widget "Evangelische Termine" shows the next events in a widget area. Shortc
 
 To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`.
 
+= Output mode =
+
+Under "Settings" > "Evangelische Termine" > "Output mode" you choose between the JSON mode and the compatibility mode (the HTML of the calendar server, as in the versions up to 3.6). A new install starts in the JSON mode; a site updated from 3.6.x keeps the compatibility mode until you switch. In this version the JSON mode still delivers the compatibility output. The shortcode attribute `mode` and the widget field "Output mode" override the setting for one place.
+
 == External service ==
 
 This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
@@ -122,6 +126,8 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 **q**: search terms, separated by spaces.
 
 **auswahl**: `eb` for adult education events in Bavaria.
+
+**mode**: `json` or `compat` (see "Output mode"): overrides the global setting "Output mode" for this one shortcode.
 
 = Widget =
 
