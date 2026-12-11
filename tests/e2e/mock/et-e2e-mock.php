@@ -203,6 +203,14 @@ function et_e2e_cache_ttl( $ttl ) {
 add_filter( 'evangtermine_cache_ttl', 'et_e2e_cache_ttl' );
 
 /**
+ * Counts how often the action "evangtermine_cache_cleared" fires (the button "Clear cache").
+ */
+function et_e2e_count_cache_cleared() {
+	update_option( 'et_e2e_cleared_fired', (int) get_option( 'et_e2e_cleared_fired', 0 ) + 1, false );
+}
+add_action( 'evangtermine_cache_cleared', 'et_e2e_count_cache_cleared' );
+
+/**
  * Simulates an AMP page (the AMP plugin is not installed in the tests): ?et_e2e_amp=1 makes the filter "evangtermine_is_amp" true.
  *
  * @param bool $is_amp Whether the plugin thinks the request is an AMP request.
@@ -277,7 +285,11 @@ add_action( 'init', 'et_e2e_place_widget', 100 );
  */
 function et_e2e_clear_cache() {
 	global $wpdb;
-	$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et%stream%'" );
+	// Also the data layer (evangtermine_dl_, evangtermine_ds_, evangtermine_dk_, evangtermine_dc_), the diagnostics (evangtermine_dg_), the cache index and the cache settings.
+	$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et%stream%' OR option_name REGEXP 'transient(_timeout)?_evangtermine_d[lskcg]_'" );
+	delete_option( 'evangtermine_cache_index' );
+	delete_option( 'evangtermine_ttl_list' );
+	delete_option( 'evangtermine_ttl_event' );
 	foreach ( $names as $name ) {
 		delete_option( $name );
 	}
@@ -371,6 +383,7 @@ function et_e2e_control() {
 			unset( $input['options'] );
 			update_option( ET_E2E_CONFIG, array_merge( array( 'mode' => 'mock' ), $input ), false );
 			delete_option( ET_E2E_LOG );
+			delete_option( 'et_e2e_cleared_fired' );
 			et_e2e_clear_cache();
 			update_option( 'vid', '1474' );
 			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $name ) {
@@ -431,6 +444,40 @@ function et_e2e_control() {
 				array(
 					'html'    => $html,
 					'updated' => $widget->update( isset( $input['new'] ) ? $input['new'] : array(), $old ),
+				)
+			);
+			break;
+
+		// Cache diagnostics (issue #109): stores entries the way the data layer does, without a remote request.
+		case 'cache-seed':
+			Evangtermine_Datacache::store( 'list', 'e2e-list', array( 'x' ), 900 );
+			Evangtermine_Datacache::store( 'event', 'e2e-event-1', array( 'x' ), 3600 );
+			Evangtermine_Datacache::store( 'event', 'e2e-event-2', array( 'x' ), 3600 );
+			Evangtermine_Cachestats::hit();
+			Evangtermine_Cachestats::miss();
+			if ( ! empty( $input['error'] ) ) {
+				Evangtermine_Cachestats::error( 'list', (int) $input['error'], '' );
+			}
+			Evangtermine_Cachestats::flush();
+			et_e2e_send( array( 'ok' => true ) );
+			break;
+
+		// Simulates another plugin that empties the cache: the transients disappear, the option with the index stays.
+		case 'cache-flush-external':
+			global $wpdb;
+			$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name REGEXP 'transient(_timeout)?_evangtermine_d[lskcg]_'" );
+			wp_cache_flush();
+			et_e2e_send( array( 'ok' => true ) );
+			break;
+
+		// Reports whether entries of the data layer exist and what the hook "evangtermine_cache_cleared" did.
+		case 'cache-state':
+			global $wpdb;
+			et_e2e_send(
+				array(
+					'entries' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name REGEXP '^_transient_evangtermine_d[ls]_'" ),
+					'fired'   => (int) get_option( 'et_e2e_cleared_fired', 0 ),
+					'gen'     => (int) get_option( 'evangtermine_cache_gen', 1 ),
 				)
 			);
 			break;

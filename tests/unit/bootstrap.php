@@ -23,6 +23,8 @@ require_once __DIR__ . '/stubs/class-wp-error.php';
 require_once __DIR__ . '/stubs/class-requests.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_query.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_datacache.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_cachestats.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_cachepurge.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_eventmodel.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_datalayer.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_mode.php';
