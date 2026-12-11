@@ -48,7 +48,7 @@ class Evangtermine_ModeNotice {
 		$settings_url = admin_url( 'options-general.php?page=options.php#et_option_mode' );
 		$dismiss_url  = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION ), self::ACTION );
 		?>
-<div class="notice notice-info" id="et_mode_notice">
+<div class="notice notice-info" id="evangtermine_mode_notice">
 	<p><strong>Evangelische Termine:</strong>
 		<?php esc_html_e( 'There is a new output mode, the JSON mode. Your site keeps using the compatibility mode (the output of the earlier versions) until you decide. Choose the mode in the settings.', 'evangtermine' ); ?></p>
 	<p>

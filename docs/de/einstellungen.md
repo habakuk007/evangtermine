@@ -6,7 +6,7 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
-| Ausgabemodus | `et_mode` | JSON bei einer Neuinstallation, Kompatibilitätsmodus nach einem Update | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
+| Ausgabemodus | `evangtermine_mode` | JSON bei einer Neuinstallation, Kompatibilitätsmodus nach einem Update | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
 | Veranstalter-ID | `vid` | leer | eine ID, mehrere IDs mit Komma getrennt, oder `all` zusammen mit einer Dekanats-ID |
 | Dekanats-ID | `region` | leer | eine dreistellige Dekanatsnummer, mehrere mit Komma getrennt |
 | Termine bis zu ihrem Ende anzeigen | `until` | ja | `yes` (ja) oder `no` (nein) |
@@ -15,7 +15,7 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 | Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
 | Host des Kalenderbetreibers | `ethost` | leer, das heißt `www.evangelische-termine.de` | ein Hostname, optional mit Port |
 
-Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neue Option `et_mode` hat eines.
+Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neue Option `evangtermine_mode` hat eines.
 
 ## Ausgabemodus
 

@@ -8,7 +8,7 @@ const { test, expect, visit } = require( '../helpers' );
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
 
 async function modeOption( page ) {
-	return page.locator( 'select[name="et_mode"]' ).inputValue();
+	return page.locator( 'select[name="evangtermine_mode"]' ).inputValue();
 }
 
 async function save( page ) {
@@ -30,7 +30,7 @@ test.describe( 'defaults', () => {
 		await visit( page, OPTIONS_PAGE );
 		expect( await modeOption( page ) ).toBe( 'json' );
 		// No notice for a new install.
-		await expect( page.locator( '#et_mode_notice' ) ).toHaveCount( 0 );
+		await expect( page.locator( '#evangtermine_mode_notice' ) ).toHaveCount( 0 );
 	} );
 
 	test( 're-activating a site with settings of 3.6.x keeps the compatibility mode', async ( { site } ) => {
@@ -116,7 +116,7 @@ test.describe( 'widget field', () => {
 test.describe( 'admin notice after the update', () => {
 	test( 'is shown, links to the setting and can be dismissed with a nonce', async ( { page } ) => {
 		await visit( page, '/wp-admin/index.php' );
-		const notice = page.locator( '#et_mode_notice' );
+		const notice = page.locator( '#evangtermine_mode_notice' );
 		await expect( notice ).toBeVisible();
 		await expect( notice.locator( 'a[href*="options-general.php?page=options.php"]' ) ).toHaveCount( 1 );
 
@@ -129,14 +129,14 @@ test.describe( 'admin notice after the update', () => {
 		await expect( notice ).toBeVisible();
 
 		await notice.locator( 'a[href*="et_dismiss_mode_notice"]' ).click();
-		await expect( page.locator( '#et_mode_notice' ) ).toHaveCount( 0 );
+		await expect( page.locator( '#evangtermine_mode_notice' ) ).toHaveCount( 0 );
 		await visit( page, '/wp-admin/index.php' );
-		await expect( page.locator( '#et_mode_notice' ) ).toHaveCount( 0 );
+		await expect( page.locator( '#evangtermine_mode_notice' ) ).toHaveCount( 0 );
 	} );
 
 	test( 'does not show once the mode is chosen', async ( { page, site } ) => {
-		await site.reset( { options: { et_mode: 'compat' } } );
+		await site.reset( { options: { evangtermine_mode: 'compat' } } );
 		await visit( page, '/wp-admin/index.php' );
-		await expect( page.locator( '#et_mode_notice' ) ).toHaveCount( 0 );
+		await expect( page.locator( '#evangtermine_mode_notice' ) ).toHaveCount( 0 );
 	} );
 } );

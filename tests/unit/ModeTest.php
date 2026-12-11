@@ -16,13 +16,13 @@ class ModeTest extends Et_Test_Case {
 
 	public function test_invalid_option_means_compatibility_mode() {
 		foreach ( array( 'xml', '', array( 'json' ), 1 ) as $value ) {
-			$this->options['et_mode'] = $value;
+			$this->options['evangtermine_mode'] = $value;
 			$this->assertSame( 'compat', Evangtermine_Mode::resolve(), var_export( $value, true ) );
 		}
 	}
 
 	public function test_global_json() {
-		$this->options['et_mode'] = 'json';
+		$this->options['evangtermine_mode'] = 'json';
 		$this->assertTrue( Evangtermine_Mode::is_json() );
 	}
 
@@ -30,7 +30,7 @@ class ModeTest extends Et_Test_Case {
 	 * @dataProvider overrides
 	 */
 	public function test_override_beats_global( $global, $override, $expected ) {
-		$this->options['et_mode'] = $global;
+		$this->options['evangtermine_mode'] = $global;
 		$this->assertSame( $expected, Evangtermine_Mode::resolve( $override ) );
 	}
 
@@ -62,7 +62,7 @@ class ModeTest extends Et_Test_Case {
 	}
 
 	public function test_new_install_starts_in_json_mode() {
-		Functions\expect( 'add_option' )->once()->with( 'et_mode', 'json' );
+		Functions\expect( 'add_option' )->once()->with( 'evangtermine_mode', 'json' );
 		Evangtermine_Mode::on_activation();
 		$this->addToAssertionCount( 1 );
 	}
@@ -79,7 +79,7 @@ class ModeTest extends Et_Test_Case {
 
 	public static function existing_sites() {
 		return array(
-			'mode already chosen' => array( array( 'et_mode' => 'compat' ) ),
+			'mode already chosen' => array( array( 'evangtermine_mode' => 'compat' ) ),
 			'vid of 3.6'          => array( array( 'vid' => '952' ) ),
 			'empty legacy value'  => array( array( 'css' => '' ) ),
 			'widget of 3.6'       => array( array( 'widget_etwidget' => array() ) ),
@@ -91,22 +91,22 @@ class ModeTest extends Et_Test_Case {
 		Functions\when( 'get_sites' )->justReturn( array( 1, 2, 3 ) );
 		Functions\expect( 'switch_to_blog' )->times( 3 );
 		Functions\expect( 'restore_current_blog' )->times( 3 );
-		Functions\expect( 'add_option' )->times( 3 )->with( 'et_mode', 'json' );
+		Functions\expect( 'add_option' )->times( 3 )->with( 'evangtermine_mode', 'json' );
 		Evangtermine_Mode::on_activation( true );
 		$this->addToAssertionCount( 1 );
 	}
 
 	public function test_notice_is_due_until_the_mode_is_chosen_or_dismissed() {
 		$this->assertTrue( Evangtermine_ModeNotice::is_due() );
-		$this->options['et_mode_notice_dismissed'] = '1';
+		$this->options['evangtermine_mode_notice_dismissed'] = '1';
 		$this->assertFalse( Evangtermine_ModeNotice::is_due() );
-		$this->options = array( 'et_mode' => 'compat' );
+		$this->options = array( 'evangtermine_mode' => 'compat' );
 		$this->assertFalse( Evangtermine_ModeNotice::is_due() );
 	}
 
 	public function test_mode_option_sanitizer_keeps_the_previous_mode_on_invalid_input() {
 		require_once ET_BASE_PATH . '/application/forms/options.php';
-		$this->options['et_mode'] = 'json';
+		$this->options['evangtermine_mode'] = 'json';
 		$this->assertSame( 'compat', evangtermine_sanitize_mode( 'compat' ) );
 		$this->assertSame( 'json', evangtermine_sanitize_mode( 'xml' ) );
 		$this->assertSame( 'json', evangtermine_sanitize_mode( null ) );

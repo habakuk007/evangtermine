@@ -15,8 +15,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 function evangtermine_uninstall_site() {
 	global $wpdb;
 
-	// Die Namen der Optionen der früheren Versionen haben aus historischen Gründen kein Präfix (et_mode ist neu).
-	foreach ( array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'et_mode', 'et_mode_notice_dismissed' ) as $option ) {
+	// Die Namen der Optionen der früheren Versionen haben aus historischen Gründen kein Präfix (evangtermine_mode ist neu).
+	foreach ( array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $option ) {
 		delete_option( $option );
 	}
 

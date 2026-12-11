@@ -13,7 +13,7 @@ test.describe( 'options page', () => {
 	test( 'shows all fields without PHP messages', async ( { page } ) => {
 		await visit( page, OPTIONS_PAGE );
 
-		for ( const name of [ 'et_mode', 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost' ] ) {
+		for ( const name of [ 'evangtermine_mode', 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost' ] ) {
 			await expect( page.locator( `form [name="${ name }"]` ) ).toHaveCount( 1 );
 		}
 		await expect( page.locator( 'input[name="vid"]' ) ).toHaveValue( '1474' );

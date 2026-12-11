@@ -291,7 +291,7 @@ function et_e2e_clear_cache() {
  */
 function et_e2e_set_options( $options ) {
 	foreach ( $options as $name => $value ) {
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'et_mode', 'et_mode_notice_dismissed' ), true ) ) {
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ), true ) ) {
 			update_option( $name, (string) $value );
 		}
 	}
@@ -304,7 +304,7 @@ function et_e2e_set_options( $options ) {
  */
 function et_e2e_uninstall_state() {
 	global $wpdb;
-	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'et_mode', 'et_mode_notice_dismissed', 'widget_etwidget', 'et_e2e_unrelated' );
+	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'widget_etwidget', 'et_e2e_unrelated' );
 	$found = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name IN ('" . implode( "','", $names ) . "') ORDER BY option_name" );
 	$cache = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_stream_%' ORDER BY option_name" );
 	$other = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_e2e_unrelated'" );
@@ -373,7 +373,7 @@ function et_e2e_control() {
 			delete_option( ET_E2E_LOG );
 			et_e2e_clear_cache();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'et_mode', 'et_mode_notice_dismissed' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
@@ -400,7 +400,7 @@ function et_e2e_control() {
 				}
 			}
 			do_action( 'activate_' . plugin_basename( ET_BASE_PATH . '/evangtermine.php' ), false );
-			$mode = get_option( 'et_mode' );
+			$mode = get_option( 'evangtermine_mode' );
 			update_option( 'widget_etwidget', $widgets );
 			update_option( 'vid', $vid );
 			et_e2e_send( array( 'mode' => $mode ) );
@@ -449,8 +449,8 @@ function et_e2e_control() {
 					'encoding'   => 'utf-8',
 					'etprotocol' => 'https://',
 					'ethost'     => 'www.evangelische-termine.de',
-					'et_mode'    => 'json',
-					'et_mode_notice_dismissed' => '1',
+					'evangtermine_mode'    => 'json',
+					'evangtermine_mode_notice_dismissed' => '1',
 				)
 			);
 			// Cached answers of the plugin and data that does not belong to it.

@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Decides per call whether the JSON mode or the compatibility mode (remote HTML, as in 3.6.x) is used.
  *
  * Order of precedence: the per-call override (shortcode attribute "mode" or widget field) beats the global setting
- * (option "et_mode"); without a valid value the compatibility mode applies. An absent option therefore means
+ * (option "evangtermine_mode"); without a valid value the compatibility mode applies. An absent option therefore means
  * "compatibility mode", which is exactly what a site updated from 3.6.x needs, without any migration code.
  *
  * Status in 3.7.0: the JSON templates (#116, #117, #120) do not exist yet. The shortcodes and the widget ask this class,
@@ -22,12 +22,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Evangtermine_Mode {
 
-	const OPTION = 'et_mode';
+	const OPTION = 'evangtermine_mode';
 
 	/**
 	 * Option that remembers that the admin notice about the new mode was dismissed.
 	 */
-	const NOTICE_OPTION = 'et_mode_notice_dismissed';
+	const NOTICE_OPTION = 'evangtermine_mode_notice_dismissed';
 
 	const JSON   = 'json';
 	const COMPAT = 'compat';

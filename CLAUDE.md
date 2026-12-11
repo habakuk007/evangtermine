@@ -63,7 +63,7 @@ application/
   models/class.evangtermine_query.php               ← Evangtermine_Query: builds the query string, fetches and post-processes the remote HTML
   views/class.evangtermine_view.php                 ← Evangtermine_View: wraps the content in a <div>
   helper/class.evangtermine_includecss.php            ← Evangtermine_IncludeCSS: <link> tag in wp_head
-  helper/class.evangtermine_mode.php                  ← Evangtermine_Mode: JSON mode or compatibility mode (option et_mode)
+  helper/class.evangtermine_mode.php                  ← Evangtermine_Mode: JSON mode or compatibility mode (option evangtermine_mode)
   helper/class.evangtermine_modenotice.php            ← Evangtermine_ModeNotice: one-time admin notice about the mode
   helper/class.evangtermine_debugging.php             ← Evangtermine_Debugging (only active if ET_DEBUG is true)
   forms/options.php                      ← Settings API page (loaded in wp-admin only)
@@ -84,7 +84,7 @@ mkdocs.yml                               ← MkDocs Material config for the docs
 
 **Filter state:** the user's filters travel in the URL only, the plugin does not use a PHP session. `Evangtermine_ShortcodeVeranstalter` reads the filter values from the request (`getRequestValue()`) and passes them to `Evangtermine_Query::setEtParameter()`; `filterStream()` rewrites the links in the remote HTML to the permalink plus the current query string. `reset=1` returns to the shortcode defaults.
 
-**Settings:** `application/forms/options.php` registers eight options (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost` and the newer, prefixed `et_mode`) in the group `et_group`. Shortcode attributes override them per call. `et_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation, an update keeps `compat`; the JSON rendering follows with #116/#117/#120.
+**Settings:** `application/forms/options.php` registers eight options (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost` and the newer, prefixed `evangtermine_mode`) in the group `et_group`. Shortcode attributes override them per call. `evangtermine_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation, an update keeps `compat`; the JSON rendering follows with #116/#117/#120.
 
 **Security-critical spots:** everything that takes request data and puts it into the remote URL or into the returned HTML (`Evangtermine_ShortcodeVeranstalter`, `Evangtermine_Query::getQuerystring`, `Evangtermine_Query::filterStream`), and everything that prints option values (`options.php`, `Evangtermine_IncludeCSS`). The remote HTML is returned unfiltered by design.
 

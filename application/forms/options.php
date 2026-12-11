@@ -226,7 +226,7 @@ function evangtermine_sanitize_encoding( $value ) {
 }
 
 /**
- * Bereinigt die Option et_mode (json oder compat). Ein ungültiger Wert lässt den bisherigen Modus bestehen.
+ * Bereinigt die Option evangtermine_mode (json oder compat). Ein ungültiger Wert lässt den bisherigen Modus bestehen.
  *
  * @param mixed $value Wert aus dem Formular.
  * @return string
