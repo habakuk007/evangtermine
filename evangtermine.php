@@ -95,6 +95,9 @@ class evangtermine {
 		// Proxy für die Abrufe des Mini-Kalenders (der Browser der Besucher ruft die Evangelischen Termine nicht direkt ab).
 		add_action( 'rest_api_init', array( 'Evangtermine_MinicalProxy', 'registerRoutes' ) );
 
+		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
+		Evangtermine_Imageproxy::registerHooks();
+
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
 
@@ -111,5 +114,8 @@ class evangtermine {
 function evangtermine_register_widget() { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- Hook callback next to the entry class.
 	register_widget( 'EtWidget' );
 }
+
+// Aufräum-Job der Bilder beim Deaktivieren entfernen (Issue #121).
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
 
 new evangtermine();
