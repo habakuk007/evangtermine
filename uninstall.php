@@ -49,13 +49,16 @@ function evangtermine_uninstall_site() {
 	if ( empty( $upload['error'] ) && ! empty( $upload['basedir'] ) ) {
 		$dir = rtrim( $upload['basedir'], '/\\' ) . '/evangtermine';
 		if ( is_dir( $dir ) ) {
-			// Nur Dateien direkt im eigenen Ordner (Bilder, Schutzdateien); kein rekursives Löschen.
+			// Nur die eigenen Dateien (Bilder, Temp-Dateien, Schutzdateien); kein rekursives Löschen. Liegen fremde
+			// Dateien im Ordner, bleiben sie und der Ordner stehen.
+			$own_files = array( 'index.php', '.htaccess', 'web.config' );
 			foreach ( (array) scandir( $dir ) as $name ) {
-				if ( is_file( $dir . '/' . $name ) ) {
+				$own = in_array( $name, $own_files, true ) || preg_match( '/^[a-f0-9]{40}\.(?:jpg|png|webp|(?:[a-f0-9]{8}\.)?tmp)$/', $name );
+				if ( $own && is_file( $dir . '/' . $name ) ) {
 					wp_delete_file( $dir . '/' . $name );
 				}
 			}
-			@rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- Folder is empty at this point.
+			@rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir, WordPress.PHP.NoSilencedErrors.Discouraged -- Fails on purpose if foreign files are left.
 		}
 	}
 }

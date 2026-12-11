@@ -391,6 +391,9 @@ class Evangtermine_Imageproxy {
 	 */
 	private static function touchFile( $file ) {
 		clearstatcache( true, $file ); // Older PHP versions keep the stat of an earlier check.
+		if ( ! is_file( $file ) ) {
+			return; // Deleted in the meantime (daily cleanup, uninstall).
+		}
 		$time = filemtime( $file );
 		if ( false !== $time && time() - $time > self::TOUCH_INTERVAL ) {
 			touch( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Own file, only the modification time.
@@ -422,6 +425,8 @@ class Evangtermine_Imageproxy {
 
 	/**
 	 * Creates the folder and protects it: no directory listing, no script execution (Apache, IIS), empty index.php.
+	 * The web.config uses only sections that IIS unlocks by default (request filtering, custom headers). A
+	 * <handlers> section is locked on a standard IIS and makes every request into the folder fail with HTTP 500.19.
 	 *
 	 * @param string $path Folder.
 	 * @return bool
@@ -433,7 +438,7 @@ class Evangtermine_Imageproxy {
 		$files = array(
 			'index.php'  => "<?php\n// Silence is golden.\n",
 			'.htaccess'  => "Options -Indexes\n<IfModule mod_headers.c>\n\tHeader set X-Content-Type-Options \"nosniff\"\n</IfModule>\n<FilesMatch \"\\.(?i:php|phtml|phar|pl|py|cgi|sh)\\d?$\">\n\t<IfModule mod_authz_core.c>\n\t\tRequire all denied\n\t</IfModule>\n\t<IfModule !mod_authz_core.c>\n\t\tOrder allow,deny\n\t\tDeny from all\n\t</IfModule>\n</FilesMatch>\n",
-			'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n\t<system.webServer>\n\t\t<directoryBrowse enabled=\"false\" />\n\t\t<handlers>\n\t\t\t<clear />\n\t\t\t<add name=\"StaticFile\" path=\"*\" verb=\"GET,HEAD\" modules=\"StaticFileModule\" resourceType=\"File\" requireAccess=\"Read\" />\n\t\t</handlers>\n\t</system.webServer>\n</configuration>\n",
+			'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n\t<system.webServer>\n\t\t<directoryBrowse enabled=\"false\" />\n\t\t<security>\n\t\t\t<requestFiltering>\n\t\t\t\t<fileExtensions allowUnlisted=\"false\">\n\t\t\t\t\t<add fileExtension=\".jpg\" allowed=\"true\" />\n\t\t\t\t\t<add fileExtension=\".png\" allowed=\"true\" />\n\t\t\t\t\t<add fileExtension=\".webp\" allowed=\"true\" />\n\t\t\t\t</fileExtensions>\n\t\t\t</requestFiltering>\n\t\t</security>\n\t\t<httpProtocol>\n\t\t\t<customHeaders>\n\t\t\t\t<add name=\"X-Content-Type-Options\" value=\"nosniff\" />\n\t\t\t</customHeaders>\n\t\t</httpProtocol>\n\t</system.webServer>\n</configuration>\n",
 		);
 		foreach ( $files as $name => $content ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Own folder, fixed content.
