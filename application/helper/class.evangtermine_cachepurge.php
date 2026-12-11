@@ -125,7 +125,9 @@ class Evangtermine_Cachepurge {
 		// object cache, the locks and counters: transients are rows in the options table then.
 		if ( ! wp_using_ext_object_cache() ) {
 			global $wpdb;
-			foreach ( array( Evangtermine_Datacache::TRANSIENT_PREFIX, Evangtermine_Datacache::TRANSIENT_STALE, Evangtermine_Datacache::TRANSIENT_LOCK, Evangtermine_Datacache::TRANSIENT_COLD ) as $prefix ) {
+			// et_stream_ is the cache of the remote HTML (teaser, widget, mini calendar); with an object cache the
+			// generation in its key takes care of it.
+			foreach ( array( Evangtermine_Datacache::TRANSIENT_PREFIX, Evangtermine_Datacache::TRANSIENT_STALE, Evangtermine_Datacache::TRANSIENT_LOCK, Evangtermine_Datacache::TRANSIENT_COLD, 'et_stream_' ) as $prefix ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$wpdb->query(
 					$wpdb->prepare(

@@ -80,6 +80,8 @@ Das Plugin speichert die abgerufenen Termine für eine einstellbare Zeit auf Ihr
 - **Cache-Dauer der Terminlisten:** Standard 15 Minuten. Listen mit Eingaben von Besuchern (Filter, Suche) werden höchstens 5 Minuten gehalten.
 - **Cache-Dauer der einzelnen Termine:** Standard 60 Minuten.
 
+Diese beiden Werte gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Die bisherige Ausgabe von Teaser, Widget und Mini-Kalender wird weiterhin 5 Minuten gespeichert (Filter `evangtermine_cache_ttl`, siehe [Häufige Fragen](faq.md)). „Cache leeren“ leert beides.
+
 Fällt der Kalenderserver aus, zeigt das Plugin die zuletzt gespeicherten Daten (bis zu 7 Tage alt) weiter an.
 
 Erkennt das Plugin ein Cache-Plugin für ganze Seiten (WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, Cache Enabler, SiteGround Speed Optimizer, Breeze), weist die Einstellungsseite darauf hin: Wie alt die Daten auf einer Seite höchstens sein können, ergibt sich aus der Cache-Dauer des Plugins plus der Lebensdauer des Seiten-Caches.

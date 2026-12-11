@@ -34,7 +34,7 @@ function evangtermine_show_minutes( $id, $name, $default ) {
 function evangtermine_show_ttl_list() {
 	evangtermine_show_minutes( 'et_option_ttl_list', Evangtermine_Datacache::OPTION_TTL_LIST, 15 );
 	/* translators: 1: shortest value in minutes, 2: longest value in minutes */
-	$description = __( 'How long event lists (shortcodes, teaser, widget) are kept before they are fetched again from Evangelische Termine. Allowed: %1$d to %2$d minutes. Default: 15. Lists with visitor input (filters, search) are kept for 5 minutes at most.', 'evangtermine' );
+	$description = __( 'How long event lists from the JSON interface are kept before they are fetched again from Evangelische Termine. Allowed: %1$d to %2$d minutes. Default: 15. Lists with visitor input (filters, search) are kept for 5 minutes at most.', 'evangtermine' );
 	evangtermine_show_description( 'et_option_ttl_list', sprintf( $description, Evangtermine_Datacache::TTL_MIN_MINUTES, Evangtermine_Datacache::TTL_MAX_MINUTES ) );
 }
 
@@ -59,6 +59,7 @@ function evangtermine_show_cache_section() {
 		$text = __( 'A page cache was detected (%s). How old the data on a page can get is the cache duration above plus the lifetime of the page cache.', 'evangtermine' );
 		echo '<p>' . esc_html( sprintf( $text, implode( ', ', $detected ) ) ) . '</p>';
 	}
+	echo '<p>' . esc_html__( 'The two durations apply to the data the plugin fetches over the JSON interface. The current output of the teaser, the widget and the mini calendar is kept for 5 minutes (filter evangtermine_cache_ttl). "Clear cache" empties both.', 'evangtermine' ) . '</p>';
 }
 
 /**

@@ -224,7 +224,7 @@ class Evangtermine_Cachestats {
 		}
 		$index['entries'] = self::prune( $index['entries'], $now );
 		if ( self::$truncated ) {
-			$index['cut'] = true;
+			$index['cut'] = $now; // Time of the cut: the dropped entries are gone after the stale TTL at the latest.
 		}
 		$index['last_ok'] = max( (int) $index['last_ok'], (int) $request['ok'] );
 
@@ -424,7 +424,7 @@ class Evangtermine_Cachestats {
 			'since'     => (int) $index['since'],
 			'ext'       => (bool) wp_using_ext_object_cache(),
 			'external'  => (int) $index['external'],
-			'truncated' => (bool) $index['cut'],
+			'truncated' => ! empty( $index['cut'] ) && time() - (int) $index['cut'] < Evangtermine_Datacache::STALE_TTL,
 			'cleared'   => $index['cleared'],
 			'error'     => $error,
 			'last_ok'   => (int) $index['last_ok'],

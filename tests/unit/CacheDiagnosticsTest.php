@@ -318,7 +318,8 @@ class CacheDiagnosticsTest extends Et_Data_Test_Case {
 		$this->assertSame( array( 'WP Rocket', 'W3 Total Cache' ), $result );
 		$this->assertSame( array( 'rocket', 'w3tc' ), $purged );
 		$this->assertSame( 1, $this->actions['evangtermine_cache_cleared'] );
-		$this->assertCount( 4, $GLOBALS['wpdb']->queries, 'Orphaned entries, locks and counters are removed from the options table.' );
+		$this->assertCount( 5, $GLOBALS['wpdb']->queries, 'Orphaned entries, locks, counters and the remote HTML cache are removed from the options table.' );
+		$this->assertNotEmpty( preg_grep( '/et\\\\_stream\\\\_%/', $GLOBALS['wpdb']->queries ), 'The cache of the remote HTML (et_stream_) is cleared too.' );
 		$this->assertSame( array(), preg_grep( '/^evangtermine_d[ls]_/', array_keys( $this->transients ) ) );
 		$data = Evangtermine_Cachestats::diagnostics();
 		$this->assertSame( 0, $data['count'] );
