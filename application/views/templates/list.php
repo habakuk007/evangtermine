@@ -31,6 +31,9 @@ if ( $et_pages > 1 ) {
 <div id="et_container">
 <?php if ( empty( $view['events'] ) ) : ?>
 	<p class="et_message et_empty"><?php esc_html_e( 'No events found.', 'evangtermine' ); ?></p>
+	<?php if ( (int) $view['page'] > 1 ) : ?>
+		<p class="et_message et_first_page"><a href="<?php echo esc_url( Evangtermine_Listview::page_url( $view, 1 ) ); ?>"><?php esc_html_e( 'Back to the first page', 'evangtermine' ); ?></a></p>
+	<?php endif; ?>
 <?php else : ?>
 	<?php echo $et_pager; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the pager template. ?>
 	<div id="et_content_container">

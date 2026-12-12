@@ -34,6 +34,7 @@ class Evangtermine_Listview {
 	 */
 	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'additionalParameters' );
 
+	// Weekdays, months and "Uhr" follow the notation of the calendar (German); they are deliberately not translatable.
 	const WEEKDAYS = array( 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa' );
 
 	const MONTHS = array( '', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' );
@@ -142,6 +143,7 @@ class Evangtermine_Listview {
 		if ( self::KIND_VERANSTALTER !== $kind && 'nocss' === $query->getEtParameter( 'css' ) ) {
 			return;
 		}
+		// Enqueued while the shortcode runs: WordPress prints it in the footer, as it does for every late enqueue.
 		wp_enqueue_style( 'evangtermine-lists', plugins_url( 'assets/styles/publicintegration.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
 	}
 

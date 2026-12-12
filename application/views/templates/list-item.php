@@ -15,7 +15,7 @@ $et_teaser = Evangtermine_Listview::KIND_VERANSTALTER !== $view['kind'];
 $et_link   = Evangtermine_Listview::event_url( $et_event, $view );
 $et_date   = Evangtermine_Listview::date_parts( $et_event );
 $et_class  = 'et_content_row ' . $view['parity'] . ( $et_teaser ? ' teaserrow' : '' ) . ( in_array( $et_event['highlight'], array( 'high', 'rhigh' ), true ) ? ' et_highlight' : '' );
-$et_desc   = '' !== $et_event['description_short'] ? $et_event['description_short'] : '';
+$et_desc   = $et_event['description_short'];
 $et_place  = $et_event['place'];
 $et_person = $et_event['person']['name'];
 $et_user   = $et_event['organiser']['name'];
@@ -33,7 +33,11 @@ $et_user   = $et_event['organiser']['name'];
 	</div>
 	<div class="et_content_title">
 		<?php if ( '' !== $et_link['url'] ) : ?>
-			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?><?php echo $et_link['new_window'] ? '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new window)', 'evangtermine' ) . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></a>
+			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?>
+			<?php
+			if ( $et_link['new_window'] ) :
+				?>
+				<span class="screen-reader-text"> <?php esc_html_e( '(opens in a new window)', 'evangtermine' ); ?></span><?php endif; ?></a>
 		<?php else : ?>
 			<span class="et_link_title"><?php echo esc_html( $et_event['title'] ); ?></span>
 		<?php endif; ?>
