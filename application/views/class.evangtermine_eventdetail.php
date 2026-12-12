@@ -1,0 +1,584 @@
+<?php
+/**
+ * Event detail template (issue #112).
+ *
+ * @package evangtermine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renders everything the remote detail page shows from a normalised event (Evangtermine_Eventmodel).
+ *
+ * One template for the event page (#110) and the popup fragment (#118). Nothing registers or calls this class in
+ * 3.x: it is used by the 4.0 routing. Escaping: every value is escaped for its context (esc_html, esc_attr, esc_url);
+ * the HTML of the `detail` block goes through Evangtermine_Kses::filter(), the plain text descriptions through
+ * esc_html() and nl2br().
+ *
+ * The fields are built as named sections (see FIELDS) and passed through the filter `evangtermine_event_fields`, so
+ * that developers can add, remove or reorder them. Sections that are empty produce no markup.
+ */
+class Evangtermine_Eventdetail {
+
+	/**
+	 * Names and default order of the sections.
+	 */
+	const FIELDS = array( 'header', 'when', 'past', 'image', 'description', 'place', 'details', 'contact', 'link', 'meta', 'actions' );
+
+	/**
+	 * Labels of the `detail` block that are already shown from structured fields. Their values repeat the place,
+	 * the person or the long description.
+	 */
+	const COVERED_DETAIL_LABELS = array(
+		'Ausführliche Beschreibung',
+		'Veranstaltungsort',
+		'Ort',
+		'Ansprechperson',
+		'Ansprechpartner',
+		'Kontakt',
+		'Mailadresse',
+	);
+
+	/**
+	 * Renders the detail template.
+	 *
+	 * Arguments: `title_level` (heading level of the title, default 1: the event page has the h1; the popup passes 2),
+	 * `ical_url` (URL that serves the local .ics, empty = no link; the route is part of #110), `print` (show the print
+	 * button, default true), `now` (time stamp used for the past-event note, default now).
+	 *
+	 * @param array $event Normalised event, see Evangtermine_Eventmodel::normalise().
+	 * @param array $args  Arguments.
+	 * @return string HTML, safe to print as it is. Empty if the event has no ID.
+	 */
+	public static function render( array $event, array $args = array() ) {
+		if ( empty( $event['id'] ) ) {
+			return '';
+		}
+		$args = array_merge(
+			array(
+				'title_level' => 1,
+				'ical_url'    => '',
+				'print'       => true,
+				'now'         => null,
+			),
+			$args
+		);
+
+		$sections = array();
+		foreach ( self::FIELDS as $name ) {
+			$sections[ $name ] = self::section( $name, $event, $args );
+		}
+
+		/**
+		 * Filters the sections of the event detail template.
+		 *
+		 * @param array $sections Section name => HTML (already escaped). Empty strings are dropped.
+		 * @param array $event    Normalised event.
+		 * @param array $args     Template arguments.
+		 */
+		$sections = apply_filters( 'evangtermine_event_fields', $sections, $event, $args );
+		if ( ! is_array( $sections ) ) {
+			return '';
+		}
+
+		$html = '';
+		foreach ( $sections as $section ) {
+			if ( is_string( $section ) && '' !== trim( $section ) ) {
+				$html .= $section;
+			}
+		}
+		if ( '' === $html ) {
+			return '';
+		}
+
+		return '<article class="et_event" aria-labelledby="' . esc_attr( self::title_id( $event ) ) . '">' . $html . '</article>';
+	}
+
+	/**
+	 * Builds one section.
+	 *
+	 * @param string $name  Section name.
+	 * @param array  $event Normalised event.
+	 * @param array  $args  Template arguments.
+	 * @return string
+	 */
+	private static function section( $name, array $event, array $args ) {
+		switch ( $name ) {
+			case 'header':
+				return self::header( $event, $args );
+			case 'when':
+				return self::when( $event );
+			case 'past':
+				return self::past( $event, $args );
+			case 'image':
+				return self::image( $event );
+			case 'description':
+				return self::description( $event );
+			case 'place':
+				return self::place( $event, $args );
+			case 'details':
+				return self::details( $event );
+			case 'contact':
+				return self::contact( $event, $args );
+			case 'link':
+				return self::link( $event );
+			case 'meta':
+				return self::meta( $event );
+			case 'actions':
+				return self::actions( $event, $args );
+		}
+		return '';
+	}
+
+	/**
+	 * Title and subtitle.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function header( array $event, array $args ) {
+		$title = self::val( $event, 'title' );
+		if ( '' === $title ) {
+			return '';
+		}
+		$level = min( 6, max( 1, (int) $args['title_level'] ) );
+		$html  = '<header class="et_event_header"><h' . $level . ' class="et_event_title" id="' . esc_attr( self::title_id( $event ) ) . '">' . esc_html( $title ) . '</h' . $level . '>';
+		if ( '' !== self::val( $event, 'subtitle' ) ) {
+			$html .= '<p class="et_event_subtitle">' . esc_html( $event['subtitle'] ) . '</p>';
+		}
+		return $html . '</header>';
+	}
+
+	/**
+	 * Date and time. The remote text (`DATUM`) already covers `jeweils`, all-day and multi-day events; without it the
+	 * text is built from the RFC dates.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function when( array $event ) {
+		$text = self::val( $event, 'date_text' );
+		if ( '' === $text ) {
+			$text = self::date_fallback( $event );
+		}
+		if ( '' === $text ) {
+			return '';
+		}
+		$start = self::val( $event, 'start_rfc' );
+		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . esc_html( $text ) . '</time>' : esc_html( $text );
+
+		return '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>';
+	}
+
+	/**
+	 * Date text built from the data: used only if the remote text is missing.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function date_fallback( array $event ) {
+		$start = self::parse_date( self::val( $event, 'start_rfc' ) );
+		if ( null === $start ) {
+			return '';
+		}
+		$end      = self::parse_date( self::val( $event, 'end_rfc' ) );
+		$tz       = new DateTimeZone( Evangtermine_Eventmodel::TIMEZONE );
+		$date_fmt = 'l, j. F Y';
+		$day      = wp_date( $date_fmt, $start->getTimestamp(), $tz );
+		$time     = static function ( DateTimeImmutable $moment ) use ( $tz ) {
+			return wp_date( 'H:i', $moment->getTimestamp(), $tz );
+		};
+		$clock    = static function ( $value ) {
+			/* translators: %s: time of day, for example 18:00 */
+			return sprintf( __( '%s o\'clock', 'evangtermine' ), $value );
+		};
+
+		$same_day = null === $end || wp_date( 'Y-m-d', $end->getTimestamp(), $tz ) === wp_date( 'Y-m-d', $start->getTimestamp(), $tz );
+		$all_day  = ! empty( $event['all_day'] );
+
+		if ( 'jeweils' === ( isset( $event['mode'] ) ? $event['mode'] : '' ) && ! $same_day ) {
+			$text = sprintf(
+				/* translators: 1: first date, 2: last date */
+				__( '%1$s to %2$s', 'evangtermine' ),
+				$day,
+				wp_date( $date_fmt, $end->getTimestamp(), $tz )
+			);
+			if ( ! $all_day ) {
+				$text .= ', ' . sprintf(
+					/* translators: 1: start time, 2: end time, each day */
+					__( 'each day %1$s to %2$s', 'evangtermine' ),
+					$clock( $time( $start ) ),
+					$clock( $time( $end ) )
+				);
+			}
+			return $text;
+		}
+		if ( $all_day ) {
+			return $same_day ? $day : sprintf(
+				/* translators: 1: first date, 2: last date */
+				__( '%1$s to %2$s', 'evangtermine' ),
+				$day,
+				wp_date( $date_fmt, $end->getTimestamp(), $tz )
+			);
+		}
+		if ( $same_day ) {
+			return null === $end ? $day . ', ' . $clock( $time( $start ) ) : $day . ', ' . sprintf(
+				/* translators: 1: start time, 2: end time */
+				__( '%1$s to %2$s', 'evangtermine' ),
+				$clock( $time( $start ) ),
+				$clock( $time( $end ) )
+			);
+		}
+		return sprintf(
+			/* translators: 1: start date and time, 2: end date and time */
+			__( '%1$s to %2$s', 'evangtermine' ),
+			$day . ', ' . $clock( $time( $start ) ),
+			wp_date( $date_fmt, $end->getTimestamp(), $tz ) . ', ' . $clock( $time( $end ) )
+		);
+	}
+
+	/**
+	 * Note for events that have already taken place.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function past( array $event, array $args ) {
+		$moment = self::parse_date( self::val( $event, 'end_rfc' ) );
+		if ( null === $moment ) {
+			$moment = self::parse_date( self::val( $event, 'start_rfc' ) );
+		}
+		if ( null === $moment ) {
+			return '';
+		}
+		$now = null === $args['now'] ? time() : (int) $args['now'];
+		if ( $moment->getTimestamp() >= $now ) {
+			return '';
+		}
+		return '<p class="et_event_past" role="note">' . esc_html__( 'This event has already taken place.', 'evangtermine' ) . '</p>';
+	}
+
+	/**
+	 * Event image with copyright, licence and alt text, served by the image proxy.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function image( array $event ) {
+		if ( empty( $event['image'] ) || ! is_array( $event['image'] ) ) {
+			return '';
+		}
+		return self::figure( $event['image'], 'scaled', self::val( $event, 'title' ), 'et_event_image' );
+	}
+
+	/**
+	 * A figure with an image from the proxy and its caption (copyright and licence).
+	 *
+	 * @param array  $image   Image array of the model.
+	 * @param string $variant Image variant.
+	 * @param string $alt     Fallback alt text.
+	 * @param string $class   CSS class of the figure.
+	 * @return string Empty if the image is not usable.
+	 */
+	private static function figure( array $image, $variant, $alt, $class ) {
+		$data = Evangtermine_Imageproxy::getImage( $image, $variant, $alt );
+		if ( '' === $data['url'] ) {
+			return '';
+		}
+		$credit = array();
+		if ( '' !== trim( $data['copyright'] ) ) {
+			$credit[] = '© ' . trim( $data['copyright'] );
+		}
+		if ( '' !== trim( $data['license'] ) ) {
+			$credit[] = trim( $data['license'] );
+		}
+		$html = '<figure class="' . esc_attr( $class ) . '"><img src="' . esc_url( $data['url'] ) . '" alt="' . esc_attr( $data['alt'] ) . '" loading="lazy">';
+		if ( $credit ) {
+			$html .= '<figcaption class="et_caption">' . esc_html( implode( ' · ', $credit ) ) . '</figcaption>';
+		}
+		return $html . '</figure>';
+	}
+
+	/**
+	 * Short and long description. Both are plain text in the JSON data (long description: `\r\n` line breaks). Some
+	 * input masks put the long description only into the `detail` block, as HTML.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function description( array $event ) {
+		$html = '';
+		if ( '' !== self::val( $event, 'description_short' ) ) {
+			$html .= '<p class="et_event_lead">' . self::text( $event['description_short'] ) . '</p>';
+		}
+		if ( '' !== self::val( $event, 'description' ) ) {
+			$html .= '<div class="et_event_text">' . self::paragraphs( $event['description'] ) . '</div>';
+		} elseif ( isset( $event['detail']['Ausführliche Beschreibung'] ) ) {
+			$filtered = Evangtermine_Kses::filter( $event['detail']['Ausführliche Beschreibung'] );
+			if ( '' !== trim( $filtered ) ) {
+				$html .= '<div class="et_event_text">' . $filtered . '</div>';
+			}
+		}
+		return $html;
+	}
+
+	/**
+	 * Place: name, address, info texts, image and the OpenStreetMap link.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function place( array $event, array $args ) {
+		$place = isset( $event['place'] ) && is_array( $event['place'] ) ? $event['place'] : array();
+		$name  = isset( $place['name'] ) ? trim( (string) $place['name'] ) : '';
+		$lines = array();
+		foreach ( array( 'street' ) as $key ) {
+			if ( ! empty( $place[ $key ] ) ) {
+				$lines[] = esc_html( $place[ $key ] );
+			}
+		}
+		$city = trim( ( isset( $place['zip'] ) ? $place['zip'] : '' ) . ' ' . ( isset( $place['city'] ) ? $place['city'] : '' ) );
+		if ( '' !== $city ) {
+			$lines[] = esc_html( $city );
+		}
+
+		$html = '';
+		if ( '' !== $name ) {
+			$html .= '<p class="et_place_name"><strong>' . esc_html( $name ) . '</strong></p>';
+		}
+		if ( $lines ) {
+			$html .= '<p class="et_place_address">' . implode( '<br>', $lines ) . '</p>';
+		}
+		foreach ( array(
+			'info'  => 'et_place_info',
+			'open'  => 'et_place_open',
+			'equip' => 'et_place_equip',
+		) as $key => $class ) {
+			if ( ! empty( $place[ $key ] ) ) {
+				$html .= '<p class="' . esc_attr( $class ) . '">' . self::text( $place[ $key ] ) . '</p>';
+			}
+		}
+		if ( ! empty( $place['image'] ) && is_array( $place['image'] ) ) {
+			$html .= self::figure( $place['image'], 'scaled', $name, 'et_place_image' );
+		}
+		$map = self::map_link( $place );
+		if ( '' !== $map ) {
+			$html .= '<p class="et_place_map"><a href="' . esc_url( $map ) . '" rel="noopener noreferrer">' . esc_html__( 'Show on OpenStreetMap', 'evangtermine' ) . ( '' !== $name ? '<span class="screen-reader-text"> (' . esc_html( $name ) . ')</span>' : '' ) . '</a></p>';
+		}
+
+		if ( '' === $html ) {
+			return '';
+		}
+		return self::section_wrap( 'et_event_place', 'et_place_h_', __( 'Place', 'evangtermine' ), $html, $event, $args );
+	}
+
+	/**
+	 * OpenStreetMap link for the coordinates of the place. No embedded map, no request to any third party.
+	 *
+	 * @param array $place Place array of the model.
+	 * @return string Empty without valid coordinates.
+	 */
+	public static function map_link( array $place ) {
+		if ( ! isset( $place['lat'], $place['lng'] ) || ! Evangtermine_Ical::valid_coordinates( $place['lat'], $place['lng'] ) ) {
+			return '';
+		}
+		$lat = rtrim( rtrim( number_format( (float) $place['lat'], 6, '.', '' ), '0' ), '.' );
+		$lng = rtrim( rtrim( number_format( (float) $place['lng'], 6, '.', '' ), '0' ), '.' );
+		return 'https://www.openstreetmap.org/?mlat=' . $lat . '&mlon=' . $lng . '#map=17/' . $lat . '/' . $lng;
+	}
+
+	/**
+	 * Fields of the `detail` block that are not shown elsewhere (labels differ per input mask).
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function details( array $event ) {
+		if ( empty( $event['detail'] ) || ! is_array( $event['detail'] ) ) {
+			return '';
+		}
+		$items = '';
+		foreach ( $event['detail'] as $label => $value ) {
+			$label = trim( (string) $label );
+			if ( '' === $label || in_array( $label, self::COVERED_DETAIL_LABELS, true ) ) {
+				continue;
+			}
+			$filtered = Evangtermine_Kses::filter( $value );
+			if ( '' === trim( $filtered ) ) {
+				continue;
+			}
+			$items .= '<dt>' . esc_html( $label ) . '</dt><dd>' . $filtered . '</dd>';
+		}
+		return '' === $items ? '' : '<dl class="et_event_details">' . $items . '</dl>';
+	}
+
+	/**
+	 * Contact person with the e-mail address as mailto link.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function contact( array $event, array $args ) {
+		$person = isset( $event['person'] ) && is_array( $event['person'] ) ? $event['person'] : array();
+		$html   = '';
+		if ( ! empty( $person['name'] ) ) {
+			$html .= '<p class="et_contact_name">' . esc_html( $person['name'] ) . '</p>';
+		}
+		if ( ! empty( $person['email'] ) && is_email( $person['email'] ) ) {
+			$html .= '<p class="et_contact_email"><a href="' . esc_url( 'mailto:' . $person['email'], array( 'mailto' ) ) . '">' . esc_html( $person['email'] ) . '</a></p>';
+		}
+		if ( ! empty( $person['contact'] ) ) {
+			$html .= '<p class="et_contact_text">' . self::text( $person['contact'] ) . '</p>';
+		}
+		if ( '' === $html ) {
+			return '';
+		}
+		return self::section_wrap( 'et_event_contact', 'et_contact_h_', __( 'Contact', 'evangtermine' ), $html, $event, $args );
+	}
+
+	/**
+	 * Web link of the event.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function link( array $event ) {
+		$url = esc_url( self::val( $event, 'link' ), array( 'http', 'https' ) );
+		if ( '' === $url ) {
+			return '';
+		}
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$text = is_string( $host ) && '' !== $host ? $host : $url;
+		return '<p class="et_event_link"><span class="et_label">' . esc_html__( 'Web:', 'evangtermine' ) . '</span> <a href="' . esc_url( $url ) . '" rel="noopener noreferrer">' . esc_html( $text ) . '</a></p>';
+	}
+
+	/**
+	 * Category, target group, channels, accessibility and language.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function meta( array $event ) {
+		$rows = array(
+			__( 'Category', 'evangtermine' )      => self::val( $event, 'type' ),
+			__( 'Target group', 'evangtermine' )  => self::val( $event, 'people' ),
+			__( 'Channels', 'evangtermine' )      => isset( $event['channels'] ) && is_array( $event['channels'] ) ? implode( ', ', $event['channels'] ) : '',
+			__( 'Accessibility', 'evangtermine' ) => self::val( $event, 'access' ),
+			__( 'Language', 'evangtermine' )      => self::val( $event, 'language' ),
+		);
+		$html = '';
+		foreach ( $rows as $label => $value ) {
+			if ( '' !== trim( (string) $value ) ) {
+				$html .= '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $value ) . '</dd>';
+			}
+		}
+		return '' === $html ? '' : '<dl class="et_event_meta">' . $html . '</dl>';
+	}
+
+	/**
+	 * Link to the local iCal file and print button. Print is hidden on small screens by the stylesheet (class `et_hide_mobile`); the
+	 * button only triggers window.print(), it carries no content, so hiding it hides nothing.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function actions( array $event, array $args ) {
+		$html = '';
+		if ( '' !== (string) $args['ical_url'] ) {
+			$html .= '<a class="et_ical" href="' . esc_url( $args['ical_url'] ) . '">' . esc_html__( 'Add to calendar (iCal)', 'evangtermine' ) . '<span class="screen-reader-text"> (' . esc_html( self::val( $event, 'title' ) ) . ')</span></a>';
+		}
+		if ( ! empty( $args['print'] ) ) {
+			$html .= '<button type="button" class="et_print et_hide_mobile" data-et-print>' . esc_html__( 'Print', 'evangtermine' ) . '</button>';
+		}
+		return '' === $html ? '' : '<p class="et_event_actions">' . $html . '</p>';
+	}
+
+	/**
+	 * Wraps already escaped content in a labelled section with a heading one level below the title.
+	 *
+	 * @param string $class   CSS class.
+	 * @param string $id_base Prefix of the heading id.
+	 * @param string $label   Heading text (not escaped yet).
+	 * @param string $html    Content.
+	 * @param array  $event   Event.
+	 * @param array  $args    Arguments.
+	 * @return string
+	 */
+	private static function section_wrap( $class, $id_base, $label, $html, array $event, array $args ) {
+		$level = min( 6, max( 1, (int) $args['title_level'] ) + 1 );
+		$id    = esc_attr( $id_base . preg_replace( '/[^0-9]/', '', (string) $event['id'] ) );
+		return '<section class="' . esc_attr( $class ) . '" aria-labelledby="' . $id . '"><h' . $level . ' id="' . $id . '">' . esc_html( $label ) . '</h' . $level . '>' . $html . '</section>';
+	}
+
+	/**
+	 * Escaped plain text with line breaks.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private static function text( $text ) {
+		return nl2br( esc_html( str_replace( array( "\r\n", "\r" ), "\n", trim( (string) $text ) ) ) );
+	}
+
+	/**
+	 * Escaped plain text as paragraphs (blank line = new paragraph).
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private static function paragraphs( $text ) {
+		$text   = str_replace( array( "\r\n", "\r" ), "\n", trim( (string) $text ) );
+		$result = '';
+		foreach ( preg_split( '/\n{2,}/', $text ) as $paragraph ) {
+			if ( '' !== trim( $paragraph ) ) {
+				$result .= '<p>' . nl2br( esc_html( trim( $paragraph ) ) ) . '</p>';
+			}
+		}
+		return $result;
+	}
+
+	/**
+	 * Parses an RFC 3339 date.
+	 *
+	 * @param string $value Value.
+	 * @return DateTimeImmutable|null
+	 */
+	private static function parse_date( $value ) {
+		if ( '' === $value ) {
+			return null;
+		}
+		try {
+			return new DateTimeImmutable( $value );
+		} catch ( Exception $e ) {
+			return null;
+		}
+	}
+
+	/**
+	 * Id of the title element (target of aria-labelledby).
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function title_id( array $event ) {
+		return 'et_event_title_' . preg_replace( '/[^0-9]/', '', (string) $event['id'] );
+	}
+
+	/**
+	 * String value of a key of the event, empty if missing.
+	 *
+	 * @param array  $event Event.
+	 * @param string $key   Key.
+	 * @return string
+	 */
+	private static function val( array $event, $key ) {
+		return ( isset( $event[ $key ] ) && is_scalar( $event[ $key ] ) ) ? trim( (string) $event[ $key ] ) : '';
+	}
+}
