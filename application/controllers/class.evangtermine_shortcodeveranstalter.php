@@ -43,6 +43,16 @@ class Evangtermine_ShortcodeVeranstalter {
 	}
 
 	/**
+	 * Wurde die Detailansicht einer Veranstaltung angefordert (?etID=)?
+	 *
+	 * @return bool
+	 */
+	private static function hasDetailRequest() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- öffentlicher Parameter, kein Formular mit Nonce
+		return isset( $_GET['etID'] ) && is_scalar( $_GET['etID'] ) && absint( $_GET['etID'] ) > 0;
+	}
+
+	/**
 	 * Verarbeitet die Attribute aus dem Shortcode et_veranstalter und gibt die Daten aus den Evangelischen Terminen aus.
 	 *
 	 * @param array  $attr
@@ -57,9 +67,9 @@ class Evangtermine_ShortcodeVeranstalter {
 			$etstream->setLoadCSS( false );
 		}
 
-		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. In 3.7.0 gibt es noch keine JSON-Vorlagen (#116, #117, #120):
-		// Der JSON-Modus liefert vorerst dieselbe Ausgabe wie der Kompatibilitätsmodus. Hier wird später die JSON-Ausgabe eingehängt.
-		// Dann: Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ).
+		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. Im JSON-Modus rendert das Plugin die Liste selbst (#116);
+		// die Detailansicht (?etID=) kommt in 3.7.0 weiter von den Evangelischen Terminen (wie in 3.x, siehe D29).
+		$jsonMode = Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ) && ! self::hasDetailRequest();
 
 		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
@@ -68,11 +78,16 @@ class Evangtermine_ShortcodeVeranstalter {
 		// Evangelischen Termine führen auf diese Seite zurück und enthalten die aktuellen Werte.
 		// Wenn im Filter 'Zurücksetzen' geklickt wurde (reset=1), bleiben die Standardwerte aus dem Shortcode
 		// bzw. von der Options-Page erhalten. Sonst werden die Werte aus dem Request übernommen.
+		// $linkArgs: die Werte aus dem Request, die die Links der JSON-Liste beibehalten (ohne die Seitenzahl).
+		$linkArgs = array();
 		if ( '1' !== self::getRequestValue( 'reset' ) ) {
 			foreach ( array( 'vid', 'region', 'aid', 'date', 'eventtype', 'highlight', 'people', 'itemsPerPage', 'pageID' ) as $key ) {
 				$value = self::getRequestValue( $key );
 				if ( null !== $value && '' !== $value ) {
 					$etstream->setEtParameter( $key, $value );
+					if ( 'pageID' !== $key ) {
+						$linkArgs[ $key ] = $value;
+					}
 				}
 			}
 		}
@@ -87,7 +102,23 @@ class Evangtermine_ShortcodeVeranstalter {
 			}
 			if ( null !== $searchTerm && '' !== $searchTerm ) {
 				$etstream->setEtParameter( 'q', $searchTerm );
+				$linkArgs['q'] = $searchTerm;
 			}
+		}
+
+		if ( $jsonMode ) {
+			$pageId  = self::getRequestValue( 'pageID' );
+			$view    = new Evangtermine_View( 'et_veranstalter' );
+			$content = Evangtermine_Listview::render(
+				Evangtermine_Listview::KIND_VERANSTALTER,
+				$etstream,
+				array(
+					'link_args'     => $linkArgs,
+					'visitor_input' => ! empty( $linkArgs ),
+					'page'          => null === $pageId ? 1 : max( 1, (int) $pageId ),
+				)
+			);
+			return $view->buildView( $content );
 		}
 
 		// Querystring erstellen.

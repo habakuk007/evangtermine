@@ -21,7 +21,7 @@ Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die W
 
 Das Plugin kennt zwei Arten, die Termine auszugeben:
 
-- **JSON (neu):** Die Listen werden aus den Daten der Evangelischen Termine mit den Vorlagen des Plugins aufgebaut. In Version 3.7.0 liefert dieser Modus noch dieselbe Ausgabe wie der Kompatibilitätsmodus; die JSON-Vorlagen folgen in späteren Versionen des 3.7-Zweigs.
+- **JSON (neu):** Die Listen werden aus den Daten der Evangelischen Termine mit den Vorlagen des Plugins aufgebaut. `[et_veranstalter]`, `[et_teaser]` und das Widget werden mit den Vorlagen des Plugins ausgegeben (Aufbau und `.et_`-Klassen wie bisher, die Links führen zum selben Ziel wie bisher). Die Detailansicht (`?etID=`) und `[et_panels]` kommen in Version 3.7.0 noch vom Kalenderserver, die Filter folgen in einer späteren Version des 3.7-Zweigs. Die Listen zeigen keine Bilder; es wird beim Aufbau einer Liste nie ein Bild geladen.
 - **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6.
 
 Eine **Neuinstallation** startet im JSON-Modus. Wenn Sie **von 3.6.x aktualisieren**, bleibt der Kompatibilitätsmodus eingestellt, bis Sie selbst wechseln; nach dem Update weist ein einmaliger Hinweis im Administrationsbereich darauf hin (er lässt sich schließen). Speichern Sie die Einstellungen, ohne den Modus zu ändern, gilt der Modus weiter als nicht gewählt.
