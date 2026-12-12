@@ -169,8 +169,13 @@ class Evangtermine_Scope {
 	/**
 	 * Decides whether the event with this ID gets a page.
 	 *
-	 * Order (spec section 6): status of `json?ID=` first (locked answers GONE without a day list), then the day list
+	 * Order (`docs/specs/4.0-event-pages.md`, section 6): status of `json?ID=` first (locked answers GONE without a day list), then the day list
 	 * of the date in the URL; if that misses the event, the day list of its real start date; only then NOT_FOUND.
+	 *
+	 * Data may come from a stale copy when the remote host is down (spec section 4): an event that has just left the
+	 * scope or been locked can still be allowed until the copy is refreshed. That trade-off is accepted for availability;
+	 * a decision from a stale copy is never stored as a negative entry. Callers that need the `detail` block pass
+	 * `need_detail` (default true in the data layer) in `$opts`.
 	 *
 	 * @param string|int                  $id        Event ID (date occurrence).
 	 * @param string                      $url_date  Date from the URL, YYYY-MM-DD (may be wrong or invalid).

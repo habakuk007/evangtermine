@@ -260,4 +260,59 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertStringContainsString( 'region=201', $url );
 		$this->assertStringContainsString( 'vid=3123', $url );
 	}
+
+	public function test_covers_needs_the_same_dimensions_as_the_scope(): void {
+		$scope = new Evangtermine_Scope(
+			array(
+				'vid'    => '3123',
+				'region' => '201',
+				'kk'     => '2',
+			)
+		);
+		$this->assertTrue(
+			$scope->covers(
+				array(
+					'vid'    => '3123',
+					'region' => '201',
+					'kk'     => '2',
+				)
+			)
+		);
+		$this->assertFalse(
+			$scope->covers(
+				array(
+					'vid'    => '3123',
+					'region' => '201',
+				)
+			)
+		);
+		$this->assertFalse(
+			$scope->covers(
+				array(
+					'vid'    => '3123',
+					'region' => '202',
+					'kk'     => '2',
+				)
+			)
+		);
+		$this->assertFalse(
+			$scope->covers(
+				array(
+					'vid'    => '3123',
+					'region' => '201',
+					'kk'     => '3',
+				)
+			)
+		);
+	}
+
+	public function test_an_error_in_the_second_day_list_never_allows_the_event(): void {
+		$layer = $this->make_layer();
+		$this->script( $layer, $this->raw_event(), array( '01.01.2020' => array() ) );
+		$layer->answers['date=23.11.2026'] = 'timeout';
+		$this->assertSame( Evangtermine_Scope::UNAVAILABLE, $this->scope()->check_event( '8160643', '2020-01-01', $layer )['decision'] );
+		// Not remembered as out of scope.
+		$layer->answers['date=23.11.2026'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+		$this->assertSame( Evangtermine_Scope::ALLOW, $this->scope()->check_event( '8160643', '2020-01-01', $layer )['decision'] );
+	}
 }
