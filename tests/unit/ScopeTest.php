@@ -315,4 +315,19 @@ class ScopeTest extends Et_Data_Test_Case {
 		$layer->answers['date=23.11.2026'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
 		$this->assertSame( Evangtermine_Scope::ALLOW, $this->scope()->check_event( '8160643', '2020-01-01', $layer )['decision'] );
 	}
+
+	public function test_no_negative_entry_when_no_day_list_could_be_asked(): void {
+		$layer = $this->make_layer();
+		$raw   = $this->raw_event(
+			array(
+				'START'     => '',
+				'START_RFC' => '',
+			)
+		);
+		$this->script( $layer, $raw, array() );
+		$this->assertSame( Evangtermine_Scope::NOT_FOUND, $this->scope()->check_event( '8160643', 'bad', $layer )['decision'] );
+		$this->assertSame( Evangtermine_Scope::NOT_FOUND, $this->scope()->check_event( '8160643', 'bad', $layer )['decision'] );
+		$this->assertSame( 0, $layer->count_requests( 'date=' ) );
+		$this->assertSame( array(), array_filter( array_keys( $this->transients ), fn( $k ) => false !== strpos( $k, 'scope' ) ) );
+	}
 }

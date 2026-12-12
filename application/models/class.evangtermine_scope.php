@@ -229,6 +229,7 @@ class Evangtermine_Scope {
 		$real_date    = (string) $event['start_date'];
 		$date_matches = ( (string) $url_date === $real_date );
 		$stale        = false;
+		$checked      = false;
 
 		if ( null !== $day_result ) {
 			$verdict = $this->in_day_list( $day_result, $id );
@@ -238,7 +239,8 @@ class Evangtermine_Scope {
 			if ( null === $verdict ) {
 				return $this->decision( $this->day_failure( $day_result ) );
 			}
-			$stale = $this->is_stale( $day_result );
+			$checked = true;
+			$stale   = $this->is_stale( $day_result );
 		}
 
 		// Not in the list of the URL date: the URL date may be wrong, so ask for the real start date.
@@ -252,11 +254,13 @@ class Evangtermine_Scope {
 			if ( null === $verdict ) {
 				return $this->decision( $this->day_failure( $results['day'] ) );
 			}
-			$stale = $stale || $this->is_stale( $results['day'] );
+			$checked = true;
+			$stale   = $stale || $this->is_stale( $results['day'] );
 		}
 
 		// A decision from a stale copy is not remembered, the next request checks again.
-		if ( ! $stale ) {
+		// Nothing was checked when neither the URL nor the event gave a usable date: no negative entry then.
+		if ( ! $stale && $checked ) {
 			Evangtermine_Datacache::store_negative( self::NEGATIVE_TYPE, $neg_id, self::NEGATIVE_OUT_OF_SCOPE );
 		}
 		return $this->decision( self::NOT_FOUND );
