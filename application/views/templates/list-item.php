@@ -1,0 +1,62 @@
+<?php
+/**
+ * Template of one list entry. The class names are those of the 3.x markup (`.et_content_row`, `.et_link_title`, ...).
+ * Variables: $view (list context plus `event` and `parity`).
+ *
+ * @package evangtermine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+$et_event  = $view['event'];
+$et_teaser = Evangtermine_Listview::KIND_VERANSTALTER !== $view['kind'];
+$et_link   = Evangtermine_Listview::event_url( $et_event, $view );
+$et_date   = Evangtermine_Listview::date_parts( $et_event );
+$et_class  = 'et_content_row ' . $view['parity'] . ( $et_teaser ? ' teaserrow' : '' ) . ( in_array( $et_event['highlight'], array( 'high', 'rhigh' ), true ) ? ' et_highlight' : '' );
+$et_desc   = '' !== $et_event['description_short'] ? $et_event['description_short'] : '';
+$et_place  = $et_event['place'];
+$et_person = $et_event['person']['name'];
+$et_user   = $et_event['organiser']['name'];
+?>
+<div class="<?php echo esc_attr( $et_class ); ?>">
+	<div class="et_content_date<?php echo $et_teaser ? ' teaserdate' : ''; ?>">
+		<?php if ( '' !== $et_date['text'] ) : ?>
+			<span class="et_tag"><?php echo esc_html( $et_date['text'] ); ?></span>
+		<?php else : ?>
+			<span class="et_tag"><?php echo esc_html( $et_date['day'] ); ?></span>
+			<?php if ( '' !== $et_date['time'] ) : ?>
+				<br /><span class="et_uhrzeit"><?php echo esc_html( $et_date['time'] ); ?></span>
+			<?php endif; ?>
+		<?php endif; ?>
+	</div>
+	<div class="et_content_title">
+		<?php if ( '' !== $et_link['url'] ) : ?>
+			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?><?php echo $et_link['new_window'] ? '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new window)', 'evangtermine' ) . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></a>
+		<?php else : ?>
+			<span class="et_link_title"><?php echo esc_html( $et_event['title'] ); ?></span>
+		<?php endif; ?>
+		<?php if ( '' !== $et_event['subtitle'] ) : ?>
+			<span class="et_content_subtitle"><?php echo esc_html( $et_event['subtitle'] ); ?></span>
+		<?php endif; ?>
+		<?php if ( '' !== $et_desc ) : ?>
+			<span class="et_description"><br /><?php echo Evangtermine_Listview::text_to_html( $et_desc ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in text_to_html(). ?></span>
+		<?php endif; ?>
+		<?php if ( '' !== $et_place['city'] || '' !== $et_place['name'] ) : ?>
+			<br />
+			<?php if ( '' !== $et_place['city'] ) : ?>
+				<span class="et_city"><?php echo esc_html( $et_place['city'] ); ?><?php echo '' !== $et_place['name'] ? ': ' : ''; ?></span>
+			<?php endif; ?>
+			<?php if ( '' !== $et_place['name'] ) : ?>
+				<span class="et_placename<?php echo $et_teaser ? ' teaserplace' : ''; ?>"><?php echo esc_html( $et_place['name'] ); ?></span>
+			<?php endif; ?>
+		<?php endif; ?>
+		<?php if ( '' !== $et_person ) : ?>
+			<span class="et_personname"><?php echo esc_html( $et_person ); ?></span>
+		<?php endif; ?>
+		<?php if ( '' !== $et_user ) : ?>
+			<span class="et_content_user"><?php echo esc_html( $et_user ); ?></span>
+		<?php endif; ?>
+	</div>
+</div>

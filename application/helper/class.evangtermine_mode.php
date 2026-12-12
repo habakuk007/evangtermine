@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (option "evangtermine_mode"); without a valid value the compatibility mode applies. An absent option therefore means
  * "compatibility mode", which is exactly what a site updated from 3.6.x needs, without any migration code.
  *
- * Status in 3.7.0: the JSON templates (#116, #117, #120) do not exist yet. The shortcodes and the widget ask this class,
- * but still deliver the compatibility output in the JSON mode (a safe no-op). The templates plug in at the
- * marked places in the controllers.
+ * Status in 3.7.0: the list templates of et_veranstalter, et_teaser and the widget exist (#116, Evangtermine_Listview);
+ * the filter form (#117) and the panels (#120) do not yet and still deliver the compatibility output in the JSON mode
+ * (a safe no-op), as do the detail view (`?etID=`) and the minical.
  */
 class Evangtermine_Mode {
 

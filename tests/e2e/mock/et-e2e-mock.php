@@ -81,6 +81,104 @@ function et_e2e_minical_json( $month ) {
 }
 
 /**
+ * Events of the JSON list (issue #116): eight events (November and December, one multi-day event, one with markup in the
+ * title and a description with line breaks), cut into pages like the calendar does. All of them carry image URLs, to
+ * show that the lists never download an image.
+ *
+ * @param int $page     Page number.
+ * @param int $per_page Events per page (`itemsPerPage`).
+ * @return string
+ */
+function et_e2e_list_json( $page, $per_page ) {
+	$base   = array(
+		'MODE'                    => 'vonbis',
+		'allDay'                  => '',
+		'_event_STATUS'           => 'ok',
+		'_event_HIGHLIGHT'        => 'low',
+		'_place_CITY'             => 'Musterstadt',
+		'_place_NAME'             => 'Gemeindehaus Musterstadt',
+		'_user_REALNAME'          => 'Evang.-Luth. Kirchengemeinde Musterstadt',
+		'_event_IMAGE'            => 'https://www.evangelische-termine.de/Upload/e2e-image.jpg',
+		'_event_THUMBNAIL'        => 'https://www.evangelische-termine.de/Upload/e2e-thumb.jpg',
+		'_event_IMAGE_COPYRIGHTS' => 'E2E',
+	);
+	$events = array(
+			array(
+				'ID'                       => '1001',
+				'START'                    => '2026-11-12 14:30:00',
+				'START_RFC'                => '2026-11-12T14:30:00.000+01:00',
+				'END_RFC'                  => '2026-11-12T16:30:00.000+01:00',
+				'DATUM'                    => 'Donnerstag, 12.11. 14:30-16:30 Uhr',
+				'_event_TITLE'             => 'Offener Kreis',
+				'_event_SHORT_DESCRIPTION' => 'Nachmittag mit Kaffee, Tee und Gespräch',
+				'_person_NAME'             => 'Erika',
+				'_person_SURNAME'          => 'Beispiel',
+			),
+			array(
+				'ID'           => '1002',
+				'START'        => '2026-11-12 19:30:00',
+				'START_RFC'    => '2026-11-12T19:30:00.000+01:00',
+				'END_RFC'      => '0000-00-00T21:30:00.000+01:00',
+				'DATUM'        => 'Donnerstag, 12.11. 19:30 Uhr',
+				'_event_TITLE' => 'Chorprobe der Kantorei',
+				'_place_NAME'  => 'Friedenskirche',
+			),
+			array(
+				'ID'                       => '1003',
+				'START'                    => '2026-11-14 18:00:00',
+				'START_RFC'                => '2026-11-14T18:00:00.000+01:00',
+				'DATUM'                    => 'Samstag, 14.11. 18 Uhr',
+				'_event_TITLE'             => 'Orgelkonzert <script>window.etInjected=1</script>',
+				'SUBTITLE'                 => 'Bach & Buxtehude',
+				'_event_SHORT_DESCRIPTION' => "Erste Zeile\r\nZweite <b>Zeile</b>",
+			),
+			array(
+				'ID'               => '1004',
+				'START'            => '2026-11-15 10:00:00',
+				'START_RFC'        => '2026-11-15T10:00:00.000+01:00',
+				'END_RFC'          => '2026-11-17T12:00:00.000+01:00',
+				'DATUM'            => 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr',
+				'_event_TITLE'     => 'Freizeit am Meer',
+				'_event_HIGHLIGHT' => 'high',
+			),
+			array(
+				'ID'           => '1005',
+				'START'        => '2026-12-02 09:30:00',
+				'START_RFC'    => '2026-12-02T09:30:00.000+01:00',
+				'END_RFC'      => '2026-12-02T11:00:00.000+01:00',
+				'DATUM'        => 'Mittwoch, 2.12. 9:30-11 Uhr',
+				'_event_TITLE' => 'Eltern-Kind-Gruppe',
+			),
+			array(
+				'ID'           => '1006',
+				'START'        => '2026-12-03 15:00:00',
+				'START_RFC'    => '2026-12-03T15:00:00.000+01:00',
+				'DATUM'        => 'Donnerstag, 3.12. 15 Uhr',
+				'_event_TITLE' => 'Seniorennachmittag',
+			),
+			array(
+				'ID'           => '1007',
+				'START'        => '2026-12-04 20:00:00',
+				'START_RFC'    => '2026-12-04T20:00:00.000+01:00',
+				'DATUM'        => 'Freitag, 4.12. 20 Uhr',
+				'_event_TITLE' => 'Taizé-Andacht',
+			),
+			array(
+				'ID'           => '1008',
+				'START'        => '2026-12-06 10:00:00',
+				'START_RFC'    => '2026-12-06T10:00:00.000+01:00',
+				'DATUM'        => 'Sonntag, 6.12. 10 Uhr',
+				'_event_TITLE' => 'Gottesdienst zum 2. Advent',
+			),
+	);
+	$items  = array();
+	foreach ( array_slice( $events, ( $page - 1 ) * $per_page, $per_page ) as $fields ) {
+		$items[] = array( 'Veranstaltung' => array_merge( $base, $fields ) );
+	}
+	return wp_json_encode( $items );
+}
+
+/**
  * Picks the answer of the calendar host for one request.
  *
  * @param string $module Requested module (veranstaltungen-php, detail-php, teaser, panels, json, detail-bt).
@@ -93,8 +191,20 @@ function et_e2e_response_body( $module, $query ) {
 	};
 
 	// Mini calendar (through the proxy of the plugin): two events in the requested month "M.YY", and the detail popup.
-	if ( 'json' === $module ) {
+	if ( 'json' === $module && '' !== $get( 'month' ) ) {
 		return et_e2e_minical_json( $get( 'month' ) );
+	}
+	// Event list of the JSON mode: the organiser 1474 has no events, a search for "nichts" finds none, page 2 has other events.
+	if ( 'json' === $module ) {
+		if ( '1474' === $get( 'vid' ) || false !== strpos( $get( 'q' ), 'nichts' ) ) {
+			return '[]';
+		}
+		return et_e2e_list_json( max( 1, (int) $get( 'pageID' ) ), max( 1, (int) $get( 'itemsPerPage' ) ) );
+	}
+	// Total number of the list (data layer, `xml?...&itemsPerPage=1`).
+	if ( 'xml' === $module ) {
+		$total = ( '1474' === $get( 'vid' ) || false !== strpos( $get( 'q' ), 'nichts' ) ) ? 0 : 8;
+		return '<?xml version="1.0" encoding="UTF-8"?><Export><meta><totalItems>' . $total . '</totalItems></meta></Export>';
 	}
 	if ( 'detail-bt' === $module ) {
 		return et_e2e_fixture( 'detail-bt' );
@@ -143,7 +253,11 @@ function et_e2e_response_body( $module, $query ) {
 function et_e2e_pre_http_request( $pre, $args, $url ) {
 	$parts  = wp_parse_url( $url );
 	$module = isset( $parts['path'] ) ? ltrim( $parts['path'], '/' ) : '';
-	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'detail-bt' ), true ) ) {
+	// Images of the calendar are not answered, but logged (module "image"): the lists must never download one.
+	if ( 0 === strpos( $module, 'Upload/' ) ) {
+		$module = 'image';
+	}
+	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'xml', 'detail-bt', 'image' ), true ) ) {
 		return $pre;
 	}
 
@@ -174,6 +288,10 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 	}
 	if ( 'error' === $config['fail'] ) {
 		return new WP_Error( 'http_request_failed', 'E2E mock: simulated connection error' );
+	}
+
+	if ( 'image' === $module ) {
+		return new WP_Error( 'http_request_failed', 'E2E mock: images are not available' );
 	}
 
 	$status = 'http500' === $config['fail'] ? 500 : 200;

@@ -214,7 +214,7 @@ class Evangtermine_Datalayer {
 	public function normalise_params( array $params ) {
 		$clean = array();
 		foreach ( $params as $key => $value ) {
-			if ( ! is_string( $key ) || ! preg_match( '/^[A-Za-z0-9_]{1,32}$/', $key ) || ! is_scalar( $value ) ) {
+			if ( ! is_string( $key ) || ! preg_match( '/^[A-Za-z0-9_-]{1,32}$/', $key ) || ! is_scalar( $value ) ) {
 				continue;
 			}
 			$value = trim( preg_replace( '/[\x00-\x1F\x7F]/', '', (string) $value ) );
