@@ -104,7 +104,7 @@ readme.txt                <- WordPress.org plugin listing
 | External API | `{etprotocol}{ethost}/veranstaltungen-php`, `/detail-php`, `/teaser` |
 | HTTP | `wp_remote_get()` (WordPress HTTP API) |
 | Shortcodes | `[et_veranstalter]`, `[et_teaser]`, `[et_panels]`, `[et_minical]` |
-| Commit identity | `habakuk007 <2253878+habakuk007@users.noreply.github.com>` (repo-local git config) |
+| Commit identity | `Stefan Wagner <2253878+habakuk007@users.noreply.github.com>` (repo-local git config) |
 
 ## Do Not Change
 

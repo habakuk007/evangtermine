@@ -34,7 +34,7 @@ Commits of the maintainer use this identity. It is set in the local git config o
 not in the global git config:
 
 ```bash
-git config user.name "habakuk007"
+git config user.name "Stefan Wagner"
 ```
 
 ```bash
