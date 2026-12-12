@@ -220,7 +220,9 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( "DTEND;VALUE=DATE:20261203\r\n", $all_day );
 
 		$each = Evangtermine_Ical::build( $this->event( array( 'mode' => 'jeweils', 'end_rfc' => '2026-12-04T19:30:00.000+01:00' ) ), '', 1 );
-		$this->assertStringContainsString( "DTEND:20261202T183000Z\r\n", $each );
+		$this->assertStringContainsString( "DTSTART;TZID=Europe/Berlin:20261202T180000\r\n", $each );
+		$this->assertStringContainsString( "DTEND;TZID=Europe/Berlin:20261202T193000\r\n", $each );
+		$this->assertStringContainsString( "BEGIN:VTIMEZONE\r\n", $each );
 		$this->assertStringContainsString( "RRULE:FREQ=DAILY;UNTIL=20261204T183000Z\r\n", $each );
 	}
 
@@ -229,7 +231,9 @@ class EventdetailTest extends Et_Test_Case {
 		foreach ( explode( "\r\n", $long ) as $line ) {
 			$this->assertLessThanOrEqual( 75, strlen( $line ) );
 		}
-		$this->assertStringContainsString( "\;", $long );
+		$this->assertStringContainsString( '\\;', $long );
 		$this->assertSame( '', Evangtermine_Ical::build( array( 'id' => '1', 'start_rfc' => '' ) ) );
+		$this->assertSame( '', Evangtermine_Ical::build( $this->event( array( 'id' => "\r\n" ) ), '', 1 ) );
+		$this->assertStringContainsString( "UID:et-1X2@evangelische-termine\r\n", Evangtermine_Ical::build( $this->event( array( 'id' => "1\r\nX:2" ) ), '', 1 ) );
 	}
 }

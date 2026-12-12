@@ -405,7 +405,7 @@ class Evangtermine_Eventdetail {
 		$items = '';
 		foreach ( $event['detail'] as $label => $value ) {
 			$label = trim( (string) $label );
-			if ( '' === $label || in_array( $label, self::COVERED_DETAIL_LABELS, true ) ) {
+			if ( '' === $label || in_array( strtolower( rtrim( $label, ': ' ) ), array_map( 'strtolower', self::COVERED_DETAIL_LABELS ), true ) ) {
 				continue;
 			}
 			$filtered = Evangtermine_Kses::filter( $value );
@@ -455,7 +455,7 @@ class Evangtermine_Eventdetail {
 		}
 		$host = wp_parse_url( $url, PHP_URL_HOST );
 		$text = is_string( $host ) && '' !== $host ? $host : $url;
-		return '<p class="et_event_link"><span class="et_label">' . esc_html__( 'Web:', 'evangtermine' ) . '</span> <a href="' . esc_url( $url ) . '" rel="noopener noreferrer">' . esc_html( $text ) . '</a></p>';
+		return '<p class="et_event_link"><span class="et_label">' . esc_html__( 'Web:', 'evangtermine' ) . '</span> <a href="' . $url . '" rel="noopener noreferrer">' . esc_html( $text ) . '</a></p>';
 	}
 
 	/**
@@ -465,17 +465,18 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function meta( array $event ) {
+		// A list of pairs, not label => value: two labels that translate to the same text must not collapse.
 		$rows = array(
-			__( 'Category', 'evangtermine' )      => self::val( $event, 'type' ),
-			__( 'Target group', 'evangtermine' )  => self::val( $event, 'people' ),
-			__( 'Channels', 'evangtermine' )      => isset( $event['channels'] ) && is_array( $event['channels'] ) ? implode( ', ', $event['channels'] ) : '',
-			__( 'Accessibility', 'evangtermine' ) => self::val( $event, 'access' ),
-			__( 'Language', 'evangtermine' )      => self::val( $event, 'language' ),
+			array( __( 'Category', 'evangtermine' ), self::val( $event, 'type' ) ),
+			array( __( 'Target group', 'evangtermine' ), self::val( $event, 'people' ) ),
+			array( __( 'Channels', 'evangtermine' ), isset( $event['channels'] ) && is_array( $event['channels'] ) ? implode( ', ', $event['channels'] ) : '' ),
+			array( __( 'Accessibility', 'evangtermine' ), self::val( $event, 'access' ) ),
+			array( __( 'Language', 'evangtermine' ), self::val( $event, 'language' ) ),
 		);
 		$html = '';
-		foreach ( $rows as $label => $value ) {
-			if ( '' !== trim( (string) $value ) ) {
-				$html .= '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $value ) . '</dd>';
+		foreach ( $rows as $row ) {
+			if ( '' !== trim( (string) $row[1] ) ) {
+				$html .= '<dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd>';
 			}
 		}
 		return '' === $html ? '' : '<dl class="et_event_meta">' . $html . '</dl>';

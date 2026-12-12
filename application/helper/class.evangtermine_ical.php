@@ -33,6 +33,10 @@ class Evangtermine_Ical {
 		if ( null === $start ) {
 			return '';
 		}
+		$uid = isset( $event['id'] ) ? preg_replace( '/[^0-9A-Za-z_-]/', '', (string) $event['id'] ) : '';
+		if ( '' === $uid ) {
+			return '';
+		}
 		$end     = self::parse( isset( $event['end_rfc'] ) ? (string) $event['end_rfc'] : '' );
 		$stamp   = gmdate( 'Ymd\THis\Z', null === $timestamp ? time() : (int) $timestamp );
 		$utc     = new DateTimeZone( 'UTC' );
@@ -40,15 +44,17 @@ class Evangtermine_Ical {
 		$all_day = ! empty( $event['all_day'] );
 		$title   = isset( $event['title'] ) ? (string) $event['title'] : '';
 
-		$lines   = array();
-		$lines[] = 'BEGIN:VCALENDAR';
-		$lines[] = 'VERSION:2.0';
-		$lines[] = 'PRODID:-//Evangelische Termine//WordPress plugin//DE';
-		$lines[] = 'CALSCALE:GREGORIAN';
-		$lines[] = 'METHOD:PUBLISH';
-		$lines[] = 'BEGIN:VEVENT';
-		$lines[] = 'UID:et-' . $event['id'] . '@evangelische-termine';
-		$lines[] = 'DTSTAMP:' . $stamp;
+		$with_zone = false;
+		$lines     = array();
+		$lines[]   = 'BEGIN:VCALENDAR';
+		$lines[]   = 'VERSION:2.0';
+		$lines[]   = 'PRODID:-//Evangelische Termine//WordPress plugin//DE';
+		$lines[]   = 'CALSCALE:GREGORIAN';
+		$lines[]   = 'METHOD:PUBLISH';
+		$vevent_at = count( $lines );
+		$lines[]   = 'BEGIN:VEVENT';
+		$lines[]   = 'UID:et-' . $uid . '@evangelische-termine';
+		$lines[]   = 'DTSTAMP:' . $stamp;
 
 		if ( $all_day ) {
 			$first = $start->setTimezone( $berlin );
@@ -59,12 +65,15 @@ class Evangtermine_Ical {
 			$lines[] = 'DTSTART;VALUE=DATE:' . $first->format( 'Ymd' );
 			$lines[] = 'DTEND;VALUE=DATE:' . $last->modify( '+1 day' )->format( 'Ymd' );
 		} elseif ( null !== $end && isset( $event['mode'] ) && 'jeweils' === $event['mode'] && $end->setTimezone( $berlin )->format( 'Y-m-d' ) !== $start->setTimezone( $berlin )->format( 'Y-m-d' ) ) {
+			// Local times with a time zone, so that the daily recurrence keeps the clock time across a DST change.
 			$first_day = $start->setTimezone( $berlin );
 			$day_end   = $first_day->setTime( (int) $end->setTimezone( $berlin )->format( 'G' ), (int) $end->setTimezone( $berlin )->format( 'i' ) );
-			$lines[]   = 'DTSTART:' . $start->setTimezone( $utc )->format( 'Ymd\THis\Z' );
+			$with_zone = true;
+			$lines[]   = 'DTSTART;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $first_day->format( 'Ymd\THis' );
 			if ( $day_end > $first_day ) {
-				$lines[] = 'DTEND:' . $day_end->setTimezone( $utc )->format( 'Ymd\THis\Z' );
+				$lines[] = 'DTEND;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $day_end->format( 'Ymd\THis' );
 			}
+			// UNTIL must be UTC when DTSTART has a time zone.
 			$lines[] = 'RRULE:FREQ=DAILY;UNTIL=' . $end->setTimezone( $utc )->format( 'Ymd\THis\Z' );
 		} else {
 			$lines[] = 'DTSTART:' . $start->setTimezone( $utc )->format( 'Ymd\THis\Z' );
@@ -91,7 +100,7 @@ class Evangtermine_Ical {
 			$lines[] = 'LOCATION:' . self::escape( $where );
 		}
 		if ( isset( $place['lat'], $place['lng'] ) && self::valid_coordinates( $place['lat'], $place['lng'] ) ) {
-			$lines[] = 'GEO:' . (float) $place['lat'] . ';' . (float) $place['lng'];
+			$lines[] = 'GEO:' . number_format( (float) $place['lat'], 6, '.', '' ) . ';' . number_format( (float) $place['lng'], 6, '.', '' );
 		}
 		if ( preg_match( '#^https?://#i', (string) $url ) ) {
 			$lines[] = 'URL:' . str_replace( array( "\r", "\n" ), '', (string) $url );
@@ -101,9 +110,39 @@ class Evangtermine_Ical {
 		}
 
 		$lines[] = 'END:VEVENT';
+		if ( $with_zone ) {
+			array_splice( $lines, $vevent_at, 0, self::timezone_lines() );
+		}
 		$lines[] = 'END:VCALENDAR';
 
 		return implode( "\r\n", array_map( array( __CLASS__, 'fold' ), $lines ) ) . "\r\n";
+	}
+
+	/**
+	 * VTIMEZONE of Europe/Berlin (European Union rules: last Sunday of March and October).
+	 *
+	 * @return string[]
+	 */
+	private static function timezone_lines() {
+		return array(
+			'BEGIN:VTIMEZONE',
+			'TZID:' . Evangtermine_Eventmodel::TIMEZONE,
+			'BEGIN:DAYLIGHT',
+			'TZOFFSETFROM:+0100',
+			'TZOFFSETTO:+0200',
+			'TZNAME:CEST',
+			'DTSTART:19700329T020000',
+			'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+			'END:DAYLIGHT',
+			'BEGIN:STANDARD',
+			'TZOFFSETFROM:+0200',
+			'TZOFFSETTO:+0100',
+			'TZNAME:CET',
+			'DTSTART:19701025T030000',
+			'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+			'END:STANDARD',
+			'END:VTIMEZONE',
+		);
 	}
 
 	/**
