@@ -168,11 +168,11 @@ function et_e2e_events() {
 			'_event_TITLE' => 'Eltern-Kind-Gruppe',
 		),
 		array(
-			'ID'           => '1006',
-			'START'        => '2026-12-03 15:00:00',
-			'START_RFC'    => '2026-12-03T15:00:00.000+01:00',
-			'DATUM'        => 'Donnerstag, 3.12. 15 Uhr',
-			'_event_TITLE' => 'Seniorennachmittag',
+			'ID'               => '1006',
+			'START'            => '2026-12-03 15:00:00',
+			'START_RFC'        => '2026-12-03T15:00:00.000+01:00',
+			'DATUM'            => 'Donnerstag, 3.12. 15 Uhr',
+			'_event_TITLE'     => 'Seniorennachmittag',
 			'_event_HIGHLIGHT' => 'rhigh',
 		),
 		array(

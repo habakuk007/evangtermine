@@ -109,6 +109,9 @@ class Evangtermine_Listview {
 		$pager  = self::KIND_VERANSTALTER === $kind;
 
 		// The calendar cannot filter organizer highlights (`rhigh`): the whole scope list is requested and cut here.
+		// Only the list request uses these changed values (no page, up to 3000 events: a larger scope is cut to its
+		// first 3000 events before the highlights are picked). The count request always asks for one item and still
+		// gives the month list of the whole scope, the form builds its own scope request for the places.
 		$organizer_highlights = $pager && isset( $context['filter_values']['et_highlight'] ) && 'rhigh' === $context['filter_values']['et_highlight'];
 		$per_page             = (int) $layer->normalise_params( $params )['itemsPerPage'];
 		if ( $organizer_highlights ) {
