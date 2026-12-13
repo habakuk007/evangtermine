@@ -56,6 +56,7 @@ class Evangtermine_Eventmodel {
 			'description_short' => self::str( $raw, '_event_SHORT_DESCRIPTION' ),
 			'link'              => self::str( $raw, '_event_LINK' ),
 			'type'              => self::str( $raw, '_event_EVENTTYPE' ),
+			'course_type'       => self::str( $raw, '_event_COURSETYPE' ),
 			'people'            => self::str( $raw, '_event_PEOPLE' ),
 			'modified'          => self::str( $raw, '_event_MODIFIED' ),
 			'language'          => self::str( $raw, '_event_LANG' ),

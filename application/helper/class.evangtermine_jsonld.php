@@ -259,16 +259,15 @@ class Evangtermine_Jsonld {
 	}
 
 	/**
-	 * Attendance mode. Only Fortbildungen have a field for it (`ctype`, "Offline/Online bei Fortbildungen": 10 Präsenz,
-	 * 20 / 30 online synchron / asynchron, 40 Hybrid, 50 Blended). Numbers and the names are accepted. The model does
-	 * not carry the field (it is not known whether the JSON interface delivers it); every other event is an in-person
-	 * event.
+	 * Attendance mode from `course_type` (`_event_COURSETYPE`, "Offline/Online", only filled for Fortbildungen; filter
+	 * parameter `ctype`): "Präsenz" (10), "Vollständig Online: Synchron" (20) / "Asynchron" (30), "Hybrid" (40),
+	 * "Blended" (50). The codes and the texts are accepted. Every other event, and an empty value, is an in-person event.
 	 *
 	 * @param array $event Event.
 	 * @return string schema.org URL.
 	 */
 	public static function attendance_mode( array $event ) {
-		$value = strtolower( self::val( $event, 'ctype' ) );
+		$value = strtolower( self::val( $event, 'course_type' ) );
 		if ( '' === $value ) {
 			return self::MODE_OFFLINE;
 		}

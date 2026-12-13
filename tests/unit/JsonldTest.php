@@ -300,9 +300,9 @@ class JsonldTest extends Et_Test_Case {
 	/**
 	 * @dataProvider attendance_modes
 	 */
-	public function test_attendance_mode( $ctype, string $expected ): void {
-		$event          = $this->event();
-		$event['ctype'] = $ctype;
+	public function test_attendance_mode( $course_type, string $expected ): void {
+		$event                = $this->event();
+		$event['course_type'] = $course_type;
 		$this->assertSame( 'https://schema.org/' . $expected, Evangtermine_Jsonld::attendance_mode( $event ) );
 	}
 
@@ -315,18 +315,38 @@ class JsonldTest extends Et_Test_Case {
 			'unknown'             => array( '99', 'OfflineEventAttendanceMode' ),
 			'20 online synchron'  => array( '20', 'OnlineEventAttendanceMode' ),
 			'30 online asynchron' => array( 30, 'OnlineEventAttendanceMode' ),
-			'Online'              => array( 'Online synchron', 'OnlineEventAttendanceMode' ),
+			'Online'              => array( 'Vollständig Online: Synchron (z.B. Webinar)', 'OnlineEventAttendanceMode' ),
 			'40 Hybrid'           => array( '40', 'MixedEventAttendanceMode' ),
-			'Hybrid'              => array( 'Hybrid', 'MixedEventAttendanceMode' ),
+			'Hybrid'              => array( 'Hybrid (z.B. Streaming-Veranstaltung)', 'MixedEventAttendanceMode' ),
 			'50 Blended'          => array( '50', 'MixedEventAttendanceMode' ),
-			'Blended Learning'    => array( 'Blended Learning', 'MixedEventAttendanceMode' ),
+			'Blended Learning'    => array( 'Blended (Abwechselnd Präsenz und Online)', 'MixedEventAttendanceMode' ),
 		);
 	}
 
+	public function test_course_type_of_the_data_sets_the_attendance_mode(): void {
+		// Real shape: a Fortbildung of the JSON interface, online, no place ("Ohne Ort"), with a link.
+		$node = $this->node(
+			array(
+				'_event_COURSETYPE' => 'Vollständig Online: Synchron (z.B. Webinar)',
+				'_place_NAME'       => 'Ohne Ort',
+				'_place_STREET_NR'  => '',
+				'_place_ZIP'        => '',
+				'_place_CITY'       => '',
+			)
+		);
+		$this->assertSame( 'https://schema.org/OnlineEventAttendanceMode', $node['eventAttendanceMode'] );
+		$this->assertSame( 'VirtualLocation', $node['location']['@type'] );
+
+		$node = $this->node( array( '_event_COURSETYPE' => 'Blended (Abwechselnd Präsenz und Online)' ) );
+		$this->assertSame( 'https://schema.org/MixedEventAttendanceMode', $node['eventAttendanceMode'] );
+		$node = $this->node( array( '_event_COURSETYPE' => 'Präsenz' ) );
+		$this->assertSame( 'https://schema.org/OfflineEventAttendanceMode', $node['eventAttendanceMode'] );
+	}
+
 	public function test_online_event_has_a_virtual_location_and_no_place(): void {
-		$event          = $this->event();
-		$event['ctype'] = '20';
-		$node           = Evangtermine_Jsonld::event( $event, self::URL );
+		$event                = $this->event();
+		$event['course_type'] = '20';
+		$node                 = Evangtermine_Jsonld::event( $event, self::URL );
 
 		$this->assertSame( 'https://schema.org/OnlineEventAttendanceMode', $node['eventAttendanceMode'] );
 		$this->assertSame(
@@ -339,15 +359,15 @@ class JsonldTest extends Et_Test_Case {
 	}
 
 	public function test_online_event_without_link_has_no_location(): void {
-		$event          = $this->event( array( '_event_LINK' => '' ) );
-		$event['ctype'] = '20';
+		$event                = $this->event( array( '_event_LINK' => '' ) );
+		$event['course_type'] = '20';
 		$this->assertArrayNotHasKey( 'location', Evangtermine_Jsonld::event( $event, self::URL ) );
 	}
 
 	public function test_hybrid_event_has_place_and_virtual_location(): void {
-		$event          = $this->event();
-		$event['ctype'] = 'Hybrid';
-		$node           = Evangtermine_Jsonld::event( $event, self::URL );
+		$event                = $this->event();
+		$event['course_type'] = 'Hybrid';
+		$node                 = Evangtermine_Jsonld::event( $event, self::URL );
 
 		$this->assertSame( 'https://schema.org/MixedEventAttendanceMode', $node['eventAttendanceMode'] );
 		$this->assertSame( 'Place', $node['location'][0]['@type'] );
