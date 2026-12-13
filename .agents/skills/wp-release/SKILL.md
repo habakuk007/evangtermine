@@ -85,9 +85,9 @@ Fix any violations before committing.
 
 ### Step 6: Check that code of later versions is inactive
 
-`develop` can already hold code of a later version (for example the 4.0.0 event pages, gated by `Evangtermine_Eventpage::is_enabled()`: JSON mode **and** `ET_VERSION` >= 4.0.0). A release must ship such code without any visible change. Do this on the release branch before the release PR is merged, and again on the built ZIP if the file set changed. Record the result in the release PR description (one line per check, what you ran and what you saw).
+`develop` can already hold code of a later version (for example the 4.0.0 event pages, gated so that they switch on only with JSON mode **and** `ET_VERSION` >= 4.0.0, see `docs/specs/4.0-event-pages.md`; the gate's class name may change, so rely on the checks below, not on a symbol). A release must ship such code without any visible change. Do this on the release branch after the version bump and changelog are committed (steps 2-4) and before the release PR is merged; the tag is created later on `master`, and again on the built ZIP if the file set changed. Record the result in the release PR description (one line per check, what you ran and what you saw).
 
-**1. Version.** `Version:` in `evangtermine.php`, `ET_VERSION` and `Stable tag:` in `readme.txt` are all `X.Y.Z`, the version being released, and stay below `4.0.0` until the real 4.0.0 release. Never bump to 4.0.0 early: that switches the event pages on.
+**1. Version.** `Version:` in `evangtermine.php`, `ET_VERSION` and `Stable tag:` in `readme.txt` are all `X.Y.Z`, the version being released, and stay below `4.0.0` until the real 4.0.0 release. This guard is binding; the behavioural checks below are the second line of defence. Never bump to 4.0.0 early: that switches the event pages on.
 
 ```bash
 grep -nE "^ \* Version:|'ET_VERSION'" evangtermine.php
@@ -104,9 +104,11 @@ git diff --stat --diff-filter=A <prev-tag> HEAD -- application                  
 
 **3. Install and upgrade in a clean WordPress.** Use WordPress Playground (the repo's tooling, see `tests/e2e/README.md`) or wp-env, with WP-CLI. Install the ZIP of the **previous** version, activate it, create one page without shortcodes and one page per shortcode (`et_veranstalter`, `et_teaser`, `et_panels`, `et_minical`) and the widget, and take a snapshot. Then replace the plugin with the new ZIP (upgrade, run the activation/update path: deactivate and activate, or let `wp plugin install <zip> --force` do it) and take the same snapshot again:
 
+Run these in WP-CLI (bash; `wp` runs inside the Playground or wp-env site). Before each snapshot run `wp rewrite flush`, so that old and new rules are comparable:
+
 ```bash
 wp post list --post_type=any --format=csv --fields=ID,post_title,post_name,post_status > pages.txt   # no new "Veranstaltung" base page
-wp rewrite list --format=csv > rewrite.txt                                                        # after: wp rewrite flush
+wp rewrite list --format=csv > rewrite.txt
 wp option list --format=json > options.json                                                       # no new option the changelog does not name
 curl -sL http://127.0.0.1:8881/<page-without-shortcodes>/ > plain.html                            # use a cookie jar for Playground (-c jar -b jar)
 curl -sL http://127.0.0.1:8881/<page-with-shortcode>/ > shortcode.html
