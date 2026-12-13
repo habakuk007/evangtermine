@@ -62,6 +62,8 @@ application/
   controllers/class.etwidget.php         ← EtWidget (WP_Widget)
   models/class.evangtermine_query.php               ← Evangtermine_Query: builds the query string, fetches and post-processes the remote HTML
   views/class.evangtermine_view.php                 ← Evangtermine_View: wraps the content in a <div>
+  views/class.evangtermine_listview.php             ← Evangtermine_Listview: JSON mode, renders et_veranstalter/et_teaser/widget lists from the data layer; event_url() is the one place that builds the click target
+  views/templates/{list,list-item,pager}.php        ← list templates (markup and .et_ classes like 3.x)
   helper/class.evangtermine_includecss.php            ← Evangtermine_IncludeCSS: <link> tag in wp_head
   helper/class.evangtermine_mode.php                  ← Evangtermine_Mode: JSON mode or compatibility mode (option evangtermine_mode)
   helper/class.evangtermine_modenotice.php            ← Evangtermine_ModeNotice: one-time admin notice about the mode
@@ -80,11 +82,13 @@ mkdocs.yml                               ← MkDocs Material config for the docs
 
 **Platform background:** how the calendar platform works (roles, event/date model, highlights, interfaces, import fields, privacy facts) is summarised from the handbook in [docs/dev/et-platform.md](docs/dev/et-platform.md); parameter value tables (German) in [docs/de/parameter-werte.md](docs/de/parameter-werte.md). Read them before changing query building or the 4.0 data model; the handbook has no version date, re-check details at https://handbuch.evangelische-termine.de.
 
+**Data flow (JSON mode, lists):** shortcode/widget attributes → `Evangtermine_Query` (parameters) → `Evangtermine_Listview::render()` → `Evangtermine_Datalayer::get_list_and_count()` (cached JSON/XML) → templates in `application/views/templates/`. Compatibility mode and the detail view use the flow below.
+
 **Data flow:** shortcode/widget attributes → `Evangtermine_Query::setEtParameters()` → request values (`$_REQUEST`, `$_GET['etID']`) are merged in → `Evangtermine_Query::getQuerystring()` → `Evangtermine_Query::retrieveStream()` (`wp_remote_get` to `{etprotocol}{ethost}/{veranstaltungen-php|detail-php|teaser|…}`) → `filterStream()` string-replace post-processing → `Evangtermine_View::buildView()`.
 
 **Filter state:** the user's filters travel in the URL only, the plugin does not use a PHP session. `Evangtermine_ShortcodeVeranstalter` reads the filter values from the request (`getRequestValue()`) and passes them to `Evangtermine_Query::setEtParameter()`; `filterStream()` rewrites the links in the remote HTML to the permalink plus the current query string. `reset=1` returns to the shortcode defaults.
 
-**Settings:** `application/forms/options.php` registers eight options (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost` and the newer, prefixed `evangtermine_mode`) in the group `et_group`. Shortcode attributes override them per call. `evangtermine_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation, an update keeps `compat`; the JSON rendering follows with #116/#117/#120.
+**Settings:** `application/forms/options.php` registers eight options (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost` and the newer, prefixed `evangtermine_mode`) in the group `et_group`. Shortcode attributes override them per call. `evangtermine_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation, an update keeps `compat`; the JSON mode renders the lists of `et_veranstalter`, `et_teaser` and the widget with `Evangtermine_Listview` (#116); the detail view (`?etID=`) and `et_panels`/`et_minical` stay on the remote output until later (#117, #120).
 
 **Security-critical spots:** everything that takes request data and puts it into the remote URL or into the returned HTML (`Evangtermine_ShortcodeVeranstalter`, `Evangtermine_Query::getQuerystring`, `Evangtermine_Query::filterStream`), and everything that prints option values (`options.php`, `Evangtermine_IncludeCSS`). The remote HTML is returned unfiltered by design.
 

@@ -1,8 +1,8 @@
 // Output mode (issue #184): defaults of an update and of a new install, the setting, the shortcode attribute,
 // the widget field and the admin notice.
 //
-// In 3.7.0 the JSON mode still delivers the compatibility output (the JSON templates come with #116/#117/#120), so the
-// tests check the defaults, the stored values, that "mode" never reaches the calendar host and that the output stays intact.
+// The JSON templates of the lists exist since #116 (see lists-json.spec.js), the filter form (#117) and the panels (#120)
+// follow. These tests check the defaults, the stored values, that "mode" never reaches the calendar host and that the output stays intact.
 const { test, expect, visit } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
@@ -62,7 +62,7 @@ test.describe( 'setting', () => {
 		await page.locator( '#et_option_mode' ).selectOption( 'json' );
 		await save( page );
 		expect( await modeOption( page ) ).toBe( 'json' );
-		// In 3.7.0 the JSON mode still shows the remote HTML: the encoding is still needed.
+		// In 3.7.0 the encoding stays in both modes: the detail view and the panels still use the remote HTML.
 		await expect( page.locator( 'select[name="encoding"]' ) ).toHaveValue( 'latin1' );
 
 		// Switching back loses nothing.
@@ -116,7 +116,8 @@ test.describe( 'widget field', () => {
 		test( `the widget renders with mode ${ mode } and never sends it to the calendar host`, async ( { page, site } ) => {
 			await site.call( 'widget-mode', null === mode ? {} : { mode } );
 			await visit( page, '/et-minical-default/' );
-			const requests = await site.requests( page, { tpl: '2' } );
+			// The JSON mode renders from the JSON interface (#116), the compatibility mode from the remote HTML (tpl=2).
+			const requests = 'json' === mode ? await site.requests( page, { module: 'json', itemsPerPage: '3' } ) : await site.requests( page, { tpl: '2' } );
 			expect( requests ).toHaveLength( 1 );
 			expect( Object.keys( requests[ 0 ].query ) ).not.toContain( 'mode' );
 		} );

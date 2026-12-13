@@ -29,12 +29,14 @@ class Evangtermine_ShortcodeTeaser {
 			$etstream->setLoadCSS( false );
 		}
 
-		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. In 3.7.0 gibt es noch keine JSON-Vorlagen (#116, #117, #120):
-		// Der JSON-Modus liefert vorerst dieselbe Ausgabe wie der Kompatibilitätsmodus. Hier wird später die JSON-Ausgabe eingehängt.
-		// Dann: Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ).
-
 		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
+
+		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. Im JSON-Modus rendert das Plugin die Liste selbst (#116).
+		if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ) ) {
+			$view = new Evangtermine_View( 'et_teaser' );
+			return $view->buildView( Evangtermine_Listview::render( Evangtermine_Listview::KIND_TEASER, $etstream ) );
+		}
 
 		// Querystring erstellen.
 		$querystring = $etstream->getQuerystring();

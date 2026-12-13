@@ -142,17 +142,19 @@ class EtWidget extends WP_Widget {
 			$etstream->setLoadCSS( false );
 		}
 
-		// Ausgabemodus: Das Feld "mode" überschreibt die Einstellung ("global" oder fehlend: Einstellung). In 3.7.0 gibt es noch
-		// keine JSON-Vorlagen (#116, #117, #120): Der JSON-Modus liefert vorerst dieselbe Ausgabe wie der Kompatibilitätsmodus.
-		// Dann: Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $instance ) ).
-
 		$etstream->setEtParameters( $instance );
 
 		// Der Titel wird beim Aufbau des Querystrings übersprungen (Evangtermine_Query::getQuerystring) und hier nur ausgegeben.
 		$title = apply_filters( 'widget_title', isset( $instance['title'] ) ? $instance['title'] : '' );
 
-		$queryString = $etstream->getQuerystring();
-		$content     = $etstream->retrieveStream( $queryString );
+		// Ausgabemodus: Das Feld "mode" überschreibt die Einstellung ("global" oder fehlend: Einstellung). Im JSON-Modus rendert
+		// das Plugin die Liste selbst (#116).
+		if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $instance ) ) ) {
+			$content = Evangtermine_Listview::render( Evangtermine_Listview::KIND_SIDEBAR, $etstream );
+		} else {
+			$queryString = $etstream->getQuerystring();
+			$content     = $etstream->retrieveStream( $queryString );
+		}
 
 		// View für die Ausgabe aufrufen.
 		$view    = new Evangtermine_View( 'et_sidebar' );
