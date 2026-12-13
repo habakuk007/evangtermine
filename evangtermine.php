@@ -85,6 +85,10 @@ class evangtermine {
 		// Skripte und Stylesheets des Mini-Kalenders registrieren.
 		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_ShortcodeMinical', 'registerAssets' ) );
 
+		// Filter der Besucher im JSON-Modus: 3.x-Parameter weiterleiten, Seiten mit Filter nicht indexieren.
+		add_action( 'template_redirect', array( 'Evangtermine_Filters', 'maybe_redirect_legacy' ) );
+		add_filter( 'wp_robots', array( 'Evangtermine_Filters', 'robots' ) );
+
 		// shortcode für den Teaser einbinden.
 		add_shortcode( 'et_teaser', array( 'Evangtermine_ShortcodeTeaser', 'etTeaser' ) );
 

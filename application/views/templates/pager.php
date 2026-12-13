@@ -1,7 +1,7 @@
 <?php
 /**
  * Template of the pager of et_veranstalter (numbered pages). The markup is that of 3.x (`.simple-pagination`).
- * Variables: $view (list context plus `pages` and `current`). Filters and a better pager follow with #117.
+ * Variables: $view (list context plus `pages` and `current`).
  *
  * @package evangtermine
  */

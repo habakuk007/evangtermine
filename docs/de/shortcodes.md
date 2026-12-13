@@ -19,7 +19,7 @@ Bitte beachten Sie:
 
 ## `[et_veranstalter]`
 
-Die vollständige Terminliste mit Filterformular (Kategorie, Datum, Suche und weitere), Blätterfunktion und Detailansicht eines Termins. Die Auswahl der Besucher steht in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`), ein Link auf die gefilterte Liste lässt sich also weitergeben. Der Link „Zurücksetzen“ im Filter führt zu den Vorgaben des Shortcodes zurück. Das Plugin verwendet keine PHP-Session.
+Die vollständige Terminliste mit Filterformular (Kategorie, Datum, Suche und weitere), Blätterfunktion und Detailansicht eines Termins. Die Auswahl der Besucher steht in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`, im JSON-Modus `?et_type=1&et_page=2`, siehe [Parameter](parameter.md)), ein Link auf die gefilterte Liste lässt sich also weitergeben. Der Link „Zurücksetzen“ im Filter führt zu den Vorgaben des Shortcodes zurück. Das Plugin verwendet keine PHP-Session.
 
 ```text
 [et_veranstalter vid="952"]
@@ -43,7 +43,9 @@ Solange Sie in den Einstellungen keine eigene CSS-Datei eintragen, liefert der T
 
 ## `[et_panels]`
 
-Die Termine als Kacheln mit Bild. Die Gestaltung nutzt Bootstrap 3 (nur CSS) und Font Awesome 4.7, beides aus dem Plugin. Unter der Liste erscheint ein Feld „Mehr laden“; wie Sie es ausblenden, steht in [Eigenes CSS](eigenes-css.md#das-feld-mehr-laden-ausblenden).
+Die Termine als Kacheln mit Bild. Die Gestaltung nutzt Bootstrap 3 (nur CSS) und Font Awesome 4.7, beides aus dem Plugin. Unter der Liste erscheint im Kompatibilitätsmodus ein Feld „Mehr laden“; wie Sie es ausblenden, steht in [Eigenes CSS](eigenes-css.md#das-feld-mehr-laden-ausblenden).
+
+Im JSON-Modus baut das Plugin die Kacheln selbst auf: ohne Bootstrap, Font Awesome und Skripte des Kalenderservers, mit einem eigenen Stylesheet (`et_panels.css`). Es gibt dort kein Feld „Mehr laden“; die Zahl der Kacheln legen Sie mit `itemsperpage` fest. „Details“ öffnet den Termin in einem neuen Fenster. Die Bilder werden bei der ersten Ausgabe auf Ihren Server geladen (höchstens vier neue Bilder je Seitenaufruf, der Rest folgt beim nächsten Aufruf) und von dort ausgeliefert; Urheber und Lizenz stehen am Bild.
 
 ```text
 [et_panels vid="952"]

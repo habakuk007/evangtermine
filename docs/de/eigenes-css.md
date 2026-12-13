@@ -14,7 +14,7 @@ Das Aussehen der Termine bestimmt ein Stylesheet. Sie haben drei Möglichkeiten.
 2. Tragen Sie die vollständige Adresse unter „Einstellungen“ > „Evangelische Termine“ > „CSS-Datei“ ein, zum Beispiel `https://www.example.org/wp-content/uploads/termine.css`.
 3. Speichern Sie die Einstellungen.
 
-Das Plugin bindet die Datei im Kopf jeder Seite Ihrer Website ein, nach den Stylesheets des Themes. Das Standard-Stylesheet von Evangelische Termine entfällt dann bei `[et_veranstalter]`, `[et_teaser]` und dem Widget. `[et_panels]` und `[et_minical]` bringen eigene Stylesheets mit; Ihre Datei ergänzt sie.
+Das Plugin bindet die Datei im Kopf jeder Seite Ihrer Website ein, nach den Stylesheets des Themes. Das Standard-Stylesheet von Evangelische Termine entfällt dann bei `[et_veranstalter]`, `[et_teaser]` und dem Widget. `[et_panels]` und `[et_minical]` bringen eigene Stylesheets mit (das der Kacheln wird auch dann geladen, wenn Sie eine eigene Datei eintragen); Ihre Datei ergänzt sie.
 
 Die Adresse wird beim Speichern bereinigt; ungültige Zeichen werden entfernt. Das Shortcode-Attribut `css` können Sie nicht für eine Adresse verwenden, es akzeptiert nur den Wert `nocss`.
 
@@ -53,7 +53,7 @@ Das Standard-Stylesheet des Teasers blendet einige Angaben aus, zum Beispiel den
 
 ## Das Feld „Mehr laden“ ausblenden
 
-`[et_panels]` zeigt unter den Kacheln ein Feld „Mehr laden“. Es hat die ID `load1`. Zum Ausblenden fügen Sie in Ihr CSS ein:
+Im Kompatibilitätsmodus zeigt `[et_panels]` unter den Kacheln ein Feld „Mehr laden“. Es hat die ID `load1`. Zum Ausblenden fügen Sie in Ihr CSS ein:
 
 ```css
 #load1 {
