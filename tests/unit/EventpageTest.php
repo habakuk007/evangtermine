@@ -1,0 +1,211 @@
+<?php
+/**
+ * Tests for the event page routing (issue #110): slugs, URL segments, the 4.0 gate and the old base paths.
+ *
+ * @package evangtermine
+ */
+
+use Brain\Monkey\Filters;
+use Brain\Monkey\Functions;
+
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_basepage.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
+
+if ( ! class_exists( 'WP_Post' ) ) {
+	// phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound, Universal.Files.SeparateFunctionsFromOO.Mixed -- Stand-in for the WordPress class.
+	class WP_Post {
+		public $ID;
+		public $post_type    = 'page';
+		public $post_status  = 'publish';
+		public $post_parent  = 0;
+		public $post_content = '';
+	}
+}
+
+class EventpageTest extends Et_Test_Case {
+
+	protected function setUp(): void {
+		parent::setUp();
+		Functions\when( 'sanitize_title' )->alias(
+			function ( $title ) {
+				$title = strtolower( (string) $title );
+				$title = preg_replace( '/[^a-z0-9%]+/', '-', $title );
+				return trim( $title, '-' );
+			}
+		);
+		Functions\when( 'update_option' )->alias(
+			function ( $name, $value ) {
+				$this->options[ $name ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'trailingslashit' )->alias(
+			function ( $value ) {
+				return rtrim( $value, '/' ) . '/';
+			}
+		);
+	}
+
+	public function test_slug_spells_out_umlauts_independent_of_the_site_language() {
+		$this->assertSame( 'gottesdienst-fuer-gross-und-klein', Evangtermine_Eventpage::slug( 'Gottesdienst für Groß und Klein' ) );
+		$this->assertSame( 'aepfel-oel-uebermut', Evangtermine_Eventpage::slug( 'Äpfel, Öl & Übermut' ) );
+	}
+
+	public function test_slug_is_cut_at_a_hyphen_within_sixty_characters() {
+		$slug = Evangtermine_Eventpage::slug( 'Ein außergewöhnlich langer Titel für den Gemeindeabend im Advent mit Kaffee und Kuchen' );
+		$this->assertLessThanOrEqual( 60, strlen( $slug ) );
+		$this->assertMatchesRegularExpression( '/^[a-z0-9]+(-[a-z0-9]+)*$/', $slug );
+		$this->assertStringStartsWith( 'ein-ausserge', $slug );
+		// The cut falls on a word boundary: the last word is complete.
+		$this->assertStringEndsWith( 'gemeindeabend-im', $slug );
+	}
+
+	public function test_slug_drops_what_has_no_ascii_form() {
+		$this->assertSame( '', Evangtermine_Eventpage::slug( 'Лобзанье' ) );
+		$this->assertSame( 'konzert', Evangtermine_Eventpage::slug( 'Konzert 🎵' ) );
+		$this->assertSame( '', Evangtermine_Eventpage::slug( '' ) );
+	}
+
+	public function test_segment_is_date_title_and_id() {
+		$event = array(
+			'id'         => '8160643',
+			'title'      => 'Stammtisch der Glaubenden und Zweifelnden',
+			'start_date' => '2026-11-23',
+		);
+		$this->assertSame( '2026-11-23-stammtisch-der-glaubenden-und-zweifelnden-8160643', Evangtermine_Eventpage::segment( $event ) );
+		$this->assertSame( '2026-11-23-8160643', Evangtermine_Eventpage::segment( array_merge( $event, array( 'title' => '' ) ) ) );
+	}
+
+	public function test_segment_needs_date_and_id() {
+		$this->assertSame( '', Evangtermine_Eventpage::segment( array( 'id' => '1', 'title' => 'x', 'start_date' => '' ) ) );
+		$this->assertSame( '', Evangtermine_Eventpage::segment( array( 'id' => 'a1', 'title' => 'x', 'start_date' => '2026-01-01' ) ) );
+		$this->assertSame( '', Evangtermine_Eventpage::segment( array( 'id' => '1', 'title' => 'x', 'start_date' => "2026-01-01\n" ) ) );
+	}
+
+	/**
+	 * @dataProvider segments
+	 */
+	public function test_segment_pattern( $segment, $matches ) {
+		$this->assertSame( $matches, 1 === preg_match( Evangtermine_Eventpage::SEGMENT_PATTERN, $segment ), $segment );
+	}
+
+	public static function segments() {
+		return array(
+			'with title'          => array( '2026-11-23-stammtisch-8160643', true ),
+			'title with digits'   => array( '2026-11-23-konzert-2026-8160643', true ),
+			'without title'       => array( '2026-11-23-8160643', true ),
+			'upper case'          => array( '2026-11-23-STAMMTISCH-8160643', true ),
+			'no id'               => array( '2026-11-23-stammtisch', false ),
+			'id too long'         => array( '2026-11-23-x-1234567890123', false ),
+			'no date'             => array( 'stammtisch-8160643', false ),
+			'newline'             => array( "2026-11-23-x-1\n", false ),
+			'path traversal'      => array( '2026-11-23-../x-1', false ),
+			'html in title part'  => array( '2026-11-23-<b>-1', false ),
+		);
+	}
+
+	public function test_inactive_below_4_0_0_in_every_mode() {
+		$this->options['permalink_structure'] = '/%postname%/';
+		$this->options['evangtermine_mode']   = 'json';
+		Filters\expectApplied( 'evangtermine_event_pages_enabled' )->andReturnUsing(
+			function ( $enabled ) {
+				return $enabled;
+			}
+		);
+		$this->assertFalse( Evangtermine_Eventpage::is_enabled() );
+		$this->options['evangtermine_mode'] = 'compat';
+		$this->assertFalse( Evangtermine_Eventpage::is_enabled() );
+	}
+
+	public function test_the_filter_switches_the_pages_on_but_the_permalink_structure_still_counts() {
+		Filters\expectApplied( 'evangtermine_event_pages_enabled' )->andReturn( true );
+		$this->options['permalink_structure'] = '';
+		$this->assertFalse( Evangtermine_Eventpage::is_enabled() );
+		$this->assertTrue( Evangtermine_Eventpage::is_enabled( true ) );
+		$this->options['permalink_structure'] = '/%postname%/';
+		$this->assertTrue( Evangtermine_Eventpage::is_enabled() );
+	}
+
+	public function test_url_is_the_permalink_of_the_base_page_plus_the_segment() {
+		$this->options['evangtermine_page_id'] = '12';
+		Functions\when( 'get_permalink' )->justReturn( 'https://example.test/kalender/veranstaltung/' );
+		$event = array(
+			'id'         => '5',
+			'title'      => 'Kirchenführung',
+			'start_date' => '2026-12-01',
+		);
+		$this->assertSame( 'https://example.test/kalender/veranstaltung/2026-12-01-kirchenfuehrung-5/', Evangtermine_Eventpage::url_for( $event ) );
+		$this->options['evangtermine_page_id'] = '';
+		$this->assertSame( '', Evangtermine_Eventpage::url_for( $event ) );
+	}
+
+	private function page( $id, $status = 'publish', $uri = 'veranstaltung' ) {
+		$page         = new WP_Post();
+		$page->ID     = $id;
+		$page->post_status = $status;
+		Functions\when( 'get_post' )->justReturn( $page );
+		Functions\when( 'get_page_uri' )->justReturn( $uri );
+		return $page;
+	}
+
+	public function test_basepage_remembers_the_previous_paths_up_to_five() {
+		$this->options['evangtermine_page_id'] = '7';
+		foreach ( array( 'a', 'b', 'c', 'd', 'e', 'f', 'g' ) as $path ) {
+			$this->page( 7, 'publish', $path );
+			Evangtermine_Basepage::sync();
+		}
+		$this->assertSame( 'g', Evangtermine_Basepage::path() );
+		$this->assertSame( array( 'f', 'e', 'd', 'c', 'b' ), Evangtermine_Basepage::old_paths() );
+		$this->assertSame( '1', $this->options['evangtermine_flush_rules'] );
+	}
+
+	public function test_basepage_does_not_flag_a_flush_when_nothing_changed() {
+		$this->options['evangtermine_page_id']   = '7';
+		$this->options['evangtermine_base_path'] = 'veranstaltung';
+		$this->page( 7 );
+		Evangtermine_Basepage::sync();
+		$this->assertArrayNotHasKey( 'evangtermine_flush_rules', $this->options );
+	}
+
+	public function test_basepage_going_back_to_an_old_path_removes_it_from_the_old_list() {
+		$this->options['evangtermine_page_id']   = '7';
+		$this->options['evangtermine_base_path'] = 'neu';
+		$this->options['evangtermine_old_paths'] = array( 'veranstaltung', 'x' );
+		$this->page( 7, 'publish', 'veranstaltung' );
+		Evangtermine_Basepage::sync();
+		$this->assertSame( 'veranstaltung', Evangtermine_Basepage::path() );
+		$this->assertSame( array( 'neu', 'x' ), Evangtermine_Basepage::old_paths() );
+	}
+
+	public function test_basepage_in_the_trash_has_no_path_and_keeps_the_old_ones() {
+		$this->options['evangtermine_page_id']   = '7';
+		$this->options['evangtermine_base_path'] = 'veranstaltung';
+		$this->page( 7, 'trash', 'veranstaltung__trashed' );
+		Evangtermine_Basepage::sync();
+		$this->assertSame( '', Evangtermine_Basepage::path() );
+		$this->assertSame( array( 'veranstaltung' ), Evangtermine_Basepage::old_paths() );
+		$this->assertSame( 'trash', Evangtermine_Basepage::state() );
+	}
+
+	public function test_basepage_states() {
+		$this->assertSame( 'none', Evangtermine_Basepage::state() );
+		$this->options['evangtermine_page_id'] = '7';
+		$this->page( 7, 'draft' );
+		$this->assertSame( 'unpublished', Evangtermine_Basepage::state() );
+		$this->page( 7, 'publish' );
+		$this->assertSame( 'ok', Evangtermine_Basepage::state() );
+		Functions\when( 'get_post' )->justReturn( null );
+		$this->assertSame( 'missing', Evangtermine_Basepage::state() );
+	}
+
+	public function test_setting_only_accepts_an_existing_page() {
+		Functions\when( 'add_settings_error' )->justReturn( null );
+		$this->options['evangtermine_page_id'] = '7';
+		$this->assertSame( 0, Evangtermine_Basepage::sanitize_setting( '0' ) );
+		$this->page( 9, 'publish' );
+		$this->assertSame( 9, Evangtermine_Basepage::sanitize_setting( '9' ) );
+		$this->page( 9, 'trash' );
+		$this->assertSame( 7, Evangtermine_Basepage::sanitize_setting( '9' ) );
+		$this->assertSame( 0, Evangtermine_Basepage::sanitize_setting( array( '9' ) ) );
+	}
+}
