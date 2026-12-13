@@ -204,7 +204,7 @@ function et_e2e_response_body( $module, $query ) {
 	// Total number of the list (data layer, `xml?...&itemsPerPage=1`).
 	if ( 'xml' === $module ) {
 		$total = ( '1474' === $get( 'vid' ) || false !== strpos( $get( 'q' ), 'nichts' ) ) ? 0 : 8;
-		return '<?xml version="1.0" encoding="UTF-8"?><Export><meta><totalItems>' . $total . '</totalItems></meta></Export>';
+		return '<?xml version="1.0" encoding="UTF-8"?><root><Export><meta><totalItems>' . $total . '</totalItems></meta></Export></root>';
 	}
 	if ( 'detail-bt' === $module ) {
 		return et_e2e_fixture( 'detail-bt' );
