@@ -110,7 +110,7 @@ mkdocs.yml                               ← MkDocs Material config for the docs
 | Settings option names | `vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost` (no `et_` prefix — legacy) |
 | API endpoint | `{etprotocol}{ethost}/veranstaltungen-php` (`ET_VERANSTALTER_MODUL`), `/detail-php`, `/teaser` |
 | HTTP | `wp_remote_get()`, timeout from `Evangtermine_Query::$connectionTimeout` |
-| Commit identity | `habakuk007 <2253878+habakuk007@users.noreply.github.com>` (set locally in this repo, not the global git config) |
+| Commit identity | `Stefan Wagner <2253878+habakuk007@users.noreply.github.com>` (set locally in this repo, not the global git config) |
 
 ## Do Not Change
 
