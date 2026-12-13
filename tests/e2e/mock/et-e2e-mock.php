@@ -231,15 +231,16 @@ function et_e2e_count_events( array $query ) {
  *
  * @param string $module Requested module (veranstaltungen-php, detail-php, teaser, panels, json, detail-bt).
  * @param array  $query  Query parameters of the request.
+ * @param bool   $from_data_layer Is the request from the data layer (lists) and not from the mini calendar proxy?
  * @return string
  */
-function et_e2e_response_body( $module, $query ) {
+function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	$get = function ( $key ) use ( $query ) {
 		return isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) ? (string) $query[ $key ] : '';
 	};
 
-	// Mini calendar (through the proxy of the plugin, no `highlight`; the lists of the data layer always send one): two events in the requested month "M.YY", and the detail popup.
-	if ( 'json' === $module && '' !== $get( 'month' ) && '' === $get( 'highlight' ) ) {
+	// Mini calendar (through the proxy of the plugin, not from the data layer, which the lists use with a month filter): two events in the requested month "M.YY", and the detail popup.
+	if ( 'json' === $module && '' !== $get( 'month' ) && ! $from_data_layer ) {
 		return et_e2e_minical_json( $get( 'month' ) );
 	}
 	// Event list of the JSON mode: the organiser 1474 has no events, a search for "nichts" finds none, page 2 has other events.
@@ -349,10 +350,19 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 		return new WP_Error( 'http_request_failed', 'E2E mock: images are not available' );
 	}
 
+	// Which part of the plugin asks: the data layer (lists) or the mini calendar proxy (both send `d=0&month=M.YY`).
+	$from_data_layer = false;
+	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- test mock.
+		if ( isset( $frame['class'] ) && 'Evangtermine_Datalayer' === $frame['class'] ) {
+			$from_data_layer = true;
+			break;
+		}
+	}
+
 	$status = 'http500' === $config['fail'] ? 500 : 200;
 	return array(
 		'headers'  => array( 'content-type' => 'text/html; charset=UTF-8' ),
-		'body'     => 200 === $status ? et_e2e_response_body( $module, $query ) : 'Internal Server Error',
+		'body'     => 200 === $status ? et_e2e_response_body( $module, $query, $from_data_layer ) : 'Internal Server Error',
 		'response' => array(
 			'code'    => $status,
 			'message' => 200 === $status ? 'OK' : 'Internal Server Error',
