@@ -251,6 +251,8 @@ class Evangtermine_Query {
 			}
 			// Der Ausgabemodus (Shortcode-Attribut, Widget-Feld) ist keine Abfrage an den Kalenderserver (siehe Evangtermine_Mode).
 			unset( $etParameters['mode'] );
+			// Das Attribut filters wählt die Filter der Besucher im JSON-Modus (Evangtermine_Filters), es ist ebenfalls keine Abfrage.
+			unset( $etParameters['filters'] );
 			$this->etParameters = array_merge( $this->etParameters, $etParameters );
 			if ( array_key_exists( 'itemsperpage', $this->etParameters ) ) {
 				if ( $etParameters['itemsperpage'] ) {

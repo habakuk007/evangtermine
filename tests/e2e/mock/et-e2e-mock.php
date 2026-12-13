@@ -66,7 +66,10 @@ function et_e2e_minical_json( $month ) {
 	$year  = 2000 + (int) ( isset( $parts[1] ) ? $parts[1] : 0 );
 	$mon   = (int) $parts[0];
 	$items = array();
-	foreach ( array( 5 => 1001, 12 => 1002 ) as $day => $id ) {
+	foreach ( array(
+		5  => 1001,
+		12 => 1002,
+	) as $day => $id ) {
 		$items[] = array(
 			'Veranstaltung' => array(
 				'ID'            => (string) $id,
@@ -89,7 +92,7 @@ function et_e2e_minical_json( $month ) {
  * @param int $per_page Events per page (`itemsPerPage`).
  * @return string
  */
-function et_e2e_list_json( $page, $per_page ) {
+function et_e2e_list_json( $page, $per_page, $query = array() ) {
 	$base   = array(
 		'MODE'                    => 'vonbis',
 		'allDay'                  => '',
@@ -103,74 +106,75 @@ function et_e2e_list_json( $page, $per_page ) {
 		'_event_IMAGE_COPYRIGHTS' => 'E2E',
 	);
 	$events = array(
-			array(
-				'ID'                       => '1001',
-				'START'                    => '2026-11-12 14:30:00',
-				'START_RFC'                => '2026-11-12T14:30:00.000+01:00',
-				'END_RFC'                  => '2026-11-12T16:30:00.000+01:00',
-				'DATUM'                    => 'Donnerstag, 12.11. 14:30-16:30 Uhr',
-				'_event_TITLE'             => 'Offener Kreis',
-				'_event_SHORT_DESCRIPTION' => 'Nachmittag mit Kaffee, Tee und Gespräch',
-				'_person_NAME'             => 'Erika',
-				'_person_SURNAME'          => 'Beispiel',
-			),
-			array(
-				'ID'           => '1002',
-				'START'        => '2026-11-12 19:30:00',
-				'START_RFC'    => '2026-11-12T19:30:00.000+01:00',
-				'END_RFC'      => '0000-00-00T21:30:00.000+01:00',
-				'DATUM'        => 'Donnerstag, 12.11. 19:30 Uhr',
-				'_event_TITLE' => 'Chorprobe der Kantorei',
-				'_place_NAME'  => 'Friedenskirche',
-			),
-			array(
-				'ID'                       => '1003',
-				'START'                    => '2026-11-14 18:00:00',
-				'START_RFC'                => '2026-11-14T18:00:00.000+01:00',
-				'DATUM'                    => 'Samstag, 14.11. 18 Uhr',
-				'_event_TITLE'             => 'Orgelkonzert <script>window.etInjected=1</script>',
-				'SUBTITLE'                 => 'Bach & Buxtehude',
-				'_event_SHORT_DESCRIPTION' => "Erste Zeile\r\nZweite <b>Zeile</b>",
-			),
-			array(
-				'ID'               => '1004',
-				'START'            => '2026-11-15 10:00:00',
-				'START_RFC'        => '2026-11-15T10:00:00.000+01:00',
-				'END_RFC'          => '2026-11-17T12:00:00.000+01:00',
-				'DATUM'            => 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr',
-				'_event_TITLE'     => 'Freizeit am Meer',
-				'_event_HIGHLIGHT' => 'high',
-			),
-			array(
-				'ID'           => '1005',
-				'START'        => '2026-12-02 09:30:00',
-				'START_RFC'    => '2026-12-02T09:30:00.000+01:00',
-				'END_RFC'      => '2026-12-02T11:00:00.000+01:00',
-				'DATUM'        => 'Mittwoch, 2.12. 9:30-11 Uhr',
-				'_event_TITLE' => 'Eltern-Kind-Gruppe',
-			),
-			array(
-				'ID'           => '1006',
-				'START'        => '2026-12-03 15:00:00',
-				'START_RFC'    => '2026-12-03T15:00:00.000+01:00',
-				'DATUM'        => 'Donnerstag, 3.12. 15 Uhr',
-				'_event_TITLE' => 'Seniorennachmittag',
-			),
-			array(
-				'ID'           => '1007',
-				'START'        => '2026-12-04 20:00:00',
-				'START_RFC'    => '2026-12-04T20:00:00.000+01:00',
-				'DATUM'        => 'Freitag, 4.12. 20 Uhr',
-				'_event_TITLE' => 'Taizé-Andacht',
-			),
-			array(
-				'ID'           => '1008',
-				'START'        => '2026-12-06 10:00:00',
-				'START_RFC'    => '2026-12-06T10:00:00.000+01:00',
-				'DATUM'        => 'Sonntag, 6.12. 10 Uhr',
-				'_event_TITLE' => 'Gottesdienst zum 2. Advent',
-			),
+		array(
+			'ID'                       => '1001',
+			'START'                    => '2026-11-12 14:30:00',
+			'START_RFC'                => '2026-11-12T14:30:00.000+01:00',
+			'END_RFC'                  => '2026-11-12T16:30:00.000+01:00',
+			'DATUM'                    => 'Donnerstag, 12.11. 14:30-16:30 Uhr',
+			'_event_TITLE'             => 'Offener Kreis',
+			'_event_SHORT_DESCRIPTION' => 'Nachmittag mit Kaffee, Tee und Gespräch',
+			'_person_NAME'             => 'Erika',
+			'_person_SURNAME'          => 'Beispiel',
+		),
+		array(
+			'ID'           => '1002',
+			'START'        => '2026-11-12 19:30:00',
+			'START_RFC'    => '2026-11-12T19:30:00.000+01:00',
+			'END_RFC'      => '0000-00-00T21:30:00.000+01:00',
+			'DATUM'        => 'Donnerstag, 12.11. 19:30 Uhr',
+			'_event_TITLE' => 'Chorprobe der Kantorei',
+			'_place_NAME'  => 'Friedenskirche',
+		),
+		array(
+			'ID'                       => '1003',
+			'START'                    => '2026-11-14 18:00:00',
+			'START_RFC'                => '2026-11-14T18:00:00.000+01:00',
+			'DATUM'                    => 'Samstag, 14.11. 18 Uhr',
+			'_event_TITLE'             => 'Orgelkonzert <script>window.etInjected=1</script>',
+			'SUBTITLE'                 => 'Bach & Buxtehude',
+			'_event_SHORT_DESCRIPTION' => "Erste Zeile\r\nZweite <b>Zeile</b>",
+		),
+		array(
+			'ID'               => '1004',
+			'START'            => '2026-11-15 10:00:00',
+			'START_RFC'        => '2026-11-15T10:00:00.000+01:00',
+			'END_RFC'          => '2026-11-17T12:00:00.000+01:00',
+			'DATUM'            => 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr',
+			'_event_TITLE'     => 'Freizeit am Meer',
+			'_event_HIGHLIGHT' => 'high',
+		),
+		array(
+			'ID'           => '1005',
+			'START'        => '2026-12-02 09:30:00',
+			'START_RFC'    => '2026-12-02T09:30:00.000+01:00',
+			'END_RFC'      => '2026-12-02T11:00:00.000+01:00',
+			'DATUM'        => 'Mittwoch, 2.12. 9:30-11 Uhr',
+			'_event_TITLE' => 'Eltern-Kind-Gruppe',
+		),
+		array(
+			'ID'           => '1006',
+			'START'        => '2026-12-03 15:00:00',
+			'START_RFC'    => '2026-12-03T15:00:00.000+01:00',
+			'DATUM'        => 'Donnerstag, 3.12. 15 Uhr',
+			'_event_TITLE' => 'Seniorennachmittag',
+		),
+		array(
+			'ID'           => '1007',
+			'START'        => '2026-12-04 20:00:00',
+			'START_RFC'    => '2026-12-04T20:00:00.000+01:00',
+			'DATUM'        => 'Freitag, 4.12. 20 Uhr',
+			'_event_TITLE' => 'Taizé-Andacht',
+		),
+		array(
+			'ID'           => '1008',
+			'START'        => '2026-12-06 10:00:00',
+			'START_RFC'    => '2026-12-06T10:00:00.000+01:00',
+			'DATUM'        => 'Sonntag, 6.12. 10 Uhr',
+			'_event_TITLE' => 'Gottesdienst zum 2. Advent',
+		),
 	);
+	$events = et_e2e_filter_events( $events, $query );
 	$items  = array();
 	foreach ( array_slice( $events, ( $page - 1 ) * $per_page, $per_page ) as $fields ) {
 		$items[] = array( 'Veranstaltung' => array_merge( $base, $fields ) );
@@ -179,19 +183,64 @@ function et_e2e_list_json( $page, $per_page ) {
 }
 
 /**
+ * Applies the visitor filters that the tests use to the mock events: search (title), month ("M.YY"), highlights only,
+ * category (`eventtype`, only the event 1003 is a concert, type 4).
+ *
+ * @param array $events Events (fields of `Veranstaltung`).
+ * @param array $query  Query parameters of the request.
+ * @return array
+ */
+function et_e2e_filter_events( array $events, array $query ) {
+	$get = function ( $key ) use ( $query ) {
+		return isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) ? (string) $query[ $key ] : '';
+	};
+	$out = array();
+	foreach ( $events as $fields ) {
+		if ( '' !== $get( 'q' ) && false === stripos( $fields['_event_TITLE'], $get( 'q' ) ) ) {
+			continue;
+		}
+		if ( '' !== $get( 'month' ) ) {
+			$month = ltrim( substr( $fields['START'], 5, 2 ), '0' ) . '.' . substr( $fields['START'], 2, 2 );
+			if ( $month !== $get( 'month' ) ) {
+				continue;
+			}
+		}
+		if ( 'high' === $get( 'highlight' ) && ( ! isset( $fields['_event_HIGHLIGHT'] ) || 'high' !== $fields['_event_HIGHLIGHT'] ) ) {
+			continue;
+		}
+		if ( '' !== $get( 'eventtype' ) && ( '1003' === $fields['ID'] ? '4' : '1' ) !== $get( 'eventtype' ) ) {
+			continue;
+		}
+		$out[] = $fields;
+	}
+	return $out;
+}
+
+/**
+ * Number of the events of a request (for the XML count).
+ *
+ * @param array $query Query parameters.
+ * @return int
+ */
+function et_e2e_count_events( array $query ) {
+	return count( json_decode( et_e2e_list_json( 1, 1000, $query ), true ) );
+}
+
+/**
  * Picks the answer of the calendar host for one request.
  *
  * @param string $module Requested module (veranstaltungen-php, detail-php, teaser, panels, json, detail-bt).
  * @param array  $query  Query parameters of the request.
+ * @param bool   $from_data_layer Is the request from the data layer (lists) and not from the mini calendar proxy?
  * @return string
  */
-function et_e2e_response_body( $module, $query ) {
+function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	$get = function ( $key ) use ( $query ) {
 		return isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) ? (string) $query[ $key ] : '';
 	};
 
-	// Mini calendar (through the proxy of the plugin): two events in the requested month "M.YY", and the detail popup.
-	if ( 'json' === $module && '' !== $get( 'month' ) ) {
+	// Mini calendar (through the proxy of the plugin, not from the data layer, which the lists use with a month filter): two events in the requested month "M.YY", and the detail popup.
+	if ( 'json' === $module && '' !== $get( 'month' ) && ! $from_data_layer ) {
 		return et_e2e_minical_json( $get( 'month' ) );
 	}
 	// Event list of the JSON mode: the organiser 1474 has no events, a search for "nichts" finds none, page 2 has other events.
@@ -199,12 +248,19 @@ function et_e2e_response_body( $module, $query ) {
 		if ( '1474' === $get( 'vid' ) || false !== strpos( $get( 'q' ), 'nichts' ) ) {
 			return '[]';
 		}
-		return et_e2e_list_json( max( 1, (int) $get( 'pageID' ) ), max( 1, (int) $get( 'itemsPerPage' ) ) );
+		return et_e2e_list_json( max( 1, (int) $get( 'pageID' ) ), max( 1, (int) $get( 'itemsPerPage' ) ), $query );
 	}
 	// Total number of the list (data layer, `xml?...&itemsPerPage=1`).
 	if ( 'xml' === $module ) {
-		$total = ( '1474' === $get( 'vid' ) || false !== strpos( $get( 'q' ), 'nichts' ) ) ? 0 : 8;
-		return '<?xml version="1.0" encoding="UTF-8"?><root><Export><meta><totalItems>' . $total . '</totalItems></meta></Export></root>';
+		$total = ( '1474' === $get( 'vid' ) || false !== strpos( $get( 'q' ), 'nichts' ) ) ? 0 : et_e2e_count_events( $query );
+		return '<?xml version="1.0" encoding="UTF-8"?><root><Export><meta><totalItems>' . $total . '</totalItems><months><month key="all">alle Termine</month><month key="11.26">November 2026</month><month key="12.26">Dezember 2026</month></months></meta></Export></root>';
+	}
+	// Lookup lists of the calendar (filter options).
+	if ( 'service/eventtypes.json' === $module ) {
+		return '[{"id":"1","name":"Gottesdienste"},{"id":"4","name":"Konzerte / Theater / Musik"}]';
+	}
+	if ( 'service/people.json' === $module ) {
+		return '[{"id":"0","name":"alle"},{"id":"5","name":"Kinder"},{"id":"30","name":"Senioren"}]';
 	}
 	if ( 'detail-bt' === $module ) {
 		return et_e2e_fixture( 'detail-bt' );
@@ -257,7 +313,7 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 	if ( 0 === strpos( $module, 'Upload/' ) ) {
 		$module = 'image';
 	}
-	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'xml', 'detail-bt', 'image' ), true ) ) {
+	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'xml', 'detail-bt', 'image', 'service/eventtypes.json', 'service/people.json' ), true ) ) {
 		return $pre;
 	}
 
@@ -294,10 +350,19 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 		return new WP_Error( 'http_request_failed', 'E2E mock: images are not available' );
 	}
 
+	// Which part of the plugin asks: the data layer (lists) or the mini calendar proxy (both send `d=0&month=M.YY`).
+	$from_data_layer = false;
+	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- test mock.
+		if ( isset( $frame['class'] ) && 'Evangtermine_Datalayer' === $frame['class'] ) {
+			$from_data_layer = true;
+			break;
+		}
+	}
+
 	$status = 'http500' === $config['fail'] ? 500 : 200;
 	return array(
 		'headers'  => array( 'content-type' => 'text/html; charset=UTF-8' ),
-		'body'     => 200 === $status ? et_e2e_response_body( $module, $query ) : 'Internal Server Error',
+		'body'     => 200 === $status ? et_e2e_response_body( $module, $query, $from_data_layer ) : 'Internal Server Error',
 		'response' => array(
 			'code'    => $status,
 			'message' => 200 === $status ? 'OK' : 'Internal Server Error',
@@ -551,10 +616,10 @@ function et_e2e_control() {
 			break;
 
 		case 'widget-mode-form':
-			$widget = new EtWidget();
-			$widget->id        = 'etwidget-2';
-			$widget->number    = 2;
-			$old               = isset( $input['instance'] ) ? $input['instance'] : array();
+			$widget         = new EtWidget();
+			$widget->id     = 'etwidget-2';
+			$widget->number = 2;
+			$old            = isset( $input['instance'] ) ? $input['instance'] : array();
 			ob_start();
 			$widget->form( $old );
 			$html = ob_get_clean();
@@ -607,14 +672,14 @@ function et_e2e_control() {
 			$widgets = get_option( 'widget_etwidget' );
 			et_e2e_set_options(
 				array(
-					'vid'        => '1474',
-					'region'     => '407',
-					'until'      => '30',
-					'css'        => 'nocss',
-					'encoding'   => 'utf-8',
-					'etprotocol' => 'https://',
-					'ethost'     => 'www.evangelische-termine.de',
-					'evangtermine_mode'    => 'json',
+					'vid'                                => '1474',
+					'region'                             => '407',
+					'until'                              => '30',
+					'css'                                => 'nocss',
+					'encoding'                           => 'utf-8',
+					'etprotocol'                         => 'https://',
+					'ethost'                             => 'www.evangelische-termine.de',
+					'evangtermine_mode'                  => 'json',
 					'evangtermine_mode_notice_dismissed' => '1',
 				)
 			);

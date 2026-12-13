@@ -164,4 +164,13 @@ class ListviewTest extends Et_Test_Case {
 		// 5 events on pages of 2: three pages, two pagers, page 2 is the current one.
 		$this->assertSame( 2, substr_count( $html, 'aria-current="page"' ) );
 	}
+
+	public function test_page_url_uses_the_et_page_parameter_and_keeps_the_filters(): void {
+		$context = array(
+			'link_args' => array( 'et_q' => 'Chor' ),
+			'base_url'  => 'https://example.test/termine/',
+		);
+		$this->assertSame( 'https://example.test/termine/?et_q=Chor', Evangtermine_Listview::page_url( $context, 1 ) );
+		$this->assertSame( 'https://example.test/termine/?et_q=Chor&et_page=3', Evangtermine_Listview::page_url( $context, 3 ) );
+	}
 }

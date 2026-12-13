@@ -19,7 +19,7 @@ Bitte beachten Sie:
 
 ## `[et_veranstalter]`
 
-Die vollständige Terminliste mit Filterformular (Kategorie, Datum, Suche und weitere), Blätterfunktion und Detailansicht eines Termins. Die Auswahl der Besucher steht in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`), ein Link auf die gefilterte Liste lässt sich also weitergeben. Der Link „Zurücksetzen“ im Filter führt zu den Vorgaben des Shortcodes zurück. Das Plugin verwendet keine PHP-Session.
+Die vollständige Terminliste mit Filterformular (Kategorie, Datum, Suche und weitere), Blätterfunktion und Detailansicht eines Termins. Die Auswahl der Besucher steht in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`, im JSON-Modus `?et_type=1&et_page=2`, siehe [Parameter](parameter.md)), ein Link auf die gefilterte Liste lässt sich also weitergeben. Der Link „Zurücksetzen“ im Filter führt zu den Vorgaben des Shortcodes zurück. Das Plugin verwendet keine PHP-Session.
 
 ```text
 [et_veranstalter vid="952"]
