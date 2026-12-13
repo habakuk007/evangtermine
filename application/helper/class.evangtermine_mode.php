@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * "compatibility mode", which is exactly what a site updated from 3.6.x needs, without any migration code.
  *
  * Status in 3.7.0: the list templates of et_veranstalter, et_teaser and the widget exist (#116, Evangtermine_Listview);
- * the filter form (#117) and the panels (#120) do not yet and still deliver the compatibility output in the JSON mode
- * (a safe no-op), as do the detail view (`?etID=`) and the minical.
+ * the panels (#120) use the same data layer with their own template. The filter form (#117) does not yet and still
+ * delivers the compatibility output in the JSON mode (a safe no-op), as do the detail view (`?etID=`) and the minical.
  */
 class Evangtermine_Mode {
 
