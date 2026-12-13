@@ -26,7 +26,7 @@ The `ID` is authoritative. A different date, title, case, a missing trailing sla
 | Cold-miss limit reached | 429 + `Retry-After` |
 | Remote host down, no copy | 503 + `Retry-After` (a stale copy gives 200) |
 
-The base page without an event shows its own content and, through the placeholder, a note; it is `noindex`.
+While the base page is in the trash no rule is registered (the old addresses answer 404 until it is restored). The base page without an event shows its own content and, through the placeholder, a note; it is `noindex`.
 
 ## Theme template and tracking
 

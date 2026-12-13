@@ -219,7 +219,7 @@ class Evangtermine_Eventpage {
 			self::redirect_legacy_link();
 			return;
 		}
-		if ( ! is_page( Evangtermine_Basepage::page_id() ) ) {
+		if ( ! self::is_base_page() ) {
 			return;
 		}
 		$ical    = '' !== (string) get_query_var( self::QUERY_ICAL );
@@ -244,6 +244,17 @@ class Evangtermine_Eventpage {
 		 * @param array $context Context: `status`, `event`, `url`, `ical_url`.
 		 */
 		do_action( 'evangtermine_event_page', $context['event'], $context );
+	}
+
+	/**
+	 * Whether the current request is for the base page. False while no base page is set (is_page( 0 ) would be true for
+	 * every page).
+	 *
+	 * @return bool
+	 */
+	private static function is_base_page() {
+		$id = Evangtermine_Basepage::page_id();
+		return $id > 0 && is_page( $id );
 	}
 
 	/**
@@ -330,6 +341,12 @@ class Evangtermine_Eventpage {
 		}
 		parse_str( $query, $args );
 		unset( $args[ self::QUERY_EVENT ], $args[ self::QUERY_ICAL ], $args['etID'] );
+		// Plain keys only: add_query_arg() does not encode keys, and a decoded key could carry a separator.
+		foreach ( array_keys( $args ) as $key ) {
+			if ( ! preg_match( '/^[A-Za-z0-9_-]+$/D', (string) $key ) ) {
+				unset( $args[ $key ] );
+			}
+		}
 		return empty( $args ) ? $url : add_query_arg( urlencode_deep( $args ), $url );
 	}
 
@@ -342,7 +359,7 @@ class Evangtermine_Eventpage {
 	private static function redirect_legacy_link() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public link, read only to build a redirect.
 		$id = isset( $_GET['etID'] ) && is_string( $_GET['etID'] ) ? sanitize_text_field( wp_unslash( $_GET['etID'] ) ) : '';
-		if ( ! preg_match( '/^[0-9]{1,12}$/D', $id ) || ! is_singular() || is_page( Evangtermine_Basepage::page_id() ) ) {
+		if ( ! preg_match( '/^[0-9]{1,12}$/D', $id ) || ! is_singular() || self::is_base_page() ) {
 			return;
 		}
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
@@ -414,7 +431,8 @@ class Evangtermine_Eventpage {
 	 * @return string|false
 	 */
 	public static function keep_url( $redirect_url ) {
-		return '' !== (string) get_query_var( self::QUERY_EVENT ) ? false : $redirect_url;
+		// The context is only set for a request of the base page with an event segment (also after set_404(), when is_page() is false).
+		return null !== self::$context ? false : $redirect_url;
 	}
 
 	/**
@@ -443,7 +461,8 @@ class Evangtermine_Eventpage {
 		if ( null === $context || '' === (string) $context['event']['title'] || ! in_the_loop() || ! is_main_query() ) {
 			return $title;
 		}
-		return Evangtermine_Basepage::page_id() === (int) $post_id ? (string) $context['event']['title'] : $title;
+		// The title comes from the calendar host and themes print the heading without escaping.
+		return Evangtermine_Basepage::page_id() === (int) $post_id ? esc_html( (string) $context['event']['title'] ) : $title;
 	}
 
 	/**
@@ -464,7 +483,7 @@ class Evangtermine_Eventpage {
 	 * @return array
 	 */
 	public static function robots( $robots ) {
-		if ( self::is_enabled() && is_page() && is_page( Evangtermine_Basepage::page_id() ) && null === self::$context ) {
+		if ( self::is_enabled() && self::is_base_page() && null === self::$context ) {
 			$robots['noindex'] = true;
 			unset( $robots['index'], $robots['max-image-preview'] );
 		}
@@ -477,7 +496,8 @@ class Evangtermine_Eventpage {
 	 * @return string HTML.
 	 */
 	public static function shortcode() {
-		if ( ! self::is_enabled() ) {
+		// Only on the base page: elsewhere (another page, an excerpt) the placeholder prints nothing.
+		if ( ! self::is_enabled() || ! self::is_base_page() ) {
 			return '';
 		}
 		$status = self::get_status();

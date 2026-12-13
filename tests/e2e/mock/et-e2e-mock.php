@@ -905,6 +905,11 @@ function et_e2e_control() {
 		// Base page of the event pages (issue #110). Without input: make sure it exists. With input
 		// { slug, parent, status }: change the page like an editor would. Answers id, path, old paths, URL and state.
 		case 'event-page':
+			// { none: true } forgets the page (the setting "None") and does not create one.
+			if ( ! empty( $input['none'] ) ) {
+				update_option( Evangtermine_Basepage::OPTION_PAGE, 0 );
+				et_e2e_send( et_e2e_event_page_info() );
+			}
 			Evangtermine_Basepage::ensure();
 			$page_id = Evangtermine_Basepage::page_id();
 			$changes = array();

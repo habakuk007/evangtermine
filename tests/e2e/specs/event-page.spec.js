@@ -59,6 +59,15 @@ test.describe( 'base page', () => {
 		await expect( page.locator( '.notice-warning' ).filter( { hasText: 'event' } ) ).toHaveCount( 0 );
 	} );
 
+	test( 'with no base page ("None") other pages are untouched', async ( { page, request, site } ) => {
+		await site.call( 'event-page', { none: true } );
+		const response = await page.goto( '/et-veranstalter/?et_event=2026-11-12-x-1001' );
+		expect( response.status() ).toBe( 200 );
+		await expect( page.locator( 'meta[name="robots"]' ) ).not.toHaveAttribute( 'content', /noindex/ );
+		expect( ( await request.get( '/et-veranstalter/' ) ).status() ).toBe( 200 );
+		await site.call( 'event-page' );
+	} );
+
 	test( 'the page can be chosen in the settings', async ( { page } ) => {
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );
 		await expect( page.locator( '#et_option_page' ) ).toBeVisible();

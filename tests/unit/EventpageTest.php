@@ -208,4 +208,33 @@ class EventpageTest extends Et_Test_Case {
 		$this->assertSame( 7, Evangtermine_Basepage::sanitize_setting( '9' ) );
 		$this->assertSame( 0, Evangtermine_Basepage::sanitize_setting( array( '9' ) ) );
 	}
+
+	public function test_the_heading_is_escaped() {
+		$this->options['evangtermine_page_id'] = '7';
+		Functions\when( 'esc_html' )->alias(
+			function ( $value ) {
+				return htmlspecialchars( (string) $value, ENT_QUOTES );
+			}
+		);
+		Functions\when( 'in_the_loop' )->justReturn( true );
+		Functions\when( 'is_main_query' )->justReturn( true );
+		$property = new ReflectionProperty( Evangtermine_Eventpage::class, 'context' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$property->setAccessible( true );
+		}
+		$property->setValue(
+			null,
+			array(
+				'status' => 200,
+				'event'  => array( 'title' => 'Konzert <script>alert(1)</script>' ),
+				'url'    => 'https://example.test/x/',
+			)
+		);
+		try {
+			$this->assertSame( 'Konzert &lt;script&gt;alert(1)&lt;/script&gt;', Evangtermine_Eventpage::the_title( 'Veranstaltung', 7 ) );
+			$this->assertSame( 'Other', Evangtermine_Eventpage::the_title( 'Other', 8 ) );
+		} finally {
+			$property->setValue( null, null );
+		}
+	}
 }
