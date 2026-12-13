@@ -78,7 +78,7 @@ Ohne das Attribut gelten die ersten fünf Filter, ausgenommen die, die der Short
 | `q` (Standard) | `et_q` | Suchbegriff, höchstens 100 Zeichen |
 | `eventtype` (Standard) | `et_type` | Nummer der Kategorie |
 | `people` (Standard) | `et_people` | Nummer der Zielgruppe |
-| `highlight` (Standard) | `et_highlight` | `1`: nur Highlights |
+| `highlight` (Standard) | `et_highlight` | `high`: regionale Highlights, `rhigh`: Highlights des Veranstalters (einschließlich der regionalen) |
 | `place` | `et_place` | ID des Ortes (die Orte stammen aus den Terminen des Umfangs) |
 | `bf` | `et_bf[]` | Barrierefreiheit: `p1` bis `p4`, `v1` bis `v9` |
 | `lang` | `et_lang` | `deu`, `eng`, `fra`, `ita`, `spa`, `pol`, `zxx` |
