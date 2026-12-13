@@ -74,20 +74,19 @@ class Evangtermine_ShortcodeVeranstalter {
 		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
 
-		// Die Filterwerte stehen nur in der URL, es gibt keine PHP-Session: Die Links und das Formular im HTML der
-		// Evangelischen Termine führen auf diese Seite zurück und enthalten die aktuellen Werte.
+		if ( $jsonMode ) {
+			return self::renderJson( $etstream, is_array( $attr ) ? $attr : array() );
+		}
+
+		// Kompatibilitätsmodus (unverändert): Die Filterwerte stehen nur in der URL, es gibt keine PHP-Session: Die Links und
+		// das Formular im HTML der Evangelischen Termine führen auf diese Seite zurück und enthalten die aktuellen Werte.
 		// Wenn im Filter 'Zurücksetzen' geklickt wurde (reset=1), bleiben die Standardwerte aus dem Shortcode
 		// bzw. von der Options-Page erhalten. Sonst werden die Werte aus dem Request übernommen.
-		// $linkArgs: die Werte aus dem Request, die die Links der JSON-Liste beibehalten (ohne die Seitenzahl).
-		$linkArgs = array();
 		if ( '1' !== self::getRequestValue( 'reset' ) ) {
 			foreach ( array( 'vid', 'region', 'aid', 'date', 'eventtype', 'highlight', 'people', 'itemsPerPage', 'pageID' ) as $key ) {
 				$value = self::getRequestValue( $key );
 				if ( null !== $value && '' !== $value ) {
 					$etstream->setEtParameter( $key, $value );
-					if ( 'pageID' !== $key ) {
-						$linkArgs[ $key ] = $value;
-					}
 				}
 			}
 		}
@@ -102,23 +101,7 @@ class Evangtermine_ShortcodeVeranstalter {
 			}
 			if ( null !== $searchTerm && '' !== $searchTerm ) {
 				$etstream->setEtParameter( 'q', $searchTerm );
-				$linkArgs['q'] = $searchTerm;
 			}
-		}
-
-		if ( $jsonMode ) {
-			$pageId  = self::getRequestValue( 'pageID' );
-			$view    = new Evangtermine_View( 'et_veranstalter' );
-			$content = Evangtermine_Listview::render(
-				Evangtermine_Listview::KIND_VERANSTALTER,
-				$etstream,
-				array(
-					'link_args'     => $linkArgs,
-					'visitor_input' => ! empty( $linkArgs ),
-					'page'          => null === $pageId ? 1 : max( 1, (int) $pageId ),
-				)
-			);
-			return $view->buildView( $content );
 		}
 
 		// Querystring erstellen.
@@ -136,5 +119,38 @@ class Evangtermine_ShortcodeVeranstalter {
 		$content = $view->buildView( $content );
 
 		return $content;
+	}
+
+	/**
+	 * Liste im JSON-Modus (#117): Die Filter der Besucher kommen nur aus den `et_`-Parametern der Adresse, nur für die im
+	 * Attribut `filters` freigegebenen Filter und nur geprüft (Evangtermine_Filters). Der Umfang (vid, region, kk, own, dest)
+	 * und die Vorfilter kommen nie aus dem Request.
+	 *
+	 * @param Evangtermine_Query $etstream Query mit Optionen und Shortcode-Attributen.
+	 * @param array              $attr     Shortcode-Attribute.
+	 * @return string
+	 */
+	private static function renderJson( Evangtermine_Query $etstream, array $attr ) {
+		$enabled = Evangtermine_Filters::enabled( isset( $attr['filters'] ) ? $attr['filters'] : null );
+		$request = Evangtermine_Filters::read_request( $enabled );
+		// setEtParameters() und nicht setEtParameter(): Dieses verwirft Werte wie d=0 (ganzer Monat).
+		$etstream->setEtParameters( Evangtermine_Filters::remote_params( $request['values'] ) );
+		if ( $request['page'] > 1 ) {
+			$etstream->setEtParameter( 'pageID', (string) $request['page'] );
+		}
+
+		$view    = new Evangtermine_View( 'et_veranstalter' );
+		$content = Evangtermine_Listview::render(
+			Evangtermine_Listview::KIND_VERANSTALTER,
+			$etstream,
+			array(
+				'link_args'     => $request['values'],
+				'visitor_input' => ! empty( $request['values'] ),
+				'page'          => $request['page'],
+				'filters'       => $enabled,
+				'filter_values' => $request['values'],
+			)
+		);
+		return $view->buildView( $content );
 	}
 }

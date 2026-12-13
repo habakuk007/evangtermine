@@ -62,6 +62,35 @@ Alle anderen Parameter in der Adresse der Seite werden nicht an den Kalender wei
 
 Die Parameter `place`, `person`, `ipm`, `cha`, `until` und `dest` kommen nicht aus der Adresse, sie sind nur über Attribute oder Einstellungen einstellbar.
 
+### Im JSON-Modus: Filter der Besucher (`et_`-Parameter)
+
+Im JSON-Modus gilt für `[et_veranstalter]` etwas anderes: **Besucher können den Umfang nie ändern.** `vid`, `region`, `kk`, `own`, `dest`, `auswahl`, die Vorfilter (`ipm`, `cha`, `tags`, `itemsPerPage` und weitere) und alle übrigen Parameter aus der Adresse werden ignoriert. Nur die Filter, die der Shortcode im Attribut `filters` freigibt, werden aus der Adresse gelesen, geprüft (ein ungültiger Wert wird verworfen) und an den Kalender gesendet. Ihre Namen beginnen mit `et_`, weil `date`, `year`, `month` und `q` von WordPress selbst verwendet werden.
+
+```text
+[et_veranstalter vid="952" filters="month,q,eventtype,people,highlight,place"]
+```
+
+Ohne das Attribut gelten die ersten fünf Filter; `filters="none"` blendet das Formular aus. Die Reihenfolge im Formular ist fest.
+
+| Filter (`filters=`) | Parameter in der Adresse | Wert |
+|---------------------|--------------------------|------|
+| `month` (Standard) | `et_month` | Monat der Liste des Kalenders, `M.JJ` (`11.26`) |
+| `q` (Standard) | `et_q` | Suchbegriff, höchstens 100 Zeichen |
+| `eventtype` (Standard) | `et_type` | Nummer der Kategorie |
+| `people` (Standard) | `et_people` | Nummer der Zielgruppe |
+| `highlight` (Standard) | `et_highlight` | `1`: nur Highlights |
+| `place` | `et_place` | ID des Ortes (die Orte stammen aus den Terminen des Umfangs) |
+| `bf` | `et_bf[]` | Barrierefreiheit: `p1` bis `p4`, `v1` bis `v9` |
+| `lang` | `et_lang` | `deu`, `eng`, `fra`, `ita`, `spa`, `pol`, `zxx` |
+| `zip` | `et_zip` | Postleitzahl(en), mit Komma |
+| `daterange` | `et_start`, `et_end` | `JJJJ-MM-TT` |
+| `today` | `et_today` | `1`: nur heute |
+| `past` | `et_past` | `2`: auch vergangene, `3`: nur vergangene |
+| `education` | `et_prof`, `et_topic`, `et_ctype` | Berufsgruppe, Thema, Form (Fortbildungen) |
+| `channel` | `et_channel` | Nummer des Kanals (nur bei genau einem Veranstalter) |
+
+Die Seite der Blätterfunktion steht in `et_page`. Die Parameter des 3.x-Formulars (`date`, `eventtype`, `people`, `highlight`, `q`, `pageID`) werden mit einer dauerhaften Weiterleitung (301) auf die neuen Namen umgeleitet; `vid`, `region`, `itemsPerPage` und andere Umfangswerte entfallen dabei. Eine Seite mit aktivem Filter oder Suchbegriff bekommt `noindex, follow`, das Blättern ohne Filter bleibt indexierbar. Im Kompatibilitätsmodus ändert sich nichts.
+
 ## Interne Parameter
 
 Diese Werte setzt das Plugin selbst. Sie sind keine Parameter für Seitenautoren:

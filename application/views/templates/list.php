@@ -29,6 +29,7 @@ if ( $et_pages > 1 ) {
 }
 ?>
 <div id="et_container">
+<?php echo $view['filter_form']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the filter form template. ?>
 <?php if ( empty( $view['events'] ) ) : ?>
 	<p class="et_message et_empty"><?php esc_html_e( 'No events found.', 'evangtermine' ); ?></p>
 	<?php if ( (int) $view['page'] > 1 ) : ?>
