@@ -537,7 +537,7 @@ class JsonldTest extends Et_Test_Case {
 		return array(
 			'Deutsch'          => array( 'Deutsch', 'de' ),
 			'Englisch'         => array( 'Englisch', 'en' ),
-			'tag'              => array( 'de-DE', 'de-de' ),
+			'tag'              => array( 'de-DE', 'de-DE' ),
 			'two'              => array( 'Deutsch, Englisch', array( 'de', 'en' ) ),
 			'duplicates'       => array( 'Deutsch, de', 'de' ),
 			'unknown language' => array( 'Klingonisch', null ),
@@ -809,6 +809,30 @@ class JsonldTest extends Et_Test_Case {
 	public function test_a_filter_returning_a_non_array_is_ignored(): void {
 		Filters\expectApplied( 'evangtermine_event_head' )->once()->andReturn( 'kaputt' );
 		$this->assertSame( 'Adventskonzert mit dem Kirchenchor', Evangtermine_Eventhead::build( $this->event(), $this->context() )['title'] );
+	}
+
+	public function test_render_survives_a_filter_that_breaks_the_structure(): void {
+		Filters\expectApplied( 'evangtermine_event_head' )->once()->andReturn( array( 'title' => 'x' ) );
+		$this->assertSame( '', Evangtermine_Eventhead::render( $this->event(), $this->context() ) );
+
+		Filters\expectApplied( 'evangtermine_event_head' )->once()->andReturnUsing(
+			function ( $values ) {
+				$values['meta'][] = array(
+					'attr'    => 'name',
+					'key'     => 'x',
+					'content' => array( 'a' ),
+				);
+				$values['meta'][] = array(
+					'attr'    => 'name',
+					'key'     => array( 'k' ),
+					'content' => 'c',
+				);
+				return $values;
+			}
+		);
+		$html = Evangtermine_Eventhead::render( $this->event(), $this->context() );
+		$this->assertStringContainsString( 'og:title', $html );
+		$this->assertStringNotContainsString( 'name="x"', $html );
 	}
 
 	public function test_builders_register_no_hooks(): void {

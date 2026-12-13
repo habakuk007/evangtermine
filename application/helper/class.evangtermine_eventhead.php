@@ -35,7 +35,7 @@ class Evangtermine_Eventhead {
 	const DESCRIPTION_LENGTH = 160;
 
 	/**
-	 * Builds all values.
+	 * Builds all values. Does not check the event: callers that do not use render() must skip events without ID or title.
 	 *
 	 * @param array $event   Normalised event.
 	 * @param array $context Page context, see the class comment.
@@ -64,6 +64,7 @@ class Evangtermine_Eventhead {
 
 		$meta   = array();
 		$meta[] = self::tag( 'name', 'description', $desc );
+		// `article` on purpose: an event page is a content page of the site (`website` is meant for the home page).
 		$meta[] = self::tag( 'property', 'og:type', 'article' );
 		$meta[] = self::tag( 'property', 'og:title', $title );
 		$meta[] = self::tag( 'property', 'og:description', $desc );
@@ -114,14 +115,16 @@ class Evangtermine_Eventhead {
 		}
 		$values = self::build( $event, $context );
 		$html   = '';
-		foreach ( (array) $values['meta'] as $tag ) {
-			if ( ! is_array( $tag ) || ! isset( $tag['attr'], $tag['key'], $tag['content'] ) ) {
+		$meta   = isset( $values['meta'] ) && is_array( $values['meta'] ) ? $values['meta'] : array();
+		$jsonld = isset( $values['jsonld'] ) && is_array( $values['jsonld'] ) ? $values['jsonld'] : array();
+		foreach ( $meta as $tag ) {
+			if ( ! is_array( $tag ) || ! isset( $tag['attr'], $tag['key'], $tag['content'] ) || ! is_scalar( $tag['key'] ) || ! is_scalar( $tag['content'] ) ) {
 				continue;
 			}
 			$attr  = 'property' === $tag['attr'] ? 'property' : 'name';
 			$html .= '<meta ' . $attr . '="' . esc_attr( $tag['key'] ) . '" content="' . self::escape_content( $tag ) . '" />' . "\n";
 		}
-		foreach ( (array) $values['jsonld'] as $node ) {
+		foreach ( $jsonld as $node ) {
 			if ( is_array( $node ) ) {
 				$script = Evangtermine_Jsonld::script( $node );
 				if ( '' !== $script ) {

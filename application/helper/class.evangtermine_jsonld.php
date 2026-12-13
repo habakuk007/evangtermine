@@ -430,7 +430,14 @@ class Evangtermine_Jsonld {
 				continue;
 			}
 			if ( preg_match( '/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/', $part ) ) {
-				$tag = $part;
+				// BCP 47 case: language lower case, two-letter region upper case (de-DE).
+				$tag = preg_replace_callback(
+					'/-([a-z]{2})(?=-|$)/',
+					static function ( $m ) {
+						return '-' . strtoupper( $m[1] );
+					},
+					$part
+				);
 			} elseif ( isset( self::LANGUAGES[ $part ] ) ) {
 				$tag = self::LANGUAGES[ $part ];
 			} else {
