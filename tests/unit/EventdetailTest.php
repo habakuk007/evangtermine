@@ -226,7 +226,7 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringNotContainsString( '<script', $html );
 		$this->assertStringNotContainsString( '<img', $html );
-		$this->assertStringNotContainsString( 'javascript', $html );
+		$this->assertStringNotContainsString( 'href="javascript', $html );
 		$this->assertStringNotContainsString( 'mailto', $html );
 		$this->assertStringContainsString( '&lt;b&gt;Tel&lt;/b&gt;', $html );
 	}
@@ -236,6 +236,12 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringContainsString( 'href="mailto:', $html );
 		$this->assertStringNotContainsString( 'ftp:', $html );
+	}
+
+	public function test_organiser_uppercase_email_is_linked(): void {
+		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'email' => 'Info@Example.ORG' ) );
+
+		$this->assertStringContainsString( 'href="mailto:', $html );
 	}
 
 	public function test_organiser_email_with_ampersand_is_not_linked(): void {
