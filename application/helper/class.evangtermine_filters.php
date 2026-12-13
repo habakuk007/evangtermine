@@ -23,8 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Filters {
 
 	/**
-	 * Filters in their fixed order: `param` is the name in the URL (without `et_`), `default` whether the filter is on
-	 * when the shortcode has no `filters` attribute.
+	 * Filters in their fixed order; `default` says whether the filter is on when the shortcode has no `filters` attribute.
 	 *
 	 * @var array
 	 */
@@ -97,20 +96,56 @@ class Evangtermine_Filters {
 		'reset'        => false,
 	);
 
+	/**
+	 * Languages of the language filter (codes of the calendar).
+	 *
+	 * @var string[]
+	 */
 	const LANGUAGES = array( 'deu', 'eng', 'fra', 'ita', 'spa', 'pol', 'zxx' );
 
+	/**
+	 * Longest search term in characters.
+	 *
+	 * @var int
+	 */
 	const MAX_SEARCH_LENGTH = 100;
+
+	/**
+	 * Shortcode attributes that preset a filter. A filter of the default set is not offered if the shortcode presets it
+	 * (the author fixed that value; a visitor must not widen it). With an explicit `filters` attribute the author decides.
+	 *
+	 * @var array
+	 */
+	const PRESET_KEYS = array(
+		'month'     => array( 'd', 'month', 'date', 'year' ),
+		'q'         => array( 'q' ),
+		'eventtype' => array( 'eventtype' ),
+		'people'    => array( 'people' ),
+		'highlight' => array( 'highlight' ),
+	);
 
 	/**
 	 * Names of the filters that the shortcode enables, in the fixed order.
 	 *
 	 * @param mixed $attribute Value of the attribute `filters` (comma list), or null if the attribute is missing:
 	 *                         then the default set is on. An empty value or `none` switches the form off.
+	 * @param array $presets   Shortcode attributes; a default filter that they preset is left out (see PRESET_KEYS).
 	 * @return string[]
 	 */
-	public static function enabled( $attribute ) {
+	public static function enabled( $attribute, array $presets = array() ) {
 		if ( null === $attribute || ! is_scalar( $attribute ) ) {
-			$wanted = array_keys( array_filter( wp_list_pluck( self::FILTERS, 'default' ) ) );
+			$wanted = array();
+			foreach ( array_keys( array_filter( wp_list_pluck( self::FILTERS, 'default' ) ) ) as $name ) {
+				$preset = false;
+				foreach ( self::PRESET_KEYS[ $name ] as $key ) {
+					if ( isset( $presets[ $key ] ) && is_scalar( $presets[ $key ] ) && '' !== trim( (string) $presets[ $key ] ) ) {
+						$preset = true;
+					}
+				}
+				if ( ! $preset ) {
+					$wanted[] = $name;
+				}
+			}
 		} else {
 			$wanted = array_map( 'trim', explode( ',', strtolower( (string) $attribute ) ) );
 		}
@@ -201,7 +236,7 @@ class Evangtermine_Filters {
 				return self::valid_month( $value ) ? $value : null;
 			case 'et_q':
 				$text = trim( sanitize_text_field( $value ) );
-				return '' === $text ? null : substr( $text, 0, self::MAX_SEARCH_LENGTH );
+				return '' === $text ? null : mb_substr( $text, 0, self::MAX_SEARCH_LENGTH, 'UTF-8' );
 			case 'et_type':
 			case 'et_place':
 			case 'et_channel':
@@ -455,11 +490,16 @@ class Evangtermine_Filters {
 		if ( ! is_singular() || ! $post instanceof WP_Post || ! has_shortcode( $post->post_content, 'et_veranstalter' ) ) {
 			return false;
 		}
-		// A shortcode of the page that selects the compatibility mode keeps the 3.x parameters.
-		if ( preg_match( '/\[et_veranstalter[^\]]*\bmode\s*=\s*["\']?compat/i', $post->post_content ) ) {
-			return false;
+		// The mode of each et_veranstalter of the page, as the shortcode itself resolves it (attribute `mode`, else the setting).
+		if ( preg_match_all( '/' . get_shortcode_regex( array( 'et_veranstalter' ) ) . '/', $post->post_content, $found, PREG_SET_ORDER ) ) {
+			foreach ( $found as $match ) {
+				$atts = shortcode_parse_atts( $match[3] );
+				if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( is_array( $atts ) ? $atts : array() ) ) ) {
+					return true;
+				}
+			}
 		}
-		return Evangtermine_Mode::is_json();
+		return false;
 	}
 
 	/**
@@ -469,10 +509,10 @@ class Evangtermine_Filters {
 	 * @return void
 	 */
 	public static function maybe_redirect_legacy() {
-		if ( ! self::is_json_list_page() ) {
+		$source = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public parameters, only mapped to other names.
+		if ( empty( array_intersect_key( $source, self::LEGACY ) ) || ! self::is_json_list_page() ) {
 			return;
 		}
-		$source = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public parameters, only mapped to other names.
 		$target = self::legacy_redirect_url( $source, get_permalink() );
 		if ( null !== $target ) {
 			wp_safe_redirect( $target, 301, 'Evangelische Termine' );

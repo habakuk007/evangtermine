@@ -223,7 +223,7 @@ class Evangtermine_Listview {
 					$fields[] = self::checkbox_field( 'et_highlight', __( 'Highlights only', 'evangtermine' ), '' !== $val( 'et_highlight' ) );
 					break;
 				case 'place':
-					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $params ), (string) $val( 'et_place' ) );
+					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $params, $values ), (string) $val( 'et_place' ) );
 					break;
 				case 'bf':
 					$fields[] = array(

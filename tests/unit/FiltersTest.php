@@ -244,4 +244,26 @@ class FiltersTest extends Et_Test_Case {
 			)
 		);
 	}
+
+	public function test_a_default_filter_that_the_shortcode_presets_is_not_offered(): void {
+		$this->assertSame(
+			array( 'month', 'q', 'people' ),
+			Evangtermine_Filters::enabled(
+				null,
+				array(
+					'eventtype' => '5',
+					'highlight' => 'high',
+					'people'    => '',
+				)
+			)
+		);
+		// An explicit list is the author's decision, whatever the shortcode presets.
+		$this->assertSame( array( 'eventtype' ), Evangtermine_Filters::enabled( 'eventtype', array( 'eventtype' => '5' ) ) );
+	}
+
+	public function test_the_search_term_is_cut_by_characters_not_bytes(): void {
+		$value = Evangtermine_Filters::validate( 'et_q', str_repeat( 'ä', 150 ) );
+		$this->assertSame( 100, mb_strlen( $value, 'UTF-8' ) );
+		$this->assertTrue( mb_check_encoding( $value, 'UTF-8' ) );
+	}
 }

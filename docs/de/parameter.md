@@ -70,7 +70,7 @@ Im JSON-Modus gilt für `[et_veranstalter]` etwas anderes: **Besucher können de
 [et_veranstalter vid="952" filters="month,q,eventtype,people,highlight,place"]
 ```
 
-Ohne das Attribut gelten die ersten fünf Filter; `filters="none"` blendet das Formular aus. Die Reihenfolge im Formular ist fest.
+Ohne das Attribut gelten die ersten fünf Filter, ausgenommen die, die der Shortcode selbst festlegt (mit `eventtype="5"` im Shortcode gibt es keinen Kategorie-Filter, Besucher können die Vorgabe nicht aufweiten); `filters="none"` blendet das Formular aus. Wer ein Attribut als Vorgabe setzen und den Filter trotzdem anbieten will, nennt ihn in `filters`. Die Reihenfolge im Formular ist fest.
 
 | Filter (`filters=`) | Parameter in der Adresse | Wert |
 |---------------------|--------------------------|------|

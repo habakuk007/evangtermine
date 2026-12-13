@@ -131,7 +131,7 @@ class Evangtermine_ShortcodeVeranstalter {
 	 * @return string
 	 */
 	private static function renderJson( Evangtermine_Query $etstream, array $attr ) {
-		$enabled = Evangtermine_Filters::enabled( isset( $attr['filters'] ) ? $attr['filters'] : null );
+		$enabled = Evangtermine_Filters::enabled( isset( $attr['filters'] ) ? $attr['filters'] : null, $attr );
 		$request = Evangtermine_Filters::read_request( $enabled );
 		// setEtParameters() und nicht setEtParameter(): Dieses verwirft Werte wie d=0 (ganzer Monat).
 		$etstream->setEtParameters( Evangtermine_Filters::remote_params( $request['values'] ) );
