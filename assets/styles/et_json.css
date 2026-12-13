@@ -1,0 +1,563 @@
+/*
+ * Mobile-first stylesheet of the JSON mode (issue #122): lists, filter form, pager and event detail.
+ *
+ * - Loaded only in the JSON mode. Bootstrap and Font Awesome are not used here; the compatibility mode keeps its remote HTML.
+ * - Lists load it after publicintegration.css (the 3.x look) and only override what has to become responsive or accessible.
+ * - Theme-neutral: fonts and colours are inherited, every colour is a custom property with a fallback.
+ * - Class names are those of 3.x (`.et_`). Do not rename them: sites have custom CSS for them.
+ * - The popup (#118) does not exist yet. It can reuse the custom properties and the `.et_button` / `.et_hide_mobile` classes.
+ *
+ * Custom properties (set them on `:root` or `#et_container` in the theme to restyle):
+ *   --et-accent       links, focus ring, current page
+ *   --et-border       borders of inputs, buttons and the filter box
+ *   --et-surface      background of the filter box, odd rows, month bar
+ *   --et-muted        secondary text (organiser, captions)
+ *   --et-tap          minimum size of a touch target (WCAG 2.2: at least 24 px, 44 px here for fingers)
+ *   --et-gap          basic spacing
+ */
+
+#et_container,
+.et_event {
+	--et-accent: #0b5cad;
+	--et-border: #767676;
+	--et-surface: rgba(0, 0, 0, 0.05);
+	--et-muted: #595959;
+	--et-tap: 2.75rem;
+	--et-gap: 0.75rem;
+	--et-radius: 4px;
+	/* Long words and addresses wrap instead of widening the page (no horizontal scrolling at 320 px). */
+	overflow-wrap: anywhere;
+}
+
+/* Newer browsers follow the text colour of the theme (dark themes); the values above are the fallbacks. */
+@supports (color: color-mix(in srgb, red 10%, blue)) {
+	#et_container,
+	.et_event {
+		--et-border: color-mix(in srgb, currentColor 60%, transparent);
+		--et-surface: color-mix(in srgb, currentColor 7%, transparent);
+		--et-muted: color-mix(in srgb, currentColor 75%, transparent);
+	}
+}
+
+/* Visible focus for everything the plugin prints. */
+#et_container a:focus-visible,
+#et_container button:focus-visible,
+#et_container summary:focus-visible,
+#et_container input:focus-visible,
+#et_container select:focus-visible,
+.et_event a:focus-visible,
+.et_event button:focus-visible {
+	outline: 3px solid var(--et-accent);
+	outline-offset: 2px;
+}
+
+/* Some themes do not ship .screen-reader-text. */
+#et_container .screen-reader-text,
+.et_event .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- Lists */
+
+#et_container,
+#et_content_container {
+	max-inline-size: 100%;
+	box-sizing: border-box;
+}
+
+/* Small screens: date, title and place stacked. The row keeps its padding for the tap area. */
+#et_container .et_content_row {
+	display: block;
+	padding: 0.5rem 0.5rem;
+	border-block-end: 1px solid var(--et-surface);
+}
+
+#et_container .et_content_row:after {
+	content: none;
+}
+
+#et_container .et_content_date,
+#et_container .et_content_title {
+	float: none;
+	inline-size: auto;
+	margin: 0;
+	padding: 0;
+}
+
+#et_container .et_content_date {
+	margin-block-end: 0.125rem;
+}
+
+#et_container .odd {
+	background-color: var(--et-surface);
+}
+
+#et_container .et_highlight {
+	border-inline-start: 4px solid var(--et-accent);
+}
+
+/* Title link: a block-sized touch target; the colour comes from the theme, not a fixed grey. */
+#et_container .et_content_title a.et_link_title {
+	display: inline-block;
+	min-block-size: 1.5rem;
+	padding-block: 0.125rem;
+	color: inherit;
+	font-weight: bold;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+#et_container .et_content_title a.et_link_title:hover {
+	color: var(--et-accent);
+}
+
+#et_container .et_content_subtitle {
+	display: block;
+}
+
+#et_container .et_litname,
+#et_container .et_caption {
+	color: var(--et-muted);
+}
+
+#et_container .et_content_user {
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	color: var(--et-muted);
+}
+
+#et_container .et_personname:before {
+	content: " – ";
+}
+
+/* Month bar: a solid, theme-neutral bar instead of the grey gradient of 3.x (text contrast on the dark end was too low). */
+#et_container .monthbar {
+	background: var(--et-surface);
+	border-inline-start: 4px solid var(--et-accent);
+	padding: 0.25rem 0.5rem;
+	font-weight: bold;
+	color: inherit;
+	filter: none;
+}
+
+#et_container .et_message {
+	padding: 0.5rem;
+}
+
+/* Wide screens: date column and text column, as in 3.x (30 % / 70 %). A grid replaces the floats of publicintegration.css. */
+@media (min-width: 36rem) {
+	#et_container .et_content_row {
+		display: grid;
+		grid-template-columns: minmax(7rem, 30%) minmax(0, 1fr);
+		column-gap: 0.5rem;
+	}
+
+	#et_container .et_content_date {
+		margin-block-end: 0;
+	}
+}
+
+/* ---------------------------------------------------------- Filter form */
+
+#et_container .et_filter_toggle {
+	margin-block-end: var(--et-gap);
+	border: 1px solid var(--et-border);
+	border-radius: var(--et-radius);
+	background: var(--et-surface);
+}
+
+#et_container .et_filter_summary {
+	display: flex;
+	align-items: center;
+	min-block-size: var(--et-tap);
+	padding-inline: var(--et-gap);
+	font-weight: bold;
+	cursor: pointer;
+}
+
+#et_container .et_filter_form {
+	padding: 0 var(--et-gap) var(--et-gap);
+	margin: 0;
+}
+
+#et_container .et_filter_fieldset {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+#et_container .et_filter_row {
+	display: block;
+	margin: 0 0 var(--et-gap);
+	padding: 0;
+	border: 0;
+}
+
+#et_container .et_filter_row > label,
+#et_container .et_filter_group > legend {
+	display: block;
+	margin-block-end: 0.25rem;
+	padding: 0;
+	font-weight: bold;
+}
+
+#et_container .et_filter_row select,
+#et_container .et_filter_row input[type="search"],
+#et_container .et_filter_row input[type="text"],
+#et_container .et_filter_row input[type="date"] {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	min-block-size: var(--et-tap);
+	padding: 0.25rem 0.5rem;
+	font: inherit;
+	color: inherit;
+	background-color: transparent;
+	border: 1px solid var(--et-border);
+	border-radius: var(--et-radius);
+}
+
+/* Checkboxes: the whole label is the touch target. */
+#et_container .et_filter_check {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: var(--et-tap);
+	font-weight: normal;
+	cursor: pointer;
+}
+
+#et_container .et_filter_check input {
+	flex: none;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin: 0;
+}
+
+#et_container .et_filter_buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--et-gap);
+}
+
+#et_container .et_filter_submit,
+.et_button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-block-size: var(--et-tap);
+	min-inline-size: var(--et-tap);
+	padding: 0.375rem 1rem;
+	font: inherit;
+	font-weight: bold;
+	line-height: 1.2;
+	color: #fff;
+	background-color: var(--et-accent);
+	border: 2px solid var(--et-accent);
+	border-radius: var(--et-radius);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+#et_container .et_filter_submit:hover,
+.et_button:hover {
+	filter: brightness(0.9);
+}
+
+#et_container .et_filter_reset {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--et-tap);
+	padding-inline: 0.5rem;
+}
+
+/*
+ * Wide screens: the filter is always open. Without JavaScript this needs ::details-content; a browser without it keeps the
+ * toggle (collapsed unless a filter is active), which still works.
+ */
+@supports selector(::details-content) {
+	@media (min-width: 48rem) {
+		#et_container .et_filter_toggle::details-content {
+			content-visibility: visible;
+			display: block;
+		}
+
+		#et_container .et_filter_summary {
+			cursor: default;
+			pointer-events: none;
+			list-style: none;
+		}
+
+		#et_container .et_filter_summary::-webkit-details-marker {
+			display: none;
+		}
+
+		#et_container .et_filter_fieldset {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+			column-gap: var(--et-gap);
+			align-items: start;
+		}
+
+		#et_container .et_filter_fieldset > input[type="hidden"],
+		#et_container .et_filter_buttons {
+			grid-column: 1 / -1;
+		}
+	}
+}
+
+/* ---------------------------------------------------------------- Pager */
+
+#et_container .simple-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem;
+	overflow: visible;
+	padding: 0.25rem 0;
+}
+
+#et_container .light-theme a,
+#et_container .light-theme .current,
+#et_container .light-theme .et_ellipsis {
+	float: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-block-size: var(--et-tap);
+	min-inline-size: var(--et-tap);
+	margin: 0;
+	padding: 0 0.5rem;
+	font-size: 1rem;
+	line-height: 1.2;
+	color: inherit;
+	background: transparent;
+	border: 1px solid var(--et-border);
+	border-radius: var(--et-radius);
+	box-shadow: none;
+	text-decoration: none;
+}
+
+#et_container .light-theme .et_ellipsis {
+	border-color: transparent;
+	min-inline-size: 1.5rem;
+}
+
+#et_container .light-theme a:hover {
+	background: var(--et-surface);
+}
+
+/* The current page is not only a colour: it is filled and bold. */
+#et_container .light-theme .current {
+	color: #fff;
+	background: var(--et-accent);
+	border-color: var(--et-accent);
+	font-weight: bold;
+}
+
+/* The non-breaking spaces of the 3.x markup are not needed with flex gaps. */
+#et_container .simple-pagination b {
+	display: contents;
+}
+
+/* ---------------------------------------------------------- Event detail */
+
+.et_event {
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	line-height: 1.5;
+}
+
+.et_event img {
+	display: block;
+	max-inline-size: 100%;
+	block-size: auto;
+}
+
+.et_event .et_event_image,
+.et_event figure {
+	margin: 0 0 var(--et-gap);
+}
+
+/* Space for the image is reserved by the width/height attributes of the img tag or, without them, by a fixed ratio: no layout shift. */
+.et_event .et_event_image img {
+	inline-size: 100%;
+	aspect-ratio: 3 / 2;
+	object-fit: cover;
+}
+
+.et_event figcaption,
+.et_event .et_caption {
+	font-size: 0.8125rem;
+	color: var(--et-muted);
+}
+
+.et_event .et_event_title {
+	margin-block: 0 0.25rem;
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
+
+.et_event .et_label {
+	font-weight: bold;
+}
+
+/* Long URLs and e-mail addresses wrap instead of pushing the page wider than the screen. */
+.et_event a,
+.et_event p,
+.et_event dd,
+.et_event dt {
+	overflow-wrap: anywhere;
+}
+
+.et_event dl {
+	margin: 0 0 var(--et-gap);
+}
+
+.et_event dt {
+	font-weight: bold;
+}
+
+.et_event dd {
+	margin: 0 0 0.5rem;
+}
+
+/* Links in the text (e-mail, web address, map) are touch targets. */
+.et_event .et_contact_email a,
+.et_event .et_event_link a,
+.et_event .et_place_map a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--et-tap);
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.et_event .et_event_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--et-gap);
+	margin: var(--et-gap) 0;
+}
+
+.et_event .et_ical,
+.et_event .et_print {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-block-size: var(--et-tap);
+	padding: 0.375rem 1rem;
+	font: inherit;
+	font-weight: bold;
+	line-height: 1.2;
+	border-radius: var(--et-radius);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.et_event .et_ical {
+	color: #fff;
+	background-color: var(--et-accent);
+	border: 2px solid var(--et-accent);
+}
+
+.et_event .et_print {
+	color: inherit;
+	background-color: transparent;
+	border: 2px solid var(--et-border);
+}
+
+.et_event .et_event_past {
+	padding: 0.5rem 0.75rem;
+	border-inline-start: 4px solid var(--et-border);
+	background: var(--et-surface);
+}
+
+/* Narrow screens: the buttons use the full width. */
+@media (max-width: 35.99rem) {
+	.et_event .et_event_actions > * {
+		flex: 1 1 100%;
+	}
+}
+
+/* Print is only offered where it is useful: on narrow screens it is hidden (the button carries no content). */
+@media (max-width: 47.99rem) {
+	.et_hide_mobile {
+		display: none !important;
+	}
+}
+
+@media (min-width: 48rem) {
+	.et_event .et_event_image {
+		float: inline-end;
+		inline-size: min(40%, 22rem);
+		margin-inline-start: 1.5rem;
+	}
+}
+
+/* Print: no buttons, no filter, no pager; the URL of a link is added after it. */
+@media print {
+	#et_container .et_filter_toggle,
+	#et_container .et_pager_container,
+	.et_event .et_event_actions {
+		display: none !important;
+	}
+
+	.et_event a[href^="http"]:after {
+		content: " (" attr(href) ")";
+		font-size: 0.85em;
+	}
+}
+
+/* ------------------------------------------------ User preferences */
+
+@media (prefers-reduced-motion: reduce) {
+	#et_container *,
+	.et_event * {
+		transition: none !important;
+		animation: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+@media (prefers-contrast: more) {
+	#et_container,
+	.et_event {
+		--et-border: currentColor;
+		--et-muted: currentColor;
+		--et-accent: #003d80;
+	}
+
+	#et_container .et_content_title a.et_link_title:hover {
+		color: inherit;
+		text-decoration-thickness: 3px;
+	}
+}
+
+@media (forced-colors: active) {
+	#et_container .et_filter_submit,
+	.et_button,
+	.et_event .et_ical,
+	#et_container .light-theme .current {
+		border-color: ButtonText;
+	}
+
+	#et_container .et_highlight,
+	#et_container .monthbar {
+		border-inline-start-color: Highlight;
+	}
+}

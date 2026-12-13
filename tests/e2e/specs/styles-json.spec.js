@@ -1,0 +1,168 @@
+// Mobile-first stylesheet of the JSON mode (issue #122): only loaded in the right mode, and the key computed styles at a
+// phone and a desktop viewport. The popup (#118) does not exist yet, so it is not covered.
+const { test, expect, visit } = require( '../helpers' );
+
+test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
+
+const LIST = '/et-veranstalter/';
+const SHEET = 'link[href*="/assets/styles/et_json.css"]';
+const PHONE = { width: 375, height: 812 };
+const NARROW = { width: 320, height: 640 };
+const DESKTOP = { width: 1280, height: 900 };
+
+/** Nothing of the plugin's output reaches beyond the viewport (the theme and the admin bar of the test user are not ours). */
+async function noHorizontalScroll( page ) {
+	return page.evaluate( () => {
+		const width = document.documentElement.clientWidth;
+		const parts = document.querySelectorAll( '#et_container, #et_container *, .et_event, .et_event *' );
+		return Array.from( parts ).every( ( el ) => el.getBoundingClientRect().right <= width + 0.5 );
+	} );
+}
+
+test.describe( 'which pages load the stylesheet', () => {
+	test( 'the JSON mode loads it after the 3.x list stylesheet, and no Bootstrap or Font Awesome', async ( { page } ) => {
+		await visit( page, LIST );
+		await expect( page.locator( SHEET ) ).toHaveCount( 1 );
+		const hrefs = await page.locator( 'link[rel="stylesheet"]' ).evaluateAll( ( links ) => links.map( ( link ) => link.href ) );
+		const own = hrefs.findIndex( ( href ) => /et_json\.css/.test( href ) );
+		const legacy = hrefs.findIndex( ( href ) => /publicintegration\.css/.test( href ) );
+		expect( legacy ).toBeGreaterThanOrEqual( 0 );
+		expect( own ).toBeGreaterThan( legacy );
+		expect( hrefs.filter( ( href ) => /bootstrap|font-awesome/i.test( href ) ) ).toEqual( [] );
+	} );
+
+	test( 'a site with its own stylesheet (option css) does not get it', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json', css: 'https://example.test/own.css' } } );
+		await visit( page, LIST );
+		await expect( page.locator( SHEET ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the compatibility mode does not get it, it keeps the remote HTML with the bundled Bootstrap', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'compat' } } );
+		await visit( page, LIST );
+		await expect( page.locator( SHEET ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the event page loads it', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } );
+		await site.call( 'event-page' );
+		const response = await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
+		expect( response.status() ).toBe( 200 );
+		await expect( page.locator( SHEET ) ).toHaveCount( 1 );
+	} );
+} );
+
+test.describe( 'list layout', () => {
+	test( 'phone: date above title, filter collapsed, no horizontal scrolling at 320 px, tap targets', async ( { page } ) => {
+		await page.setViewportSize( NARROW );
+		await visit( page, LIST );
+		expect( await noHorizontalScroll( page ) ).toBe( true );
+
+		const row = page.locator( '.et_content_row' ).first();
+		const date = await row.locator( '.et_content_date' ).boundingBox();
+		const title = await row.locator( '.et_content_title' ).boundingBox();
+		expect( title.y ).toBeGreaterThan( date.y + date.height - 1 );
+		expect( Math.abs( title.x - date.x ) ).toBeLessThan( 2 );
+
+		const details = page.locator( 'details.et_filter_toggle' );
+		expect( await details.evaluate( ( el ) => el.open ) ).toBe( false );
+		await expect( details.locator( 'form' ) ).toBeHidden();
+		const summary = await details.locator( 'summary' ).boundingBox();
+		expect( summary.height ).toBeGreaterThanOrEqual( 44 );
+
+		// Touch targets: pager links and the title link are at least 24 x 24 px (WCAG 2.2), the pager 44 px.
+		for ( const box of await page.locator( '.et_pager_container a, .et_pager_container .current' ).evaluateAll( ( els ) => els.map( ( el ) => el.getBoundingClientRect().toJSON() ) ) ) {
+			expect( box.width ).toBeGreaterThanOrEqual( 44 );
+			expect( box.height ).toBeGreaterThanOrEqual( 44 );
+		}
+		const link = await row.locator( 'a.et_link_title' ).boundingBox();
+		expect( link.height ).toBeGreaterThanOrEqual( 24 );
+	} );
+
+	test( 'phone: opening the toggle shows the form with full-width fields', async ( { page } ) => {
+		await page.setViewportSize( PHONE );
+		await visit( page, LIST );
+		await page.locator( 'details.et_filter_toggle summary' ).click();
+		const form = page.locator( 'details.et_filter_toggle form' );
+		await expect( form ).toBeVisible();
+		const field = await form.getByLabel( 'Search' ).boundingBox();
+		const formBox = await form.boundingBox();
+		expect( field.width ).toBeGreaterThan( formBox.width - 40 );
+		expect( field.height ).toBeGreaterThanOrEqual( 44 );
+		expect( await noHorizontalScroll( page ) ).toBe( true );
+	} );
+
+	test( 'desktop: date left of the title, filter open without JavaScript', async ( { page } ) => {
+		await page.setViewportSize( DESKTOP );
+		await visit( page, LIST );
+		const row = page.locator( '.et_content_row' ).first();
+		const date = await row.locator( '.et_content_date' ).boundingBox();
+		const title = await row.locator( '.et_content_title' ).boundingBox();
+		expect( title.x ).toBeGreaterThan( date.x + date.width - 1 );
+		expect( Math.abs( title.y - date.y ) ).toBeLessThan( 12 );
+
+		// Closed in the HTML (no active filter), open on a wide screen by the stylesheet alone.
+		expect( await page.locator( 'details.et_filter_toggle' ).evaluate( ( el ) => el.open ) ).toBe( false );
+		await expect( page.locator( 'details.et_filter_toggle form' ) ).toBeVisible();
+	} );
+
+	test( 'an active filter keeps the toggle open on a phone', async ( { page } ) => {
+		await page.setViewportSize( PHONE );
+		await visit( page, LIST + '?et_q=Chor' );
+		expect( await page.locator( 'details.et_filter_toggle' ).evaluate( ( el ) => el.open ) ).toBe( true );
+		await expect( page.locator( 'details.et_filter_toggle form' ) ).toBeVisible();
+	} );
+
+	test( 'keyboard focus is visible and motion and contrast preferences are respected', async ( { page } ) => {
+		await page.setViewportSize( PHONE );
+		await visit( page, LIST );
+		// A key press first, so that :focus-visible matches the programmatic focus.
+		await page.keyboard.press( 'Shift' );
+		await page.locator( 'details.et_filter_toggle summary' ).focus();
+		const ring = await page.locator( 'details.et_filter_toggle summary' ).evaluate( ( el ) => {
+			const style = getComputedStyle( el );
+			return { style: style.outlineStyle, width: parseFloat( style.outlineWidth ) };
+		} );
+		expect( ring.style ).not.toBe( 'none' );
+		expect( ring.width ).toBeGreaterThanOrEqual( 2 );
+		await page.emulateMedia( { reducedMotion: 'reduce', contrast: 'more' } );
+		const border = await page.locator( '.et_filter_toggle' ).evaluate( ( el ) => getComputedStyle( el ).borderTopColor );
+		const text = await page.locator( '.et_filter_toggle' ).evaluate( ( el ) => getComputedStyle( el ).color );
+		expect( border ).toBe( text );
+	} );
+} );
+
+test.describe( 'event page layout', () => {
+	test.beforeEach( async ( { site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } );
+		await site.call( 'event-page' );
+	} );
+
+	test( 'phone: no horizontal scrolling at 320 px, large tap targets for the links', async ( { page } ) => {
+		await page.setViewportSize( NARROW );
+		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
+		expect( await noHorizontalScroll( page ) ).toBe( true );
+		for ( const selector of [ '.et_ical', '.et_place_map a', '.et_contact_email a', '.et_event_link a' ] ) {
+			const items = page.locator( `.et_event ${ selector }` );
+			for ( let index = 0; index < await items.count(); index++ ) {
+				const box = await items.nth( index ).boundingBox();
+				expect( box.height, selector ).toBeGreaterThanOrEqual( 44 );
+			}
+		}
+	} );
+
+	test( 'the print button is hidden below 48em and shown above', async ( { page } ) => {
+		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
+		await page.evaluate( () => {
+			const button = document.createElement( 'button' );
+			button.className = 'et_print et_hide_mobile';
+			button.id = 'et-test-print';
+			button.textContent = 'Print';
+			document.querySelector( '.et_event' ).appendChild( button );
+		} );
+		await page.setViewportSize( PHONE );
+		await expect( page.locator( '#et-test-print' ) ).toBeHidden();
+		await page.setViewportSize( DESKTOP );
+		await expect( page.locator( '#et-test-print' ) ).toBeVisible();
+	} );
+} );

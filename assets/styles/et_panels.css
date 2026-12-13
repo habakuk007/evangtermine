@@ -92,3 +92,22 @@
 .et_panel .detailbutton:focus {
 	background-color: #e6e6e6;
 }
+
+/* Touch target and focus (#122): the button is at least 44 px high and the focus ring is visible. */
+.et_panel .detailbutton {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.75rem;
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+}
+.et_panel .detailbutton:focus-visible {
+	outline: 3px solid #0b5cad;
+	outline-offset: 2px;
+}
+@media (prefers-contrast: more) {
+	.et_panel .detailbutton {
+		color: #000;
+		border-color: #000;
+	}
+}

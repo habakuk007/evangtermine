@@ -3,7 +3,7 @@
  * Template of the visitor filter form of et_veranstalter (JSON mode, issue #117).
  *
  * A plain GET form: it works without JavaScript and the result is a shareable URL. The native `<details>` element
- * lets the form collapse on small screens (the mobile styling is #122). Only fields that the shortcode enables are here.
+ * lets the form collapse on small screens: closed unless a filter is active (et_json.css keeps it open on wide screens, #122). Only fields that the shortcode enables are here.
  * Variables: $view (list context plus `fields`, `action`, `hidden`, `reset_url`, `active`).
  *
  * @package evangtermine
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<details class="et_filter_toggle" open>
+<details class="et_filter_toggle"<?php echo $view['active'] ? ' open' : ''; ?>>
 	<summary class="et_filter_summary"><?php esc_html_e( 'Filter', 'evangtermine' ); ?></summary>
 	<form class="et_filter_form" method="get" action="<?php echo esc_url( $view['action'] ); ?>">
 		<fieldset class="et_filter_fieldset">
