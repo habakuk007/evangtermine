@@ -1,0 +1,236 @@
+<?php
+/**
+ * Head output of an event page: meta description, Open Graph, Twitter card and JSON-LD (issue #113).
+ *
+ * @package evangtermine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Entry point for the SEO output of one event. Takes the normalised event (Evangtermine_Eventmodel) and the page
+ * context and returns the values or the finished markup. It is inert: nothing in 3.x calls it and it registers no hook.
+ *
+ * Intended use by the event route (#110), only when the request is an event URL (every filter returns its input
+ * unchanged otherwise, spec section 9):
+ *
+ *     $head = Evangtermine_Eventhead::build( $event, $context );
+ *     add_filter( 'pre_get_document_title', fn() => $head['title'] );
+ *     add_action( 'wp_head', fn() => print Evangtermine_Eventhead::render( $event, $context ), 1 ); // phpcs: markup is escaped in render().
+ *
+ * With Yoast SEO or Rank Math (#114) the integration takes the same values (`title`, `description`, `meta`,
+ * `jsonld`) and feeds them into the SEO plugin instead of calling render().
+ *
+ * Context keys: `url` (own URL of the event page, required for og:url and JSON-LD), `site_name`, `trail` (breadcrumb
+ * crumbs before the event: list of `array( 'name', 'url' )`: home, parent page of the base page, base page),
+ * `cancelled` (bool, #126).
+ *
+ * Escaping: text goes through esc_attr(), URLs through esc_url() (http/https only), JSON-LD through
+ * Evangtermine_Jsonld::script(). The remote values are never printed unescaped.
+ */
+class Evangtermine_Eventhead {
+
+	const DESCRIPTION_LENGTH = 160;
+
+	/**
+	 * Builds all values.
+	 *
+	 * @param array $event   Normalised event.
+	 * @param array $context Page context, see the class comment.
+	 * @return array {
+	 *     @type string $title       Document title (the event title; the theme adds the site name).
+	 *     @type string $description Meta description in own wording: date, place, organiser, then the text.
+	 *     @type array  $meta        List of `array( 'attr' => 'name'|'property', 'key' => string, 'content' => string )`.
+	 *     @type array  $jsonld      Nodes without @context: `event`, `breadcrumb` (empty arrays if not available).
+	 * }
+	 */
+	public static function build( array $event, array $context = array() ) {
+		$context = array_merge(
+			array(
+				'url'       => '',
+				'site_name' => '',
+				'trail'     => array(),
+				'cancelled' => false,
+			),
+			$context
+		);
+		$title   = self::val( $event, 'title' );
+		$url     = Evangtermine_Jsonld::web_url( $context['url'] );
+		$desc    = self::description( $event );
+		$image   = self::first_image( $event );
+		$alt     = '' !== $image ? self::image_alt( $event ) : '';
+
+		$meta   = array();
+		$meta[] = self::tag( 'name', 'description', $desc );
+		$meta[] = self::tag( 'property', 'og:type', 'article' );
+		$meta[] = self::tag( 'property', 'og:title', $title );
+		$meta[] = self::tag( 'property', 'og:description', $desc );
+		$meta[] = self::tag( 'property', 'og:url', $url );
+		$meta[] = self::tag( 'property', 'og:site_name', is_scalar( $context['site_name'] ) ? trim( (string) $context['site_name'] ) : '' );
+		$meta[] = self::tag( 'property', 'og:image', $image );
+		$meta[] = self::tag( 'property', 'og:image:alt', $alt );
+		$meta[] = self::tag( 'name', 'twitter:card', '' !== $image ? 'summary_large_image' : 'summary' );
+		$meta[] = self::tag( 'name', 'twitter:title', $title );
+		$meta[] = self::tag( 'name', 'twitter:description', $desc );
+		$meta[] = self::tag( 'name', 'twitter:image', $image );
+		$meta[] = self::tag( 'name', 'twitter:image:alt', $alt );
+
+		$event_node = Evangtermine_Jsonld::event( $event, $url, array( 'cancelled' => ! empty( $context['cancelled'] ) ) );
+		$crumb_node = $event_node ? Evangtermine_Jsonld::breadcrumb( is_array( $context['trail'] ) ? $context['trail'] : array(), $event, $url ) : array();
+
+		$values = array(
+			'title'       => $title,
+			'description' => $desc,
+			'meta'        => array_values( array_filter( $meta ) ),
+			'jsonld'      => array(
+				'event'      => $event_node,
+				'breadcrumb' => $crumb_node,
+			),
+		);
+
+		/**
+		 * Filters the SEO values of an event page.
+		 *
+		 * @param array $values  Title, description, meta tags and JSON-LD nodes.
+		 * @param array $event   Normalised event.
+		 * @param array $context Page context.
+		 */
+		$filtered = apply_filters( 'evangtermine_event_head', $values, $event, $context );
+		return is_array( $filtered ) ? $filtered : $values;
+	}
+
+	/**
+	 * Markup for wp_head: meta tags and the JSON-LD blocks. Empty if the event has no ID or title.
+	 *
+	 * @param array $event   Normalised event.
+	 * @param array $context Page context, see the class comment.
+	 * @return string HTML, safe to print as it is.
+	 */
+	public static function render( array $event, array $context = array() ) {
+		if ( empty( $event['id'] ) || '' === self::val( $event, 'title' ) ) {
+			return '';
+		}
+		$values = self::build( $event, $context );
+		$html   = '';
+		foreach ( (array) $values['meta'] as $tag ) {
+			if ( ! is_array( $tag ) || ! isset( $tag['attr'], $tag['key'], $tag['content'] ) ) {
+				continue;
+			}
+			$attr  = 'property' === $tag['attr'] ? 'property' : 'name';
+			$html .= '<meta ' . $attr . '="' . esc_attr( $tag['key'] ) . '" content="' . self::escape_content( $tag ) . '" />' . "\n";
+		}
+		foreach ( (array) $values['jsonld'] as $node ) {
+			if ( is_array( $node ) ) {
+				$script = Evangtermine_Jsonld::script( $node );
+				if ( '' !== $script ) {
+					$html .= $script . "\n";
+				}
+			}
+		}
+		return $html;
+	}
+
+	/**
+	 * Meta description in own wording, not the text of the remote page: when and where, who organises, then the start of
+	 * the description. About 160 characters.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	public static function description( array $event ) {
+		$parts = array();
+		$date  = self::val( $event, 'date_text' );
+		if ( '' === $date ) {
+			$date = self::val( $event, 'start_date' );
+		}
+		if ( '' !== $date ) {
+			$parts[] = $date;
+		}
+		$place = isset( $event['place'] ) && is_array( $event['place'] ) ? $event['place'] : array();
+		$where = array_filter( array( self::val( $place, 'name' ), self::val( $place, 'city' ) ), 'strlen' );
+		if ( $where ) {
+			/* translators: %s: place of the event, for example "Christuskirche, Augsburg" */
+			$parts[] = sprintf( __( 'in %s', 'evangtermine' ), implode( ', ', $where ) );
+		}
+		$org = isset( $event['organiser'] ) && is_array( $event['organiser'] ) ? self::val( $event['organiser'], 'name' ) : '';
+		if ( '' !== $org ) {
+			/* translators: %s: name of the organiser (parish) */
+			$parts[] = sprintf( __( 'Organiser: %s', 'evangtermine' ), $org );
+		}
+		$text = Evangtermine_Jsonld::description( $event, 1000 );
+		$head = implode( ' · ', $parts );
+		if ( '' !== $head && '' !== $text ) {
+			$head .= ' – ';
+		}
+		return Evangtermine_Jsonld::shorten( Evangtermine_Jsonld::plain( $head . $text ), self::DESCRIPTION_LENGTH );
+	}
+
+	/**
+	 * Image for og:image and the Twitter card: the large variant through the image proxy, empty if there is none.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function first_image( array $event ) {
+		$urls = Evangtermine_Jsonld::images( $event );
+		return $urls ? $urls[0] : '';
+	}
+
+	/**
+	 * Alt text of the event image (falls back to the title).
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function image_alt( array $event ) {
+		$alt = isset( $event['image']['alt'] ) && is_scalar( $event['image']['alt'] ) ? trim( (string) $event['image']['alt'] ) : '';
+		return Evangtermine_Jsonld::shorten( Evangtermine_Jsonld::plain( '' !== $alt ? $alt : self::val( $event, 'title' ) ), 420 );
+	}
+
+	/**
+	 * One tag entry, or null without content.
+	 *
+	 * @param string $attr    `name` or `property`.
+	 * @param string $key     Tag name.
+	 * @param string $content Content.
+	 * @return array|null
+	 */
+	private static function tag( $attr, $key, $content ) {
+		$content = trim( (string) $content );
+		if ( '' === $content ) {
+			return null;
+		}
+		return array(
+			'attr'    => $attr,
+			'key'     => $key,
+			'content' => $content,
+		);
+	}
+
+	/**
+	 * Escaped content of a tag: URL tags through esc_url(), everything else through esc_attr().
+	 *
+	 * @param array $tag Tag entry.
+	 * @return string
+	 */
+	private static function escape_content( array $tag ) {
+		$content = (string) $tag['content'];
+		if ( in_array( $tag['key'], array( 'og:url', 'og:image', 'twitter:image' ), true ) ) {
+			return esc_url( $content, array( 'http', 'https' ) );
+		}
+		return esc_attr( $content );
+	}
+
+	/**
+	 * String value of a key, empty if missing or not scalar.
+	 *
+	 * @param array  $data Array.
+	 * @param string $key  Key.
+	 * @return string
+	 */
+	private static function val( array $data, $key ) {
+		return ( isset( $data[ $key ] ) && is_scalar( $data[ $key ] ) ) ? trim( (string) $data[ $key ] ) : '';
+	}
+}
