@@ -25,7 +25,7 @@ define( 'ET_E2E_FIXTURES', dirname( __DIR__ ) . '/fixtures/' );
  * Current settings of the mock.
  *
  * - mode:    "live" (real host) or "mock" (fixtures)
- * - fail:    "" (normal answer), "error" (connection error) or "http500" (HTTP status 500)
+ * - fail:    "" (normal answer), "error" (connection error), "http500" (HTTP status 500) or "image" (only the images fail)
  * - ttl:     null (default of the plugin) or a number of seconds for the filter "evangtermine_cache_ttl"
  * - session: true starts a PHP session on every request
  *
@@ -253,7 +253,7 @@ function et_e2e_response_body( $module, $query ) {
 function et_e2e_pre_http_request( $pre, $args, $url ) {
 	$parts  = wp_parse_url( $url );
 	$module = isset( $parts['path'] ) ? ltrim( $parts['path'], '/' ) : '';
-	// Images of the calendar are not answered, but logged (module "image"): the lists must never download one.
+	// Images of the calendar are logged (module "image"): the lists must never download one, the panels download each one once.
 	if ( 0 === strpos( $module, 'Upload/' ) ) {
 		$module = 'image';
 	}
@@ -291,7 +291,20 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 	}
 
 	if ( 'image' === $module ) {
-		return new WP_Error( 'http_request_failed', 'E2E mock: images are not available' );
+		if ( 'image' === $config['fail'] ) {
+			return new WP_Error( 'http_request_failed', 'E2E mock: images are not available' );
+		}
+		// A 1 x 1 pixel PNG, like a real image host answers with the image.
+		return array(
+			'headers'  => array( 'content-type' => 'image/png' ),
+			'body'     => base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Test image.
+			'response' => array(
+				'code'    => 200,
+				'message' => 'OK',
+			),
+			'cookies'  => array(),
+			'filename' => null,
+		);
 	}
 
 	$status = 'http500' === $config['fail'] ? 500 : 200;
@@ -503,6 +516,13 @@ function et_e2e_control() {
 			delete_option( ET_E2E_LOG );
 			delete_option( 'et_e2e_cleared_fired' );
 			et_e2e_clear_cache();
+			// Stored images (image proxy) belong to the state of a test as well.
+			$et_e2e_uploads = wp_upload_dir();
+			foreach ( (array) glob( $et_e2e_uploads['basedir'] . '/' . Evangtermine_Imageproxy::DIRECTORY . '/*' ) as $et_e2e_file ) {
+				if ( is_file( $et_e2e_file ) ) {
+					wp_delete_file( $et_e2e_file );
+				}
+			}
 			update_option( 'vid', '1474' );
 			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $name ) {
 				delete_option( $name );

@@ -1,7 +1,7 @@
 // Output mode (issue #184): defaults of an update and of a new install, the setting, the shortcode attribute,
 // the widget field and the admin notice.
 //
-// The JSON templates of the lists exist since #116 (see lists-json.spec.js), the filter form (#117) and the panels (#120)
+// The JSON templates of the lists exist since #116 (see lists-json.spec.js), the panels (#120, see panels-json.spec.js) and the filter form (#117)
 // follow. These tests check the defaults, the stored values, that "mode" never reaches the calendar host and that the output stays intact.
 const { test, expect, visit } = require( '../helpers' );
 
@@ -62,7 +62,7 @@ test.describe( 'setting', () => {
 		await page.locator( '#et_option_mode' ).selectOption( 'json' );
 		await save( page );
 		expect( await modeOption( page ) ).toBe( 'json' );
-		// In 3.7.0 the encoding stays in both modes: the detail view and the panels still use the remote HTML.
+		// In 3.7.0 the encoding stays in both modes: the detail view still uses the remote HTML.
 		await expect( page.locator( 'select[name="encoding"]' ) ).toHaveValue( 'latin1' );
 
 		// Switching back loses nothing.

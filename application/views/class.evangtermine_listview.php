@@ -26,6 +26,7 @@ class Evangtermine_Listview {
 	const KIND_VERANSTALTER = 'veranstalter';
 	const KIND_TEASER       = 'teaser';
 	const KIND_SIDEBAR      = 'sidebar';
+	const KIND_PANELS       = 'panels';
 
 	/**
 	 * Parameters of the query object that are not a query to the calendar host.
@@ -77,7 +78,7 @@ class Evangtermine_Listview {
 	/**
 	 * Renders a list.
 	 *
-	 * @param string             $kind    KIND_VERANSTALTER, KIND_TEASER or KIND_SIDEBAR.
+	 * @param string             $kind    KIND_VERANSTALTER, KIND_TEASER, KIND_SIDEBAR or KIND_PANELS.
 	 * @param Evangtermine_Query $query   Query object after all values were merged in.
 	 * @param array              $context Optional: `link_args` (array, request values that links keep, e.g. the search term),
 	 *                                    `visitor_input` (bool), `page` (int, current page), `base_url` (string, page of the shortcode).
@@ -125,7 +126,7 @@ class Evangtermine_Listview {
 		$context['per_page'] = (int) $layer->normalise_params( $params )['itemsPerPage'];
 		$context['total']    = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
 
-		return self::template( 'list', $context );
+		return self::template( self::KIND_PANELS === $kind ? 'panels' : 'list', $context );
 	}
 
 	/**
@@ -137,6 +138,11 @@ class Evangtermine_Listview {
 	 * @return void
 	 */
 	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query ) {
+		// The panels need their own layout (grid of tiles) whatever the option says: it replaces the Bootstrap grid of the remote module (#120).
+		if ( self::KIND_PANELS === $kind ) {
+			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+			return;
+		}
 		if ( '' !== (string) get_option( 'css' ) ) {
 			return;
 		}
