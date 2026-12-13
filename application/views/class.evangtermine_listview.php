@@ -108,6 +108,14 @@ class Evangtermine_Listview {
 		$layer  = new Evangtermine_Datalayer();
 		$pager  = self::KIND_VERANSTALTER === $kind;
 
+		// The calendar cannot filter organizer highlights (`rhigh`): the whole scope list is requested and cut here.
+		$organizer_highlights = $pager && isset( $context['filter_values']['et_highlight'] ) && 'rhigh' === $context['filter_values']['et_highlight'];
+		$per_page             = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		if ( $organizer_highlights ) {
+			unset( $params['pageID'] );
+			$params['itemsPerPage'] = (string) Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE;
+		}
+
 		if ( $pager ) {
 			$results = $layer->get_list_and_count( $params, $opts );
 			$list    = $results['list'];
@@ -131,8 +139,21 @@ class Evangtermine_Listview {
 		$context['kind']     = $kind;
 		$context['remote']   = $query->getRemoteBaseUrl();
 		$context['events']   = $list['data'];
-		$context['per_page'] = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		$context['per_page'] = $per_page;
 		$context['total']    = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
+
+		if ( $organizer_highlights ) {
+			$highlights        = array_values(
+				array_filter(
+					$list['data'],
+					function ( $event ) {
+						return in_array( $event['highlight'], array( 'high', 'rhigh' ), true );
+					}
+				)
+			);
+			$context['total']  = count( $highlights );
+			$context['events'] = array_slice( $highlights, ( max( 1, (int) $context['page'] ) - 1 ) * $per_page, $per_page );
+		}
 
 		return self::template( self::KIND_PANELS === $kind ? 'panels' : 'list', $context );
 	}
@@ -221,7 +242,16 @@ class Evangtermine_Listview {
 					$fields[] = self::lookup_field( $layer, 'people', null, 'et_people', __( 'Target group', 'evangtermine' ), __( 'All target groups', 'evangtermine' ), (string) $val( 'et_people' ) );
 					break;
 				case 'highlight':
-					$fields[] = self::checkbox_field( 'et_highlight', __( 'Highlights only', 'evangtermine' ), '' !== $val( 'et_highlight' ) );
+					$fields[] = self::select_field(
+						'et_highlight',
+						__( 'Highlights', 'evangtermine' ),
+						array(
+							''      => __( 'All events', 'evangtermine' ),
+							'high'  => __( 'Regional highlights', 'evangtermine' ),
+							'rhigh' => __( 'Organizer highlights (including regional)', 'evangtermine' ),
+						),
+						(string) $val( 'et_highlight' )
+					);
 					break;
 				case 'place':
 					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $params, $values ), (string) $val( 'et_place' ) );

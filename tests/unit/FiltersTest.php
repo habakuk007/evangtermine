@@ -91,6 +91,8 @@ class FiltersTest extends Et_Test_Case {
 			'people zero'        => array( 'et_people', '0' ),
 			'people text'        => array( 'et_people', 'abc' ),
 			'highlight other'    => array( 'et_highlight', 'all' ),
+			'highlight old'      => array( 'et_highlight', '1' ),
+			'highlight low'      => array( 'et_highlight', 'low' ),
 			'language'           => array( 'et_lang', 'xx' ),
 			'zip quote'          => array( 'et_zip', "1'2" ),
 			'zip short'          => array( 'et_zip', '123' ),
@@ -115,7 +117,7 @@ class FiltersTest extends Et_Test_Case {
 				'et_q'         => '  Chor <b>heute</b> ',
 				'et_type'      => '4',
 				'et_people'    => '30',
-				'et_highlight' => '1',
+				'et_highlight' => 'high',
 				'et_place'     => '77',
 				'et_bf'        => array( 'p1', 'v3', 'p1', 'zz' ),
 				'et_lang'      => 'eng',
@@ -155,6 +157,12 @@ class FiltersTest extends Et_Test_Case {
 			),
 			Evangtermine_Filters::remote_params( $request['values'] )
 		);
+	}
+
+	public function test_organizer_highlights_are_not_sent_to_the_calendar(): void {
+		$request = Evangtermine_Filters::read_request( array( 'highlight' ), array( 'et_highlight' => 'rhigh' ) );
+		$this->assertSame( array( 'et_highlight' => 'rhigh' ), $request['values'] );
+		$this->assertSame( array(), Evangtermine_Filters::remote_params( $request['values'] ) );
 	}
 
 	public function test_only_known_remote_keys_can_ever_be_produced(): void {
@@ -204,7 +212,7 @@ class FiltersTest extends Et_Test_Case {
 				'et_month'     => '12.26',
 				'et_type'      => '4',
 				'et_people'    => '30',
-				'et_highlight' => '1',
+				'et_highlight' => 'high',
 				'et_q'         => 'Chor',
 				'et_page'      => '2',
 			),
