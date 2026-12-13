@@ -105,6 +105,16 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'data-et-print', $html );
 	}
 
+	public function test_the_title_can_be_left_to_the_page_heading(): void {
+		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1, 'show_title' => false ) );
+
+		$this->assertStringNotContainsString( 'et_event_title', $html );
+		$this->assertStringNotContainsString( '<h1', $html );
+		$this->assertStringContainsString( 'aria-label="Konzert &lt;b&gt;live&lt;/b&gt;"', $html );
+		$this->assertStringNotContainsString( 'aria-labelledby="et_event_title', $html );
+		$this->assertStringContainsString( '<p class="et_event_subtitle">Mit &quot;Chor&quot;</p>', $html );
+	}
+
 	public function test_detail_block_is_filtered_and_covered_labels_are_skipped(): void {
 		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
 

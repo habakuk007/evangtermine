@@ -28,6 +28,7 @@ define( 'ET_E2E_FIXTURES', dirname( __DIR__ ) . '/fixtures/' );
  * - fail:    "" (normal answer), "error" (connection error), "http500" (HTTP status 500) or "image" (only the images fail)
  * - ttl:     null (default of the plugin) or a number of seconds for the filter "evangtermine_cache_ttl"
  * - session: true starts a PHP session on every request
+ * - cold_limit: null (default of the plugin) or the number of remote fetches per minute for IDs that are not cached
  *
  * @return array
  */
@@ -39,6 +40,7 @@ function et_e2e_config() {
 			'fail'    => '',
 			'ttl'     => null,
 			'session' => false,
+			'cold_limit' => null,
 		),
 		is_array( $config ) ? $config : array()
 	);
@@ -93,6 +95,19 @@ function et_e2e_minical_json( $month ) {
  * @return string
  */
 function et_e2e_list_json( $page, $per_page, $query = array() ) {
+	$items = array();
+	foreach ( array_slice( et_e2e_filter_events( et_e2e_events(), $query ), ( $page - 1 ) * $per_page, $per_page ) as $fields ) {
+		$items[] = array( 'Veranstaltung' => $fields );
+	}
+	return wp_json_encode( $items );
+}
+
+/**
+ * The eight events of the lists (IDs 1001 to 1008) with all fields, as the calendar delivers them.
+ *
+ * @return array List of field arrays.
+ */
+function et_e2e_events() {
 	$base   = array(
 		'MODE'                    => 'vonbis',
 		'allDay'                  => '',
@@ -174,10 +189,118 @@ function et_e2e_list_json( $page, $per_page, $query = array() ) {
 			'_event_TITLE' => 'Gottesdienst zum 2. Advent',
 		),
 	);
-	$events = et_e2e_filter_events( $events, $query );
-	$items  = array();
-	foreach ( array_slice( $events, ( $page - 1 ) * $per_page, $per_page ) as $fields ) {
-		$items[] = array( 'Veranstaltung' => array_merge( $base, $fields ) );
+	$result = array();
+	foreach ( $events as $fields ) {
+		$result[] = array_merge( $base, $fields );
+	}
+	return $result;
+}
+
+/**
+ * Events that are not in any list (issue #110): 2001 is locked (`standby`, answers 410), 3001 belongs to another
+ * organiser (`ok`, but in no day list of the test scope, answers 404), 4001 has a title with umlauts and more than
+ * 60 characters (slug), 4002 a title without any ASCII character.
+ *
+ * @return array List of field arrays.
+ */
+function et_e2e_extra_events() {
+	$base = array(
+		'MODE'           => 'vonbis',
+		'allDay'         => '',
+		'_event_STATUS'  => 'ok',
+		'_place_NAME'    => 'Gemeindehaus Musterstadt',
+		'_user_REALNAME' => 'Evang.-Luth. Kirchengemeinde Musterstadt',
+	);
+	return array(
+		array_merge(
+			$base,
+			array(
+				'ID'            => '2001',
+				'START'         => '2026-12-08 19:00:00',
+				'START_RFC'     => '2026-12-08T19:00:00.000+01:00',
+				'DATUM'         => 'Dienstag, 8.12. 19 Uhr',
+				'_event_TITLE'  => 'Gesperrte Veranstaltung',
+				'_event_STATUS' => 'standby',
+			)
+		),
+		array_merge(
+			$base,
+			array(
+				'ID'           => '3001',
+				'START'        => '2026-12-09 19:00:00',
+				'START_RFC'    => '2026-12-09T19:00:00.000+01:00',
+				'DATUM'        => 'Mittwoch, 9.12. 19 Uhr',
+				'_event_TITLE' => 'Veranstaltung eines anderen Veranstalters',
+			)
+		),
+		array_merge(
+			$base,
+			array(
+				'ID'           => '4001',
+				'START'        => '2026-12-10 18:30:00',
+				'START_RFC'    => '2026-12-10T18:30:00.000+01:00',
+				'DATUM'        => 'Donnerstag, 10.12. 18:30 Uhr',
+				'_event_TITLE' => 'Größe Äpfel, Öl & Übermut: Ein außergewöhnlich langer Titel für den Gemeindeabend im Advent',
+			)
+		),
+		array_merge(
+			$base,
+			array(
+				'ID'           => '4002',
+				'START'        => '2026-12-11 18:30:00',
+				'START_RFC'    => '2026-12-11T18:30:00.000+01:00',
+				'DATUM'        => 'Freitag, 11.12. 18:30 Uhr',
+				'_event_TITLE' => 'Лобзанье',
+			)
+		),
+	);
+}
+
+/**
+ * Answer of `json?ID=<ID>` like the calendar host: the `detail` block and the event, or the plain text for an unknown ID.
+ * A locked event is returned too (the calendar does not hide it here).
+ *
+ * @param string $id Event ID.
+ * @return string
+ */
+function et_e2e_event_json( $id ) {
+	foreach ( array_merge( et_e2e_events(), et_e2e_extra_events() ) as $fields ) {
+		if ( $id === $fields['ID'] ) {
+			return wp_json_encode(
+				array(
+					'detail' => array( 'Zielgruppe' => '<p>Alle Interessierten</p>' ),
+					'0'      => array( 'Veranstaltung' => $fields ),
+				)
+			);
+		}
+	}
+	return 'Diese Veranstaltung existiert nicht.';
+}
+
+/**
+ * Answer of a day list (`json?...&date=DD.MM.YYYY&past=2...`): the events of the lists (never the locked or foreign
+ * ones, never the extra ones except 4001 and 4002) that cover the day, and only if the scope of the request is the scope
+ * of the test site (organiser 952 or region 407). Any other scope gets an empty list, as a calendar would for an
+ * organiser without events.
+ *
+ * @param array $query Query parameters.
+ * @return string
+ */
+function et_e2e_day_json( $query ) {
+	$vid    = isset( $query['vid'] ) && is_scalar( $query['vid'] ) ? (string) $query['vid'] : '';
+	$region = isset( $query['region'] ) && is_scalar( $query['region'] ) ? (string) $query['region'] : '';
+	if ( '952' !== $vid && '407' !== $region ) {
+		return '[]';
+	}
+	$parts = explode( '.', isset( $query['date'] ) && is_scalar( $query['date'] ) ? (string) $query['date'] : '' );
+	$day   = 3 === count( $parts ) ? $parts[2] . '-' . $parts[1] . '-' . $parts[0] : '';
+	$items = array();
+	foreach ( array_merge( et_e2e_events(), array_slice( et_e2e_extra_events(), 2 ) ) as $fields ) {
+		$first = substr( $fields['START'], 0, 10 );
+		$last  = isset( $fields['END_RFC'] ) && preg_match( '/^(\d{4}-\d{2}-\d{2})T/', $fields['END_RFC'], $m ) ? max( $first, $m[1] ) : $first;
+		if ( $day >= $first && $day <= $last ) {
+			$items[] = array( 'Veranstaltung' => $fields );
+		}
 	}
 	return wp_json_encode( $items );
 }
@@ -239,6 +362,13 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 		return isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) ? (string) $query[ $key ] : '';
 	};
 
+	// Single event (issue #110): `json?ID=<ID>`; the day list of the scope check has a date.
+	if ( 'json' === $module && '' !== $get( 'ID' ) ) {
+		return et_e2e_event_json( $get( 'ID' ) );
+	}
+	if ( 'json' === $module && '' !== $get( 'date' ) ) {
+		return et_e2e_day_json( $query );
+	}
 	// Mini calendar (through the proxy of the plugin, not from the data layer, which the lists use with a month filter): two events in the requested month "M.YY", and the detail popup.
 	if ( 'json' === $module && '' !== $get( 'month' ) && ! $from_data_layer ) {
 		return et_e2e_minical_json( $get( 'month' ) );
@@ -512,7 +642,7 @@ function et_e2e_set_options( $options ) {
  */
 function et_e2e_uninstall_state() {
 	global $wpdb;
-	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'widget_etwidget', 'et_e2e_unrelated' );
+	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'widget_etwidget', 'et_e2e_unrelated');
 	$found = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name IN ('" . implode( "','", $names ) . "') ORDER BY option_name" );
 	$cache = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_stream_%' ORDER BY option_name" );
 	$other = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_e2e_unrelated'" );
@@ -551,6 +681,49 @@ add_action( 'wp_footer', 'et_e2e_print_state', 9999 );
 add_action( 'admin_footer', 'et_e2e_print_state', 9999 );
 
 /**
+ * The event pages are on in the JSON mode regardless of the plugin version (they are inactive below 4.0.0, see
+ * Evangtermine_Eventpage::is_enabled()), so the tests can reach them before the release.
+ *
+ * @return bool
+ */
+function et_e2e_event_pages_enabled() {
+	return class_exists( 'Evangtermine_Mode' ) && Evangtermine_Mode::is_json();
+}
+add_filter( 'evangtermine_event_pages_enabled', 'et_e2e_event_pages_enabled' );
+
+/**
+ * Cold-miss limit from the settings of the mock.
+ *
+ * @param int $limit Limit per minute.
+ * @return int
+ */
+function et_e2e_cold_limit( $limit ) {
+	$config = et_e2e_config();
+	return null === $config['cold_limit'] ? $limit : (int) $config['cold_limit'];
+}
+add_filter( 'evangtermine_cold_miss_limit', 'et_e2e_cold_limit' );
+
+/**
+ * Counts how often WordPress rebuilt the rewrite rules (the plugin must flush only after a change, not on every request).
+ */
+function et_e2e_count_rewrite_flush() {
+	update_option( 'et_e2e_flush_count', (int) get_option( 'et_e2e_flush_count', 0 ) + 1, false );
+}
+add_action( 'update_option_rewrite_rules', 'et_e2e_count_rewrite_flush' );
+
+/**
+ * A tracker of a third-party plugin (issue #198): prints a marker in wp_head and wp_footer, as Matomo or Site Kit do.
+ */
+function et_e2e_tracker_head() {
+	echo '<script id="et-e2e-tracker-head">window.__tracked = ( window.__tracked || [] ).concat( [ "head" ] );</script>';
+}
+function et_e2e_tracker_footer() {
+	echo '<script id="et-e2e-tracker-footer">window.__tracked = ( window.__tracked || [] ).concat( [ "footer" ] );</script>';
+}
+add_action( 'wp_head', 'et_e2e_tracker_head' );
+add_action( 'wp_footer', 'et_e2e_tracker_footer' );
+
+/**
  * Sends a JSON answer and stops.
  *
  * @param mixed $data Data to send.
@@ -560,6 +733,26 @@ function et_e2e_send( $data ) {
 	header( 'Content-Type: application/json; charset=UTF-8' );
 	echo wp_json_encode( $data );
 	exit;
+}
+
+/**
+ * State of the base page for the tests.
+ *
+ * @return array
+ */
+function et_e2e_event_page_info() {
+	$page_id = Evangtermine_Basepage::page_id();
+	$url     = $page_id ? get_permalink( $page_id ) : '';
+	return array(
+		'id'      => $page_id,
+		'path'    => Evangtermine_Basepage::path(),
+		'old'     => Evangtermine_Basepage::old_paths(),
+		'url'     => is_string( $url ) ? $url : '',
+		'state'   => Evangtermine_Basepage::state(),
+		'notice'  => get_option( Evangtermine_Basepage::OPTION_NOTICE, '' ),
+		'flag'    => get_option( 'evangtermine_flush_rules', '' ),
+		'content' => $page_id ? (string) get_post_field( 'post_content', $page_id ) : '',
+	);
 }
 
 /**
@@ -789,6 +982,99 @@ function et_e2e_control() {
 					'newId'     => (int) $new_id,
 					'before'    => $before,
 					'after'     => $after,
+				)
+			);
+			break;
+
+		// Base page of the event pages (issue #110). Without input: make sure it exists. With input
+		// { slug, parent, status }: change the page like an editor would. Answers id, path, old paths, URL and state.
+		case 'event-page':
+			// { none: true } forgets the page (the setting "None") and does not create one.
+			if ( ! empty( $input['none'] ) ) {
+				update_option( Evangtermine_Basepage::OPTION_PAGE, 0 );
+				et_e2e_send( et_e2e_event_page_info() );
+			}
+			Evangtermine_Basepage::ensure();
+			$page_id = Evangtermine_Basepage::page_id();
+			$changes = array();
+			if ( isset( $input['slug'] ) ) {
+				$changes['post_name'] = sanitize_title( (string) $input['slug'] );
+			}
+			if ( isset( $input['parent'] ) ) {
+				$changes['post_parent'] = (int) $input['parent'];
+			}
+			if ( isset( $input['status'] ) ) {
+				$changes['post_status'] = (string) $input['status'];
+			}
+			// Untrashing gives a draft, so the trash comes first and the other changes (status) after it.
+			if ( isset( $input['trash'] ) ) {
+				$input['trash'] ? wp_trash_post( $page_id ) : wp_untrash_post( $page_id );
+			}
+			if ( $changes ) {
+				wp_update_post( array_merge( array( 'ID' => $page_id ), $changes ) );
+			}
+			et_e2e_send( et_e2e_event_page_info() );
+			break;
+
+		// A page with a fixed slug and content, for parents and collisions: { slug, content, parent }. Answers its ID.
+		case 'make-page':
+			$new = wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_name'    => isset( $input['slug'] ) ? sanitize_title( (string) $input['slug'] ) : 'et-e2e-page',
+					'post_title'   => isset( $input['slug'] ) ? (string) $input['slug'] : 'et-e2e-page',
+					'post_parent'  => isset( $input['parent'] ) ? (int) $input['parent'] : 0,
+					'post_content' => isset( $input['content'] ) ? (string) $input['content'] : '',
+				)
+			);
+			et_e2e_send( array( 'id' => (int) $new ) );
+			break;
+
+		// Forgets the base page and its settings and deletes every page with the placeholder, then activates the plugin like
+		// WordPress does (the page must be created again). { slug } creates a page with that slug first (collision).
+		case 'event-page-fresh':
+			foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 's' => '[et_detail]', 'posts_per_page' => -1, 'fields' => 'ids' ) ) as $old_id ) {
+				wp_delete_post( $old_id, true );
+			}
+			// Pages that earlier tests made (collisions, parents, own placeholder pages) would change the slug.
+			foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'any', 'posts_per_page' => -1 ) ) as $old_page ) {
+				if ( preg_match( '/^(veranstaltung(-\d+)?|mein-termin|kalender|hinweise|termin|ignored)(__trashed)?$/', $old_page->post_name ) ) {
+					wp_delete_post( $old_page->ID, true );
+				}
+			}
+			foreach ( array( 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_old_paths', 'evangtermine_flush_rules', 'evangtermine_pages_version', 'evangtermine_page_notice', 'evangtermine_rules_signature' ) as $name ) {
+				delete_option( $name );
+			}
+			if ( ! empty( $input['slug'] ) ) {
+				wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => sanitize_title( (string) $input['slug'] ), 'post_title' => 'Collision', 'post_content' => 'taken' ) );
+			}
+			if ( ! empty( $input['adopt'] ) ) {
+				wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => sanitize_title( (string) $input['adopt'] ), 'post_title' => 'Own page', 'post_content' => '<p>Intro</p>[et_detail]' ) );
+			}
+			do_action( 'activate_' . plugin_basename( ET_BASE_PATH . '/evangtermine.php' ), false );
+			et_e2e_send( et_e2e_event_page_info() );
+			break;
+
+		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.
+		case 'permalinks':
+			global $wp_rewrite;
+			$wp_rewrite->set_permalink_structure( ! empty( $input['plain'] ) ? '' : '/%postname%/' );
+			$wp_rewrite->flush_rules();
+			et_e2e_send( array( 'structure' => get_option( 'permalink_structure' ) ) );
+			break;
+
+		// Number of times the rewrite rules were rebuilt: the rules must not be flushed on every request.
+		case 'rewrite-state':
+			et_e2e_send(
+				array(
+					'rules' => is_array( get_option( 'rewrite_rules' ) ) ? count( get_option( 'rewrite_rules' ) ) : 0,
+					'flag'  => get_option( 'evangtermine_flush_rules', '' ),
+					'count' => (int) get_option( 'et_e2e_flush_count', 0 ),
+					'sig'   => array( get_option( 'evangtermine_rules_signature' ), Evangtermine_Basepage::rules_signature() ),
+					'ours'  => array_filter( (array) get_option( 'rewrite_rules' ), function ( $query ) {
+						return false !== strpos( $query, 'et_event' );
+					} ),
 				)
 			);
 			break;

@@ -68,6 +68,23 @@ function evangtermine_show_mode() {
 }
 
 /**
+ * Seite für die Veranstaltungen (Basisseite mit dem Platzhalter [et_detail]).
+ */
+function evangtermine_show_page() {
+	echo wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the markup of its own dropdown.
+		array(
+			'name'              => esc_attr( Evangtermine_Basepage::OPTION_PAGE ),
+			'id'                => 'et_option_page',
+			'selected'          => Evangtermine_Basepage::page_id(),
+			'show_option_none'  => esc_html__( '— None —', 'evangtermine' ),
+			'option_none_value' => '0',
+			'echo'              => false,
+		)
+	);
+	evangtermine_show_description( 'et_option_page', __( 'The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. If you rename or move the page, the old addresses forward to the new ones.', 'evangtermine' ) );
+}
+
+/**
  * Inputfelder.
  * Veranstalter-ID(s): kommagetrennte Liste der Veranstalter-IDs der Evangelischen Termine.
  */
@@ -319,6 +336,10 @@ function evangtermine_admin_init() {
 	add_settings_field( 'etprotocol', __( 'Protocol', 'evangtermine' ), 'evangtermine_show_etprotocol', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_protocol' ) );
 	add_settings_field( 'ethost', __( 'Calendar operator host', 'evangtermine' ), 'evangtermine_show_ethost', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_ethost' ) );
 
+	if ( Evangtermine_Eventpage::is_enabled( true ) ) {
+		add_settings_field( Evangtermine_Basepage::OPTION_PAGE, __( 'Event page', 'evangtermine' ), 'evangtermine_show_page', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_page' ) );
+		register_setting( 'et_group', Evangtermine_Basepage::OPTION_PAGE, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_setting' ) ) );
+	}
 	register_setting( 'et_group', Evangtermine_Mode::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_mode' ) );
 	register_setting( 'et_group', 'vid', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 	register_setting( 'et_group', 'region', array( 'sanitize_callback' => 'sanitize_text_field' ) );

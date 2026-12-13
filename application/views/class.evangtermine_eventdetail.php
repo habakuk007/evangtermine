@@ -45,6 +45,8 @@ class Evangtermine_Eventdetail {
 	 * Renders the detail template.
 	 *
 	 * Arguments: `title_level` (heading level of the title, default 1: the event page has the h1; the popup passes 2),
+	 * `show_title` (default true; false when the page heading already shows the title, as on the event page: the article
+	 * is then labelled with the title and the subtitle stays),
 	 * `ical_url` (URL that serves the local .ics, empty = no link; the route is part of #110), `print` (show the print
 	 * button, default true), `now` (time stamp used for the past-event note, default now).
 	 *
@@ -59,6 +61,7 @@ class Evangtermine_Eventdetail {
 		$args = array_merge(
 			array(
 				'title_level' => 1,
+				'show_title'  => true,
 				'ical_url'    => '',
 				'print'       => true,
 				'now'         => null,
@@ -93,7 +96,8 @@ class Evangtermine_Eventdetail {
 			return '';
 		}
 
-		return '<article class="et_event" aria-labelledby="' . esc_attr( self::title_id( $event ) ) . '">' . $html . '</article>';
+		$label = ! empty( $args['show_title'] ) ? 'aria-labelledby="' . esc_attr( self::title_id( $event ) ) . '"' : 'aria-label="' . esc_attr( self::val( $event, 'title' ) ) . '"';
+		return '<article class="et_event" ' . $label . '>' . $html . '</article>';
 	}
 
 	/**
@@ -143,6 +147,9 @@ class Evangtermine_Eventdetail {
 		$title = self::val( $event, 'title' );
 		if ( '' === $title ) {
 			return '';
+		}
+		if ( empty( $args['show_title'] ) ) {
+			return '' !== self::val( $event, 'subtitle' ) ? '<header class="et_event_header"><p class="et_event_subtitle">' . esc_html( $event['subtitle'] ) . '</p></header>' : '';
 		}
 		$level = min( 6, max( 1, (int) $args['title_level'] ) );
 		$html  = '<header class="et_event_header"><h' . $level . ' class="et_event_title" id="' . esc_attr( self::title_id( $event ) ) . '">' . esc_html( $title ) . '</h' . $level . '>';

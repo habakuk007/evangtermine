@@ -104,6 +104,10 @@ class evangtermine {
 		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
 		Evangtermine_Imageproxy::registerHooks();
 
+		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
+		Evangtermine_Basepage::register();
+		Evangtermine_Eventpage::register();
+
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
 
@@ -123,8 +127,12 @@ function evangtermine_register_widget() { // phpcs:ignore Universal.Files.Separa
 
 // Aufräum-Job der Bilder beim Deaktivieren entfernen (Issue #121).
 register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Basepage', 'on_deactivation' ) );
 
 new evangtermine();
 
 // Neue Installation: JSON-Modus als Standard. Ein Update löst den Hook nicht aus und bleibt im Kompatibilitätsmodus.
 register_activation_hook( __FILE__, array( 'Evangtermine_Mode', 'on_activation' ) );
+
+// Basisseite der Veranstaltungsseiten anlegen und die Rewrite-Regeln einmalig neu schreiben (nur wenn die Seiten aktiv sind).
+register_activation_hook( __FILE__, array( 'Evangtermine_Basepage', 'on_activation' ) );
