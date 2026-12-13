@@ -93,7 +93,7 @@
 	background-color: #e6e6e6;
 }
 
-/* Touch target and focus (#122): the button is at least 44 px high and the focus ring is visible. */
+/* Touch target and focus (#122): the button is at least 44 px high and the focus ring is visible. The colour is literal: the custom properties of et_json.css are not loaded with the panels. */
 .et_panel .detailbutton {
 	display: inline-flex;
 	align-items: center;

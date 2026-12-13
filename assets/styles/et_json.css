@@ -294,6 +294,7 @@
 			display: block;
 		}
 
+		/* The summary stays focusable and toggles `open` silently (no visible effect): the price of doing without JavaScript. */
 		#et_container .et_filter_summary {
 			cursor: default;
 			pointer-events: none;
@@ -392,11 +393,12 @@
 	margin: 0 0 var(--et-gap);
 }
 
-/* Space for the image is reserved by the width/height attributes of the img tag or, without them, by a fixed ratio: no layout shift. */
+/* The proxy gives no image size, so a fixed ratio reserves the space (no layout shift). "contain" shows portrait flyers whole. */
 .et_event .et_event_image img {
 	inline-size: 100%;
 	aspect-ratio: 3 / 2;
-	object-fit: cover;
+	object-fit: contain;
+	background: var(--et-surface);
 }
 
 .et_event figcaption,

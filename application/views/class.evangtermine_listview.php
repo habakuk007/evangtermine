@@ -388,7 +388,7 @@ class Evangtermine_Listview {
 	/**
 	 * Loads the bundled stylesheet of the 3.x layout, as the remote HTML did, unless the site has its own stylesheet
 	 * (option `css`). The sidebar output is unstyled, as in 3.x (`css=nocss`). The mobile-first stylesheet of the JSON mode
-	 * (et_json.css, #122) is loaded after it and only for the same cases.
+	 * (et_json.css, #122) is loaded after it and in the same cases; the event detail loads it alone, whatever the option says.
 	 *
 	 * @param string             $kind  List kind.
 	 * @param Evangtermine_Query $query Query object.
