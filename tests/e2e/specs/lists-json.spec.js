@@ -147,7 +147,8 @@ test.describe( 'images and stylesheet', () => {
 		await visit( page, LIST );
 		await expect( page.locator( '.et_veranstalter img, .et_sidebar img' ) ).toHaveCount( 0 );
 		expect( await site.requests( page, { module: 'image' } ) ).toHaveLength( 0 );
-		expect( page.externalRequests ).toEqual( [] );
+		// Only WordPress core's own avatar requests (admin bar of the logged-in test user) are allowed.
+		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
 	} );
 
 	test( 'the bundled stylesheet of 3.x is loaded, unless the site has its own', async ( { page, site } ) => {
