@@ -185,18 +185,17 @@ class Evangtermine_Eventdetail {
 			return '';
 		}
 		$end      = self::parse_date( self::val( $event, 'end_rfc' ) );
-		$tz       = new DateTimeZone( Evangtermine_Eventmodel::TIMEZONE );
 		$date_fmt = 'l, j. F Y';
-		$day      = wp_date( $date_fmt, $start->getTimestamp(), $tz );
-		$time     = static function ( DateTimeImmutable $moment ) use ( $tz ) {
-			return wp_date( 'H:i', $moment->getTimestamp(), $tz );
+		$day      = self::format_berlin( $start, $date_fmt );
+		$time     = static function ( DateTimeImmutable $moment ) {
+			return self::format_berlin( $moment, 'H:i' );
 		};
 		$clock    = static function ( $value ) {
 			/* translators: %s: time of day, for example 18:00 */
 			return sprintf( __( '%s o\'clock', 'evangtermine' ), $value );
 		};
 
-		$same_day = null === $end || wp_date( 'Y-m-d', $end->getTimestamp(), $tz ) === wp_date( 'Y-m-d', $start->getTimestamp(), $tz );
+		$same_day = null === $end || self::format_berlin( $end, 'Y-m-d' ) === self::format_berlin( $start, 'Y-m-d' );
 		$all_day  = ! empty( $event['all_day'] );
 
 		if ( 'jeweils' === ( isset( $event['mode'] ) ? $event['mode'] : '' ) && ! $same_day ) {
@@ -204,7 +203,7 @@ class Evangtermine_Eventdetail {
 				/* translators: 1: first date, 2: last date */
 				__( '%1$s to %2$s', 'evangtermine' ),
 				$day,
-				wp_date( $date_fmt, $end->getTimestamp(), $tz )
+				self::format_berlin( $end, $date_fmt )
 			);
 			if ( ! $all_day ) {
 				$text .= ', ' . sprintf(
@@ -221,7 +220,7 @@ class Evangtermine_Eventdetail {
 				/* translators: 1: first date, 2: last date */
 				__( '%1$s to %2$s', 'evangtermine' ),
 				$day,
-				wp_date( $date_fmt, $end->getTimestamp(), $tz )
+				self::format_berlin( $end, $date_fmt )
 			);
 		}
 		if ( $same_day ) {
@@ -236,8 +235,23 @@ class Evangtermine_Eventdetail {
 			/* translators: 1: start date and time, 2: end date and time */
 			__( '%1$s to %2$s', 'evangtermine' ),
 			$day . ', ' . $clock( $time( $start ) ),
-			wp_date( $date_fmt, $end->getTimestamp(), $tz ) . ', ' . $clock( $time( $end ) )
+			self::format_berlin( $end, $date_fmt ) . ', ' . $clock( $time( $end ) )
 		);
+	}
+
+	/**
+	 * Formats a moment as Europe/Berlin wall-clock time with translated day and month names.
+	 *
+	 * Works on WordPress 5.0 (wp_date() needs 5.3): the Berlin wall-clock time is turned into a time stamp as if it
+	 * were UTC and formatted with date_i18n() in GMT mode, so the site time zone does not shift it.
+	 *
+	 * @param DateTimeImmutable $moment Moment.
+	 * @param string            $format Date format.
+	 * @return string
+	 */
+	private static function format_berlin( DateTimeImmutable $moment, $format ) {
+		$wall = new DateTimeImmutable( $moment->setTimezone( new DateTimeZone( Evangtermine_Eventmodel::TIMEZONE ) )->format( 'Y-m-d H:i:s' ), new DateTimeZone( 'UTC' ) );
+		return date_i18n( $format, $wall->getTimestamp(), true );
 	}
 
 	/**

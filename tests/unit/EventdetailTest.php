@@ -43,10 +43,9 @@ class EventdetailTest extends Et_Test_Case {
 			}
 			require_once $file;
 		}
-		Functions\when( 'wp_date' )->alias(
-			function ( $format, $timestamp, $tz ) {
-				$date = ( new DateTimeImmutable( '@' . $timestamp ) )->setTimezone( $tz );
-				return $date->format( str_replace( 'l, j. F Y', 'D, j.n.Y', $format ) );
+		Functions\when( 'date_i18n' )->alias(
+			function ( $format, $timestamp, $gmt ) {
+				return gmdate( str_replace( 'l, j. F Y', 'D, j.n.Y', $format ), $timestamp );
 			}
 		);
 	}
