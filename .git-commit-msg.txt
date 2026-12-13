@@ -1,8 +1,0 @@
-fix: escape the event heading, guard is_page(0), keep only plain query keys (cross-review of #202)
-
-- the_title filter: esc_html() on the remote title
-- no base page set: is_page( 0 ) matched every page (noindex site-wide, forced 404 on ?et_event=)
-- [et_detail] prints nothing outside the base page; redirect keeps only plain query keys
-- redirect_canonical is switched off from the resolved context, so a 404 is not rewritten
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

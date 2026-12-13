@@ -52,12 +52,12 @@ $url = Evangtermine_Eventpage::url_for( $event );
 
 // Fires once for a 200 event page, before the theme template is loaded.
 add_action(
-	'evangtermine_event_page',
-	function ( $event, $context ) {
-		// $event: normalised event, see Evangtermine_Eventmodel::normalise().
-	},
-	10,
-	2
+    'evangtermine_event_page',
+    function ( $event, $context ) {
+        // $event: normalised event, see Evangtermine_Eventmodel::normalise().
+    },
+    10,
+    2
 );
 ```
 
