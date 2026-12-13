@@ -29,7 +29,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<li class="pan1">
 			<div class="thumbnail">
 				<div class="imagecontainer">
-					<div class="et-datum"><?php echo esc_html( $et_label ); ?></div>
+					<?php if ( '' !== $et_label ) : ?>
+						<div class="et-datum"><?php echo esc_html( $et_label ); ?></div>
+					<?php endif; ?>
 					<?php if ( '' !== $et_image['url'] ) : ?>
 						<img class="img-responsive" src="<?php echo esc_url( $et_image['url'] ); ?>" alt="<?php echo esc_attr( $et_image['alt'] ); ?>" loading="lazy" />
 						<?php if ( '' !== $et_image['copyright'] ) : ?>
