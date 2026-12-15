@@ -153,7 +153,7 @@ test.describe( 'images and stylesheet', () => {
 
 	test( 'the bundled stylesheet of 3.x is loaded, unless the site has its own', async ( { page, site } ) => {
 		await visit( page, LIST );
-		await expect( page.locator( 'link[href*="evangtermine/assets/styles/publicintegration.css"]' ) ).toHaveCount( 1 );
+		await expect( page.locator( 'link[href*="/assets/styles/publicintegration.css"]' ) ).toHaveCount( 1 );
 
 		await site.reset( { options: { evangtermine_mode: 'json', css: 'https://example.test/own.css' } } );
 		await visit( page, LIST );

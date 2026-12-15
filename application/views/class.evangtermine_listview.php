@@ -387,7 +387,8 @@ class Evangtermine_Listview {
 
 	/**
 	 * Loads the bundled stylesheet of the 3.x layout, as the remote HTML did, unless the site has its own stylesheet
-	 * (option `css`). The sidebar output is unstyled, as in 3.x (`css=nocss`). The new mobile-first stylesheet is #122.
+	 * (option `css`). The sidebar output is unstyled, as in 3.x (`css=nocss`). The mobile-first stylesheet of the JSON mode
+	 * (et_json.css, #122) is loaded after it and in the same cases; the event detail loads it alone, whatever the option says.
 	 *
 	 * @param string             $kind  List kind.
 	 * @param Evangtermine_Query $query Query object.
@@ -407,6 +408,17 @@ class Evangtermine_Listview {
 		}
 		// Enqueued while the shortcode runs: WordPress prints it in the footer, as it does for every late enqueue.
 		wp_enqueue_style( 'evangtermine-lists', plugins_url( 'assets/styles/publicintegration.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+		self::enqueue_json_style( array( 'evangtermine-lists' ) );
+	}
+
+	/**
+	 * Loads the mobile-first stylesheet of the JSON mode (#122). Lists load it after the 3.x stylesheet, the event detail alone.
+	 *
+	 * @param string[] $deps Handles that must load first.
+	 * @return void
+	 */
+	public static function enqueue_json_style( array $deps = array() ) {
+		wp_enqueue_style( 'evangtermine-json', plugins_url( 'assets/styles/et_json.css', ET_BASE_PATH . '/evangtermine.php' ), $deps, ET_VERSION );
 	}
 
 	/**

@@ -501,6 +501,8 @@ class Evangtermine_Eventpage {
 			return '';
 		}
 		$status = self::get_status();
+		// The mobile-first stylesheet of the JSON mode is loaded for the event and the notices below (#122).
+		Evangtermine_Listview::enqueue_json_style();
 		if ( 200 === $status ) {
 			$context = self::get_current();
 			return Evangtermine_Eventdetail::render(
