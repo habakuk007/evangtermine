@@ -5,7 +5,7 @@ description: Execute the full WordPress plugin release workflow for the evangter
 
 # WordPress Plugin Release — evangtermine
 
-Complete release workflow: version bump → changelog → commit → tag → GitHub release.
+Complete release workflow: version bump → changelog → inactive-code check → commit → tag → GitHub release.
 
 ## When to Use
 
@@ -83,7 +83,44 @@ phpcs --standard=WordPress --extensions=php evangtermine.php autoloader.php appl
 
 Fix any violations before committing.
 
-### Step 6: Commit and tag
+### Step 6: Check that code of later versions is inactive
+
+`develop` can already hold code of a later version (for example the 4.0.0 event pages, gated so that they switch on only with JSON mode **and** `ET_VERSION` >= 4.0.0, see `docs/specs/4.0-event-pages.md`; the gate's class name may change, so rely on the checks below, not on a symbol). A release must ship such code without any visible change. Do this on the release branch after the version bump and changelog are committed (steps 2-4) and before the release PR is merged; the tag is created later on `master`, and again on the built ZIP if the file set changed. Record the result in the release PR description (one line per check, what you ran and what you saw).
+
+**1. Version.** `Version:` in `evangtermine.php`, `ET_VERSION` and `Stable tag:` in `readme.txt` are all `X.Y.Z`, the version being released, and stay below `4.0.0` until the real 4.0.0 release. This guard is binding; the behavioural checks below are the second line of defence. Never bump to 4.0.0 early: that switches the event pages on.
+
+```bash
+grep -nE "^ \* Version:|'ET_VERSION'" evangtermine.php
+grep -n "^Stable tag:" readme.txt
+```
+
+**2. File list.** Build the ZIP like the workflow does (`bash .github/scripts/build-release.sh` in WSL), or download the artifact `evangtermine-release-zip` of the job "Release files" of the release PR. The list must hold no dev files (`tests/`, `docs/`, `.agents/`, `.github/`, `node_modules/`, `vendor/`) and new classes only if intended (compare with the previous tag):
+
+```powershell
+Expand-Archive build\evangtermine-X.Y.Z.zip -DestinationPath $env:TEMP\et-new -Force
+Get-ChildItem $env:TEMP\et-new\evangtermine -Recurse -File | Resolve-Path -Relative | Sort-Object   # relative file list
+git diff --stat --diff-filter=A <prev-tag> HEAD -- application                                      # files added since the last release
+```
+
+**3. Install and upgrade in a clean WordPress.** Use WordPress Playground (the repo's tooling, see `tests/e2e/README.md`) or wp-env, with WP-CLI. Install the ZIP of the **previous** version, activate it, create one page without shortcodes and one page per shortcode (`et_veranstalter`, `et_teaser`, `et_panels`, `et_minical`) and the widget, and take a snapshot. Then replace the plugin with the new ZIP (upgrade, run the activation/update path: deactivate and activate, or let `wp plugin install <zip> --force` do it) and take the same snapshot again:
+
+Run these in WP-CLI (bash; `wp` runs inside the Playground or wp-env site). Before each snapshot run `wp rewrite flush`, so that old and new rules are comparable:
+
+```bash
+wp post list --post_type=any --format=csv --fields=ID,post_title,post_name,post_status > pages.txt   # no new "Veranstaltung" base page
+wp rewrite list --format=csv > rewrite.txt
+wp option list --format=json > options.json                                                       # no new option the changelog does not name
+curl -sL http://127.0.0.1:8881/<page-without-shortcodes>/ > plain.html                            # use a cookie jar for Playground (-c jar -b jar)
+curl -sL http://127.0.0.1:8881/<page-with-shortcode>/ > shortcode.html
+```
+
+Diff old against new (`git diff --no-index old new`). Expected: no new page, no rewrite rule of the event pages, no new markup, script, style or request on a page without the plugin's shortcodes, no admin notice or setting that is not in the changelog, and the shortcodes render as before (the default is the behaviour per the changelog, for example compatibility mode on an upgrade). Look at the admin screens (Settings, Plugins) once for notices. Only differences that the changelog names are allowed.
+
+**4. Record** the outcome in the release PR description, for example: "Inactive-code check: version 3.7.0 (< 4.0.0), ZIP list without dev files, upgrade 3.6.1 -> 3.7.0 in Playground: no new page, rewrite rules identical, front end identical (diff attached)." If a check fails, fix it before merging; do not tag.
+
+Optional idea (not implemented): an E2E smoke test in `tests/e2e/` that upgrades from the previous version, diffs `wp rewrite list`, the pages and the front-end HTML of a shortcode-free page, and fails on any difference.
+
+### Step 7: Commit and tag
 
 ```bash
 git add evangtermine.php readme.txt
@@ -92,7 +129,7 @@ git tag X.Y.Z
 git push && git push --tags
 ```
 
-### Step 7: GitHub release and release ZIP
+### Step 8: GitHub release and release ZIP
 
 Pushing the tag also starts `.github/workflows/release-zip.yml` (no approval needed). It builds
 `evangtermine-X.Y.Z.zip` with `.github/scripts/build-release.sh` (same file set as the WordPress.org
@@ -119,7 +156,7 @@ If the release already exists, the workflow only uploads the ZIP (`--clobber`). 
 `bash .github/scripts/build-release.sh` (needs rsync, unzip and zip or python3; on Windows use WSL). The ZIP lands in
 `build/`. CI builds and checks it on every PR (job "Release files", ZIP as workflow artifact).
 
-### Step 8: Validate readme.txt (optional but recommended)
+### Step 9: Validate readme.txt (optional but recommended)
 
 Open https://wordpress.org/plugins/developers/readme-validator/ and paste the contents of `readme.txt`. Fix any errors before SVN submission.
 
