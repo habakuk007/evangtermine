@@ -170,7 +170,7 @@ test.describe( 'visitor filters (#117)', () => {
 		for ( const [ label, name ] of [ [ 'Month', 'et_month' ], [ 'Search', 'et_q' ], [ 'Category', 'et_type' ], [ 'Target group', 'et_people' ] ] ) {
 			await expect( form.getByLabel( label ) ).toHaveAttribute( 'name', name );
 		}
-		await expect( form.getByLabel( 'Highlights only' ) ).toHaveAttribute( 'name', 'et_highlight' );
+		await expect( form.getByLabel( 'Highlights' ) ).toHaveAttribute( 'name', 'et_highlight' );
 		// Filters that are off by default are not in the form.
 		await expect( form.locator( '[name="et_place"], [name="et_bf[]"], [name="et_zip"]' ) ).toHaveCount( 0 );
 		await expect( form.getByRole( 'option', { name: 'Konzerte / Theater / Musik' } ) ).toHaveCount( 1 );
@@ -199,9 +199,21 @@ test.describe( 'visitor filters (#117)', () => {
 		await expect( page.locator( '.et_veranstalter .monthbar' ) ).toHaveText( [ 'Dezember 2026' ] );
 		expect( ( await site.requests( page, { module: 'json', d: '0', month: '12.26' } ) ).length ).toBeGreaterThan( 0 );
 
-		await visit( page, `${ LIST }?et_highlight=1` );
+		// Regional highlights are filtered by the calendar.
+		await visit( page, `${ LIST }?et_highlight=high` );
 		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Freizeit am Meer' ] );
 		expect( ( await site.requests( page, { module: 'json', highlight: 'high' } ) ).length ).toBeGreaterThan( 0 );
+	} );
+
+	test( 'organizer highlights include the regional ones and are cut from the whole list (the calendar ignores rhigh)', async ( { page, site } ) => {
+		await visit( page, `${ LIST }?et_highlight=rhigh` );
+		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Freizeit am Meer', 'Seniorennachmittag' ] );
+		await expect( page.locator( 'form.et_filter_form' ).getByLabel( 'Highlights' ) ).toHaveValue( 'rhigh' );
+		await expect( page.locator( '.et_veranstalter nav.et_pager_container' ) ).toHaveCount( 0 );
+		expect( ( await site.requests( page, { module: 'json', highlight: 'all', itemsPerPage: '3000' } ) ).length ).toBeGreaterThan( 0 );
+		// The old checkbox value is not a valid choice any more.
+		await visit( page, `${ LIST }?et_highlight=1` );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
 	} );
 
 	test( 'the paging keeps the filters in its links and uses numbered pages', async ( { page } ) => {
@@ -272,7 +284,7 @@ test.describe( 'visitor filters (#117)', () => {
 		const response = await page.request.get( `${ LIST }?date=12.26&eventtype=4&people=30&highlight=high&q=Chor&pageID=2&vid=9999&region=101`, { maxRedirects: 0 } );
 		expect( response.status() ).toBe( 301 );
 		const target = new URL( response.headers().location );
-		expect( Object.fromEntries( target.searchParams ) ).toEqual( { et_month: '12.26', et_type: '4', et_people: '30', et_highlight: '1', et_q: 'Chor', et_page: '2' } );
+		expect( Object.fromEntries( target.searchParams ) ).toEqual( { et_month: '12.26', et_type: '4', et_people: '30', et_highlight: 'high', et_q: 'Chor', et_page: '2' } );
 	} );
 
 	test( 'a page with an active filter is noindex, follow; plain paging stays indexable', async ( { page } ) => {

@@ -244,6 +244,7 @@ class Evangtermine_Filters {
 			case 'et_people':
 				return ( preg_match( '/^[0-9]{1,3}$/', $value ) && (int) $value > 0 ) ? (string) (int) $value : null;
 			case 'et_highlight':
+				return in_array( $value, array( 'high', 'rhigh' ), true ) ? $value : null;
 			case 'et_today':
 				return '1' === $value ? '1' : null;
 			case 'et_lang':
@@ -318,7 +319,9 @@ class Evangtermine_Filters {
 			$params['d']     = '0';
 			$params['month'] = ltrim( $values['et_month'], '0' );
 		}
-		if ( isset( $values['et_highlight'] ) ) {
+		// `high` (regional highlights) is filtered by the calendar. The calendar ignores `highlight=rhigh` (it answers
+		// with all events), so the organiser highlights are cut out of the list by Evangtermine_Listview.
+		if ( isset( $values['et_highlight'] ) && 'high' === $values['et_highlight'] ) {
 			$params['highlight'] = 'high';
 		}
 		if ( isset( $values['et_today'] ) ) {
@@ -467,7 +470,7 @@ class Evangtermine_Filters {
 				}
 			}
 			if ( 'highlight' === $old ) {
-				$value = 'high' === $value ? '1' : '';
+				$value = 'high' === $value ? 'high' : '';
 			}
 			if ( 'people' === $old && '0' === $value ) {
 				$value = '';

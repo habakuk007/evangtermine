@@ -168,11 +168,12 @@ function et_e2e_events() {
 			'_event_TITLE' => 'Eltern-Kind-Gruppe',
 		),
 		array(
-			'ID'           => '1006',
-			'START'        => '2026-12-03 15:00:00',
-			'START_RFC'    => '2026-12-03T15:00:00.000+01:00',
-			'DATUM'        => 'Donnerstag, 3.12. 15 Uhr',
-			'_event_TITLE' => 'Seniorennachmittag',
+			'ID'               => '1006',
+			'START'            => '2026-12-03 15:00:00',
+			'START_RFC'        => '2026-12-03T15:00:00.000+01:00',
+			'DATUM'            => 'Donnerstag, 3.12. 15 Uhr',
+			'_event_TITLE'     => 'Seniorennachmittag',
+			'_event_HIGHLIGHT' => 'rhigh',
 		),
 		array(
 			'ID'           => '1007',
@@ -306,7 +307,7 @@ function et_e2e_day_json( $query ) {
 }
 
 /**
- * Applies the visitor filters that the tests use to the mock events: search (title), month ("M.YY"), highlights only,
+ * Applies the visitor filters that the tests use to the mock events: search (title), month ("M.YY"), regional highlights (like the calendar, `highlight=rhigh` is ignored),
  * category (`eventtype`, only the event 1003 is a concert, type 4).
  *
  * @param array $events Events (fields of `Veranstaltung`).
