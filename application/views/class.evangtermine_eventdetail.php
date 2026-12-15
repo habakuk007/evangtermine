@@ -25,7 +25,7 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'past', 'image', 'description', 'place', 'details', 'contact', 'link', 'meta', 'actions' );
+	const FIELDS = array( 'header', 'when', 'past', 'image', 'description', 'place', 'details', 'contact', 'organiser', 'link', 'meta', 'actions' );
 
 	/**
 	 * Labels of the `detail` block that are already shown from structured fields. Their values repeat the place,
@@ -126,6 +126,8 @@ class Evangtermine_Eventdetail {
 				return self::details( $event );
 			case 'contact':
 				return self::contact( $event, $args );
+			case 'organiser':
+				return self::organiser( $event, $args );
 			case 'link':
 				return self::link( $event );
 			case 'meta':
@@ -461,6 +463,56 @@ class Evangtermine_Eventdetail {
 			return '';
 		}
 		return self::section_wrap( 'et_event_contact', 'et_contact_h_', __( 'Contact', 'evangtermine' ), $html, $event, $args );
+	}
+
+	/**
+	 * Compact organiser block ("Published by"): name, description and exactly one contact line (issue #130).
+	 *
+	 * Contact fallback: web address, else e-mail (mailto link, obfuscated with antispambot()), else the free contact
+	 * text (escaped, line breaks kept, no auto-linking). Not shown: address, internal data, image and the technical
+	 * `[vid: ... - id ...]` line. The block is left out without a name.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function organiser( array $event, array $args ) {
+		$org  = isset( $event['organiser'] ) && is_array( $event['organiser'] ) ? $event['organiser'] : array();
+		$name = self::val( $org, 'name' );
+		if ( '' === $name ) {
+			return '';
+		}
+		$html = '<p class="et_organiser_name"><strong>' . esc_html( $name ) . '</strong></p>';
+		if ( '' !== self::val( $org, 'description' ) ) {
+			$html .= '<p class="et_organiser_description">' . self::text( $org['description'] ) . '</p>';
+		}
+		$line = self::organiser_contact( $org );
+		if ( '' !== $line ) {
+			$html .= '<p class="et_organiser_contact">' . $line . '</p>';
+		}
+		return self::section_wrap( 'et_event_organiser', 'et_organiser_h_', __( 'Published by:', 'evangtermine' ), $html, $event, $args );
+	}
+
+	/**
+	 * The one contact line of the organiser: the first of web address, e-mail, contact text that is usable.
+	 *
+	 * An unusable value (not an http(s) URL, not an e-mail address) falls through to the next one.
+	 *
+	 * @param array $org Organiser array of the model.
+	 * @return string HTML, empty if there is no contact line.
+	 */
+	private static function organiser_contact( array $org ) {
+		$url = esc_url( self::val( $org, 'url' ), array( 'http', 'https' ) );
+		if ( '' !== $url ) {
+			return '<a href="' . $url . '" rel="noopener noreferrer">' . esc_html( rtrim( self::val( $org, 'url' ), '/' ) ) . '</a>';
+		}
+		$email = self::val( $org, 'email' );
+		// is_email() also allows characters (& and ') that antispambot() would hand on raw: keep to the plain ones.
+		if ( '' !== $email && is_email( $email ) && preg_match( '/^[A-Za-z0-9._%+@-]+$/', $email ) ) {
+			return '<a href="mailto:' . antispambot( $email, 1 ) . '">' . antispambot( $email ) . '</a>';
+		}
+		$contact = self::val( $org, 'contact' );
+		return '' !== $contact ? self::text( $contact ) : '';
 	}
 
 	/**

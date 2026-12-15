@@ -34,6 +34,16 @@ class EventdetailTest extends Et_Test_Case {
 			}
 		);
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		// antispambot() of WordPress core encodes characters at random; the stand-in encodes every second one, deterministic.
+		Functions\when( 'antispambot' )->alias(
+			function ( $email, $hex_encoding = 0 ) {
+				$out = '';
+				foreach ( str_split( (string) $email ) as $i => $char ) {
+					$out .= 0 === $i % 2 ? ( $hex_encoding ? '&#x' . dechex( ord( $char ) ) . ';' : '&#' . ord( $char ) . ';' ) : $char;
+				}
+				return $out;
+			}
+		);
 		// The real wp_kses() of WordPress core, as in KsesTest (a Brain Monkey stand-in would stay defined for other tests).
 		if ( ! function_exists( 'wp_kses' ) ) {
 			$dir  = getenv( 'WP_CORE_DIR' );
@@ -153,6 +163,100 @@ class EventdetailTest extends Et_Test_Case {
 		);
 
 		$this->assertStringNotContainsString( 'javascript', $html );
+		$this->assertStringNotContainsString( 'mailto', $html );
+	}
+
+	private function organiser_html( array $organiser ): string {
+		return Evangtermine_Eventdetail::render( $this->event( array( 'organiser' => $organiser, 'person' => array( 'email' => '' ) ) ), array( 'now' => 1 ) );
+	}
+
+	public function test_organiser_block_with_url_hides_email_and_contact(): void {
+		$html = $this->organiser_html(
+			array(
+				'name'        => 'Lichtzeit Fürth',
+				'description' => 'Community für Glaubende und Zweifelnde',
+				'url'         => 'https://lichtzeit-fuerth.de/',
+				'email'       => 'info@lichtzeit-fuerth.de',
+				'contact'     => 'Tel. 089 1',
+				'image'       => 'x.jpg',
+			)
+		);
+
+		$this->assertStringContainsString( '<section class="et_event_organiser" aria-labelledby="et_organiser_h_8160643"><h2 id="et_organiser_h_8160643">Published by:</h2>', $html );
+		$this->assertStringContainsString( '<p class="et_organiser_name"><strong>Lichtzeit Fürth</strong></p>', $html );
+		$this->assertStringContainsString( '<p class="et_organiser_description">Community für Glaubende und Zweifelnde</p>', $html );
+		$this->assertStringContainsString( '<p class="et_organiser_contact"><a href="https://lichtzeit-fuerth.de/" rel="noopener noreferrer">https://lichtzeit-fuerth.de</a></p>', $html );
+		$this->assertSame( 1, substr_count( $html, 'et_organiser_contact' ) );
+		$this->assertStringNotContainsString( 'info@', $html );
+		$this->assertStringNotContainsString( 'Tel. 089', $html );
+		$this->assertStringNotContainsString( 'x.jpg', $html );
+		$this->assertStringNotContainsString( 'vid:', $html );
+	}
+
+	public function test_organiser_email_fallback_is_obfuscated(): void {
+		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'url' => '', 'email' => 'info@example.org', 'contact' => 'Tel. 089 1' ) );
+
+		$this->assertStringContainsString( '<a href="mailto:&#x69;n&#x66;o&#x40;e', $html );
+		$this->assertStringNotContainsString( 'info@example.org', $html );
+		$this->assertStringNotContainsString( 'Tel. 089', $html );
+	}
+
+	public function test_organiser_contact_text_fallback_keeps_line_breaks_without_linking(): void {
+		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'contact' => "Tel. 089 41074105\r\nFax: 089 41074108\r\nhttps://nolink.example" ) );
+
+		$this->assertStringContainsString( '<p class="et_organiser_contact">Tel. 089 41074105<br />' . "\n" . 'Fax: 089 41074108<br />' . "\n" . 'https://nolink.example</p>', $html );
+		$this->assertStringNotContainsString( 'href="https://nolink', $html );
+	}
+
+	public function test_organiser_without_contact_shows_name_and_description_only(): void {
+		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'description' => 'Text' ) );
+
+		$this->assertStringContainsString( 'et_organiser_name', $html );
+		$this->assertStringContainsString( 'et_organiser_description', $html );
+		$this->assertStringNotContainsString( 'et_organiser_contact', $html );
+	}
+
+	public function test_organiser_block_is_left_out_without_name(): void {
+		$html = $this->organiser_html( array( 'name' => '  ', 'description' => 'Text', 'url' => 'https://example.org' ) );
+
+		$this->assertStringNotContainsString( 'et_event_organiser', $html );
+		$this->assertStringNotContainsString( 'Published by', $html );
+	}
+
+	public function test_organiser_hostile_values_are_escaped_or_dropped(): void {
+		$html = $this->organiser_html(
+			array(
+				'name'        => '<script>alert(1)</script>',
+				'description' => '<img src=x onerror=alert(1)>',
+				'url'         => 'javascript:alert(1)',
+				'email'       => 'a"onmouseover="x@example.org',
+				'contact'     => '<b>Tel</b>',
+			)
+		);
+
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertStringNotContainsString( '<img', $html );
+		$this->assertStringNotContainsString( 'href="javascript', $html );
+		$this->assertStringNotContainsString( 'mailto', $html );
+		$this->assertStringContainsString( '&lt;b&gt;Tel&lt;/b&gt;', $html );
+	}
+
+	public function test_organiser_fallback_skips_an_unusable_url(): void {
+		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'url' => 'ftp://x.example', 'email' => 'a@example.org' ) );
+
+		$this->assertStringContainsString( 'href="mailto:', $html );
+		$this->assertStringNotContainsString( 'ftp:', $html );
+	}
+
+	public function test_organiser_uppercase_email_is_linked(): void {
+		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'email' => 'Info@Example.ORG' ) );
+
+		$this->assertStringContainsString( 'href="mailto:', $html );
+	}
+
+	public function test_organiser_email_with_ampersand_is_not_linked(): void {
+		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'email' => "o'a&b@example.org" ) );
+
 		$this->assertStringNotContainsString( 'mailto', $html );
 	}
 
