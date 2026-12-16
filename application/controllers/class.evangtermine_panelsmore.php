@@ -131,6 +131,14 @@ class Evangtermine_Panelsmore {
 		}
 		$page = (int) $page;
 
+		// The (cached) count first: a page behind the last one is answered without a request for the list (no amplification).
+		$layer    = new Evangtermine_Datalayer();
+		$count    = $layer->get_count( $params, array( 'visitor_input' => false ) );
+		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		if ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) && $per_page > 0 && ( $page - 1 ) * $per_page >= (int) $count['data']['total'] ) {
+			return new WP_Error( 'evangtermine_no_page', 'No such page.', array( 'status' => 404 ) );
+		}
+
 		$query  = new Evangtermine_Query();
 		$result = Evangtermine_Listview::panels_context( $params, $page, $query->getRemoteBaseUrl() );
 		if ( is_string( $result ) ) {

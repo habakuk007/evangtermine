@@ -152,6 +152,8 @@ test.describe( 'et_panels in the JSON mode: load more', () => {
 		expect( body.html ).toContain( 'class="pan1"' );
 		expect( ( await request.get( `${ url }&page=1` ) ).status() ).toBe( 400 );
 		expect( ( await request.get( `${ url }&page=abc` ) ).status() ).toBe( 400 );
+		// Behind the last page: 404, no empty page that could be cached.
+		expect( ( await request.get( `${ url }&page=3` ) ).status() ).toBe( 404 );
 		// Another scope with the signature of this one, and a request without signature.
 		const tampered = url.replace( 'region%3D407', 'region%3D999' );
 		expect( tampered ).not.toBe( url );
