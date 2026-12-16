@@ -113,6 +113,7 @@ function et_e2e_events() {
 		'allDay'                  => '',
 		'_event_STATUS'           => 'ok',
 		'_event_HIGHLIGHT'        => 'low',
+		// Events inherit place 501 and its city; event 1002 only overrides ID and name (its label is "Friedenskirche, Musterstadt").
 		'_place_ID'               => '501',
 		'_place_CITY'             => 'Musterstadt',
 		'_place_NAME'             => 'Gemeindehaus Musterstadt',

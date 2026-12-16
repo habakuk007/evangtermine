@@ -282,7 +282,7 @@ test.describe( 'visitor filters (#117)', () => {
 
 	test( 'place filter: options come from the scope list, the choice is sent as `place`', async ( { page, site } ) => {
 		await visit( page, '/et-filters-more/?et_place=502' );
-		const place = page.locator( 'form.et_filter_form' ).getByLabel( 'Place' );
+		const place = page.locator( 'form.et_filter_form' ).getByLabel( 'Place', { exact: true } );
 		await expect( place ).toHaveValue( '502' );
 		await expect( place.locator( 'option' ) ).toHaveText( [ 'All places', 'Friedenskirche, Musterstadt', 'Gemeindehaus Musterstadt, Musterstadt' ] );
 		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 1 );
@@ -292,15 +292,17 @@ test.describe( 'visitor filters (#117)', () => {
 	test( 'continuing education and channel filters are fixed lists and the channels of the organiser', async ( { page, site } ) => {
 		await visit( page, '/et-filters-more/?et_prof=120&et_topic=5&et_ctype=40&et_channel=9' );
 		const form = page.locator( 'form.et_filter_form' );
-		await expect( form.getByLabel( 'Profession' ) ).toHaveValue( '120' );
-		await expect( form.getByLabel( 'Topic' ) ).toHaveValue( '5' );
-		await expect( form.getByLabel( 'Form' ) ).toHaveValue( '40' );
-		await expect( form.getByLabel( 'Channel' ).locator( 'option' ) ).toHaveText( [ 'All channels', 'Gemeindebrief', 'Jugendarbeit' ] );
-		await expect( form.getByLabel( 'Channel' ) ).toHaveValue( '9' );
+		await expect( form.getByLabel( 'Profession', { exact: true } ) ).toHaveValue( '120' );
+		await expect( form.getByLabel( 'Topic', { exact: true } ) ).toHaveValue( '5' );
+		await expect( form.getByLabel( 'Form', { exact: true } ) ).toHaveValue( '40' );
+		await expect( form.getByLabel( 'Channel', { exact: true } ).locator( 'option' ) ).toHaveText( [ 'All channels', 'Gemeindebrief', 'Jugendarbeit' ] );
+		await expect( form.getByLabel( 'Channel', { exact: true } ) ).toHaveValue( '9' );
 		expect( ( await site.requests( page, { module: 'json', prof: '120', topic: '5', ctype: '40', cha: '9' } ) ).length ).toBeGreaterThan( 0 );
 		// Values outside the fixed list are dropped, not passed on.
 		await visit( page, '/et-filters-more/?et_prof=7&et_channel=abc' );
-		await expect( page.locator( 'form.et_filter_form' ).getByLabel( 'Profession' ) ).toHaveValue( '' );
+		await expect( page.locator( 'form.et_filter_form' ).getByLabel( 'Profession', { exact: true } ) ).toHaveValue( '' );
+		const requests = await site.requests( page, { module: 'json' } );
+		expect( requests.filter( ( entry ) => '7' === entry.query.prof || 'abc' === entry.query.cha ) ).toHaveLength( 0 );
 	} );
 
 	test( 'the old 3.x parameters get a 301 to the new names, the scope parameters are dropped', async ( { page } ) => {

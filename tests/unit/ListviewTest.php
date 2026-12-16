@@ -78,6 +78,7 @@ class ListviewTest extends Et_Test_Case {
 		$place  = $this->field( $fields, 'et_place' );
 		$this->assertSame( 'select', $place['type'] );
 		$this->assertSame( '501', $place['value'] );
+		// PHP turns numeric string keys into integers.
 		$this->assertSame( array( '', '502', '501' ), array_map( 'strval', array_keys( $place['options'] ) ) );
 		$this->assertSame( 'Gemeindehaus, Musterstadt', $place['options']['501'] );
 	}
