@@ -113,6 +113,7 @@ function et_e2e_events() {
 		'allDay'                  => '',
 		'_event_STATUS'           => 'ok',
 		'_event_HIGHLIGHT'        => 'low',
+		'_place_ID'               => '501',
 		'_place_CITY'             => 'Musterstadt',
 		'_place_NAME'             => 'Gemeindehaus Musterstadt',
 		'_user_REALNAME'          => 'Evang.-Luth. Kirchengemeinde Musterstadt',
@@ -139,6 +140,7 @@ function et_e2e_events() {
 			'END_RFC'      => '0000-00-00T21:30:00.000+01:00',
 			'DATUM'        => 'Donnerstag, 12.11. 19:30 Uhr',
 			'_event_TITLE' => 'Chorprobe der Kantorei',
+			'_place_ID'    => '502',
 			'_place_NAME'  => 'Friedenskirche',
 		),
 		array(
@@ -335,6 +337,9 @@ function et_e2e_filter_events( array $events, array $query ) {
 		if ( '' !== $get( 'eventtype' ) && ( '1003' === $fields['ID'] ? '4' : '1' ) !== $get( 'eventtype' ) ) {
 			continue;
 		}
+		if ( preg_match( '/^[1-9][0-9]*$/', $get( 'place' ) ) && ( isset( $fields['_place_ID'] ) ? $fields['_place_ID'] : '501' ) !== $get( 'place' ) ) {
+			continue;
+		}
 		$out[] = $fields;
 	}
 	return $out;
@@ -393,6 +398,9 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	if ( 'service/people.json' === $module ) {
 		return '[{"id":"0","name":"alle"},{"id":"5","name":"Kinder"},{"id":"30","name":"Senioren"}]';
 	}
+	if ( 'service/channels-952.json' === $module ) {
+		return '[{"id":"7","name":"Gemeindebrief"},{"id":"9","name":"Jugendarbeit"}]';
+	}
 	if ( 'detail-bt' === $module ) {
 		return et_e2e_fixture( 'detail-bt' );
 	}
@@ -444,7 +452,7 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 	if ( 0 === strpos( $module, 'Upload/' ) ) {
 		$module = 'image';
 	}
-	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'xml', 'detail-bt', 'image', 'service/eventtypes.json', 'service/people.json' ), true ) ) {
+	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'xml', 'detail-bt', 'image', 'service/eventtypes.json', 'service/people.json', 'service/channels-952.json' ), true ) ) {
 		return $pre;
 	}
 

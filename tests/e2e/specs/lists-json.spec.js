@@ -280,6 +280,29 @@ test.describe( 'visitor filters (#117)', () => {
 		expect( requests.length ).toBeGreaterThan( 0 );
 	} );
 
+	test( 'place filter: options come from the scope list, the choice is sent as `place`', async ( { page, site } ) => {
+		await visit( page, '/et-filters-more/?et_place=502' );
+		const place = page.locator( 'form.et_filter_form' ).getByLabel( 'Place' );
+		await expect( place ).toHaveValue( '502' );
+		await expect( place.locator( 'option' ) ).toHaveText( [ 'All places', 'Friedenskirche, Musterstadt', 'Gemeindehaus Musterstadt, Musterstadt' ] );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 1 );
+		expect( ( await site.requests( page, { module: 'json', place: '502' } ) ).length ).toBeGreaterThan( 0 );
+	} );
+
+	test( 'continuing education and channel filters are fixed lists and the channels of the organiser', async ( { page, site } ) => {
+		await visit( page, '/et-filters-more/?et_prof=120&et_topic=5&et_ctype=40&et_channel=9' );
+		const form = page.locator( 'form.et_filter_form' );
+		await expect( form.getByLabel( 'Profession' ) ).toHaveValue( '120' );
+		await expect( form.getByLabel( 'Topic' ) ).toHaveValue( '5' );
+		await expect( form.getByLabel( 'Form' ) ).toHaveValue( '40' );
+		await expect( form.getByLabel( 'Channel' ).locator( 'option' ) ).toHaveText( [ 'All channels', 'Gemeindebrief', 'Jugendarbeit' ] );
+		await expect( form.getByLabel( 'Channel' ) ).toHaveValue( '9' );
+		expect( ( await site.requests( page, { module: 'json', prof: '120', topic: '5', ctype: '40', cha: '9' } ) ).length ).toBeGreaterThan( 0 );
+		// Values outside the fixed list are dropped, not passed on.
+		await visit( page, '/et-filters-more/?et_prof=7&et_channel=abc' );
+		await expect( page.locator( 'form.et_filter_form' ).getByLabel( 'Profession' ) ).toHaveValue( '' );
+	} );
+
 	test( 'the old 3.x parameters get a 301 to the new names, the scope parameters are dropped', async ( { page } ) => {
 		const response = await page.request.get( `${ LIST }?date=12.26&eventtype=4&people=30&highlight=high&q=Chor&pageID=2&vid=9999&region=101`, { maxRedirects: 0 } );
 		expect( response.status() ).toBe( 301 );

@@ -35,6 +35,86 @@ class ListviewTest extends Et_Test_Case {
 		);
 	}
 
+	private function layer( array $lookups, array $events = array() ): Evangtermine_Datalayer {
+		$layer = $this->createMock( Evangtermine_Datalayer::class );
+		$layer->method( 'get_lookup' )->willReturnCallback(
+			function ( $name ) use ( $lookups ) {
+				return isset( $lookups[ $name ] ) ? array(
+					'status' => Evangtermine_Datalayer::STATUS_OK,
+					'data'   => $lookups[ $name ],
+				) : array(
+					'status' => Evangtermine_Datalayer::STATUS_ERROR,
+					'data'   => array(),
+				);
+			}
+		);
+		$layer->method( 'get_list' )->willReturn(
+			array(
+				'status' => Evangtermine_Datalayer::STATUS_OK,
+				'data'   => $events,
+			)
+		);
+		return $layer;
+	}
+
+	private function field( array $fields, string $name ): ?array {
+		foreach ( $fields as $field ) {
+			if ( $name === $field['name'] ) {
+				return $field;
+			}
+		}
+		return null;
+	}
+
+	public function test_place_options_are_derived_from_the_scope_list_sorted_and_without_duplicates(): void {
+		$events = array(
+			$this->event( array( 'place' => array( 'id' => '502', 'name' => 'Friedenskirche', 'city' => '' ) ) ),
+			$this->event( array( 'place' => array( 'id' => '501', 'name' => 'Gemeindehaus', 'city' => 'Musterstadt' ) ) ),
+			$this->event( array( 'place' => array( 'id' => '502', 'name' => 'Friedenskirche', 'city' => '' ) ) ),
+			$this->event( array( 'place' => array( 'id' => '', 'name' => 'Ohne ID', 'city' => '' ) ) ),
+			$this->event( array( 'place' => array( 'id' => 'x1', 'name' => 'Ungueltig', 'city' => '' ) ) ),
+		);
+		$fields = Evangtermine_Listview::filter_fields( array( 'place' ), array( 'et_place' => '501' ), array( 'vid' => '952' ), $this->layer( array(), $events ), null );
+		$place  = $this->field( $fields, 'et_place' );
+		$this->assertSame( 'select', $place['type'] );
+		$this->assertSame( '501', $place['value'] );
+		$this->assertSame( array( '', '502', '501' ), array_map( 'strval', array_keys( $place['options'] ) ) );
+		$this->assertSame( 'Gemeindehaus, Musterstadt', $place['options']['501'] );
+	}
+
+	public function test_channel_filter_needs_exactly_one_organiser_and_skips_the_all_entry(): void {
+		$channels = array(
+			array( 'id' => '0', 'name' => 'alle' ),
+			array( 'id' => '7', 'name' => 'Gemeindebrief' ),
+		);
+		$layer    = $this->layer( array( 'channels' => $channels ) );
+		$one      = Evangtermine_Listview::filter_fields( array( 'channel' ), array(), array( 'vid' => '952' ), $layer, null );
+		$this->assertSame( array( '', '7' ), array_map( 'strval', array_keys( $this->field( $one, 'et_channel' )['options'] ) ) );
+		$this->assertSame( array(), Evangtermine_Listview::filter_fields( array( 'channel' ), array(), array( 'vid' => '952,953' ), $layer, null ) );
+		$this->assertSame( array(), Evangtermine_Listview::filter_fields( array( 'channel' ), array(), array( 'vid' => 'all' ), $layer, null ) );
+	}
+
+	public function test_a_lookup_list_that_is_not_available_gives_no_field(): void {
+		$fields = Evangtermine_Listview::filter_fields( array( 'eventtype', 'people', 'q' ), array(), array( 'vid' => '952' ), $this->layer( array() ), null );
+		$this->assertSame( array( 'et_q' ), array_column( $fields, 'name' ) );
+	}
+
+	public function test_education_filter_has_three_selects_with_fixed_lists(): void {
+		$fields = Evangtermine_Listview::filter_fields( array( 'education' ), array( 'et_ctype' => '40' ), array( 'vid' => '952' ), $this->layer( array() ), null );
+		$this->assertSame( array( 'et_prof', 'et_topic', 'et_ctype' ), array_column( $fields, 'name' ) );
+		$this->assertSame( '40', $this->field( $fields, 'et_ctype' )['value'] );
+		$this->assertArrayHasKey( '120', $this->field( $fields, 'et_prof' )['options'] );
+	}
+
+	public function test_month_options_come_from_the_count_request_and_keep_an_unknown_current_value(): void {
+		$count  = array(
+			'status' => Evangtermine_Datalayer::STATUS_OK,
+			'data'   => array( 'months' => array( '11.26' => 'November 2026', '12.26' => 'Dezember 2026', 'all' => 'alle' ) ),
+		);
+		$fields = Evangtermine_Listview::filter_fields( array( 'month' ), array( 'et_month' => '3.27' ), array(), $this->layer( array() ), $count );
+		$this->assertSame( array( '', '11.26', '12.26', '3.27' ), array_map( 'strval', array_keys( $fields[0]['options'] ) ) );
+	}
+
 	public function test_params_drop_the_local_values_and_keep_the_query(): void {
 		$query = $this->make_query(
 			array(
