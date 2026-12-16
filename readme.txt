@@ -27,7 +27,7 @@ The calendar and its output are in German.
 
 The widget "Evangelische Termine" shows the next events in a widget area. Shortcode and widget attributes override the settings. [Documentation (German)](https://habakuk007.github.io/evangtermine/)
 
-To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`.
+To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`. In the JSON mode the "Load more events" button of `[et_panels]` has the class `et_loadbutton` (it loads the next tiles from your own site, and is a link to the next page without JavaScript).
 
 = Output mode =
 
@@ -37,7 +37,7 @@ Under "Settings" > "Evangelische Termine" > "Output mode" you choose between the
 
 This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
 
-* **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The output of `[et_teaser]` and of the widget is cached for 5 minutes. `[et_minical]` loads its data from your own site: its JavaScript calls public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/`), and your server fetches the data from the host in the settings (cached for 5 minutes too).
+* **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The output of `[et_teaser]` and of the widget is cached for 5 minutes. `[et_minical]` loads its data from your own site: its JavaScript calls public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/`), and so does the "Load more events" button of `[et_panels]` in the JSON mode (`/wp-json/evangtermine/v1/panels`), and your server fetches the data from the host in the settings (cached for 5 minutes too).
 * **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for `[et_minical]`) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For `[et_minical]` only known filters, the month and the ID of an event are passed on.
 * **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin, not from the service.
 * **What the visitor's browser loads directly:** the images of events in `[et_panels]` and in the detail view, also in the popup of `[et_minical]`. They come from a server of the calendar host in the settings, which receives the IP address and the user agent of the visitor. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.

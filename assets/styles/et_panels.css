@@ -111,3 +111,14 @@
 		border-color: #000;
 	}
 }
+.et_panel .et_loadmore {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: center;
+	margin: 15px 0;
+}
+.et_panel #panels1 > li:focus {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

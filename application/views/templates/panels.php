@@ -19,38 +19,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<p class="et_message et_empty"><?php esc_html_e( 'No events found.', 'evangtermine' ); ?></p>
 <?php else : ?>
 	<ul class="row" id="panels1">
-	<?php
-	foreach ( $view['events'] as $et_event ) :
-		$et_link  = Evangtermine_Listview::event_url( $et_event, $view );
-		$et_date  = Evangtermine_Listview::date_parts( $et_event );
-		$et_label = '' !== $et_date['text'] ? $et_date['text'] : trim( $et_date['day'] . substr( $et_event['start_date'], 0, 4 ) . ' ' . $et_date['time'] );
-		$et_image = Evangtermine_Imageproxy::getImage( $et_event['image'], 'scaled', $et_event['title'] );
-		?>
-		<li class="pan1">
-			<div class="thumbnail">
-				<div class="imagecontainer">
-					<?php if ( '' !== $et_label ) : ?>
-						<div class="et-datum"><?php echo esc_html( $et_label ); ?></div>
-					<?php endif; ?>
-					<?php if ( '' !== $et_image['url'] ) : ?>
-						<img class="img-responsive" src="<?php echo esc_url( $et_image['url'] ); ?>" alt="<?php echo esc_attr( $et_image['alt'] ); ?>" loading="lazy" />
-						<?php if ( '' !== $et_image['copyright'] ) : ?>
-							<span class="et_caption">&copy; <?php echo esc_html( $et_image['copyright'] ); ?><?php echo '' !== $et_image['license'] ? ', ' . esc_html( $et_image['license'] ) : ''; ?></span>
-						<?php endif; ?>
-					<?php endif; ?>
-				</div>
-				<div class="caption">
-					<h5><?php echo esc_html( $et_event['title'] ); ?><?php echo '' !== $et_event['subtitle'] ? ' <span class="et_subtitle">' . esc_html( $et_event['subtitle'] ) . '</span>' : ''; ?></h5>
-					<?php if ( '' !== $et_event['place']['name'] ) : ?>
-						<p><?php echo esc_html( $et_event['place']['name'] ); ?></p>
-					<?php endif; ?>
-					<?php if ( '' !== $et_link['url'] ) : ?>
-						<p><a class="btn btn-sm btn-default detailbutton" href="<?php echo esc_url( $et_link['url'] ); ?>"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php esc_html_e( 'Details', 'evangtermine' ); ?><span class="screen-reader-text">: <?php echo esc_html( $et_event['title'] ); ?><?php echo $et_link['new_window'] ? ' ' . esc_html__( '(opens in a new window)', 'evangtermine' ) : ''; ?></span></a></p>
-					<?php endif; ?>
-				</div>
-			</div>
-		</li>
-	<?php endforeach; ?>
+	<?php echo Evangtermine_Listview::template( 'panels-tiles', $view ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the template. ?>
 	</ul>
+	<?php
+	$et_page = isset( $view['page'] ) ? (int) $view['page'] : 1;
+	if ( ! empty( $view['has_next'] ) || $et_page > 1 ) :
+		?>
+		<nav class="et_loadmore" aria-label="<?php esc_attr_e( 'More events', 'evangtermine' ); ?>">
+			<?php if ( $et_page > 1 ) : ?>
+				<a class="btn btn-sm btn-default et_loadprev" href="<?php echo esc_url( Evangtermine_Listview::page_url( $view, $et_page - 1 ) ); ?>"><?php esc_html_e( 'Previous events', 'evangtermine' ); ?></a>
+			<?php endif; ?>
+			<?php if ( ! empty( $view['has_next'] ) ) : ?>
+				<?php // Without JavaScript this is a link to the next page (`et_page`); the script of the plugin loads the tiles from the own site instead. ?>
+				<a class="btn btn-sm btn-default et_loadbutton" href="<?php echo esc_url( Evangtermine_Listview::page_url( $view, $et_page + 1 ) ); ?>" data-et-url="<?php echo esc_url( $view['more']['url'] ); ?>" data-et-page="<?php echo esc_attr( (string) $view['more']['page'] ); ?>"><?php esc_html_e( 'Load more events', 'evangtermine' ); ?></a>
+			<?php endif; ?>
+		</nav>
+		<p class="screen-reader-text et_loadstatus" role="status" aria-live="polite"></p>
+	<?php endif; ?>
 <?php endif; ?>
 </div>
