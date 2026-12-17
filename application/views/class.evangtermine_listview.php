@@ -104,9 +104,22 @@ class Evangtermine_Listview {
 		}
 
 		$params = self::build_params( $query );
-		$opts   = array( 'visitor_input' => (bool) $context['visitor_input'] );
-		$layer  = new Evangtermine_Datalayer();
-		$pager  = self::KIND_VERANSTALTER === $kind;
+
+		if ( self::KIND_PANELS === $kind ) {
+			$result = self::panels_context( $params, (int) $context['page'], $query->getRemoteBaseUrl(), $context );
+			if ( is_string( $result ) ) {
+				return $result;
+			}
+			self::maybe_enqueue_style( $kind, $query );
+			if ( $result['has_next'] ) {
+				Evangtermine_Panelsmore::enqueue_script();
+			}
+			return self::template( 'panels', $result );
+		}
+
+		$opts  = array( 'visitor_input' => (bool) $context['visitor_input'] );
+		$layer = new Evangtermine_Datalayer();
+		$pager = self::KIND_VERANSTALTER === $kind;
 
 		// The calendar cannot filter organizer highlights (`rhigh`): the whole scope list is requested and cut here.
 		// Only the list request uses these changed values (no page, up to 3000 events: a larger scope is cut to its
@@ -158,7 +171,53 @@ class Evangtermine_Listview {
 			$context['events'] = array_slice( $highlights, ( max( 1, (int) $context['page'] ) - 1 ) * $per_page, $per_page );
 		}
 
-		return self::template( self::KIND_PANELS === $kind ? 'panels' : 'list', $context );
+		return self::template( 'list', $context );
+	}
+
+	/**
+	 * Data of one page of tiles for the panels template (#206): the shortcode renders page 1 (or the page of `et_page`) with it,
+	 * the REST route of "load more" renders the next ones. The count request (cached, like the one of the pager) tells whether
+	 * there is a next page.
+	 *
+	 * @param array  $params  Query parameters (see build_params()); `pageID` is set here.
+	 * @param int    $page    Page number (1 or more).
+	 * @param string $remote  Base URL of the calendar host (for the click target).
+	 * @param array  $context Template context of the caller (`link_args`, `base_url`).
+	 * @return array|string Template context, or an HTML message if the calendar is not available.
+	 */
+	public static function panels_context( array $params, $page, $remote, array $context = array() ) {
+		$page = max( 1, (int) $page );
+		unset( $params['pageID'] );
+		if ( $page > 1 ) {
+			$params['pageID'] = (string) $page;
+		}
+		$layer   = new Evangtermine_Datalayer();
+		$results = $layer->get_list_and_count( $params, array( 'visitor_input' => false ) );
+		$list    = $results['list'];
+		$count   = $results['count'];
+		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
+		}
+
+		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		$total    = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
+
+		$context             = wp_parse_args(
+			$context,
+			array(
+				'link_args' => array(),
+				'base_url'  => '',
+			)
+		);
+		$context['kind']     = self::KIND_PANELS;
+		$context['remote']   = $remote;
+		$context['events']   = $list['data'];
+		$context['per_page'] = $per_page;
+		$context['total']    = $total;
+		$context['page']     = $page;
+		$context['has_next'] = $per_page > 0 && $total > $page * $per_page;
+		$context['more']     = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
+		return $context;
 	}
 
 	/**

@@ -12,6 +12,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template scope: the file is included inside a method, so the $et_ variables are not globals.
 ?>
 <details class="et_filter_toggle"<?php echo $view['active'] ? ' open' : ''; ?>>
 	<summary class="et_filter_summary"><?php esc_html_e( 'Filter', 'evangtermine' ); ?></summary>

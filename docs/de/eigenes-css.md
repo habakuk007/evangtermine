@@ -53,7 +53,7 @@ Das Standard-Stylesheet des Teasers blendet einige Angaben aus, zum Beispiel den
 
 ## Das Feld „Mehr laden“ ausblenden
 
-Im Kompatibilitätsmodus zeigt `[et_panels]` unter den Kacheln ein Feld „Mehr laden“. Es hat die ID `load1`. Zum Ausblenden fügen Sie in Ihr CSS ein:
+Im Kompatibilitätsmodus zeigt `[et_panels]` unter den Kacheln ein Feld „Mehr laden“. Es hat die ID `load1`. (Im JSON-Modus gibt es stattdessen die Schaltfläche mit der Klasse `et_loadbutton` im Block `et_loadmore`; sie lässt sich genauso ausblenden, die Kacheln zeigen dann nur die erste Seite.) Zum Ausblenden fügen Sie in Ihr CSS ein:
 
 ```css
 #load1 {

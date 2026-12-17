@@ -101,6 +101,9 @@ class evangtermine {
 		// Proxy für die Abrufe des Mini-Kalenders (der Browser der Besucher ruft die Evangelischen Termine nicht direkt ab).
 		add_action( 'rest_api_init', array( 'Evangtermine_MinicalProxy', 'registerRoutes' ) );
 
+		// "Mehr laden" von et_panels im JSON-Modus (Issue #206): Route, die die nächste Seite der Kacheln liefert.
+		add_action( 'rest_api_init', array( 'Evangtermine_Panelsmore', 'register_routes' ) );
+
 		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
 		Evangtermine_Imageproxy::registerHooks();
 
