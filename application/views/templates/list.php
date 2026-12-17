@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template scope: the file is included inside a method, so the $et_ variables are not globals.
+
 $et_teaser = Evangtermine_Listview::KIND_VERANSTALTER !== $view['kind'];
 $et_pages  = ( $view['per_page'] > 0 && $view['total'] > $view['per_page'] ) ? (int) ceil( $view['total'] / $view['per_page'] ) : 1;
 $et_pager  = '';

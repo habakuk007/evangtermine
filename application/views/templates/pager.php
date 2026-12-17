@@ -9,6 +9,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template scope: the file is included inside a method, so the $et_ variables are not globals.
 ?>
 <nav class="et_pager_container" aria-label="<?php esc_attr_e( 'Pages', 'evangtermine' ); ?>">
 	<div class="light-theme simple-pagination">

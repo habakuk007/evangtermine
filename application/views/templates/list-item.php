@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template scope: the file is included inside a method, so the $et_ variables are not globals.
+
 $et_event  = $view['event'];
 $et_teaser = Evangtermine_Listview::KIND_VERANSTALTER !== $view['kind'];
 $et_link   = Evangtermine_Listview::event_url( $et_event, $view );
