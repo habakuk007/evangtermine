@@ -84,11 +84,11 @@ The request to the calendar failed or took too long. Check that your server may 
 
 = New events do not show up in the widget immediately. =
 
-The output of the widget and of `[et_teaser]` is cached for 5 minutes. The filter `evangtermine_cache_ttl` changes the lifetime in seconds; 0 switches the cache off.
+Event lists from the JSON interface are cached for the duration set under "Settings" > "Evangelische Termine" > "Cache" (default 15 minutes). The output of the widget, of `[et_teaser]` and of `[et_minical]` is cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
 
 = How do I clear the cache, for example after an update? =
 
-The plugin's own cache expires after 5 minutes and is renewed after an update. To clear it at once, run `wp transient delete --all` (WP-CLI; it also clears the transients of other plugins), or `wp cache flush` with a persistent object cache. Also clear the cache of a caching plugin, your hoster or a CDN.
+Go to "Settings" > "Evangelische Termine" > "Cache" and click "Clear cache". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach.
 
 = How do I use my own styles? =
 

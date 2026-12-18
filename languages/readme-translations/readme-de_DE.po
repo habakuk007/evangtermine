@@ -32,8 +32,8 @@ msgid "The web widget of Evangelische Termine: JavaScript that runs in the visit
 msgstr "Das Web-Widget von Evangelische Termine: JavaScript, das im Browser des Besuchers läuft und in jedem CMS funktioniert. Du erstellst es nach der Anmeldung unter <a href=\"https://www.evangelische-termine.de/Admin/widgetlist\">www.evangelische-termine.de/Admin/widgetlist</a>."
 
 #. Found in faq paragraph.
-msgid "The plugin's own cache expires after 5 minutes and is renewed after an update. To clear it at once, run <code>wp transient delete --all</code> (WP-CLI; it also clears the transients of other plugins), or <code>wp cache flush</code> with a persistent object cache. Also clear the cache of a caching plugin, your hoster or a CDN."
-msgstr "Der eigene Cache des Plugins läuft nach 5 Minuten ab und wird nach einem Update erneuert. Um ihn sofort zu leeren, führe <code>wp transient delete --all</code> aus (WP-CLI; das löscht auch die Transients anderer Plugins) oder bei einem dauerhaften Objekt-Cache <code>wp cache flush</code>. Leere außerdem den Cache eines Caching-Plugins, deines Hosters oder eines CDN."
+msgid "Go to \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Cache\" and click \"Clear cache\". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach."
+msgstr "Öffne „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Cache“ und klicke auf „Cache leeren“. Das löscht die vom Plugin gespeicherten Daten und leert den Seitencache eines erkannten Caching-Plugins. Leere außerdem den Cache deines Hosters oder eines CDN, den das Plugin nicht erreicht."
 
 #. Found in faq paragraph.
 msgid "Yes. Enter its host name under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Calendar operator host\" (see \"Calendar hosts\" on the \"Installation\" tab). Addresses of your own computer or local network (for example <code>localhost</code> or <code>192.168.x.x</code>) are rejected."
@@ -208,8 +208,8 @@ msgid "Enter the URL of your CSS file under \"CSS-Datei\" in the settings. It re
 msgstr "Gib unter „CSS-Datei“ in den Einstellungen die URL deiner CSS-Datei an. Sie ersetzt das Stylesheet der Evangelischen Termine; mit <code>nocss</code> wird keines geladen. Die Elemente verwenden Klassennamen, die mit <code>et_</code> beginnen."
 
 #. Found in faq paragraph.
-msgid "The output of the widget and of <code>[et_teaser]</code> is cached for 5 minutes. The filter <code>evangtermine_cache_ttl</code> changes the lifetime in seconds; 0 switches the cache off."
-msgstr "Die Ausgabe des Widgets und von <code>[et_teaser]</code> wird 5 Minuten zwischengespeichert. Mit dem Filter <code>evangtermine_cache_ttl</code> änderst du die Dauer in Sekunden; 0 schaltet den Cache aus."
+msgid "Event lists from the JSON interface are cached for the duration set under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Cache\" (default 15 minutes). The output of the widget, of <code>[et_teaser]</code> and of <code>[et_minical]</code> is cached for 5 minutes; the filter <code>evangtermine_cache_ttl</code> changes that lifetime in seconds, 0 switches it off. \"Clear cache\" empties both."
+msgstr "Veranstaltungslisten aus der JSON-Schnittstelle werden für die unter „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Cache“ eingestellte Dauer zwischengespeichert (Standard: 15 Minuten). Die Ausgabe des Widgets, von <code>[et_teaser]</code> und von <code>[et_minical]</code> wird 5 Minuten zwischengespeichert; der Filter <code>evangtermine_cache_ttl</code> ändert diese Dauer in Sekunden, 0 schaltet sie ab. „Cache leeren“ leert beides."
 
 #. Found in faq paragraph.
 msgid "The request to the calendar failed or took too long. Check that your server may open outgoing HTTPS connections to the host and that the \"Calendar operator host\" setting is correct. The plugin waits up to 15 seconds; the filter <code>evangtermine_http_timeout</code> changes that (1 to 30)."
