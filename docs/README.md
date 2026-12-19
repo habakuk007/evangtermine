@@ -43,6 +43,8 @@ Die Liste ist nicht vollständig und kann sich ändern. Für Westfalen ist nur `
 | [Eigenes CSS](de/eigenes-css.md) | Eigene CSS-Datei, `nocss`, die `et_`-Klassen |
 | [Häufige Fragen und Probleme](de/faq.md) | Fehlermeldungen, gesperrte Verbindungen, Cache, Suche |
 
+Die [Datenschutzerklärung](de/datenschutz.md) beschreibt die Reichweitenmessung dieser Dokumentationsseite. Das Plugin selbst misst nichts.
+
 ## Für Entwickler (English)
 
 | Page | Content |

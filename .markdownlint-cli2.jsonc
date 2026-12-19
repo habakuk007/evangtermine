@@ -6,8 +6,8 @@
     "MD013": false,
     // The same heading text may appear under different parents (for example "Hinweise").
     "MD024": { "siblings_only": true },
-    // Inline HTML is not used in the docs; allow nothing by default.
-    "MD033": true,
+    // Inline HTML is not used in the docs, except the Matomo opt-out iframe in docs/de/datenschutz.md.
+    "MD033": { "allowed_elements": [ "iframe" ] },
     // Ordered lists use 1. 2. 3.
     "MD029": { "style": "ordered" }
   },
