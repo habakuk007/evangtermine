@@ -37,3 +37,7 @@ Besides your site, the visitor's browser can contact external servers directly (
 ## Reviewing a change
 
 When a change takes request data and puts it into the remote URL or into returned HTML (`Evangtermine_ShortcodeVeranstalter`, `Evangtermine_Query::getQuerystring`, `Evangtermine_Query::filterStream`), or prints an option value (`options.php`, `Evangtermine_IncludeCSS`), run the review of `/wp-security-review` and keep the E2E security tests green (`tests/e2e/specs/security.spec.js`).
+
+## Documentation site
+
+The GitHub Pages documentation is separate from the plugin and not part of the release. It loads a cookieless, self-hosted Matomo script (`docs/assets/matomo.js`, `https://statistik.trumpkin.de/`, Site ID 30). [`docs/de/datenschutz.md`](../de/datenschutz.md) is its privacy notice with the opt-out; the Impressum is on the maintainer's site. The plugin itself does no tracking.

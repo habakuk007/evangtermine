@@ -20,6 +20,12 @@ theme:
     - content.action.edit
     - search.highlight
 
+# Cookieless Matomo statistics (self-hosted, Site ID 30), explained in de/datenschutz.md.
+extra_javascript:
+  - assets/matomo.js
+
+copyright: <span lang="de"><a href="https://trumpkin.de/impressum/">Impressum</a> · <a href="https://habakuk007.github.io/evangtermine/de/datenschutz/">Datenschutz</a> · Reichweitenmessung mit Matomo, ohne Cookies</span>
+
 # Design specs are working documents and not published.
 exclude_docs: |
   specs/
@@ -35,6 +41,7 @@ nav:
       - Werte der Parameter: de/parameter-werte.md
       - Eigenes CSS: de/eigenes-css.md
       - Häufige Fragen und Probleme: de/faq.md
+  - Datenschutz: de/datenschutz.md
   - Entwickler:
       - Architecture: dev/architecture.md
       - Event pages API: dev/event-page-api.md
