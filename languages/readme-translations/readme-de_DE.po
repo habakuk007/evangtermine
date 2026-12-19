@@ -32,8 +32,8 @@ msgid "The web widget of Evangelische Termine: JavaScript that runs in the visit
 msgstr "Das Web-Widget von Evangelische Termine: JavaScript, das im Browser des Besuchers läuft und in jedem CMS funktioniert. Du erstellst es nach der Anmeldung unter <a href=\"https://www.evangelische-termine.de/Admin/widgetlist\">www.evangelische-termine.de/Admin/widgetlist</a>."
 
 #. Found in faq paragraph.
-msgid "Go to \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Cache\" and click \"Clear cache\". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach."
-msgstr "Öffne „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Cache“ und klicke auf „Cache leeren“. Das löscht die vom Plugin gespeicherten Daten und leert den Seitencache eines erkannten Caching-Plugins. Leere außerdem den Cache deines Hosters oder eines CDN, den das Plugin nicht erreicht."
+msgid "Go to \"Settings\" &gt; \"Evangelische Termine\", find the \"Cache\" section and click \"Clear cache\". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach."
+msgstr "Öffne „Einstellungen“ &gt; „Evangelische Termine“, suche den Abschnitt „Cache“ und klicke auf „Cache leeren“. Das löscht die vom Plugin gespeicherten Daten und leert den Seitencache eines erkannten Caching-Plugins. Leere außerdem den Cache deines Hosters oder eines CDN, den das Plugin nicht erreicht."
 
 #. Found in faq paragraph.
 msgid "Yes. Enter its host name under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Calendar operator host\" (see \"Calendar hosts\" on the \"Installation\" tab). Addresses of your own computer or local network (for example <code>localhost</code> or <code>192.168.x.x</code>) are rejected."
@@ -161,7 +161,7 @@ msgstr "<strong>highlight</strong>: <code>all</code> oder <code>high</code> (nur
 
 #. Found in description paragraph.
 msgid "To hide the \"Mehr laden\" (load more) panel of <code>[et_panels]</code>, use the CSS <code>#load1 { display: none; }</code>. In the JSON mode the \"Load more events\" button of <code>[et_panels]</code> has the class <code>et_loadbutton</code> (it loads the next tiles from your own site, and is a link to the next page without JavaScript)."
-msgstr "Um das Feld „Mehr laden“ von <code>[et_panels]</code> auszublenden, verwende diese CSS-Regel: <code>#load1 { display: none; }</code>. Im JSON-Modus hat die Schaltfläche „Weitere Veranstaltungen laden“ von <code>[et_panels]</code> die Klasse <code>et_loadbutton</code> (sie lädt die nächsten Kacheln von deiner eigenen Website und ist ohne JavaScript ein Link zur nächsten Seite)."
+msgstr "Um den Bereich „Mehr laden“ von <code>[et_panels]</code> auszublenden, verwende diese CSS-Regel: <code>#load1 { display: none; }</code>. Im JSON-Modus hat die Schaltfläche „Weitere Veranstaltungen laden“ von <code>[et_panels]</code> die Klasse <code>et_loadbutton</code> (sie lädt die nächsten Kacheln von deiner eigenen Website und ist ohne JavaScript ein Link zur nächsten Seite)."
 
 #. Found in description header.
 msgid "Output mode"
@@ -172,8 +172,8 @@ msgid "Under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Output mode\" you
 msgstr "Unter „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Ausgabemodus“ wählst du zwischen dem JSON-Modus und dem Kompatibilitätsmodus (dem HTML des Kalenderservers, wie in den Versionen bis 3.6). Eine Neuinstallation startet im JSON-Modus; eine von 3.6.x aktualisierte Website behält den Kompatibilitätsmodus, bis du umschaltest. In dieser Version liefert der JSON-Modus noch die Ausgabe des Kompatibilitätsmodus. Das Shortcode-Attribut <code>mode</code> und das Widget-Feld „Ausgabemodus“ überschreiben die Einstellung für eine einzelne Stelle."
 
 #. Found in description list item.
-msgid "<code>evangtermine_cache_ttl</code>: cache lifetime of <code>[et_teaser]</code> and the widget in seconds (default 300, 0 = off)."
-msgstr "<code>evangtermine_cache_ttl</code>: Lebensdauer des Caches von <code>[et_teaser]</code> und des Widgets in Sekunden (Standard 300, 0 = aus)."
+msgid "<code>evangtermine_cache_ttl</code>: cache lifetime of <code>[et_teaser]</code>, <code>[et_minical]</code> and the widget in seconds (default 300, 0 = off)."
+msgstr "<code>evangtermine_cache_ttl</code>: Lebensdauer des Caches von <code>[et_teaser]</code>, <code>[et_minical]</code> und des Widgets in Sekunden (Standard 300, 0 = aus)."
 
 #. Found in description list item.
 msgid "<code>evangtermine_http_timeout</code>: request timeout in seconds (default 15, 1 to 30)."
@@ -185,7 +185,7 @@ msgstr "<strong>Was der Browser des Besuchers direkt lädt:</strong> die Bilder 
 
 #. Found in description list item.
 msgid "<strong>When:</strong> every time <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> or the widget is shown. The output of <code>[et_teaser]</code> and of the widget is cached for 5 minutes. <code>[et_minical]</code> loads its data from your own site: its JavaScript calls public REST routes of this plugin (<code>/wp-json/evangtermine/v1/minical/</code>), and so does the \"Load more events\" button of <code>[et_panels]</code> in the JSON mode (<code>/wp-json/evangtermine/v1/panels</code>), and your server fetches the data from the host in the settings (cached for 5 minutes too)."
-msgstr "<strong>Wann:</strong> jedes Mal, wenn <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> oder das Widget angezeigt wird. Die Ausgabe von <code>[et_teaser]</code> und des Widgets wird 5 Minuten zwischengespeichert. <code>[et_minical]</code> lädt seine Daten von deiner eigenen Website: Sein JavaScript ruft öffentliche REST-Routen dieses Plugins auf (<code>/wp-json/evangtermine/v1/minical/</code>), ebenso die Schaltfläche „Weitere Veranstaltungen laden“ von <code>[et_panels]</code> im JSON-Modus (<code>/wp-json/evangtermine/v1/panels</code>), und dein Server ruft die Daten vom Host aus den Einstellungen ab (ebenfalls 5 Minuten zwischengespeichert)."
+msgstr "<strong>Wann:</strong> jedes Mal, wenn <code>[et_veranstalter]</code>, <code>[et_teaser]</code>, <code>[et_panels]</code> oder das Widget angezeigt wird. Die Ausgabe von <code>[et_teaser]</code> und des Widgets wird 5 Minuten zwischengespeichert. <code>[et_minical]</code> lädt seine Daten von deiner eigenen Website: Sein JavaScript ruft öffentliche REST-Routen dieses Plugins auf (<code>/wp-json/evangtermine/v1/minical/</code>), ebenso die Schaltfläche „Weitere Veranstaltungen laden“ von <code>[et_panels]</code> im JSON-Modus (<code>/wp-json/evangtermine/v1/panels</code>), und dein Server ruft die Daten vom Host aus den Einstellungen ab (ebenfalls 5 Minuten zwischengespeichert)."
 
 #. Found in description list item.
 msgid "<code>[et_minical]</code>: the mini calendar of Evangelische Termine, for example <code>[et_minical vid=\"952\"]</code>"
@@ -208,8 +208,8 @@ msgid "Enter the URL of your CSS file under \"CSS-Datei\" in the settings. It re
 msgstr "Gib unter „CSS-Datei“ in den Einstellungen die URL deiner CSS-Datei an. Sie ersetzt das Stylesheet der Evangelischen Termine; mit <code>nocss</code> wird keines geladen. Die Elemente verwenden Klassennamen, die mit <code>et_</code> beginnen."
 
 #. Found in faq paragraph.
-msgid "Event lists from the JSON interface are cached for the duration set under \"Settings\" &gt; \"Evangelische Termine\" &gt; \"Cache\" (default 15 minutes). The output of the widget, of <code>[et_teaser]</code> and of <code>[et_minical]</code> is cached for 5 minutes; the filter <code>evangtermine_cache_ttl</code> changes that lifetime in seconds, 0 switches it off. \"Clear cache\" empties both."
-msgstr "Veranstaltungslisten aus der JSON-Schnittstelle werden für die unter „Einstellungen“ &gt; „Evangelische Termine“ &gt; „Cache“ eingestellte Dauer zwischengespeichert (Standard: 15 Minuten). Die Ausgabe des Widgets, von <code>[et_teaser]</code> und von <code>[et_minical]</code> wird 5 Minuten zwischengespeichert; der Filter <code>evangtermine_cache_ttl</code> ändert diese Dauer in Sekunden, 0 schaltet sie ab. „Cache leeren“ leert beides."
+msgid "Event lists from the JSON interface are cached for the duration set in the \"Cache\" section of \"Settings\" &gt; \"Evangelische Termine\" (default 15 minutes). The output of the widget, of <code>[et_teaser]</code> and of <code>[et_minical]</code> is cached for 5 minutes; the filter <code>evangtermine_cache_ttl</code> changes that lifetime in seconds, 0 switches it off. \"Clear cache\" empties both."
+msgstr "Veranstaltungslisten aus der JSON-Schnittstelle werden für die im Abschnitt „Cache“ unter „Einstellungen“ &gt; „Evangelische Termine“ eingestellte Dauer zwischengespeichert (Standard: 15 Minuten). Die Ausgabe des Widgets, von <code>[et_teaser]</code> und von <code>[et_minical]</code> wird 5 Minuten zwischengespeichert; der Filter <code>evangtermine_cache_ttl</code> ändert diese Dauer in Sekunden, 0 schaltet sie ab. „Cache leeren“ leert beides."
 
 #. Found in faq paragraph.
 msgid "The request to the calendar failed or took too long. Check that your server may open outgoing HTTPS connections to the host and that the \"Calendar operator host\" setting is correct. The plugin waits up to 15 seconds; the filter <code>evangtermine_http_timeout</code> changes that (1 to 30)."

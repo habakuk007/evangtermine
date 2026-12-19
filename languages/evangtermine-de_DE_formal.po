@@ -83,7 +83,7 @@ msgstr "Minuten"
 #: application/forms/cache-settings.php:37
 #, php-format
 msgid "How long event lists from the JSON interface are kept before they are fetched again from Evangelische Termine. Allowed: %1$d to %2$d minutes. Default: 15. Lists with visitor input (filters, search) are kept for 5 minutes at most."
-msgstr "Wie lange Veranstaltungslisten aus der JSON-Schnittstelle gespeichert bleiben, bevor sie erneut von Evangelische Termine abgerufen werden. Erlaubt: %1$d bis %2$d Minuten. Standard: 15. Listen mit Eingaben von Besuchern (Filter, Suche) werden höchstens 5 Minuten gespeichert."
+msgstr "Wie lange Veranstaltungslisten aus der JSON-Schnittstelle gespeichert bleiben, bevor sie erneut von Evangelische Termine abgerufen werden. Erlaubt: %1$d bis %2$d Minuten. Standard: 15. Listen mit Eingaben von Besuchern (Filter, Suche) werden höchstens 5 Minuten gespeichert."
 
 #. translators: 1: shortest value in minutes, 2: longest value in minutes
 #: application/forms/cache-settings.php:47
@@ -103,7 +103,7 @@ msgstr "Ein Seitencache wurde erkannt (%s). Wie alt die Daten auf einer Seite we
 
 #: application/forms/cache-settings.php:62
 msgid "The two durations apply to the data the plugin fetches over the JSON interface. The current output of the teaser, the widget and the mini calendar is kept for 5 minutes (filter evangtermine_cache_ttl). \"Clear cache\" empties both."
-msgstr "Die beiden Dauern gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Die aktuelle Ausgabe von Teaser, Widget und Minikalender wird 5 Minuten gespeichert (Filter evangtermine_cache_ttl). „Cache leeren“ leert beides."
+msgstr "Die beiden Dauern gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Die aktuelle Ausgabe von Teaser, Widget und Minikalender wird 5 Minuten gespeichert (Filter evangtermine_cache_ttl). „Cache leeren“ leert beides."
 
 #: application/forms/cache-settings.php:81
 msgid "The cache duration must be a whole number of minutes. The previous value was kept."
@@ -667,7 +667,7 @@ msgstr "Erzieher"
 
 #: application/helper/class.evangtermine_filters.php:402
 msgid "Trainers"
-msgstr "Ausbilder"
+msgstr "Fortbildner"
 
 #: application/helper/class.evangtermine_filters.php:403
 msgid "Managers"
@@ -675,11 +675,11 @@ msgstr "Führungskräfte"
 
 #: application/helper/class.evangtermine_filters.php:404
 msgid "Facility management, sextons, housekeeping"
-msgstr "Gebäudemanagement, Küster, Hauswirtschaft"
+msgstr "Haustechnik, Mesner, Hauswirtschaft"
 
 #: application/helper/class.evangtermine_filters.php:405
 msgid "Youth workers"
-msgstr "Jugendarbeiter"
+msgstr "Jugendreferenten"
 
 #: application/helper/class.evangtermine_filters.php:406
 msgid "Lawyers"
@@ -695,15 +695,15 @@ msgstr "Pfarrer"
 
 #: application/helper/class.evangtermine_filters.php:409
 msgid "Religious education teachers, catechists"
-msgstr "Religionslehrer, Katecheten"
+msgstr "Religionspädagogen, Katecheten"
 
 #: application/helper/class.evangtermine_filters.php:410
 msgid "Social workers"
-msgstr "Sozialarbeiter"
+msgstr "Sozialpädagogen"
 
 #: application/helper/class.evangtermine_filters.php:411
 msgid "Administrative staff"
-msgstr "Verwaltungsmitarbeitende"
+msgstr "Verwaltungsangestellte"
 
 #: application/helper/class.evangtermine_filters.php:412
 msgid "Others"

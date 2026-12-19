@@ -84,11 +84,11 @@ The request to the calendar failed or took too long. Check that your server may 
 
 = New events do not show up in the widget immediately. =
 
-Event lists from the JSON interface are cached for the duration set under "Settings" > "Evangelische Termine" > "Cache" (default 15 minutes). The output of the widget, of `[et_teaser]` and of `[et_minical]` is cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
+Event lists from the JSON interface are cached for the duration set in the "Cache" section of "Settings" > "Evangelische Termine" (default 15 minutes). The output of the widget, of `[et_teaser]` and of `[et_minical]` is cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
 
 = How do I clear the cache, for example after an update? =
 
-Go to "Settings" > "Evangelische Termine" > "Cache" and click "Clear cache". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach.
+Go to "Settings" > "Evangelische Termine", find the "Cache" section and click "Clear cache". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach.
 
 = How do I use my own styles? =
 
@@ -136,7 +136,7 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 = Filters for developers =
 
 * `evangtermine_http_timeout`: request timeout in seconds (default 15, 1 to 30).
-* `evangtermine_cache_ttl`: cache lifetime of `[et_teaser]` and the widget in seconds (default 300, 0 = off).
+* `evangtermine_cache_ttl`: cache lifetime of `[et_teaser]`, `[et_minical]` and the widget in seconds (default 300, 0 = off).
 
 = Credits =
 
