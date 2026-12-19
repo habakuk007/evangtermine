@@ -8,7 +8,7 @@ Verantwortlich ist der im [Impressum](https://trumpkin.de/impressum/) genannte A
 
 ## Hosting bei GitHub Pages
 
-Die Seite wird über GitHub Pages ausgeliefert (GitHub, Inc., USA, bzw. GitHub B.V.). Beim Aufruf verarbeitet GitHub technisch notwendige Verbindungsdaten, insbesondere Ihre IP-Adresse, Datum und Uhrzeit sowie die aufgerufene Seite. Darauf habe ich keinen Einfluss. Nach Angabe von GitHub erfolgt die Übermittlung in die USA auf Grundlage des EU-U.S. Data Privacy Framework und von Standardvertragsklauseln. Weitere Informationen stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
+Die Seite wird über GitHub Pages ausgeliefert (GitHub, Inc., USA, bzw. GitHub B.V.). Beim Aufruf verarbeitet GitHub technisch notwendige Verbindungsdaten, insbesondere Ihre IP-Adresse, Datum und Uhrzeit sowie die aufgerufene Seite. Darauf habe ich keinen Einfluss. GitHub ist unter dem [EU-U.S. Data Privacy Framework](https://www.dataprivacyframework.gov/participant/6174) zertifiziert (derzeit aktiv); die Übermittlung in die USA stützt sich darauf und nach Angabe von GitHub ergänzend auf Standardvertragsklauseln. Weitere Informationen stehen in der [Datenschutzerklärung von GitHub](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Reichweitenmessung mit Matomo
 
@@ -18,7 +18,7 @@ Ich nutze die Webanalyse-Software Matomo, die ich selbst auf einem eigenen Serve
 - **Keine Cookies:** Matomo ist so eingestellt, dass es keine Cookies setzt und nichts auf Ihrem Gerät speichert. Es gibt keine Nutzerkennung über mehrere Besuche hinweg.
 - **Verarbeitete Daten:** aufgerufene Seite, Zeitpunkt, Herkunftsseite (Referrer), Browser, Betriebssystem, Gerätetyp, Bildschirmgröße und Sprache sowie die **gekürzte** IP-Adresse. Die IP-Adresse wird gekürzt, bevor sie gespeichert wird, und dient nur zur groben Ortsbestimmung.
 - **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung).
-- **Speicherdauer:** Die Daten werden nach einer festen Frist gelöscht, spätestens nach 12 Monaten.
+- **Speicherdauer:** Die Rohdaten werden nach 365 Tagen gelöscht.
 
 ### Widerspruch (Opt-out)
 
