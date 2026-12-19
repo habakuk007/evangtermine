@@ -2,296 +2,1100 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Evangelische Termine 3.5.0\n"
+"Project-Id-Version: Evangelische Termine 3.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/evangtermine\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T01:19:59+00:00\n"
+"POT-Creation-Date: 2026-12-18T22:54:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
 
 #. Plugin Name of the plugin
-#: evangtermine.php:7
+#: evangtermine.php:10
 msgid "Evangelische Termine"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: evangtermine.php:8
+#: evangtermine.php:11
 msgid "https://github.com/habakuk007/evangtermine"
 msgstr ""
 
 #. Description of the plugin
-#: evangtermine.php:9
+#: evangtermine.php:12
 msgid "Shows the events of the German Protestant event calendar \"Evangelische Termine\" (www.evangelische-termine.de) with shortcodes and a widget."
 msgstr ""
 
 #. Author of the plugin
-#: evangtermine.php:10
+#: evangtermine.php:13
 msgid "habakuk"
 msgstr ""
 
 #. Author URI of the plugin
-#: evangtermine.php:14
+#: evangtermine.php:17
 msgid "https://profiles.wordpress.org/habakuk/"
 msgstr ""
 
-#: application/controllers/class.etwidget.php:16
+#: application/controllers/class.etwidget.php:24
 msgid "Shows a list of the upcoming events."
 msgstr ""
 
-#: application/controllers/class.etwidget.php:31
+#: application/controllers/class.etwidget.php:42
+#: application/views/class.evangtermine_listview.php:363
 msgid "Upcoming events"
 msgstr ""
 
-#: application/forms/class.evangtermine_pluginoptionspage.php:15
+#: application/controllers/class.evangtermine_eventpage.php:519
+msgid "This event is no longer available."
+msgstr ""
+
+#: application/controllers/class.evangtermine_eventpage.php:522
+msgid "Too many requests. Please try again in a minute."
+msgstr ""
+
+#: application/controllers/class.evangtermine_eventpage.php:525
+msgid "The events are currently not available. Please try again later."
+msgstr ""
+
+#: application/controllers/class.evangtermine_eventpage.php:530
+msgid "Please choose an event from the calendar."
+msgstr ""
+
+#: application/controllers/class.evangtermine_eventpage.php:533
+msgid "Show the upcoming events"
+msgstr ""
+
+#. translators: %d: number of events that were added to the list of tiles
+#: application/controllers/class.evangtermine_panelsmore.php:157
+#, php-format
+msgid "%d more event loaded."
+msgid_plural "%d more events loaded."
+msgstr[0] ""
+msgstr[1] ""
+
+#: application/forms/cache-settings.php:28
+msgid "minutes"
+msgstr ""
+
+#. translators: 1: shortest value in minutes, 2: longest value in minutes
+#: application/forms/cache-settings.php:37
+#, php-format
+msgid "How long event lists from the JSON interface are kept before they are fetched again from Evangelische Termine. Allowed: %1$d to %2$d minutes. Default: 15. Lists with visitor input (filters, search) are kept for 5 minutes at most."
+msgstr ""
+
+#. translators: 1: shortest value in minutes, 2: longest value in minutes
+#: application/forms/cache-settings.php:47
+#, php-format
+msgid "How long a single event (detail view, and the check whether an event belongs to your calendar) is kept before it is fetched again. Allowed: %1$d to %2$d minutes. Default: 60."
+msgstr ""
+
+#: application/forms/cache-settings.php:55
+msgid "The plugin keeps the data it fetches for a while, so your visitors do not wait for Evangelische Termine and the calendar server is spared."
+msgstr ""
+
+#. translators: %s: names of page-cache plugins, e.g. WP Rocket
+#: application/forms/cache-settings.php:59
+#, php-format
+msgid "A page cache was detected (%s). How old the data on a page can get is the cache duration above plus the lifetime of the page cache."
+msgstr ""
+
+#: application/forms/cache-settings.php:62
+msgid "The two durations apply to the data the plugin fetches over the JSON interface. The current output of the teaser, the widget and the mini calendar is kept for 5 minutes (filter evangtermine_cache_ttl). \"Clear cache\" empties both."
+msgstr ""
+
+#: application/forms/cache-settings.php:81
+msgid "The cache duration must be a whole number of minutes. The previous value was kept."
+msgstr ""
+
+#. translators: 1: shortest value in minutes, 2: longest value in minutes, 3: value that was saved
+#: application/forms/cache-settings.php:88
+#, php-format
+msgid "The cache duration must be between %1$d and %2$d minutes. %3$d minutes were saved."
+msgstr ""
+
+#: application/forms/cache-settings.php:136
+#: application/forms/cache-settings.php:236
+msgid "never"
+msgstr ""
+
+#. translators: 1: date and time, 2: age, e.g. "12 minutes"
+#: application/forms/cache-settings.php:139
+#, php-format
+msgid "%1$s (%2$s ago)"
+msgstr ""
+
+#: application/forms/cache-settings.php:150
+msgid "Event lists"
+msgstr ""
+
+#: application/forms/cache-settings.php:151
+msgid "Event counts"
+msgstr ""
+
+#: application/forms/cache-settings.php:152
+msgid "Single events"
+msgstr ""
+
+#: application/forms/cache-settings.php:153
+msgid "Day checks"
+msgstr ""
+
+#: application/forms/cache-settings.php:154
+msgid "Lookup lists"
+msgstr ""
+
+#. translators: 1: number of entries, 2: size, e.g. "12 KB"
+#: application/forms/cache-settings.php:168
+#, php-format
+msgid "%1$d entry, %2$s"
+msgid_plural "%1$d entries, %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: application/forms/cache-settings.php:189
+msgid "none"
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: application/forms/cache-settings.php:193
+#, php-format
+msgid "HTTP status %d"
+msgstr ""
+
+#: application/forms/cache-settings.php:195
+msgid "timeout"
+msgstr ""
+
+#: application/forms/cache-settings.php:197
+msgid "no answer"
+msgstr ""
+
+#: application/forms/cache-settings.php:210
+msgid "Cache diagnostics"
+msgstr ""
+
+#: application/forms/cache-settings.php:215
+msgid "Total"
+msgstr ""
+
+#: application/forms/cache-settings.php:216
+msgid "Oldest entry"
+msgstr ""
+
+#: application/forms/cache-settings.php:217
+msgid "Newest entry"
+msgstr ""
+
+#. translators: 1: cache hits, 2: cache misses, 3: date of the last reset
+#: application/forms/cache-settings.php:219
+#, php-format
+msgid "%1$d hits, %2$d misses (since %3$s)"
+msgstr ""
+
+#: application/forms/cache-settings.php:220
+msgid "Hits and misses"
+msgstr ""
+
+#: application/forms/cache-settings.php:221
+msgid "Persistent object cache"
+msgstr ""
+
+#: application/forms/cache-settings.php:221
+#: application/forms/form.etwidget.php:82
+#: application/forms/options.php:116
+msgid "yes"
+msgstr ""
+
+#: application/forms/cache-settings.php:221
+#: application/forms/form.etwidget.php:83
+#: application/forms/options.php:117
+msgid "no"
+msgstr ""
+
+#. translators: %s: date and time the flush was noticed
+#: application/forms/cache-settings.php:224
+#, php-format
+msgid "noticed %s"
+msgstr ""
+
+#: application/forms/cache-settings.php:225
+msgid "External flush detected"
+msgstr ""
+
+#: application/forms/cache-settings.php:229
+msgid "no page cache purged"
+msgstr ""
+
+#. translators: %s: names of page-cache plugins
+#: application/forms/cache-settings.php:232
+#, php-format
+msgid "page cache purged: %s"
+msgstr ""
+
+#: application/forms/cache-settings.php:234
+#: application/forms/cache-settings.php:236
+msgid "Last cleared"
+msgstr ""
+
+#: application/forms/cache-settings.php:238
+msgid "Last successful fetch"
+msgstr ""
+
+#: application/forms/cache-settings.php:239
+msgid "Last error"
+msgstr ""
+
+#. translators: %d: maximum number of entries the index keeps
+#: application/forms/cache-settings.php:244
+#, php-format
+msgid "Index shortened: more than %d entries. The numbers above are approximate. \"Clear cache\" still removes everything."
+msgstr ""
+
+#: application/forms/cache-settings.php:248
+msgid "Without a persistent object cache the hits are an estimate: only some of the page views that were served from the cache are counted."
+msgstr ""
+
+#: application/forms/cache-settings.php:251
+msgid "Another plugin or the server may have emptied the cache (for example a flush of the object cache). The plugin fetches the data again when it is needed."
+msgstr ""
+
+#: application/forms/cache-settings.php:254
+#: application/forms/cache-settings.php:259
+msgid "Clear cache"
+msgstr ""
+
+#: application/forms/cache-settings.php:255
+msgid "Deletes the data the plugin has stored and empties the page cache of a detected caching plugin, so the next visit shows current events."
+msgstr ""
+
+#: application/forms/cache-settings.php:268
+#: application/forms/options.php:180
+#: application/helper/class.evangtermine_basepage.php:344
+#: application/helper/class.evangtermine_modenotice.php:70
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: application/forms/cache-settings.php:281
+msgid "Cache"
+msgstr ""
+
+#: application/forms/cache-settings.php:282
+msgid "Cache duration of event lists"
+msgstr ""
+
+#: application/forms/cache-settings.php:283
+msgid "Cache duration of single events"
+msgstr ""
+
+#: application/forms/class.evangtermine_pluginoptionspage.php:26
 msgid "Settings"
 msgstr ""
 
-#: application/forms/class.evangtermine_pluginoptionspage.php:16
-#: application/forms/options.php:128
+#: application/forms/class.evangtermine_pluginoptionspage.php:27
+#: application/forms/options.php:185
 msgid "Documentation"
 msgstr ""
 
-#: application/forms/form.etwidget.php:16
+#: application/forms/form.etwidget.php:17
 msgid "Title:"
 msgstr ""
 
-#: application/forms/form.etwidget.php:19
+#: application/forms/form.etwidget.php:20
 msgid "Organizer ID (comma-separated list, no spaces):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:22
+#: application/forms/form.etwidget.php:23
 msgid "Deanery ID (comma-separated list, no spaces):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:25
+#: application/forms/form.etwidget.php:26
 msgid "Event category ID (comma-separated list, no spaces):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:28
+#: application/forms/form.etwidget.php:29
 msgid "Highlight (all/high):"
-msgstr ""
-
-#: application/forms/form.etwidget.php:32
-msgctxt "widget highlight option"
-msgid "all"
 msgstr ""
 
 #: application/forms/form.etwidget.php:33
 msgctxt "widget highlight option"
+msgid "all"
+msgstr ""
+
+#: application/forms/form.etwidget.php:34
+msgctxt "widget highlight option"
 msgid "high"
 msgstr ""
 
-#: application/forms/form.etwidget.php:41
+#: application/forms/form.etwidget.php:42
 msgid "Venue ID (comma-separated list, no spaces):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:44
+#: application/forms/form.etwidget.php:45
 msgid "Event type ID (input mask, comma-separated list, no spaces):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:47
+#: application/forms/form.etwidget.php:48
 msgid "Adult education (if 'eb' is selected, the fields Event type ID and Channels are ignored):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:57
+#: application/forms/form.etwidget.php:58
 msgid "Channels (comma-separated list, no spaces):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:60
+#: application/forms/form.etwidget.php:61
 msgid "itemsPerPage:"
 msgstr ""
 
-#: application/forms/form.etwidget.php:63
+#: application/forms/form.etwidget.php:64
 msgid "Display (extern/intern/all):"
-msgstr ""
-
-#: application/forms/form.etwidget.php:67
-msgctxt "widget display option"
-msgid "extern"
 msgstr ""
 
 #: application/forms/form.etwidget.php:68
 msgctxt "widget display option"
-msgid "intern"
+msgid "extern"
 msgstr ""
 
 #: application/forms/form.etwidget.php:69
 msgctxt "widget display option"
+msgid "intern"
+msgstr ""
+
+#: application/forms/form.etwidget.php:70
+msgctxt "widget display option"
 msgid "all"
 msgstr ""
 
-#: application/forms/form.etwidget.php:77
+#: application/forms/form.etwidget.php:78
 msgid "Show the event until its end date (yes/no):"
 msgstr ""
 
-#: application/forms/form.etwidget.php:81
-#: application/forms/options.php:68
-msgid "yes"
-msgstr ""
-
-#: application/forms/form.etwidget.php:82
-#: application/forms/options.php:69
-msgid "no"
-msgstr ""
-
-#: application/forms/form.etwidget.php:90
+#: application/forms/form.etwidget.php:91
 msgid "Search terms (separated by spaces):"
 msgstr ""
 
 #: application/forms/form.etwidget.php:94
+msgid "Output mode:"
+msgstr ""
+
+#: application/forms/form.etwidget.php:98
+msgctxt "widget mode option"
+msgid "global (setting)"
+msgstr ""
+
+#: application/forms/form.etwidget.php:99
+msgctxt "widget mode option"
+msgid "JSON"
+msgstr ""
+
+#: application/forms/form.etwidget.php:100
+msgctxt "widget mode option"
+msgid "compatibility"
+msgstr ""
+
+#: application/forms/form.etwidget.php:109
 msgid "Additional parameters (format param1=value1&param2=value2[&..]):"
 msgstr ""
 
-#: application/forms/options.php:11
+#: application/forms/options.php:21
 msgid "Evangelische Termine – Settings"
 msgstr ""
 
-#: application/forms/options.php:16
+#: application/forms/options.php:29
 msgid "Here you set the basic settings for the plugin. They apply to all shortcodes and the widget unless a value is given there: the shortcode parameters and the widget settings take precedence."
 msgstr ""
 
-#: application/forms/options.php:50
-msgid "The ID of your organizer at Evangelische Termine. It is shown at the top right after you log in there. Enter several IDs separated by commas and without spaces, for example 952,988. Without an organizer ID no events are shown."
+#: application/forms/options.php:63
+msgid "JSON (new)"
 msgstr ""
 
-#: application/forms/options.php:57
-msgid "The number of a deanery (Dekanat) at Evangelische Termine. The events of all organizers of this deanery are shown. Enter several numbers separated by commas. Leave the field empty if only the events of the organizers above should appear."
+#: application/forms/options.php:64
+msgid "Compatibility mode (remote HTML, deprecated)"
 msgstr ""
 
-#: application/forms/options.php:72
-msgid "With “yes” an event stays visible until it has ended. With “no” it disappears from the list as soon as it has started. Default: yes."
+#: application/forms/options.php:67
+msgid "The JSON mode builds the lists from the data of Evangelische Termine with the templates of this plugin. The compatibility mode shows the HTML of the calendar server unchanged, as the earlier versions did. A shortcode attribute mode=\"json\" or mode=\"compat\" and the widget field “Output mode” override this setting for a single place."
 msgstr ""
 
 #: application/forms/options.php:79
+msgid "— None —"
+msgstr ""
+
+#: application/forms/options.php:84
+msgid "The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. If you rename or move the page, the old addresses forward to the new ones."
+msgstr ""
+
+#: application/forms/options.php:94
+msgid "The ID of your organizer at Evangelische Termine. It is shown at the top right after you log in there. Enter several IDs separated by commas and without spaces, for example 952,988. Without an organizer ID no events are shown."
+msgstr ""
+
+#: application/forms/options.php:103
+msgid "The number of a deanery (Dekanat) at Evangelische Termine. The events of all organizers of this deanery are shown. Enter several numbers separated by commas. Leave the field empty if only the events of the organizers above should appear."
+msgstr ""
+
+#: application/forms/options.php:120
+msgid "With “yes” an event stays visible until it has ended. With “no” it disappears from the list as soon as it has started. Default: yes."
+msgstr ""
+
+#: application/forms/options.php:129
 msgid "The address (URL) of your own CSS file. It is loaded instead of the Evangelische Termine stylesheet. Empty: the Evangelische Termine stylesheet is used. With the value nocss no stylesheet is loaded at all, for example if the styling is already part of your theme."
 msgstr ""
 
-#: application/forms/options.php:93
+#: application/forms/options.php:145
 msgid "The character encoding of your website. Evangelische Termine delivers the data in this encoding. UTF-8 is correct for almost all WordPress sites; only change the value if umlauts are displayed incorrectly. Default: UTF-8."
 msgstr ""
 
 #. translators: %s: protocol, e.g. https:
-#: application/forms/options.php:104
+#: application/forms/options.php:156
 #, php-format
 msgid "Default (%s)"
 msgstr ""
 
-#: application/forms/options.php:109
+#: application/forms/options.php:161
 msgid "The protocol your server uses to fetch the events from the calendar operator. Choose http:// only if the calendar operator does not offer https://; the connection is then unencrypted."
 msgstr ""
 
 #. translators: %s: host name, e.g. www.evangelische-termine.de
-#: application/forms/options.php:116
+#: application/forms/options.php:171
 #, php-format
 msgid "The server the events are fetched from: the host name only, without http:// and without a path. Empty: %s. Another value is only needed if your regional church (Landeskirche) runs its own calendar."
 msgstr ""
 
-#: application/forms/options.php:123
-msgid "You do not have sufficient permissions to access this page."
+#: application/forms/options.php:187
+msgid "The cache was cleared."
 msgstr ""
 
-#: application/forms/options.php:179
+#: application/forms/options.php:290
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr ""
 
-#: application/forms/options.php:201
+#: application/forms/options.php:312
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:205
+#: application/forms/options.php:316
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:213
+#: application/forms/options.php:326
 msgid "Basic settings"
 msgstr ""
 
-#: application/forms/options.php:215
+#: application/forms/options.php:328
+msgid "Output mode"
+msgstr ""
+
+#: application/forms/options.php:329
 msgid "Organizer ID"
 msgstr ""
 
-#: application/forms/options.php:216
+#: application/forms/options.php:330
 msgid "Deanery ID"
 msgstr ""
 
-#: application/forms/options.php:217
+#: application/forms/options.php:331
 msgid "Show events until they end"
 msgstr ""
 
-#: application/forms/options.php:218
+#: application/forms/options.php:332
 msgid "CSS file"
 msgstr ""
 
-#: application/forms/options.php:219
+#: application/forms/options.php:335
 msgid "Character encoding"
 msgstr ""
 
-#: application/forms/options.php:220
+#: application/forms/options.php:336
 msgid "Protocol"
 msgstr ""
 
-#: application/forms/options.php:221
+#: application/forms/options.php:337
 msgid "Calendar operator host"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:70
+#: application/forms/options.php:340
+msgid "Event page"
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:153
+msgctxt "title of the base page"
+msgid "Event"
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:311
+msgid "The event pages need pretty permalinks. Choose any structure other than “Plain” under Settings > Permalinks."
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:315
+msgid "No page is set for the events yet. Without it the events get no pages of their own."
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:316
+msgid "The page for the events does not exist any more. Without it the events get no pages of their own."
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:317
+msgid "The page for the events is in the trash. Without it the events get no pages of their own."
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:318
+msgid "The page for the events is not published. Without it the events get no pages of their own."
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:321
+#: application/helper/class.evangtermine_modenotice.php:55
+msgid "Open the setting"
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:329
+msgid "The page for the events was created. Every event now has an address below it:"
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:330
+msgid "An existing page with the placeholder [et_detail] is used for the events. Every event now has an address below it:"
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:333
+#: application/helper/class.evangtermine_modenotice.php:57
+msgid "Dismiss this notice"
+msgstr ""
+
+#: application/helper/class.evangtermine_basepage.php:366
+msgid "This page cannot be used for the events. The previous page was kept."
+msgstr ""
+
+#. translators: %s: place of the event, for example "Christuskirche, Augsburg"
+#: application/helper/class.evangtermine_eventhead.php:158
+#, php-format
+msgid "in %s"
+msgstr ""
+
+#. translators: %s: name of the organiser (parish)
+#: application/helper/class.evangtermine_eventhead.php:163
+#, php-format
+msgid "Organiser: %s"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:354
+msgid "Wheelchair accessible venue"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:355
+msgid "Induction loop at the venue"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:356
+msgid "Accessible toilet"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:357
+msgid "Accessible parking"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:358
+msgid "Sign language present"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:359
+msgid "Sermon or liturgy in writing"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:360
+msgid "Easy language"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:361
+msgid "Sign language interpreter on request"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:362
+msgid "Pick-up or transport service on request"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:363
+msgid "Induction hearing system"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:364
+msgid "FM system"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:365
+msgid "Braille or large print on request"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:366
+msgid "Escort service on request"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:377
+msgid "German"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:378
+msgid "English"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:379
+msgid "French"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:380
+msgid "Italian"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:381
+msgid "Spanish"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:382
+msgid "Polish"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:383
+msgid "Other languages"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:397
+msgid "All staff"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:398
+msgid "Deacons"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:399
+msgid "Digitalisation, IT, marketing"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:400
+msgid "Volunteers"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:401
+msgid "Educators"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:402
+msgid "Trainers"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:403
+msgid "Managers"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:404
+msgid "Facility management, sextons, housekeeping"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:405
+msgid "Youth workers"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:406
+msgid "Lawyers"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:407
+msgid "Church musicians"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:408
+msgid "Pastors"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:409
+msgid "Religious education teachers, catechists"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:410
+msgid "Social workers"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:411
+msgid "Administrative staff"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:412
+msgid "Others"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:416
+msgid "Society and history"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:417
+msgid "Education, psychology, family"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:418
+msgid "Religion, spirituality, philosophy"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:419
+msgid "Integration, migration"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:420
+msgid "Art, culture"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:421
+msgid "Media, internet"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:422
+msgid "Science, technology"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:423
+msgid "Ecology, sustainability"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:424
+msgid "Languages"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:425
+msgid "Countries, cultures"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:426
+msgid "Health, care, household, nutrition"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:427
+msgid "Practical life topics"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:428
+msgid "School qualifications"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:429
+msgid "Further education, profession"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:433
+msgid "In person"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:434
+msgid "Online, live"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:435
+msgid "Online, self-paced"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:436
+msgid "Hybrid"
+msgstr ""
+
+#: application/helper/class.evangtermine_filters.php:437
+msgid "Blended"
+msgstr ""
+
+#: application/helper/class.evangtermine_modenotice.php:53
+msgid "There is a new output mode, the JSON mode. Your site keeps using the compatibility mode (the output of the earlier versions) until you decide. Choose the mode in the settings."
+msgstr ""
+
+#: application/helper/class.evangtermine_privacy.php:101
 msgid "(no permitted host set)"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:75
+#: application/helper/class.evangtermine_privacy.php:106
 msgid "Evangelische Termine (event calendar)"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:76
+#: application/helper/class.evangtermine_privacy.php:107
 msgid "This suggested text describes what the plugin \"Evangelische Termine\" transmits. Check it against your own set-up (for example a caching plugin, a CDN or your own stylesheet) and adapt it before you publish it."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:77
+#: application/helper/class.evangtermine_privacy.php:108
 msgid "Suggested text:"
 msgstr ""
 
 #. translators: %s: host name of the event calendar, for example www.evangelische-termine.de
-#: application/helper/class.evangtermine_privacy.php:81
+#: application/helper/class.evangtermine_privacy.php:112
 #, php-format
 msgid "This website shows events from the event calendar \"Evangelische Termine\". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests."
 msgstr ""
 
 #. translators: %s: host name of the event calendar
-#: application/helper/class.evangtermine_privacy.php:87
+#: application/helper/class.evangtermine_privacy.php:118
 #, php-format
 msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
 msgstr ""
 
 #. translators: %s: host name of the image hosting provider
-#: application/helper/class.evangtermine_privacy.php:93
+#: application/helper/class.evangtermine_privacy.php:124
 #, php-format
 msgid "At present, the hosting provider is %s."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:97
+#: application/helper/class.evangtermine_privacy.php:128
 msgid "These servers receive your IP address and the technical data your browser sends with every request, for example the browser and the page address. The calendar lists, the teaser, the widget and the mini calendar itself load nothing from other servers: the mini calendar only calls this website, and scripts, stylesheets and fonts come from WordPress and from the plugin."
 msgstr ""
 
 #. translators: %s: link to the privacy policy of the operator of the event calendar
-#: application/helper/class.evangtermine_privacy.php:104
+#: application/helper/class.evangtermine_privacy.php:135
 #, php-format
 msgid "The operator of the event calendar processes data on its own servers. You can find more information in its privacy policy: %s"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:109
+#: application/helper/class.evangtermine_privacy.php:140
 msgid "The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a short time, by default 5 minutes."
 msgstr ""
 
-#: application/models/class.evangtermine_query.php:310
-#: application/models/class.evangtermine_query.php:344
+#: application/models/class.evangtermine_query.php:347
+#: application/models/class.evangtermine_query.php:384
+#: application/views/class.evangtermine_listview.php:145
+#: application/views/class.evangtermine_listview.php:199
 msgid "The event calendar is currently unavailable."
 msgstr ""
 
-#: application/models/class.evangtermine_query.php:348
+#: application/models/class.evangtermine_query.php:388
+#: application/views/class.evangtermine_listview.php:103
 msgid "Error: plugin \"Evangelische Termine\": the organizer ID is not set."
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:182
+msgid "When:"
+msgstr ""
+
+#. translators: %s: time of day, for example 18:00
+#: application/views/class.evangtermine_eventdetail.php:204
+#, php-format
+msgid "%s o'clock"
+msgstr ""
+
+#. translators: 1: first date, 2: last date
+#. translators: 1: start time, 2: end time
+#. translators: 1: start date and time, 2: end date and time
+#: application/views/class.evangtermine_eventdetail.php:213
+#: application/views/class.evangtermine_eventdetail.php:230
+#: application/views/class.evangtermine_eventdetail.php:238
+#: application/views/class.evangtermine_eventdetail.php:245
+#, php-format
+msgid "%1$s to %2$s"
+msgstr ""
+
+#. translators: 1: start time, 2: end time, each day
+#: application/views/class.evangtermine_eventdetail.php:220
+#, php-format
+msgid "each day %1$s to %2$s"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:285
+msgid "This event has already taken place."
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:394
+msgid "Show on OpenStreetMap"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:400
+#: application/views/class.evangtermine_listview.php:319
+msgid "Place"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:465
+msgid "Contact"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:493
+msgid "Published by:"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:531
+msgid "Web:"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:543
+#: application/views/class.evangtermine_listview.php:301
+msgid "Category"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:544
+#: application/views/class.evangtermine_listview.php:304
+msgid "Target group"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:545
+msgid "Channels"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:546
+#: application/views/class.evangtermine_listview.php:325
+msgid "Accessibility"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:547
+#: application/views/class.evangtermine_listview.php:331
+msgid "Language"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:569
+msgid "Add to calendar (iCal)"
+msgstr ""
+
+#: application/views/class.evangtermine_eventdetail.php:572
+msgid "Print"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:278
+msgid "All dates"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:290
+msgid "Month"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:296
+msgid "Search"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:301
+msgid "All categories"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:304
+msgid "All target groups"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:309
+msgid "Highlights"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:311
+msgid "All events"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:312
+msgid "Regional highlights"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:313
+msgid "Organizer highlights (including regional)"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:331
+msgid "All languages"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:337
+msgid "ZIP code"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:345
+msgid "From"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:351
+msgid "To"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:356
+msgid "Today only"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:361
+msgid "Time"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:364
+msgid "Upcoming and past events"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:365
+msgid "Past events only"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:372
+msgid "Profession"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:372
+msgid "All professions"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:373
+msgid "Topic"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:373
+msgid "All topics"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:374
+msgid "Form"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:374
+msgid "All forms"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:383
+msgid "Channel"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:383
+msgid "All channels"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:465
+msgid "All places"
+msgstr ""
+
+#: application/views/templates/filter-form.php:19
+msgid "Filter"
+msgstr ""
+
+#: application/views/templates/filter-form.php:22
+msgid "Filter events"
+msgstr ""
+
+#: application/views/templates/filter-form.php:67
+msgid "Show events"
+msgstr ""
+
+#: application/views/templates/filter-form.php:69
+msgid "Reset filters"
+msgstr ""
+
+#: application/views/templates/list-item.php:42
+#: application/views/templates/panels-tiles.php:39
+msgid "(opens in a new window)"
+msgstr ""
+
+#: application/views/templates/list.php:36
+#: application/views/templates/panels.php:21
+msgid "No events found."
+msgstr ""
+
+#: application/views/templates/list.php:38
+msgid "Back to the first page"
+msgstr ""
+
+#: application/views/templates/pager.php:15
+msgid "Pages"
+msgstr ""
+
+#: application/views/templates/panels-tiles.php:39
+msgid "Details"
+msgstr ""
+
+#: application/views/templates/panels.php:30
+msgid "More events"
+msgstr ""
+
+#: application/views/templates/panels.php:32
+msgid "Previous events"
+msgstr ""
+
+#: application/views/templates/panels.php:36
+msgid "Load more events"
 msgstr ""
