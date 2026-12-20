@@ -167,6 +167,24 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertSame( '', $link['url'] );
 	}
 
+	public function test_teaser_link_carries_the_signed_popup_url(): void {
+		Functions\when( 'wp_salt' )->justReturn( 'test-salt' );
+		$context = array(
+			'kind'      => Evangtermine_Listview::KIND_TEASER,
+			'remote'    => 'https://www.evangelische-termine.de',
+			'link_args' => array(),
+			'base_url'  => 'https://example.test/termine/',
+			'popup_url' => 'https://example.test/wp-json/evangtermine/v1/minical/detail',
+		);
+		$link    = Evangtermine_Listview::event_url( $this->event(), $context );
+		$this->assertSame( 'https://www.evangelische-termine.de/veranstaltung_im_detail8160643.html', $link['url'] );
+		$this->assertSame( 'https://example.test/wp-json/evangtermine/v1/minical/detail?ID=8160643&sig=' . Evangtermine_MinicalProxy::signEventId( 8160643 ), $link['popup'] );
+
+		// No popup without the route (other host) or for et_veranstalter (detail view on the same page).
+		$this->assertSame( '', Evangtermine_Listview::event_url( $this->event(), array_merge( $context, array( 'popup_url' => '' ) ) )['popup'] );
+		$this->assertSame( '', Evangtermine_Listview::event_url( $this->event(), array_merge( $context, array( 'kind' => Evangtermine_Listview::KIND_VERANSTALTER ) ) )['popup'] );
+	}
+
 	public function test_date_notation_of_the_calendar(): void {
 		$parts = Evangtermine_Listview::date_parts( $this->event() );
 		$this->assertSame( 'Do, 12.11.', $parts['day'] );
@@ -181,6 +199,30 @@ class ListviewTest extends Et_Test_Case {
 		$parts = Evangtermine_Listview::date_parts( $this->event( array( 'all_day' => true ) ) );
 		$this->assertSame( 'Do, 12.11.', $parts['day'] );
 		$this->assertSame( '', $parts['time'] );
+	}
+
+	public function test_end_time_comes_from_end_uhrzeit_not_from_the_guessed_end_rfc(): void {
+		// The calendar fills END_RFC with start + 1 hour when the event has no end time; END_UHRZEIT is empty then.
+		$parts = Evangtermine_Listview::date_parts( $this->event( array( 'start' => '2026-11-12 19:30:00', 'end_rfc' => '2026-11-12T20:30:00.000+01:00', 'end_time' => '' ) ) );
+		$this->assertSame( '19:30 Uhr', $parts['time'] );
+
+		$parts = Evangtermine_Listview::date_parts( $this->event( array( 'start' => '2026-11-12 19:00:00', 'end_rfc' => '2026-11-12T22:00:00.000+01:00', 'end_time' => '22.00' ) ) );
+		$this->assertSame( '19-22 Uhr', $parts['time'] );
+
+		// Entries cached before the field existed (null) keep the end time of END_RFC.
+		$parts = Evangtermine_Listview::date_parts( $this->event( array( 'end_time' => null ) ) );
+		$this->assertSame( '14:30-16:30 Uhr', $parts['time'] );
+	}
+
+	public function test_several_days_use_the_short_text_of_the_calendar(): void {
+		$multi = $this->event(
+			array(
+				'end_rfc'         => '2026-12-24T23:59:00.000+01:00',
+				'date_text'       => 'Dienstag, 1.12. - Donnerstag, 24.12. 24 Uhr',
+				'date_text_short' => 'Di, 1.12. - Do, 24.12. 24 Uhr',
+			)
+		);
+		$this->assertSame( 'Di, 1.12. - Do, 24.12. 24 Uhr', Evangtermine_Listview::date_parts( $multi )['text'] );
 	}
 
 	public function test_several_days_and_jeweils_use_the_text_of_the_calendar(): void {

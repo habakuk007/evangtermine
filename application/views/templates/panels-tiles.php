@@ -36,7 +36,7 @@ foreach ( $view['events'] as $et_event ) :
 					<p><?php echo esc_html( $et_event['place']['name'] ); ?></p>
 				<?php endif; ?>
 				<?php if ( '' !== $et_link['url'] ) : ?>
-					<p><a class="btn btn-sm btn-default detailbutton" href="<?php echo esc_url( $et_link['url'] ); ?>"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php esc_html_e( 'Details', 'evangtermine' ); ?><span class="screen-reader-text">: <?php echo esc_html( $et_event['title'] ); ?><?php echo $et_link['new_window'] ? ' ' . esc_html__( '(opens in a new window)', 'evangtermine' ) : ''; ?></span></a></p>
+					<p><a class="btn btn-sm btn-default detailbutton" href="<?php echo esc_url( $et_link['url'] ); ?>"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo '' !== $et_link['popup'] ? ' data-et-popup="' . esc_url( $et_link['popup'] ) . '"' : ''; ?>><?php esc_html_e( 'Details', 'evangtermine' ); ?><span class="screen-reader-text">: <?php echo esc_html( $et_event['title'] ); ?><?php echo $et_link['new_window'] ? '<span class="et_newwindow"> ' . esc_html__( '(opens in a new window)', 'evangtermine' ) . '</span>' : ''; ?></span></a></p>
 				<?php endif; ?>
 			</div>
 		</div>
