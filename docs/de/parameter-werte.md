@@ -74,7 +74,7 @@ Der Kalenderserver speichert die Auswahl in einer Sitzung: Ein späterer Abruf o
 
 ## Highlights
 
-Jeder Termin ist `low` (normal), `rhigh` (Highlight des Veranstalters, wichtig in der eigenen Gemeinde) oder `high` (regionales Highlight, auch überregional wichtig). Auf Seiten eines Veranstalters sind standardmäßig alle Termine sichtbar. Auf Dekanatsseiten zeigt der Standardfilter zuerst nur regionale Highlights. Die Gruppenadministratoren prüfen die regionalen Highlights.
+Jeder Termin ist `low` (normal), `rhigh` (Highlight des Veranstalters, wichtig in der eigenen Gemeinde) oder `high` (regionales Highlight, auch überregional wichtig). Auf Seiten eines Veranstalters sind standardmäßig alle Termine sichtbar. Auf Dekanatsseiten zeigt der Standardfilter zuerst nur regionale Highlights. Die Gruppenadministratoren prüfen die regionalen Highlights. Der Parameter `highlight` kennt nur `all` und `high`; `highlight=rhigh` ignoriert der Kalender und liefert alle Termine (geprüft am 2026-12-13). Das Filterformular des Plugins (JSON-Modus) bietet deshalb „Regionale Highlights“ (`high`, vom Kalender gefiltert) und „Highlights des Veranstalters“ (`rhigh`, einschließlich der regionalen; das Plugin schneidet sie aus der gesamten Liste des Umfangs).
 
 ## Dekanatsnummern (`region`)
 

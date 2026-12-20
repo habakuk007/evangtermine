@@ -1,0 +1,667 @@
+<?php
+/**
+ * List output of the JSON mode for et_veranstalter, et_teaser and the widget (issue #116).
+ *
+ * @package evangtermine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renders event lists from the data layer (JSON) with the plugin's own templates.
+ *
+ * The templates are in `application/views/templates/`. Every value of the remote data is escaped at the output point
+ * (`esc_html()`, `esc_url()`, `esc_attr()`); the list JSON carries no markup, so nothing needs `wp_kses()` here.
+ *
+ * Images: the 3.x lists show no event images, so the list templates do not use the image proxy. Rendering a list
+ * therefore never downloads an image (see "Images in lists" in docs/specs/4.0-event-pages.md, section 13).
+ *
+ * Click target in 3.7.0 (D29): every event keeps the target of 3.x. It is built in event_url() and nowhere else, so
+ * 4.0.0 switches it there (event page for events in scope, remote page otherwise).
+ */
+class Evangtermine_Listview {
+
+	const KIND_VERANSTALTER = 'veranstalter';
+	const KIND_TEASER       = 'teaser';
+	const KIND_SIDEBAR      = 'sidebar';
+	const KIND_PANELS       = 'panels';
+
+	/**
+	 * Parameters of the query object that are not a query to the calendar host.
+	 *
+	 * @var string[]
+	 */
+	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'additionalParameters' );
+
+	// Weekdays, months and "Uhr" follow the notation of the calendar (German); they are deliberately not translatable.
+	const WEEKDAYS = array( 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa' );
+
+	const MONTHS = array( '', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember' );
+
+	/**
+	 * Query parameters for the data layer: the parameters of the query object (options, shortcode attributes, widget
+	 * fields, request values) without the local ones, plus the parts of `additionalParameters`.
+	 *
+	 * @param Evangtermine_Query $query Query object after all values were merged in.
+	 * @return array
+	 */
+	public static function build_params( Evangtermine_Query $query ) {
+		$params = array();
+		foreach ( $query->getEtParameters() as $key => $value ) {
+			if ( in_array( $key, self::LOCAL_PARAMETERS, true ) || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$clean = Evangtermine_Query::cleanParameterName( $key );
+			if ( '' !== $clean ) {
+				$params[ $clean ] = (string) $value;
+			}
+		}
+
+		// Weitere Parameter: fertiger Teil-Querystring des Widgets, nur URL-taugliche Zeichen (wie in Evangtermine_Query::getQuerystring).
+		$additional = $query->getEtParameter( 'additionalParameters' );
+		if ( is_scalar( $additional ) && '' !== (string) $additional ) {
+			$clean_additional = ltrim( preg_replace( '/[^A-Za-z0-9_=&%.,+:~\-]/', '', (string) $additional ), '&' );
+			$extra            = array();
+			parse_str( $clean_additional, $extra );
+			foreach ( $extra as $key => $value ) {
+				$clean = Evangtermine_Query::cleanParameterName( $key );
+				if ( '' !== $clean && is_scalar( $value ) && ! in_array( $clean, self::LOCAL_PARAMETERS, true ) ) {
+					$params[ $clean ] = (string) $value;
+				}
+			}
+		}
+		return $params;
+	}
+
+	/**
+	 * Renders a list.
+	 *
+	 * @param string             $kind    KIND_VERANSTALTER, KIND_TEASER, KIND_SIDEBAR or KIND_PANELS.
+	 * @param Evangtermine_Query $query   Query object after all values were merged in.
+	 * @param array              $context Optional: `link_args` (array, request values that links keep, e.g. the search term),
+	 *                                    `visitor_input` (bool), `page` (int, current page), `base_url` (string, page of the shortcode),
+	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values).
+	 * @return string HTML (without the wrapper of Evangtermine_View).
+	 */
+	public static function render( $kind, Evangtermine_Query $query, array $context = array() ) {
+		$context = wp_parse_args(
+			$context,
+			array(
+				'link_args'     => array(),
+				'visitor_input' => false,
+				'page'          => 1,
+				'base_url'      => '',
+				'filters'       => array(),
+				'filter_values' => array(),
+			)
+		);
+
+		// Same rule as the compatibility mode: without an organiser ID nothing is requested.
+		if ( ! $query->getEtParameter( 'vid' ) ) {
+			return esc_html__( 'Error: plugin "Evangelische Termine": the organizer ID is not set.', 'evangtermine' );
+		}
+
+		$params = self::build_params( $query );
+
+		if ( self::KIND_PANELS === $kind ) {
+			$result = self::panels_context( $params, (int) $context['page'], $query->getRemoteBaseUrl(), $context );
+			if ( is_string( $result ) ) {
+				return $result;
+			}
+			self::maybe_enqueue_style( $kind, $query );
+			if ( $result['has_next'] ) {
+				Evangtermine_Panelsmore::enqueue_script();
+			}
+			return self::template( 'panels', $result );
+		}
+
+		$opts  = array( 'visitor_input' => (bool) $context['visitor_input'] );
+		$layer = new Evangtermine_Datalayer();
+		$pager = self::KIND_VERANSTALTER === $kind;
+
+		// The calendar cannot filter organizer highlights (`rhigh`): the whole scope list is requested and cut here.
+		// Only the list request uses these changed values (no page, up to 3000 events: a larger scope is cut to its
+		// first 3000 events before the highlights are picked). The count request always asks for one item and still
+		// gives the month list of the whole scope, the form builds its own scope request for the places.
+		$organizer_highlights = $pager && isset( $context['filter_values']['et_highlight'] ) && 'rhigh' === $context['filter_values']['et_highlight'];
+		$per_page             = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		if ( $organizer_highlights ) {
+			unset( $params['pageID'] );
+			$params['itemsPerPage'] = (string) Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE;
+		}
+
+		if ( $pager ) {
+			$results = $layer->get_list_and_count( $params, $opts );
+			$list    = $results['list'];
+			$count   = $results['count'];
+		} else {
+			$list  = $layer->get_list( $params, $opts );
+			$count = null;
+		}
+
+		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
+		}
+
+		self::maybe_enqueue_style( $kind, $query );
+
+		$context['filter_form'] = '';
+		if ( $pager && ! empty( $context['filters'] ) ) {
+			$context['filter_form'] = self::filter_form( $context, $params, $layer, $count );
+		}
+
+		$context['kind']     = $kind;
+		$context['remote']   = $query->getRemoteBaseUrl();
+		$context['events']   = $list['data'];
+		$context['per_page'] = $per_page;
+		$context['total']    = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
+
+		if ( $organizer_highlights ) {
+			$highlights        = array_values(
+				array_filter(
+					$list['data'],
+					function ( $event ) {
+						return in_array( $event['highlight'], array( 'high', 'rhigh' ), true );
+					}
+				)
+			);
+			$context['total']  = count( $highlights );
+			$context['events'] = array_slice( $highlights, ( max( 1, (int) $context['page'] ) - 1 ) * $per_page, $per_page );
+		}
+
+		return self::template( 'list', $context );
+	}
+
+	/**
+	 * Data of one page of tiles for the panels template (#206): the shortcode renders page 1 (or the page of `et_page`) with it,
+	 * the REST route of "load more" renders the next ones. The count request (cached, like the one of the pager) tells whether
+	 * there is a next page.
+	 *
+	 * @param array  $params  Query parameters (see build_params()); `pageID` is set here.
+	 * @param int    $page    Page number (1 or more).
+	 * @param string $remote  Base URL of the calendar host (for the click target).
+	 * @param array  $context Template context of the caller (`link_args`, `base_url`).
+	 * @return array|string Template context, or an HTML message if the calendar is not available.
+	 */
+	public static function panels_context( array $params, $page, $remote, array $context = array() ) {
+		$page = max( 1, (int) $page );
+		unset( $params['pageID'] );
+		if ( $page > 1 ) {
+			$params['pageID'] = (string) $page;
+		}
+		$layer   = new Evangtermine_Datalayer();
+		$results = $layer->get_list_and_count( $params, array( 'visitor_input' => false ) );
+		$list    = $results['list'];
+		$count   = $results['count'];
+		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
+		}
+
+		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		$total    = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
+
+		$context             = wp_parse_args(
+			$context,
+			array(
+				'link_args' => array(),
+				'base_url'  => '',
+			)
+		);
+		$context['kind']     = self::KIND_PANELS;
+		$context['remote']   = $remote;
+		$context['events']   = $list['data'];
+		$context['per_page'] = $per_page;
+		$context['total']    = $total;
+		$context['page']     = $page;
+		$context['has_next'] = $per_page > 0 && $total > $page * $per_page;
+		$context['more']     = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
+		return $context;
+	}
+
+	/**
+	 * The visitor filter form (GET form, works without JavaScript).
+	 *
+	 * @param array                  $context Template context.
+	 * @param array                  $params  Query parameters of the list (shortcode values and validated visitor values).
+	 * @param Evangtermine_Datalayer $layer  Data layer.
+	 * @param array|null             $count   Result of the count request (months), or null.
+	 * @return string HTML
+	 */
+	private static function filter_form( array $context, array $params, Evangtermine_Datalayer $layer, $count ) {
+		$fields = self::filter_fields( $context['filters'], $context['filter_values'], $params, $layer, $count );
+		if ( empty( $fields ) ) {
+			return '';
+		}
+		$base   = self::base_url( $context );
+		$hidden = array();
+		$query  = wp_parse_url( $base, PHP_URL_QUERY );
+		if ( is_string( $query ) && '' !== $query ) {
+			parse_str( $query, $hidden );
+			$hidden = array_filter( $hidden, 'is_scalar' );
+		}
+		return self::template(
+			'filter-form',
+			array_merge(
+				$context,
+				array(
+					'fields'    => $fields,
+					'action'    => strtok( $base, '?' ),
+					'hidden'    => $hidden,
+					'reset_url' => $base,
+					'active'    => ! empty( $context['filter_values'] ),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Fields of the filter form: type, label, options and the current value. Options come from the calendar's lookup
+	 * lists (cached for a day) and are only fetched for the filters that are enabled.
+	 *
+	 * @param string[]               $enabled Enabled filters.
+	 * @param array                  $values  Validated visitor values (URL name => value).
+	 * @param array                  $params  Query parameters of the list.
+	 * @param Evangtermine_Datalayer $layer   Data layer.
+	 * @param array|null             $count   Result of the count request.
+	 * @return array[]
+	 */
+	public static function filter_fields( array $enabled, array $values, array $params, Evangtermine_Datalayer $layer, $count ) {
+		$val    = static function ( $name ) use ( $values ) {
+			return isset( $values[ $name ] ) ? $values[ $name ] : '';
+		};
+		$fields = array();
+		foreach ( $enabled as $name ) {
+			switch ( $name ) {
+				case 'month':
+					$options = array( '' => __( 'All dates', 'evangtermine' ) );
+					if ( is_array( $count ) && Evangtermine_Datalayer::STATUS_OK === $count['status'] && ! empty( $count['data']['months'] ) ) {
+						foreach ( $count['data']['months'] as $key => $label ) {
+							if ( Evangtermine_Filters::valid_month( (string) $key ) ) {
+								$options[ ltrim( (string) $key, '0' ) ] = (string) $label;
+							}
+						}
+					}
+					$current = ltrim( (string) $val( 'et_month' ), '0' );
+					if ( '' !== $current && ! isset( $options[ $current ] ) ) {
+						$options[ $current ] = $current;
+					}
+					$fields[] = self::select_field( 'et_month', __( 'Month', 'evangtermine' ), $options, $current );
+					break;
+				case 'q':
+					$fields[] = array(
+						'type'  => 'search',
+						'name'  => 'et_q',
+						'label' => __( 'Search', 'evangtermine' ),
+						'value' => (string) $val( 'et_q' ),
+					);
+					break;
+				case 'eventtype':
+					$fields[] = self::lookup_field( $layer, 'eventtypes', null, 'et_type', __( 'Category', 'evangtermine' ), __( 'All categories', 'evangtermine' ), (string) $val( 'et_type' ) );
+					break;
+				case 'people':
+					$fields[] = self::lookup_field( $layer, 'people', null, 'et_people', __( 'Target group', 'evangtermine' ), __( 'All target groups', 'evangtermine' ), (string) $val( 'et_people' ) );
+					break;
+				case 'highlight':
+					$fields[] = self::select_field(
+						'et_highlight',
+						__( 'Highlights', 'evangtermine' ),
+						array(
+							''      => __( 'All events', 'evangtermine' ),
+							'high'  => __( 'Regional highlights', 'evangtermine' ),
+							'rhigh' => __( 'Organizer highlights (including regional)', 'evangtermine' ),
+						),
+						(string) $val( 'et_highlight' )
+					);
+					break;
+				case 'place':
+					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $params, $values ), (string) $val( 'et_place' ) );
+					break;
+				case 'bf':
+					$fields[] = array(
+						'type'    => 'checkboxes',
+						'name'    => 'et_bf',
+						'label'   => __( 'Accessibility', 'evangtermine' ),
+						'options' => Evangtermine_Filters::bf_options(),
+						'value'   => is_array( $val( 'et_bf' ) ) ? $val( 'et_bf' ) : array(),
+					);
+					break;
+				case 'lang':
+					$fields[] = self::select_field( 'et_lang', __( 'Language', 'evangtermine' ), array( '' => __( 'All languages', 'evangtermine' ) ) + Evangtermine_Filters::language_options(), (string) $val( 'et_lang' ) );
+					break;
+				case 'zip':
+					$fields[] = array(
+						'type'  => 'zip',
+						'name'  => 'et_zip',
+						'label' => __( 'ZIP code', 'evangtermine' ),
+						'value' => (string) $val( 'et_zip' ),
+					);
+					break;
+				case 'daterange':
+					$fields[] = array(
+						'type'  => 'date',
+						'name'  => 'et_start',
+						'label' => __( 'From', 'evangtermine' ),
+						'value' => (string) $val( 'et_start' ),
+					);
+					$fields[] = array(
+						'type'  => 'date',
+						'name'  => 'et_end',
+						'label' => __( 'To', 'evangtermine' ),
+						'value' => (string) $val( 'et_end' ),
+					);
+					break;
+				case 'today':
+					$fields[] = self::checkbox_field( 'et_today', __( 'Today only', 'evangtermine' ), '' !== $val( 'et_today' ) );
+					break;
+				case 'past':
+					$fields[] = self::select_field(
+						'et_past',
+						__( 'Time', 'evangtermine' ),
+						array(
+							''  => __( 'Upcoming events', 'evangtermine' ),
+							'2' => __( 'Upcoming and past events', 'evangtermine' ),
+							'3' => __( 'Past events only', 'evangtermine' ),
+						),
+						(string) $val( 'et_past' )
+					);
+					break;
+				case 'education':
+					$labels = array(
+						'prof'  => array( __( 'Profession', 'evangtermine' ), __( 'All professions', 'evangtermine' ) ),
+						'topic' => array( __( 'Topic', 'evangtermine' ), __( 'All topics', 'evangtermine' ) ),
+						'ctype' => array( __( 'Form', 'evangtermine' ), __( 'All forms', 'evangtermine' ) ),
+					);
+					foreach ( $labels as $key => $text ) {
+						$fields[] = self::select_field( 'et_' . $key, $text[0], array( '' => $text[1] ) + Evangtermine_Filters::education_options( $key ), (string) $val( 'et_' . $key ) );
+					}
+					break;
+				case 'channel':
+					// The channels belong to one organiser; with several organisers there is no list.
+					if ( isset( $params['vid'] ) && preg_match( '/^[0-9]+$/', $params['vid'] ) ) {
+						$fields[] = self::lookup_field( $layer, 'channels', $params['vid'], 'et_channel', __( 'Channel', 'evangtermine' ), __( 'All channels', 'evangtermine' ), (string) $val( 'et_channel' ) );
+					}
+					break;
+			}
+		}
+		return array_values( array_filter( $fields ) );
+	}
+
+	/**
+	 * Field of type select.
+	 *
+	 * @param string $name    Name in the URL.
+	 * @param string $label   Label.
+	 * @param array  $options value => label; the first entry is "all".
+	 * @param string $value   Current value.
+	 * @return array
+	 */
+	private static function select_field( $name, $label, array $options, $value ) {
+		return array(
+			'type'    => 'select',
+			'name'    => $name,
+			'label'   => $label,
+			'options' => $options,
+			'value'   => $value,
+		);
+	}
+
+	/**
+	 * Field of type checkbox.
+	 *
+	 * @param string $name    Name in the URL.
+	 * @param string $label   Label.
+	 * @param bool   $checked Is it on?
+	 * @return array
+	 */
+	private static function checkbox_field( $name, $label, $checked ) {
+		return array(
+			'type'    => 'checkbox',
+			'name'    => $name,
+			'label'   => $label,
+			'checked' => $checked,
+		);
+	}
+
+	/**
+	 * Select field with the options of a lookup list; empty (no field) if the list is not available.
+	 *
+	 * @param Evangtermine_Datalayer $layer     Data layer.
+	 * @param string                 $lookup    Lookup name.
+	 * @param string|null            $vid       Organiser ID (channels).
+	 * @param string                 $name      Name in the URL.
+	 * @param string                 $label     Label.
+	 * @param string                 $all_label Text of the first option.
+	 * @param string                 $value     Current value.
+	 * @return array
+	 */
+	private static function lookup_field( Evangtermine_Datalayer $layer, $lookup, $vid, $name, $label, $all_label, $value ) {
+		$result = $layer->get_lookup( $lookup, $vid );
+		if ( Evangtermine_Datalayer::STATUS_OK !== $result['status'] || empty( $result['data'] ) ) {
+			return array();
+		}
+		$options = array( '' => $all_label );
+		foreach ( $result['data'] as $entry ) {
+			if ( preg_match( '/^[0-9]+$/', $entry['id'] ) && '0' !== $entry['id'] ) {
+				$options[ $entry['id'] ] = $entry['name'];
+			}
+		}
+		return self::select_field( $name, $label, $options, $value );
+	}
+
+	/**
+	 * Places of the scope as options: derived from the (cached) list of the scope without visitor filters, fetched only
+	 * when the place filter is enabled.
+	 *
+	 * @param Evangtermine_Datalayer $layer  Data layer.
+	 * @param array                  $params Query parameters of the list.
+	 * @return array value => label
+	 */
+	private static function place_options( Evangtermine_Datalayer $layer, array $params ) {
+		$scope                 = array_diff_key( $params, array_flip( Evangtermine_Filters::REMOTE_KEYS ), array( 'pageID' => 1 ) );
+		$scope['itemsPerPage'] = (string) Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE;
+		$list                  = $layer->get_list( $scope );
+		$options               = array( '' => __( 'All places', 'evangtermine' ) );
+		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+			return $options;
+		}
+		$places = array();
+		foreach ( $list['data'] as $event ) {
+			$id = $event['place']['id'];
+			if ( preg_match( '/^[0-9]+$/', $id ) && '' !== $event['place']['name'] && ! isset( $places[ $id ] ) ) {
+				$places[ $id ] = $event['place']['name'] . ( '' !== $event['place']['city'] ? ', ' . $event['place']['city'] : '' );
+			}
+		}
+		asort( $places, SORT_NATURAL | SORT_FLAG_CASE );
+		return $options + $places;
+	}
+
+	/**
+	 * Loads the bundled stylesheet of the 3.x layout, as the remote HTML did, unless the site has its own stylesheet
+	 * (option `css`). The sidebar output is unstyled, as in 3.x (`css=nocss`). The mobile-first stylesheet of the JSON mode
+	 * (et_json.css, #122) is loaded after it and in the same cases; the event detail loads it alone, whatever the option says.
+	 *
+	 * @param string             $kind  List kind.
+	 * @param Evangtermine_Query $query Query object.
+	 * @return void
+	 */
+	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query ) {
+		// The panels need their own layout (grid of tiles) whatever the option says: it replaces the Bootstrap grid of the remote module (#120).
+		if ( self::KIND_PANELS === $kind ) {
+			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+			return;
+		}
+		if ( '' !== (string) get_option( 'css' ) ) {
+			return;
+		}
+		if ( self::KIND_VERANSTALTER !== $kind && 'nocss' === $query->getEtParameter( 'css' ) ) {
+			return;
+		}
+		// Enqueued while the shortcode runs: WordPress prints it in the footer, as it does for every late enqueue.
+		wp_enqueue_style( 'evangtermine-lists', plugins_url( 'assets/styles/publicintegration.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+		self::enqueue_json_style( array( 'evangtermine-lists' ) );
+	}
+
+	/**
+	 * Loads the mobile-first stylesheet of the JSON mode (#122). Lists load it after the 3.x stylesheet, the event detail alone.
+	 *
+	 * @param string[] $deps Handles that must load first.
+	 * @return void
+	 */
+	public static function enqueue_json_style( array $deps = array() ) {
+		wp_enqueue_style( 'evangtermine-json', plugins_url( 'assets/styles/et_json.css', ET_BASE_PATH . '/evangtermine.php' ), $deps, ET_VERSION );
+	}
+
+	/**
+	 * Include a template file and return its output.
+	 *
+	 * @param string $name Template name (file in application/views/templates/).
+	 * @param array  $view Variables for the template.
+	 * @return string
+	 */
+	public static function template( $name, array $view ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $view is used by the included template.
+		ob_start();
+		include ET_BASE_PATH . '/application/views/templates/' . $name . '.php';
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The click target of an event. This is the only place that decides where a list entry leads (D29).
+	 *
+	 * 3.7.0, as in 3.x: in `et_veranstalter` the detail view on the same page (`?etID=<ID>`, plus the request values
+	 * that the list keeps), in the teaser and the widget the remote detail page of the calendar.
+	 * 4.0.0 switches this function: event page for events in scope, remote page otherwise.
+	 *
+	 * @param array $event   Normalised event.
+	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`).
+	 * @return array array( 'url' => string, 'new_window' => bool )
+	 */
+	public static function event_url( array $event, array $context ) {
+		if ( self::KIND_VERANSTALTER === $context['kind'] ) {
+			$args         = $context['link_args'];
+			$args['etID'] = $event['id'];
+			return array(
+				'url'        => add_query_arg( $args, self::base_url( $context ) ),
+				'new_window' => false,
+			);
+		}
+		return array(
+			'url'        => '' === $context['remote'] ? '' : $context['remote'] . '/veranstaltung_im_detail' . $event['id'] . '.html',
+			'new_window' => true,
+		);
+	}
+
+	/**
+	 * Address of the page that holds the shortcode (without query string).
+	 *
+	 * @param array $context Template context.
+	 * @return string
+	 */
+	public static function base_url( array $context ) {
+		if ( '' !== $context['base_url'] ) {
+			return $context['base_url'];
+		}
+		$permalink = get_permalink();
+		if ( is_string( $permalink ) && '' !== $permalink ) {
+			return $permalink;
+		}
+		global $wp;
+		return home_url( isset( $wp->request ) ? $wp->request : '' );
+	}
+
+	/**
+	 * URL of a page of the pager.
+	 *
+	 * @param array $context Template context.
+	 * @param int   $page    Page number.
+	 * @return string
+	 */
+	public static function page_url( array $context, $page ) {
+		$args = $context['link_args'];
+		if ( $page > 1 ) {
+			$args['et_page'] = $page;
+		}
+		return add_query_arg( $args, self::base_url( $context ) );
+	}
+
+	/**
+	 * Date and time of an event for the list, in the notation of the calendar.
+	 *
+	 * A single-day event gives day and time separately (`et_tag`, `et_uhrzeit`), anything else (several days,
+	 * "jeweils", all-day) the text that the calendar delivers.
+	 *
+	 * @param array $event Normalised event.
+	 * @return array array( 'day' => string, 'time' => string, 'text' => string ); `text` is set instead of day/time for the free-text case.
+	 */
+	public static function date_parts( array $event ) {
+		$fallback = array(
+			'day'  => '',
+			'time' => '',
+			'text' => $event['date_text'],
+		);
+		if ( 'vonbis' !== $event['mode'] || ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $event['start_date'], $date ) ) {
+			return $fallback;
+		}
+		$end_date = '';
+		$end_time = '';
+		if ( '' !== $event['end_rfc'] && preg_match( '/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/', $event['end_rfc'], $end ) ) {
+			$end_date = $end[1];
+			$end_time = $end[2];
+		}
+		if ( '' !== $end_date && $end_date !== $event['start_date'] ) {
+			return $fallback;
+		}
+
+		$timestamp = gmmktime( 12, 0, 0, (int) $date[2], (int) $date[3], (int) $date[1] );
+		$day       = self::WEEKDAYS[ (int) gmdate( 'w', $timestamp ) ] . ', ' . (int) $date[3] . '.' . (int) $date[2] . '.';
+
+		$time = '';
+		if ( ! $event['all_day'] && preg_match( '/^\d{4}-\d{2}-\d{2}[ T](\d{2}):(\d{2})/', $event['start'], $start ) ) {
+			$time = self::format_time( $start[1], $start[2] );
+			if ( '' !== $end_time && substr( $end_time, 0, 2 ) . substr( $end_time, 3, 2 ) !== $start[1] . $start[2] ) {
+				$time .= '-' . self::format_time( substr( $end_time, 0, 2 ), substr( $end_time, 3, 2 ) );
+			}
+			$time .= ' Uhr';
+		}
+		return array(
+			'day'  => $day,
+			'time' => $time,
+			'text' => '',
+		);
+	}
+
+	/**
+	 * "9:30", or "18" for a full hour (as the calendar writes it).
+	 *
+	 * @param string $hour   Hour (two digits).
+	 * @param string $minute Minute (two digits).
+	 * @return string
+	 */
+	private static function format_time( $hour, $minute ) {
+		return '00' === $minute ? (string) (int) $hour : (int) $hour . ':' . $minute;
+	}
+
+	/**
+	 * Month heading ("November 2026") of an event, empty if the date is unknown.
+	 *
+	 * @param array $event Normalised event.
+	 * @return string
+	 */
+	public static function month_label( array $event ) {
+		if ( preg_match( '/^(\d{4})-(\d{2})-\d{2}$/', $event['start_date'], $m ) ) {
+			return self::MONTHS[ (int) $m[2] ] . ' ' . $m[1];
+		}
+		return '';
+	}
+
+	/**
+	 * Plain text with line breaks as `<br>` (the descriptions of the list JSON contain no markup, only CRLF).
+	 *
+	 * @param string $text Text.
+	 * @return string Escaped HTML.
+	 */
+	public static function text_to_html( $text ) {
+		return nl2br( esc_html( $text ), false );
+	}
+}

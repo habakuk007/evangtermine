@@ -31,6 +31,9 @@ class EtWidget extends WP_Widget {
 	 * @param array $instance
 	 */
 	public function form( $instance ) {
+		// Der Modus ist kein Abfrageparameter (Evangtermine_Query::setEtParameters entfernt ihn), das Formular braucht ihn trotzdem.
+		$mode = Evangtermine_Mode::override_from( $instance );
+
 		$etstream = new Evangtermine_Query( ET_TEMPLATE_TEASER_WIDGET );
 		$etstream->setEtParameters( $instance );
 
@@ -46,6 +49,8 @@ class EtWidget extends WP_Widget {
 				'additionalParameters' => '',
 			)
 		);
+		// Widgets ohne das Feld (und "global") verwenden den globalen Modus.
+		$instance['mode'] = null === $mode ? 'global' : $mode;
 
 		// Formular einbinden
 		// TODO evtl. eigene Klasse für das Formular entwickeln.
@@ -71,6 +76,7 @@ class EtWidget extends WP_Widget {
 			'auswahl'   => array( '', 'eb' ),
 			'dest'      => array( 'extern', 'intern', 'all' ),
 			'until'     => array( 'yes', 'no' ),
+			'mode'      => array( 'global', 'json', 'compat' ),
 		);
 
 		$instance = array();
@@ -141,8 +147,14 @@ class EtWidget extends WP_Widget {
 		// Der Titel wird beim Aufbau des Querystrings übersprungen (Evangtermine_Query::getQuerystring) und hier nur ausgegeben.
 		$title = apply_filters( 'widget_title', isset( $instance['title'] ) ? $instance['title'] : '' );
 
-		$queryString = $etstream->getQuerystring();
-		$content     = $etstream->retrieveStream( $queryString );
+		// Ausgabemodus: Das Feld "mode" überschreibt die Einstellung ("global" oder fehlend: Einstellung). Im JSON-Modus rendert
+		// das Plugin die Liste selbst (#116).
+		if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $instance ) ) ) {
+			$content = Evangtermine_Listview::render( Evangtermine_Listview::KIND_SIDEBAR, $etstream );
+		} else {
+			$queryString = $etstream->getQuerystring();
+			$content     = $etstream->retrieveStream( $queryString );
+		}
 
 		// View für die Ausgabe aufrufen.
 		$view    = new Evangtermine_View( 'et_sidebar' );

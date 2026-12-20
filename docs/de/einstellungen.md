@@ -6,6 +6,7 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
+| Ausgabemodus | `evangtermine_mode` | JSON bei einer Neuinstallation, Kompatibilitätsmodus nach einem Update | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
 | Veranstalter-ID | `vid` | leer | eine ID, mehrere IDs mit Komma getrennt, oder `all` zusammen mit einer Dekanats-ID |
 | Dekanats-ID | `region` | leer | eine dreistellige Dekanatsnummer, mehrere mit Komma getrennt |
 | Termine bis zu ihrem Ende anzeigen | `until` | ja | `yes` (ja) oder `no` (nein) |
@@ -14,7 +15,18 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 | Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
 | Host des Kalenderbetreibers | `ethost` | leer, das heißt `www.evangelische-termine.de` | ein Hostname, optional mit Port |
 
-Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Sie haben aus historischen Gründen kein Präfix.
+Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neue Option `evangtermine_mode` hat eines.
+
+## Ausgabemodus
+
+Das Plugin kennt zwei Arten, die Termine auszugeben:
+
+- **JSON (neu):** Die Listen werden aus den Daten der Evangelischen Termine mit den Vorlagen des Plugins aufgebaut. `[et_veranstalter]`, `[et_teaser]` und das Widget werden mit den Vorlagen des Plugins ausgegeben (Aufbau und `.et_`-Klassen wie bisher, die Links führen zum selben Ziel wie bisher). `[et_panels]` zeigt die Kacheln mit Bild (Bilder werden einmal auf Ihren Server geladen und von dort ausgeliefert), ohne Skripte des Kalenderservers; ein Klick auf „Details“ öffnet den Termin wie bisher beim Kalender. Die Detailansicht (`?etID=`) kommt in Version 3.7.0 noch vom Kalenderserver, die Filter folgen in einer späteren Version des 3.7-Zweigs. Die Listen zeigen keine Bilder; beim Aufbau einer Liste wird nie ein Bild geladen.
+- **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6.
+
+Eine **Neuinstallation** startet im JSON-Modus. Wenn Sie **von 3.6.x aktualisieren**, bleibt der Kompatibilitätsmodus eingestellt, bis Sie selbst wechseln; nach dem Update weist ein einmaliger Hinweis im Administrationsbereich darauf hin (er lässt sich schließen). Speichern Sie die Einstellungen, ohne den Modus zu ändern, gilt der Modus weiter als nicht gewählt.
+
+Für einzelne Stellen überschreiben Sie den Modus mit dem Shortcode-Attribut `mode="json"` oder `mode="compat"` und im Widget mit dem Feld „Ausgabemodus“ (global / JSON / Kompatibilität). Ein ungültiger Wert im Attribut gilt als nicht gesetzt.
 
 ## Veranstalter-ID
 
@@ -48,7 +60,7 @@ Der Server, von dem die Termine geladen werden: nur der Hostname, ohne `http://`
 
 ### Bekannte Kalender-Hosts
 
-Diese Landeskirchen betreiben die Software „Evangelische Termine“ der Vernetzten Kirche auf eigenen Servern (geprüft am 30.11.2026: alle Hosts sind erreichbar und beantworten die Schnittstelle `veranstaltungen-php`). Tragen Sie den Wert aus der mittleren Spalte als reinen Domainnamen ein, ohne `https://` und ohne Pfad.
+Diese Landeskirchen betreiben die Software „Evangelische Termine“ der Vernetzten Kirche auf eigenen Servern (geprüft am 09.12.2026: alle Hosts sind erreichbar und beantworten die Schnittstelle `veranstaltungen-php`). Tragen Sie den Wert aus der mittleren Spalte als reinen Domainnamen ein, ohne `https://` und ohne Pfad.
 
 | Landeskirche | Host | Titel des Kalenders |
 |--------------|------|---------------------|
@@ -72,3 +84,31 @@ Aus Sicherheitsgründen gelten diese Einschränkungen:
 Die Prüfung wird bei jedem Abruf wiederholt. Wird ein unzulässiger Host erkannt, erscheint „Der Veranstaltungskalender ist derzeit nicht verfügbar.“ statt der Termine.
 
 Das HTML, das der Kalenderserver liefert, wird ungefiltert auf Ihrer Website ausgegeben. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
+
+## Cache
+
+Das Plugin speichert die abgerufenen Termine für eine einstellbare Zeit auf Ihrer Website. Besucher warten so nicht auf den Kalenderserver, und der Kalenderserver wird geschont. Die Dauer wird in Minuten eingestellt (1 bis 1440):
+
+- **Cache-Dauer der Terminlisten:** Standard 15 Minuten. Listen mit Eingaben von Besuchern (Filter, Suche) werden höchstens 5 Minuten gehalten.
+- **Cache-Dauer der einzelnen Termine:** Standard 60 Minuten.
+
+Diese beiden Werte gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Die bisherige Ausgabe von Teaser, Widget und Mini-Kalender wird weiterhin 5 Minuten gespeichert (Filter `evangtermine_cache_ttl`, siehe [Häufige Fragen](faq.md)). „Cache leeren“ leert beides.
+
+Fällt der Kalenderserver aus, zeigt das Plugin die zuletzt gespeicherten Daten (bis zu 7 Tage alt) weiter an.
+
+Erkennt das Plugin ein Cache-Plugin für ganze Seiten (WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, Cache Enabler, SiteGround Speed Optimizer, Breeze), weist die Einstellungsseite darauf hin: Wie alt die Daten auf einer Seite höchstens sein können, ergibt sich aus der Cache-Dauer des Plugins plus der Lebensdauer des Seiten-Caches.
+
+### Cache-Diagnose und „Cache leeren“
+
+Unter den Einstellungen zeigt die Seite:
+
+- die Anzahl der gespeicherten Einträge je Art (Terminlisten, Anzahlen, einzelne Termine, Tagesprüfungen, Auswahllisten) und ihre Größe,
+- den ältesten und den neuesten Eintrag,
+- Treffer und Fehlschläge seit dem letzten Zurücksetzen (ohne dauerhaften Objekt-Cache werden Treffer nur stichprobenartig gezählt und hochgerechnet; die Zähler werden alle 5 Minuten zusammengeführt),
+- ob ein dauerhafter Objekt-Cache aktiv ist,
+- „Cache wurde extern geleert“, wenn ein anderes Plugin oder der Server den Cache geleert hat,
+- den Zeitpunkt des letzten Leerens, den letzten erfolgreichen Abruf und den letzten Fehler (HTTP-Status oder Zeitüberschreitung).
+
+Der Knopf **Cache leeren** löscht die gespeicherten Daten des Plugins, setzt die Zähler zurück und leert den Seiten-Cache der erkannten Cache-Plugins. Danach löst das Plugin die Aktion `evangtermine_cache_cleared` aus. Das Leeren ist immer vollständig: Es erhöht eine Generationsnummer, die Teil jedes Cache-Schlüssels ist, sodass alte Einträge nie mehr gelesen werden (auch mit einem dauerhaften Objekt-Cache und bei sehr vielen Einträgen). Die gefundenen alten Einträge werden zusätzlich gelöscht, um Platz freizugeben; übrige laufen von selbst ab. Der Index der Diagnose ist auf 2000 Einträge begrenzt; wird er gekürzt, erscheint der Hinweis „Index gekürzt: mehr als 2000 Einträge“ und die Zahlen der Diagnose sind nur Näherungswerte. Der Knopf ist nur für Benutzer mit dem Recht `manage_options` verfügbar.
+
+Ein Seiten-Cache kann die Antwort 200 einer Seite weiter ausliefern, nachdem der Termin verschoben oder gelöscht wurde, bis die gespeicherte Seite abläuft. „Cache leeren“ räumt auch das auf.

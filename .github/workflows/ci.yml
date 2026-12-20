@@ -75,7 +75,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
@@ -138,6 +138,13 @@ jobs:
       - name: Install dev dependencies
         run: composer install --no-interaction --no-progress
 
+      # The wp_kses() tests (issue #141) run the real kses.php of WordPress core, pinned to a release tag.
+      - name: Fetch wp-includes/kses.php for the wp_kses() tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/wp-core/wp-includes"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wp-core/wp-includes/kses.php" https://raw.githubusercontent.com/WordPress/wordpress-develop/6.9/src/wp-includes/kses.php
+          echo "WP_CORE_DIR=$RUNNER_TEMP/wp-core" >> "$GITHUB_ENV"
+
       - name: Run the unit tests
         run: composer test:unit
 
@@ -159,7 +166,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: npm

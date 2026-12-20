@@ -2,7 +2,7 @@
 
 Diese Seite listet die Parameter, die das Plugin kennt. Was die Werte bedeuten (zum Beispiel welche Nummer welche Kategorie oder Zielgruppe ist), steht in [Werte der Parameter](parameter-werte.md) und im [Handbuch von Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter).
 
-Die Angaben auf dieser Seite wurden gegen den Code des Plugins geprüft (Version 3.5). Wie der Kalenderserver einen Wert auswertet, entscheidet der Server.
+Die Angaben auf dieser Seite wurden gegen den Code des Plugins geprüft (Version 3.5; laut Änderungsprotokoll haben sich die Parameter bis Version 3.6.1 nicht geändert; das Attribut `filters` und die `et_`-Parameter des JSON-Modus gibt es seit Version 3.7.0). Wie der Kalenderserver einen Wert auswertet, entscheidet der Server.
 
 ## Shortcode-Attribute
 
@@ -23,6 +23,7 @@ Diese Attribute gelten für alle vier Shortcodes: `[et_veranstalter]`, `[et_teas
 | `dest` | `extern` (öffentliche Termine), `intern` oder `all` | `extern` | `dest="all"` |
 | `until` | `yes`: Termin bis zu seinem Ende anzeigen; `no`: nur bis zum Beginn | Einstellung „Termine bis zu ihrem Ende anzeigen“ (`yes`) | `until="no"` |
 | `q` | Suchbegriffe, durch Leerzeichen getrennt (nicht durch Komma); durchsucht unter anderem Titel, Beschreibung, Ort und Person | leer | `q="Senioren Konzert"` |
+| `mode` | Ausgabemodus nur für diesen Shortcode: `json` oder `compat` (siehe [Ausgabemodus](einstellungen.md#ausgabemodus)). Wird nicht an den Kalender gesendet | Einstellung „Ausgabemodus“ | `mode="compat"` |
 | `auswahl` | Vordefinierte Auswahl; `eb` zeigt die Termine der Erwachsenenbildung in Bayern (Veranstaltungstyp oder Kanal „Erwachsenenbildung“) | nicht gesetzt | `auswahl="eb"` |
 
 Beispiel mit mehreren Attributen:
@@ -60,6 +61,35 @@ Das Widget hat ein Formular mit festen Feldern. Welche Felder es gibt, steht in 
 Alle anderen Parameter in der Adresse der Seite werden nicht an den Kalender weitergegeben. Zusätzliche Parameter setzen Sie über Attribute des Shortcodes.
 
 Die Parameter `place`, `person`, `ipm`, `cha`, `until` und `dest` kommen nicht aus der Adresse, sie sind nur über Attribute oder Einstellungen einstellbar.
+
+### Im JSON-Modus: Filter der Besucher (`et_`-Parameter)
+
+Im JSON-Modus gilt für `[et_veranstalter]` etwas anderes: **Besucher können den Umfang nie ändern.** `vid`, `region`, `kk`, `own`, `dest`, `auswahl`, die Vorfilter (`ipm`, `cha`, `tags`, `itemsPerPage` und weitere) und alle übrigen Parameter aus der Adresse werden ignoriert. Nur die Filter, die der Shortcode im Attribut `filters` freigibt, werden aus der Adresse gelesen, geprüft (ein ungültiger Wert wird verworfen) und an den Kalender gesendet. Ihre Namen beginnen mit `et_`, weil `date`, `year`, `month` und `q` von WordPress selbst verwendet werden.
+
+```text
+[et_veranstalter vid="952" filters="month,q,eventtype,people,highlight,place"]
+```
+
+Ohne das Attribut gelten die ersten fünf Filter, ausgenommen die, die der Shortcode selbst festlegt (mit `eventtype="5"` im Shortcode gibt es keinen Kategorie-Filter, Besucher können die Vorgabe nicht aufweiten); `filters="none"` blendet das Formular aus. Wer ein Attribut als Vorgabe setzen und den Filter trotzdem anbieten will, nennt ihn in `filters`. Die Reihenfolge im Formular ist fest.
+
+| Filter (`filters=`) | Parameter in der Adresse | Wert |
+|---------------------|--------------------------|------|
+| `month` (Standard) | `et_month` | Monat der Liste des Kalenders, `M.JJ` (`11.26`) |
+| `q` (Standard) | `et_q` | Suchbegriff, höchstens 100 Zeichen |
+| `eventtype` (Standard) | `et_type` | Nummer der Kategorie |
+| `people` (Standard) | `et_people` | Nummer der Zielgruppe |
+| `highlight` (Standard) | `et_highlight` | `high`: regionale Highlights, `rhigh`: Highlights des Veranstalters (einschließlich der regionalen) |
+| `place` | `et_place` | ID des Ortes (die Orte stammen aus den Terminen des Umfangs) |
+| `bf` | `et_bf[]` | Barrierefreiheit: `p1` bis `p4`, `v1` bis `v9` |
+| `lang` | `et_lang` | `deu`, `eng`, `fra`, `ita`, `spa`, `pol`, `zxx` |
+| `zip` | `et_zip` | Postleitzahl(en), mit Komma |
+| `daterange` | `et_start`, `et_end` | `JJJJ-MM-TT` |
+| `today` | `et_today` | `1`: nur heute |
+| `past` | `et_past` | `2`: auch vergangene, `3`: nur vergangene |
+| `education` | `et_prof`, `et_topic`, `et_ctype` | Berufsgruppe, Thema, Form (Fortbildungen) |
+| `channel` | `et_channel` | Nummer des Kanals (nur bei genau einem Veranstalter) |
+
+Die Seite der Blätterfunktion steht in `et_page`. Die Parameter des 3.x-Formulars (`date`, `eventtype`, `people`, `highlight`, `q`, `pageID`) werden mit einer dauerhaften Weiterleitung (301) auf die neuen Namen umgeleitet; `vid`, `region`, `itemsPerPage` und andere Umfangswerte entfallen dabei. Eine Seite mit aktivem Filter oder Suchbegriff bekommt `noindex, follow`, das Blättern ohne Filter bleibt indexierbar. Im Kompatibilitätsmodus ändert sich nichts.
 
 ## Interne Parameter
 

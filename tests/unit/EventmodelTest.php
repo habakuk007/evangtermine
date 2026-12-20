@@ -1,0 +1,99 @@
+<?php
+/**
+ * Tests of the normalised event model (issue #108).
+ *
+ * @package evangtermine
+ */
+
+use PHPUnit\Framework\TestCase;
+
+class EventmodelTest extends TestCase {
+
+	public function test_raw_end_with_zero_date_is_ignored(): void {
+		$event = Evangtermine_Eventmodel::normalise(
+			array(
+				'ID'        => '1',
+				'START_RFC' => '2026-11-23T19:30:00.000+01:00',
+				'END'       => '0000-00-00 21:30:00',
+				'END_RFC'   => '0000-00-00T21:30:00.000+01:00',
+			)
+		);
+		$this->assertSame( '', $event['end_rfc'] );
+		$this->assertSame( '2026-11-23T19:30:00.000+01:00', $event['start_rfc'] );
+	}
+
+	public function test_mode_all_day_and_lists(): void {
+		$event = Evangtermine_Eventmodel::normalise(
+			array(
+				'ID'       => '1',
+				'MODE'     => 'jeweils',
+				'allDay'   => '1',
+				'CHANNELS' => 'A, B ,,C',
+			)
+		);
+		$this->assertSame( 'jeweils', $event['mode'] );
+		$this->assertTrue( $event['all_day'] );
+		$this->assertSame( array( 'A', 'B', 'C' ), $event['channels'] );
+
+		$event = Evangtermine_Eventmodel::normalise(
+			array(
+				'ID'   => '1',
+				'MODE' => 'something',
+			)
+		);
+		$this->assertSame( 'vonbis', $event['mode'] );
+		$this->assertFalse( $event['all_day'] );
+	}
+
+	public function test_invalid_id_gives_null(): void {
+		$this->assertNull( Evangtermine_Eventmodel::normalise( array( 'ID' => 'abc' ) ) );
+		$this->assertNull( Evangtermine_Eventmodel::normalise( array() ) );
+	}
+
+	public function test_start_is_berlin_local_time_regardless_of_the_time_zone_of_the_site(): void {
+		$previous = date_default_timezone_get();
+		date_default_timezone_set( 'America/Los_Angeles' );
+		try {
+			// START is Berlin local time and is used as it is.
+			$this->assertSame( '2026-11-23', Evangtermine_Eventmodel::berlin_date( '2026-11-23 23:30:00', '2026-11-23T23:30:00.000+01:00' ) );
+			// Without START the date comes from START_RFC, converted to Berlin: 23:30 at -01:00 is 01:30 UTC the next day, 02:30 in Berlin.
+			$this->assertSame( '2026-11-24', Evangtermine_Eventmodel::berlin_date( '', '2026-11-23T23:30:00.000-01:00' ) );
+			// 23:30 UTC in summer is 01:30 the next day in Berlin.
+			$this->assertSame( '2026-07-01', Evangtermine_Eventmodel::berlin_date( '', '2026-06-30T23:30:00.000+00:00' ) );
+		} finally {
+			date_default_timezone_set( $previous );
+		}
+		$this->assertSame( '', Evangtermine_Eventmodel::berlin_date( 'nonsense', 'nonsense' ) );
+		$this->assertSame( '', Evangtermine_Eventmodel::berlin_date( '2026-13-45 10:00:00', '' ) );
+	}
+
+	public function test_detail_block_is_kept_only_when_given(): void {
+		$list = Evangtermine_Eventmodel::normalise( array( 'ID' => '1' ) );
+		$this->assertNull( $list['detail'] );
+
+		$single = Evangtermine_Eventmodel::normalise( array( 'ID' => '1' ), array( 'Beschreibung' => '<p>x</p>' ) );
+		$this->assertSame( array( 'Beschreibung' => '<p>x</p>' ), $single['detail'] );
+	}
+
+	public function test_image_place_person_and_organiser(): void {
+		$event = Evangtermine_Eventmodel::normalise(
+			array(
+				'ID'                           => '1',
+				'_event_IMAGE'                 => 'https://h/i.jpg',
+				'_event_IMAGE_COPYRIGHTS'      => 'Foto: A',
+				'_event_IMAGE_LICENSE'         => 'CC BY 4.0',
+				'_event_IMAGE_ALT_DESCRIPTION' => 'Kirche',
+				'_place_GLAT'                  => '48.3',
+				'_person_NAME'                 => 'Anna',
+				'_person_SURNAME'              => 'Muster',
+				'_user_REALNAME'               => 'Gemeinde',
+			)
+		);
+		$this->assertSame( 'Foto: A', $event['image']['copyright'] );
+		$this->assertSame( 'CC BY 4.0', $event['image']['license'] );
+		$this->assertSame( 'Kirche', $event['image']['alt'] );
+		$this->assertSame( '48.3', $event['place']['lat'] );
+		$this->assertSame( 'Anna Muster', $event['person']['name'] );
+		$this->assertSame( 'Gemeinde', $event['organiser']['name'] );
+	}
+}

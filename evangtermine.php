@@ -3,7 +3,7 @@
  * Entry point of the plugin: constants, shortcodes, widget and CSS hook.
  *
  * @package evangtermine
- * @version 3.6.1
+ * @version 3.7.0
  */
 
 /*
@@ -11,7 +11,7 @@
  * Plugin URI: https://github.com/habakuk007/evangtermine
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
- * Version: 3.6.1
+ * Version: 3.7.0
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
@@ -40,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ET_VERSION', '3.6.1' );
+define( 'ET_VERSION', '3.7.0' );
 
 define( 'ET_DEBUG', false );
 
@@ -70,6 +70,8 @@ class evangtermine {
 		// integrate the options menu if an admin ist logged in.
 		if ( is_admin() ) {
 			require_once __DIR__ . '/application/forms/options.php';
+			// Einmaliger Hinweis auf den neuen Ausgabemodus nach dem Update.
+			Evangtermine_ModeNotice::register();
 		}
 		// Options-Seite über das Backend-Menü Plugins aufrufen.
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( 'Evangtermine_PluginOptionsPage', 'etPluginActions' ) );
@@ -83,6 +85,10 @@ class evangtermine {
 		// Skripte und Stylesheets des Mini-Kalenders registrieren.
 		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_ShortcodeMinical', 'registerAssets' ) );
 
+		// Filter der Besucher im JSON-Modus: 3.x-Parameter weiterleiten, Seiten mit Filter nicht indexieren.
+		add_action( 'template_redirect', array( 'Evangtermine_Filters', 'maybe_redirect_legacy' ) );
+		add_filter( 'wp_robots', array( 'Evangtermine_Filters', 'robots' ) );
+
 		// shortcode für den Teaser einbinden.
 		add_shortcode( 'et_teaser', array( 'Evangtermine_ShortcodeTeaser', 'etTeaser' ) );
 
@@ -94,6 +100,16 @@ class evangtermine {
 
 		// Proxy für die Abrufe des Mini-Kalenders (der Browser der Besucher ruft die Evangelischen Termine nicht direkt ab).
 		add_action( 'rest_api_init', array( 'Evangtermine_MinicalProxy', 'registerRoutes' ) );
+
+		// "Mehr laden" von et_panels im JSON-Modus (Issue #206): Route, die die nächste Seite der Kacheln liefert.
+		add_action( 'rest_api_init', array( 'Evangtermine_Panelsmore', 'register_routes' ) );
+
+		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
+		Evangtermine_Imageproxy::registerHooks();
+
+		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
+		Evangtermine_Basepage::register();
+		Evangtermine_Eventpage::register();
 
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
@@ -112,4 +128,14 @@ function evangtermine_register_widget() { // phpcs:ignore Universal.Files.Separa
 	register_widget( 'EtWidget' );
 }
 
+// Aufräum-Job der Bilder beim Deaktivieren entfernen (Issue #121).
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Basepage', 'on_deactivation' ) );
+
 new evangtermine();
+
+// Neue Installation: JSON-Modus als Standard. Ein Update löst den Hook nicht aus und bleibt im Kompatibilitätsmodus.
+register_activation_hook( __FILE__, array( 'Evangtermine_Mode', 'on_activation' ) );
+
+// Basisseite der Veranstaltungsseiten anlegen und die Rewrite-Regeln einmalig neu schreiben (nur wenn die Seiten aktiv sind).
+register_activation_hook( __FILE__, array( 'Evangtermine_Basepage', 'on_activation' ) );

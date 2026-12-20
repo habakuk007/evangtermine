@@ -1,0 +1,329 @@
+// JSON mode (issue #116): et_veranstalter, et_teaser and the widget render from the JSON interface with the own
+// templates. The click target is the one of 3.x (D29), the images are never downloaded while a list is rendered.
+const { test, expect, visit } = require( '../helpers' );
+
+test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
+
+const LIST = '/et-veranstalter/';
+
+test.describe( 'et_veranstalter', () => {
+	test( 'renders the list from JSON, not from the remote HTML', async ( { page, site } ) => {
+		await visit( page, LIST );
+		const list = page.locator( '.et_veranstalter' );
+		await expect( list.locator( '.et_content_row' ) ).toHaveCount( 5 );
+		await expect( list.locator( '.et_link_title' ).first() ).toHaveText( 'Offener Kreis' );
+
+		expect( await site.requests( page, { module: 'veranstaltungen-php' } ) ).toHaveLength( 0 );
+		const requests = await site.requests( page, { module: 'json' } );
+		// The list of the page (the widget in the footer sends its own request).
+		const request = requests.find( ( entry ) => '5' === entry.query.itemsPerPage );
+		expect( request.query ).toMatchObject( { vid: 'all', region: '407', highlight: 'all', itemsPerPage: '5' } );
+		for ( const key of [ 'mode', 'tpl', 'css', 'encoding', 'title' ] ) {
+			expect( Object.keys( request.query ) ).not.toContain( key );
+		}
+	} );
+
+	test( 'shows date, time, month bars, place and organiser in the notation of the calendar', async ( { page } ) => {
+		await visit( page, LIST );
+		const rows = page.locator( '.et_veranstalter .et_content_row' );
+		await expect( rows.nth( 0 ).locator( '.et_tag' ) ).toHaveText( 'Do, 12.11.' );
+		await expect( rows.nth( 0 ).locator( '.et_uhrzeit' ) ).toHaveText( '14:30-16:30 Uhr' );
+		await expect( rows.nth( 0 ).locator( '.et_personname' ) ).toHaveText( 'Erika Beispiel' );
+		await expect( rows.nth( 0 ).locator( '.et_city' ) ).toHaveText( 'Musterstadt: ' );
+		await expect( rows.nth( 0 ).locator( '.et_content_user' ) ).toHaveText( 'Evang.-Luth. Kirchengemeinde Musterstadt' );
+		// A raw END of 0000-00-00 is no end.
+		await expect( rows.nth( 1 ).locator( '.et_uhrzeit' ) ).toHaveText( '19:30 Uhr' );
+		await expect( rows.nth( 2 ).locator( '.et_uhrzeit' ) ).toHaveText( '18 Uhr' );
+		// Several days: the text of the calendar.
+		await expect( rows.nth( 3 ).locator( '.et_tag' ) ).toHaveText( 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr' );
+		await expect( rows.nth( 4 ).locator( '.et_uhrzeit' ) ).toHaveText( '9:30-11 Uhr' );
+		await expect( page.locator( '.et_veranstalter .monthbar' ) ).toHaveText( [ 'November 2026', 'Dezember 2026' ] );
+	} );
+
+	test( 'escapes everything from the calendar and keeps line breaks of the descriptions', async ( { page } ) => {
+		await visit( page, LIST );
+		const row = page.locator( '.et_veranstalter .et_content_row' ).nth( 2 );
+		await expect( row.locator( '.et_link_title' ) ).toHaveText( 'Orgelkonzert <script>window.etInjected=1</script>' );
+		expect( await page.evaluate( () => window.etInjected ) ).toBeUndefined();
+		await expect( row.locator( '.et_content_subtitle' ) ).toHaveText( 'Bach & Buxtehude' );
+		await expect( row.locator( '.et_description br' ) ).toHaveCount( 2 ); // One after the title, one from the line break.
+		await expect( row.locator( '.et_description' ) ).toContainText( 'Zweite <b>Zeile</b>' );
+		await expect( row.locator( '.et_description b' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'every event is a real link to the detail view on the same page, as in 3.x', async ( { page, site } ) => {
+		await visit( page, LIST );
+		const links = page.locator( '.et_veranstalter a.et_link_title' );
+		await expect( links ).toHaveCount( 5 );
+		await expect( links.first() ).toHaveAttribute( 'href', /\/et-veranstalter\/\?etID=1001$/ );
+
+		await links.first().click();
+		await expect( page ).toHaveURL( /[?&]etID=1001(&|$)/ );
+		// The detail view is still the remote output (3.7.0), in both modes.
+		await expect( page.locator( '#et_detail_title' ) ).toBeVisible();
+		expect( await site.requests( page, { module: 'detail-php' } ) ).toHaveLength( 1 );
+	} );
+
+	test( 'numbered paging with plain links', async ( { page, site } ) => {
+		await visit( page, LIST );
+		const pager = page.locator( '.et_veranstalter nav.et_pager_container' );
+		await expect( pager ).toHaveCount( 2 );
+		await expect( pager.first().locator( '.current' ) ).toHaveText( '1' );
+
+		await pager.first().getByRole( 'link', { name: '2' } ).click();
+		await expect( page ).toHaveURL( /[?&]et_page=2(&|$)/ );
+		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Seniorennachmittag', 'Taizé-Andacht', 'Gottesdienst zum 2. Advent' ] );
+		await expect( pager.first().locator( '.current' ) ).toHaveText( '2' );
+		const requests = await site.requests( page, { module: 'json', pageID: '2' } );
+		expect( requests.length ).toBeGreaterThan( 0 );
+	} );
+
+	test( 'a search term from the URL is sent and kept in the links', async ( { page, site } ) => {
+		await visit( page, `${ LIST }?et_q=Chor` );
+		const requests = await site.requests( page, { module: 'json', q: 'Chor' } );
+		expect( requests.length ).toBeGreaterThan( 0 );
+		await expect( page.locator( '.et_veranstalter a.et_link_title' ).first() ).toHaveAttribute( 'href', /[?&]et_q=Chor/ );
+	} );
+
+	test( 'an empty result shows a friendly message', async ( { page } ) => {
+		await visit( page, '/et-veranstalter-1474/' );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_veranstalter .et_empty' ) ).toHaveText( /No events found|Keine Veranstaltungen/ );
+	} );
+
+	test( 'without stale copy a failing calendar shows "currently unavailable"', async ( { page, site } ) => {
+		await site.config( { fail: 'error' } );
+		await visit( page, LIST );
+		await expect( page.locator( '.et_veranstalter .et_unavailable' ) ).toHaveText( /currently unavailable|derzeit nicht verfügbar/ );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the list is cached: a second visit sends no request', async ( { page, site } ) => {
+		await visit( page, LIST );
+		const first = ( await site.requests( page, { module: 'json' } ) ).length;
+		await visit( page, LIST );
+		expect( ( await site.requests( page, { module: 'json' } ) ).length ).toBe( first );
+	} );
+} );
+
+test.describe( 'et_teaser and widget', () => {
+	test( 'the teaser renders from JSON with real links to the remote detail page', async ( { page, site } ) => {
+		await visit( page, '/et-teaser/' );
+		const rows = page.locator( '.et_teaser .et_content_row' );
+		await expect( rows ).toHaveCount( 5 );
+		await expect( rows.first().locator( '.et_link_title' ) ).toHaveText( /Offener Kreis/ );
+		expect( await site.requests( page, { module: 'teaser' } ) ).toHaveLength( 0 );
+
+		// The target of 3.x: the remote detail page, now a real <a href> (no javascript: link, no onclick).
+		const link = rows.first().locator( 'a.et_link_title' );
+		await expect( link ).toHaveAttribute( 'href', 'https://www.evangelische-termine.de/veranstaltung_im_detail1001.html' );
+		await expect( link ).toHaveAttribute( 'target', '_blank' );
+		await expect( link ).toHaveAttribute( 'rel', /noopener/ );
+		await expect( page.locator( '.et_teaser [onclick], .et_teaser a[href^="javascript:"]' ) ).toHaveCount( 0 );
+		// No month bars and no pager in the teaser.
+		await expect( page.locator( '.et_teaser .monthbar, .et_teaser .et_pager_container' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the widget renders from JSON with the same links', async ( { page, site } ) => {
+		await visit( page, '/et-teaser/' );
+		const rows = page.locator( '.et_sidebar .et_content_row' );
+		await expect( rows ).toHaveCount( 3 );
+		await expect( rows.first().locator( 'a.et_link_title' ) ).toHaveAttribute( 'href', /\/veranstaltung_im_detail1001\.html$/ );
+		expect( await site.requests( page, { module: 'teaser', tpl: '2' } ) ).toHaveLength( 0 );
+		const requests = await site.requests( page, { module: 'json' } );
+		expect( requests.some( ( entry ) => '3' === entry.query.itemsPerPage ) ).toBe( true );
+	} );
+
+	test( 'the compatibility mode of a shortcode still gets the remote HTML', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json' } } );
+		await visit( page, '/et-mode-compat/' );
+		expect( ( await site.requests( page, { module: 'teaser', tpl: '1' } ) ).length ).toBeGreaterThan( 0 );
+		await expect( page.locator( '.et_teaser a[onclick*="ET_openWindow"]' ).first() ).toBeVisible();
+	} );
+} );
+
+test.describe( 'images and stylesheet', () => {
+	test( 'a first visit downloads no image and shows none, even if the data has image URLs', async ( { page, site } ) => {
+		await visit( page, LIST );
+		await expect( page.locator( '.et_veranstalter img, .et_sidebar img' ) ).toHaveCount( 0 );
+		expect( await site.requests( page, { module: 'image' } ) ).toHaveLength( 0 );
+		// Only WordPress core's own avatar requests (admin bar of the logged-in test user) are allowed.
+		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
+	} );
+
+	test( 'the bundled stylesheet of 3.x is loaded, unless the site has its own', async ( { page, site } ) => {
+		await visit( page, LIST );
+		await expect( page.locator( 'link[href*="/assets/styles/publicintegration.css"]' ) ).toHaveCount( 1 );
+
+		await site.reset( { options: { evangtermine_mode: 'json', css: 'https://example.test/own.css' } } );
+		await visit( page, LIST );
+		await expect( page.locator( 'link[href*="publicintegration.css"]' ) ).toHaveCount( 0 );
+		await expect( page.locator( 'link[href="https://example.test/own.css"]' ) ).toHaveCount( 1 );
+	} );
+} );
+
+test.describe( 'visitor filters (#117)', () => {
+	test( 'the form has the default filters with labels, in a native details element', async ( { page } ) => {
+		await visit( page, LIST );
+		const form = page.locator( 'details.et_filter_toggle form.et_filter_form' );
+		await expect( form ).toHaveAttribute( 'method', 'get' );
+		for ( const [ label, name ] of [ [ 'Month', 'et_month' ], [ 'Search', 'et_q' ], [ 'Category', 'et_type' ], [ 'Target group', 'et_people' ] ] ) {
+			await expect( form.getByLabel( label ) ).toHaveAttribute( 'name', name );
+		}
+		await expect( form.getByLabel( 'Highlights' ) ).toHaveAttribute( 'name', 'et_highlight' );
+		// Filters that are off by default are not in the form.
+		await expect( form.locator( '[name="et_place"], [name="et_bf[]"], [name="et_zip"]' ) ).toHaveCount( 0 );
+		await expect( form.getByRole( 'option', { name: 'Konzerte / Theater / Musik' } ) ).toHaveCount( 1 );
+		await expect( form.getByRole( 'option', { name: 'Dezember 2026' } ) ).toHaveCount( 1 );
+	} );
+
+	test( 'submitting the form filters the list and gives a shareable URL', async ( { page, site } ) => {
+		await visit( page, LIST );
+		const form = page.locator( 'form.et_filter_form' );
+		await form.getByLabel( 'Category' ).selectOption( '4' );
+		await form.getByRole( 'button', { name: 'Show events' } ).click();
+		await expect( page ).toHaveURL( /[?&]et_type=4(&|$)/ );
+		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Orgelkonzert <script>window.etInjected=1</script>' ] );
+		await expect( form.getByLabel( 'Category' ) ).toHaveValue( '4' );
+		await expect( page.locator( '.et_veranstalter nav.et_pager_container' ) ).toHaveCount( 0 );
+		const requests = await site.requests( page, { module: 'json', eventtype: '4' } );
+		expect( requests.length ).toBeGreaterThan( 0 );
+		// Reset goes back to the plain page.
+		await page.getByRole( 'link', { name: 'Reset filters' } ).click();
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+	} );
+
+	test( 'month and highlight filters send the remote parameters of the calendar', async ( { page, site } ) => {
+		await visit( page, `${ LIST }?et_month=12.26` );
+		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Eltern-Kind-Gruppe', 'Seniorennachmittag', 'Taizé-Andacht', 'Gottesdienst zum 2. Advent' ] );
+		await expect( page.locator( '.et_veranstalter .monthbar' ) ).toHaveText( [ 'Dezember 2026' ] );
+		expect( ( await site.requests( page, { module: 'json', d: '0', month: '12.26' } ) ).length ).toBeGreaterThan( 0 );
+
+		// Regional highlights are filtered by the calendar.
+		await visit( page, `${ LIST }?et_highlight=high` );
+		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Freizeit am Meer' ] );
+		expect( ( await site.requests( page, { module: 'json', highlight: 'high' } ) ).length ).toBeGreaterThan( 0 );
+	} );
+
+	test( 'organizer highlights include the regional ones and are cut from the whole list (the calendar ignores rhigh)', async ( { page, site } ) => {
+		await visit( page, `${ LIST }?et_highlight=rhigh` );
+		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Freizeit am Meer', 'Seniorennachmittag' ] );
+		await expect( page.locator( 'form.et_filter_form' ).getByLabel( 'Highlights' ) ).toHaveValue( 'rhigh' );
+		await expect( page.locator( '.et_veranstalter nav.et_pager_container' ) ).toHaveCount( 0 );
+		expect( ( await site.requests( page, { module: 'json', highlight: 'all', itemsPerPage: '3000' } ) ).length ).toBeGreaterThan( 0 );
+		// The old checkbox value is not a valid choice any more.
+		await visit( page, `${ LIST }?et_highlight=1` );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+	} );
+
+	test( 'the paging keeps the filters in its links and uses numbered pages', async ( { page } ) => {
+		await visit( page, `${ LIST }?et_people=30&et_month=12.26` );
+		const link = page.locator( '.et_veranstalter a.et_link_title' ).first();
+		await expect( link ).toHaveAttribute( 'href', /et_month=12\.26/ );
+		await expect( link ).toHaveAttribute( 'href', /et_people=30/ );
+	} );
+
+	test( 'visitors cannot change the scope or the pre-filters', async ( { page, site } ) => {
+		await visit( page, `${ LIST }?vid=9999&region=101&kk=3&own=own&dest=intern&auswahl=eb&itemsPerPage=3000&aid=1&ipm=7&cha=2&tags=x&past=3&unknown=1` );
+		const requests = await site.requests( page, { module: 'json' } );
+		const request = requests.find( ( entry ) => '5' === entry.query.itemsPerPage );
+		expect( request.query ).toMatchObject( { vid: 'all', region: '407', highlight: 'all', itemsPerPage: '5' } );
+		for ( const key of [ 'kk', 'own', 'auswahl', 'aid', 'eventtype', 'tags', 'past', 'unknown' ] ) {
+			expect( Object.keys( request.query ) ).not.toContain( key );
+		}
+		// These have defaults of the plugin; the values of the request never arrive.
+		expect( [ request.query.dest, request.query.ipm, request.query.cha ] ).not.toContain( 'intern' );
+		expect( [ request.query.ipm, request.query.cha ] ).not.toContain( '7' );
+		expect( request.query.cha ).not.toBe( '2' );
+	} );
+
+	test( 'invalid values of a filter are dropped, not passed on or reflected', async ( { page, site } ) => {
+		await visit( page, `${ LIST }?et_month=1%26vid%3D5&et_type=4%20OR%201&et_people=abc&et_past=9&et_start=2026-02-31&et_zip=1%272&et_q=%3Cscript%3Ewindow.etInjected=1%3C/script%3E` );
+		expect( await page.evaluate( () => window.etInjected ) ).toBeUndefined();
+		const requests = await site.requests( page, { module: 'json' } );
+		const request = requests.find( ( entry ) => '5' === entry.query.itemsPerPage );
+		for ( const key of [ 'month', 'd', 'eventtype', 'past', 'start', 'zip' ] ) {
+			expect( Object.keys( request.query ) ).not.toContain( key );
+		}
+		// The default of the plugin for the target group is "all" (0); "abc" is never sent.
+		expect( [ undefined, '0' ] ).toContain( request.query.people );
+		expect( request.query.vid ).toBe( 'all' );
+		// sanitize_text_field() removes the whole script element; nothing is searched for.
+		await expect( page.locator( 'input[name="et_q"]' ) ).toHaveValue( '' );
+		expect( Object.keys( request.query ) ).not.toContain( 'q' );
+	} );
+
+	test( 'a filter that the shortcode does not enable is ignored', async ( { page, site } ) => {
+		await visit( page, '/et-filters-q/?et_type=4&et_q=Chor' );
+		await expect( page.locator( 'form.et_filter_form select, form.et_filter_form input[type="checkbox"]' ) ).toHaveCount( 0 );
+		const requests = await site.requests( page, { module: 'json', q: 'Chor' } );
+		expect( requests.length ).toBeGreaterThan( 0 );
+		expect( requests.every( ( entry ) => undefined === entry.query.eventtype ) ).toBe( true );
+	} );
+
+	test( 'filters="none" has no form', async ( { page } ) => {
+		await visit( page, '/et-filters-none/?et_q=Chor' );
+		await expect( page.locator( 'form.et_filter_form' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+	} );
+
+	test( 'optional filters: accessibility, language, ZIP, date range, today, past events', async ( { page, site } ) => {
+		await visit( page, '/et-filters-all/?et_bf[]=p1&et_bf[]=v3&et_lang=eng&et_zip=80331&et_start=2026-11-01&et_end=2026-11-30&et_today=1&et_past=2' );
+		const form = page.locator( 'form.et_filter_form' );
+		await expect( form.getByLabel( 'Wheelchair accessible venue' ) ).toBeChecked();
+		await expect( form.getByLabel( 'Easy language' ) ).toBeChecked();
+		await expect( form.getByLabel( 'Language', { exact: true } ) ).toHaveValue( 'eng' );
+		await expect( form.getByLabel( 'ZIP code' ) ).toHaveValue( '80331' );
+		await expect( form.getByLabel( 'From' ) ).toHaveValue( '2026-11-01' );
+		await expect( form.getByLabel( 'Today only' ) ).toBeChecked();
+		const requests = await site.requests( page, { module: 'json', bf: 'p1,v3', lang: 'eng', zip: '80331', start: '2026-11-01', end: '2026-11-30', today: 'true', past: '2' } );
+		expect( requests.length ).toBeGreaterThan( 0 );
+	} );
+
+	test( 'place filter: options come from the scope list, the choice is sent as `place`', async ( { page, site } ) => {
+		await visit( page, '/et-filters-more/?et_place=502' );
+		const place = page.locator( 'form.et_filter_form' ).getByLabel( 'Place', { exact: true } );
+		await expect( place ).toHaveValue( '502' );
+		await expect( place.locator( 'option' ) ).toHaveText( [ 'All places', 'Friedenskirche, Musterstadt', 'Gemeindehaus Musterstadt, Musterstadt' ] );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 1 );
+		expect( ( await site.requests( page, { module: 'json', place: '502' } ) ).length ).toBeGreaterThan( 0 );
+	} );
+
+	test( 'continuing education and channel filters are fixed lists and the channels of the organiser', async ( { page, site } ) => {
+		await visit( page, '/et-filters-more/?et_prof=120&et_topic=5&et_ctype=40&et_channel=9' );
+		const form = page.locator( 'form.et_filter_form' );
+		await expect( form.getByLabel( 'Profession', { exact: true } ) ).toHaveValue( '120' );
+		await expect( form.getByLabel( 'Topic', { exact: true } ) ).toHaveValue( '5' );
+		await expect( form.getByLabel( 'Form', { exact: true } ) ).toHaveValue( '40' );
+		await expect( form.getByLabel( 'Channel', { exact: true } ).locator( 'option' ) ).toHaveText( [ 'All channels', 'Gemeindebrief', 'Jugendarbeit' ] );
+		await expect( form.getByLabel( 'Channel', { exact: true } ) ).toHaveValue( '9' );
+		expect( ( await site.requests( page, { module: 'json', prof: '120', topic: '5', ctype: '40', cha: '9' } ) ).length ).toBeGreaterThan( 0 );
+		// Values outside the fixed list are dropped, not passed on.
+		await visit( page, '/et-filters-more/?et_prof=7&et_channel=abc' );
+		await expect( page.locator( 'form.et_filter_form' ).getByLabel( 'Profession', { exact: true } ) ).toHaveValue( '' );
+		const requests = await site.requests( page, { module: 'json' } );
+		expect( requests.filter( ( entry ) => '7' === entry.query.prof || 'abc' === entry.query.cha ) ).toHaveLength( 0 );
+	} );
+
+	test( 'the old 3.x parameters get a 301 to the new names, the scope parameters are dropped', async ( { page } ) => {
+		const response = await page.request.get( `${ LIST }?date=12.26&eventtype=4&people=30&highlight=high&q=Chor&pageID=2&vid=9999&region=101`, { maxRedirects: 0 } );
+		expect( response.status() ).toBe( 301 );
+		const target = new URL( response.headers().location );
+		expect( Object.fromEntries( target.searchParams ) ).toEqual( { et_month: '12.26', et_type: '4', et_people: '30', et_highlight: 'high', et_q: 'Chor', et_page: '2' } );
+	} );
+
+	test( 'a page with an active filter is noindex, follow; plain paging stays indexable', async ( { page } ) => {
+		await visit( page, `${ LIST }?et_q=Chor` );
+		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
+		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /follow/ );
+		await visit( page, `${ LIST }?et_page=2` );
+		await expect( page.locator( 'meta[name="robots"][content*="noindex"]' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the compatibility mode keeps the remote filter form and the 3.x parameters', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'compat' } } );
+		await visit( page, `${ LIST }?pageID=2` );
+		expect( ( await site.requests( page, { module: 'veranstaltungen-php', pageID: '2' } ) ).length ).toBeGreaterThan( 0 );
+		await expect( page.locator( 'form.et_filter_form' ) ).toHaveCount( 0 );
+	} );
+} );

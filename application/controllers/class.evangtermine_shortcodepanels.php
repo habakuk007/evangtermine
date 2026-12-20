@@ -28,6 +28,15 @@ class Evangtermine_ShortcodePanels {
 		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
 
+		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. Im JSON-Modus rendert das Plugin die Kacheln selbst,
+		// ohne Skripte des Kalenders (#120).
+		if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ) ) {
+			// Page of the tiles: `et_page` is the target of the button "Load more" without JavaScript (#206).
+			$request = Evangtermine_Filters::read_request( array() );
+			$view    = new Evangtermine_View( 'et_panel' );
+			return $view->buildView( Evangtermine_Listview::render( Evangtermine_Listview::KIND_PANELS, $etstream, array( 'page' => $request['page'] ) ) );
+		}
+
 		// Querystring erstellen.
 		$querystring = $etstream->getQuerystring();
 

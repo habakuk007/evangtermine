@@ -91,6 +91,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<p><?php esc_html_e( 'Search terms (separated by spaces):', 'evangtermine' ); ?>
 		<input name="<?php echo esc_attr( $this->get_field_name( 'q' ) ); ?>" type="text" value="<?php echo esc_attr( $instance['q'] ); ?>" />
 	</p>
+	<p><label for="<?php echo esc_attr( $this->get_field_id( 'mode' ) ); ?>"><?php esc_html_e( 'Output mode:', 'evangtermine' ); ?></label>
+		<select id="<?php echo esc_attr( $this->get_field_id( 'mode' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'mode' ) ); ?>">
+			<?php
+			$items = array(
+				'global' => _x( 'global (setting)', 'widget mode option', 'evangtermine' ),
+				'json'   => _x( 'JSON', 'widget mode option', 'evangtermine' ),
+				'compat' => _x( 'compatibility', 'widget mode option', 'evangtermine' ),
+			);
+			foreach ( $items as $item => $label ) {
+				echo '<option value="' . esc_attr( $item ) . '"' . selected( (string) $instance['mode'], $item, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			?>
+		</select>
+	</p>
 	<input name="<?php echo esc_attr( $this->get_field_name( 'tpl' ) ); ?>" type="hidden" value="2" />
 	<p><?php esc_html_e( 'Additional parameters (format param1=value1&param2=value2[&..]):', 'evangtermine' ); ?>
 		<input name="<?php echo esc_attr( $this->get_field_name( 'additionalParameters' ) ); ?>" type="text" value="<?php echo esc_attr( $instance['additionalParameters'] ); ?>" />

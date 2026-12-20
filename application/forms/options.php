@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/cache-settings.php';
+
 // TODO Thumbnail in der Detailansicht ja/nein integrieren.
 
 /**
@@ -51,6 +53,35 @@ function evangtermine_show_select( $id, $name, $items, $current ) {
 		echo '<option value="' . esc_attr( $value ) . '"' . selected( $current, (string) $value, false ) . '>' . esc_html( $label ) . '</option>';
 	}
 	echo '</select>';
+}
+
+/**
+ * Ausgabemodus: JSON-Modus oder Kompatibilitätsmodus (Remote-HTML wie in den Versionen bis 3.6).
+ */
+function evangtermine_show_mode() {
+	$items = array(
+		Evangtermine_Mode::JSON   => __( 'JSON (new)', 'evangtermine' ),
+		Evangtermine_Mode::COMPAT => __( 'Compatibility mode (remote HTML, deprecated)', 'evangtermine' ),
+	);
+	evangtermine_show_select( 'et_option_mode', Evangtermine_Mode::OPTION, $items, Evangtermine_Mode::get_global() );
+	evangtermine_show_description( 'et_option_mode', __( 'The JSON mode builds the lists from the data of Evangelische Termine with the templates of this plugin. The compatibility mode shows the HTML of the calendar server unchanged, as the earlier versions did. A shortcode attribute mode="json" or mode="compat" and the widget field “Output mode” override this setting for a single place.', 'evangtermine' ) );
+}
+
+/**
+ * Seite für die Veranstaltungen (Basisseite mit dem Platzhalter [et_detail]).
+ */
+function evangtermine_show_page() {
+	echo wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the markup of its own dropdown.
+		array(
+			'name'              => esc_attr( Evangtermine_Basepage::OPTION_PAGE ),
+			'id'                => 'et_option_page',
+			'selected'          => Evangtermine_Basepage::page_id(),
+			'show_option_none'  => esc_html__( '— None —', 'evangtermine' ),
+			'option_none_value' => '0',
+			'echo'              => false,
+		)
+	);
+	evangtermine_show_description( 'et_option_page', __( 'The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. If you rename or move the page, the old addresses forward to the new ones.', 'evangtermine' ) );
 }
 
 /**
@@ -152,11 +183,15 @@ function evangtermine_options() {
 <div class="wrap">
 	<h1>Evangelische Termine</h1>
 	<p><a href="<?php echo esc_url( ET_DOCS_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'evangtermine' ); ?></a></p>
+	<?php if ( isset( $_GET['et_cache_cleared'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message. ?>
+	<div class="notice notice-success is-dismissible" role="status"><p><?php esc_html_e( 'The cache was cleared.', 'evangtermine' ); ?></p></div>
+	<?php endif; ?>
 	<form method="post" action="options.php">
 		<?php settings_fields( 'et_group' ); ?>
 		<?php do_settings_sections( 'et_menu_slug' ); ?>
 		<?php submit_button(); ?>
 	</form>
+	<?php evangtermine_show_diagnostics(); ?>
 </div>
 	<?php
 }
@@ -205,8 +240,40 @@ function evangtermine_sanitize_until( $value ) {
  * @return string
  */
 function evangtermine_sanitize_encoding( $value ) {
+	// Im JSON-Modus ist das Feld ausgeblendet und wird nicht gesendet: Der gespeicherte Wert bleibt erhalten.
+	if ( null === $value ) {
+		$previous = get_option( 'encoding' );
+		return in_array( $previous, array( 'utf8', 'latin1' ), true ) ? $previous : 'utf8';
+	}
 	return evangtermine_sanitize_choice( $value, array( 'utf8', 'latin1' ), 'utf8' );
 }
+
+/**
+ * Bereinigt die Option evangtermine_mode (json oder compat). Ein ungültiger Wert lässt den bisherigen Modus bestehen.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_mode( $value ) {
+	return evangtermine_sanitize_choice( $value, array( Evangtermine_Mode::JSON, Evangtermine_Mode::COMPAT ), Evangtermine_Mode::get_global() );
+}
+
+/**
+ * Legt evangtermine_mode nicht an, wenn die Einstellungen nur gespeichert werden und der Modus der bisherige
+ * Standard bleibt. Ein fehlender Wert heißt "nicht gewählt": Der Hinweis nach dem Update bleibt, und der
+ * Wechsel des Standards beim Upgrade auf 4.0 (#123) erreicht auch Sites, die nur andere Felder gespeichert haben.
+ *
+ * @param mixed $value     Neuer Wert (bereinigt).
+ * @param mixed $old_value Bisheriger Wert, false wenn die Option fehlt.
+ * @return mixed Der bisherige Wert (false) bricht update_option() ohne Schreiben ab.
+ */
+function evangtermine_keep_mode_unset( $value, $old_value ) {
+	if ( false === $old_value && Evangtermine_Mode::COMPAT === $value ) {
+		return $old_value;
+	}
+	return $value;
+}
+add_filter( 'pre_update_option_' . Evangtermine_Mode::OPTION, 'evangtermine_keep_mode_unset', 10, 2 );
 
 /**
  * Bereinigt die Option etprotocol (leer, https:// oder http://).
@@ -258,14 +325,22 @@ function evangtermine_sanitize_ethost( $value ) {
 function evangtermine_admin_init() {
 	add_settings_section( 'et_section', __( 'Basic settings', 'evangtermine' ), 'evangtermine_show_section', 'et_menu_slug' );
 
+	add_settings_field( Evangtermine_Mode::OPTION, __( 'Output mode', 'evangtermine' ), 'evangtermine_show_mode', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_mode' ) );
 	add_settings_field( 'vid', __( 'Organizer ID', 'evangtermine' ), 'evangtermine_show_vid', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_vid' ) );
 	add_settings_field( 'region', __( 'Deanery ID', 'evangtermine' ), 'evangtermine_show_region', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_region' ) );
 	add_settings_field( 'until', __( 'Show events until they end', 'evangtermine' ), 'evangtermine_show_until', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_until' ) );
 	add_settings_field( 'css', __( 'CSS file', 'evangtermine' ), 'evangtermine_show_css', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_css' ) );
+	// In 3.7.0 liefert auch der JSON-Modus noch das HTML des Kalenderservers, die Zeichenkodierung wird also in beiden
+	// Modi gebraucht. Ausblenden erst mit den JSON-Templates (#116, #120); JSON ist immer UTF-8.
 	add_settings_field( 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_encoding' ) );
 	add_settings_field( 'etprotocol', __( 'Protocol', 'evangtermine' ), 'evangtermine_show_etprotocol', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_protocol' ) );
 	add_settings_field( 'ethost', __( 'Calendar operator host', 'evangtermine' ), 'evangtermine_show_ethost', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_ethost' ) );
 
+	if ( Evangtermine_Eventpage::is_enabled( true ) ) {
+		add_settings_field( Evangtermine_Basepage::OPTION_PAGE, __( 'Event page', 'evangtermine' ), 'evangtermine_show_page', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_page' ) );
+		register_setting( 'et_group', Evangtermine_Basepage::OPTION_PAGE, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_setting' ) ) );
+	}
+	register_setting( 'et_group', Evangtermine_Mode::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_mode' ) );
 	register_setting( 'et_group', 'vid', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 	register_setting( 'et_group', 'region', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 	register_setting( 'et_group', 'until', array( 'sanitize_callback' => 'evangtermine_sanitize_until' ) );

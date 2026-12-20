@@ -19,7 +19,7 @@ Bitte beachten Sie:
 
 ## `[et_veranstalter]`
 
-Die vollständige Terminliste mit Filterformular (Kategorie, Datum, Suche und weitere), Blätterfunktion und Detailansicht eines Termins. Die Auswahl der Besucher steht in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`), ein Link auf die gefilterte Liste lässt sich also weitergeben. Der Link „Zurücksetzen“ im Filter führt zu den Vorgaben des Shortcodes zurück. Das Plugin verwendet keine PHP-Session.
+Die vollständige Terminliste mit Filterformular (Kategorie, Datum, Suche und weitere), Blätterfunktion und Detailansicht eines Termins. Die Auswahl der Besucher steht in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`, im JSON-Modus `?et_type=1&et_page=2`, siehe [Parameter](parameter.md)), ein Link auf die gefilterte Liste lässt sich also weitergeben. Der Link „Zurücksetzen“ im Filter führt zu den Vorgaben des Shortcodes zurück. Das Plugin verwendet keine PHP-Session.
 
 ```text
 [et_veranstalter vid="952"]
@@ -43,7 +43,9 @@ Solange Sie in den Einstellungen keine eigene CSS-Datei eintragen, liefert der T
 
 ## `[et_panels]`
 
-Die Termine als Kacheln mit Bild. Die Gestaltung nutzt Bootstrap 3 (nur CSS) und Font Awesome 4.7, beides aus dem Plugin. Unter der Liste erscheint ein Feld „Mehr laden“; wie Sie es ausblenden, steht in [Eigenes CSS](eigenes-css.md#das-feld-mehr-laden-ausblenden).
+Die Termine als Kacheln mit Bild. Die Gestaltung nutzt Bootstrap 3 (nur CSS) und Font Awesome 4.7, beides aus dem Plugin. Unter der Liste erscheint im Kompatibilitätsmodus ein Feld „Mehr laden“; wie Sie es ausblenden, steht in [Eigenes CSS](eigenes-css.md#das-feld-mehr-laden-ausblenden).
+
+Im JSON-Modus baut das Plugin die Kacheln selbst auf: ohne Bootstrap, Font Awesome und Skripte des Kalenderservers, mit einem eigenen Stylesheet (`et_panels.css`). `itemsperpage` legt fest, wie viele Kacheln zuerst erscheinen. Gibt es weitere Termine, folgt unter den Kacheln die Schaltfläche „Weitere Termine laden“: Sie lädt die nächsten Kacheln von Ihrer eigenen Website nach (der Browser fragt den Kalenderserver nie), setzt den Fokus auf die erste neue Kachel und kündigt die Zahl der neuen Kacheln an; nach der letzten Seite verschwindet sie. Ohne JavaScript ist die Schaltfläche ein Link auf die nächste Seite der Kacheln (`?et_page=2`), dort führt „Vorherige Termine“ zurück. Der Parameter `et_page` gilt für die ganze Seite; mehrere `[et_panels]` oder ein `[et_veranstalter]` auf derselben Seite blättern dann gemeinsam. „Details“ öffnet den Termin in einem neuen Fenster. Die Bilder werden bei der ersten Ausgabe auf Ihren Server geladen (höchstens vier neue Bilder je Seitenaufruf, der Rest folgt beim nächsten Aufruf) und von dort ausgeliefert; Urheber und Lizenz stehen am Bild.
 
 ```text
 [et_panels vid="952"]

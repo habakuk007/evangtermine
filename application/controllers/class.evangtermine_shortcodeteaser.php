@@ -32,6 +32,12 @@ class Evangtermine_ShortcodeTeaser {
 		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
 
+		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. Im JSON-Modus rendert das Plugin die Liste selbst (#116).
+		if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ) ) {
+			$view = new Evangtermine_View( 'et_teaser' );
+			return $view->buildView( Evangtermine_Listview::render( Evangtermine_Listview::KIND_TEASER, $etstream ) );
+		}
+
 		// Querystring erstellen.
 		$querystring = $etstream->getQuerystring();
 

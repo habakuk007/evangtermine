@@ -1,0 +1,124 @@
+/* et_panels in the JSON mode (#120): grid of tiles without Bootstrap. Class names as in the remote module of 3.x. */
+.et_panel #panels1 {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	gap: 10px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.et_panel #panels1 > li {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.et_panel .thumbnail {
+	position: relative;
+	min-height: 300px;
+	background-color: #f5f5f5;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	box-sizing: border-box;
+}
+.et_panel .thumbnail p {
+	margin: 0 0 5px;
+}
+.et_panel .thumbnail h5 {
+	margin: 0 0 5px;
+	font-size: 1em;
+}
+.et_panel .imagecontainer {
+	position: relative;
+	min-height: 2.5rem;
+	max-height: 50%;
+	overflow: hidden;
+}
+.et_panel .imagecontainer img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: auto;
+}
+.et_panel .et-datum {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 5px;
+	font-size: 14px;
+	font-weight: bold;
+	color: #fff;
+	background-color: rgba(0, 0, 0, 0.7);
+}
+.et_panel .et_caption {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	padding: 1px 4px;
+	font-size: 0.7em;
+	color: #fff;
+	background-color: rgba(0, 0, 0, 0.8);
+}
+.et_panel .caption {
+	position: relative;
+	padding: 8px;
+}
+.et_panel .et_subtitle {
+	color: #595959;
+}
+.et_panel .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	border: 0;
+	white-space: nowrap;
+}
+.et_panel .detailbutton {
+	display: inline-block;
+	padding: 3px 8px;
+	font-size: 0.85em;
+	color: #333;
+	background-color: #fff;
+	border: 1px solid #ccc;
+	border-radius: 3px;
+	text-decoration: none;
+}
+.et_panel .detailbutton:hover,
+.et_panel .detailbutton:focus {
+	background-color: #e6e6e6;
+}
+
+/* Touch target and focus (#122): the button is at least 44 px high and the focus ring is visible. The colour is literal: the custom properties of et_json.css are not loaded with the panels. */
+.et_panel .detailbutton {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.75rem;
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
+}
+.et_panel .detailbutton:focus-visible {
+	outline: 3px solid #0b5cad;
+	outline-offset: 2px;
+}
+@media (prefers-contrast: more) {
+	.et_panel .detailbutton {
+		color: #000;
+		border-color: #000;
+	}
+}
+.et_panel .et_loadmore {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: center;
+	margin: 15px 0;
+}
+.et_panel #panels1 > li:focus {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

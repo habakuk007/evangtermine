@@ -100,6 +100,10 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 | `evangtermine_http_timeout` | filter | Timeout of the request in seconds, default 15, limited to 1 to 30 |
 | `evangtermine_cache_ttl` | filter | Lifetime of the teaser and widget cache in seconds, default 300, `0` switches it off |
 | `ET_DEFAULT_HOST`, `ET_DEFAULT_PROTOCOL`, `ET_OPTION_UNTIL`, `ET_DEFAULT_CHARSET` | constants | Defaults. They can be defined before the plugin loads (for example in `wp-config.php`); users override the host and protocol in the settings. Do not change the defaults in the plugin |
+| `evangtermine_cold_miss_limit` | filter | Data layer (4.0): remote fetches per client and minute for IDs that are not cached, default 30 |
+| `evangtermine_client_ip` | filter | Data layer: client address for that limit, default `REMOTE_ADDR` (sites behind a proxy set it) |
+| `evangtermine_parallel_requests` | filter | Data layer: `false` sends all requests through `wp_remote_get()`; the parallel round is also skipped when external requests are blocked, a proxy is set or `pre_http_request`, `http_request_args` or `http_api_curl` have callbacks |
+| `evangtermine_remote_error` | action | Data layer: a remote fetch failed (type, HTTP code, message), also when the stale copy is served |
 | `ET_DEBUG` | constant | Console output in `Evangtermine_Debugging`, default `false` |
 
 With `WP_DEBUG` on, a failed fetch writes one line to the debug log (host and reason, no query string).
