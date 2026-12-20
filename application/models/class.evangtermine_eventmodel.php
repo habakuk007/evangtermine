@@ -53,7 +53,7 @@ class Evangtermine_Eventmodel {
 			'start_date'        => self::berlin_date( self::str( $raw, 'START' ), $start_rfc ),
 			'date_text'         => self::str( $raw, 'DATUM' ),
 			'date_text_short'   => self::str( $raw, 'DATUM2' ),
-			'end_time'          => array_key_exists( 'END_UHRZEIT', $raw ) ? self::str( $raw, 'END_UHRZEIT' ) : null, // "22.00", "" = no end time; null = unknown.
+			'end_time'          => array_key_exists( 'END_UHRZEIT', $raw ) ? self::str( $raw, 'END_UHRZEIT' ) : null, // "22.00" (H.MM, checked in live data 2026-12-21), "" = no end time; null = unknown (cached before 3.7.1).
 			'description'       => self::str( $raw, '_event_LONG_DESCRIPTION' ),
 			'description_short' => self::str( $raw, '_event_SHORT_DESCRIPTION' ),
 			'link'              => self::str( $raw, '_event_LINK' ),

@@ -111,6 +111,7 @@ class Evangtermine_Listview {
 				return $result;
 			}
 			self::maybe_enqueue_style( $kind, $query );
+			self::maybe_enqueue_popup( $result['popup_url'] );
 			if ( $result['has_next'] ) {
 				Evangtermine_Panelsmore::enqueue_script();
 			}
@@ -155,9 +156,10 @@ class Evangtermine_Listview {
 		$context['kind']      = $kind;
 		$context['remote']    = $query->getRemoteBaseUrl();
 		$context['popup_url'] = self::KIND_VERANSTALTER === $kind ? '' : self::popup_base( $context['remote'] );
-		$context['events']    = $list['data'];
-		$context['per_page']  = $per_page;
-		$context['total']     = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
+		self::maybe_enqueue_popup( $context['popup_url'] );
+		$context['events']   = $list['data'];
+		$context['per_page'] = $per_page;
+		$context['total']    = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
 
 		if ( $organizer_highlights ) {
 			$highlights        = array_values(
@@ -572,7 +574,7 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Address of the detail route for the popup, and the script and stylesheet of the popup (enqueued once).
+	 * Address of the detail route for the popup.
 	 *
 	 * The route fetches from the host of the settings; a list from another host (shortcode attribute) gets no popup.
 	 *
@@ -583,6 +585,21 @@ class Evangtermine_Listview {
 		$settings = new Evangtermine_Query();
 		if ( '' === $remote || $settings->getRemoteBaseUrl() !== $remote ) {
 			return '';
+		}
+		$urls = Evangtermine_MinicalProxy::getUrls();
+		return $urls['detailUrl'];
+	}
+
+	/**
+	 * Script and stylesheet of the popup, once per page. Only the shortcodes and the widget call this, not the REST route of
+	 * "load more" (its tiles land on a page that has them already).
+	 *
+	 * @param string $popup_url Address of the detail route (empty: no popup on this list).
+	 * @return void
+	 */
+	private static function maybe_enqueue_popup( $popup_url ) {
+		if ( '' === $popup_url ) {
+			return;
 		}
 		$base = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
 		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_VERSION );
@@ -597,8 +614,6 @@ class Evangtermine_Listview {
 				)
 			);
 		}
-		$urls = Evangtermine_MinicalProxy::getUrls();
-		return $urls['detailUrl'];
 	}
 
 	/**
@@ -639,7 +654,7 @@ class Evangtermine_Listview {
 	 *
 	 * A single-day event gives day and time separately (`et_tag`, `et_uhrzeit`), anything else (several days,
 	 * "jeweils") the short text that the calendar delivers (`DATUM2`, "Di, 1.12. - Do, 24.12. 24 Uhr"), so that it
-	 * reads like the other entries; the long text (`DATUM`) only if the short one is missing (entries cached before 3.7.0).
+	 * reads like the other entries; the long text (`DATUM`) only if the short one is missing (entries cached before 3.7.1).
 	 * The end time comes from `END_UHRZEIT`: the calendar fills `END_RFC` with start + 1 hour when an event has no end time.
 	 *
 	 * @param array $event Normalised event.
@@ -661,7 +676,7 @@ class Evangtermine_Listview {
 			$end_time = $end[2];
 		}
 		if ( isset( $event['end_time'] ) ) {
-			// "22.00" or empty (no end time); entries cached before 3.7.0 have no `end_time` and keep the time of END_RFC.
+			// "22.00" or empty (no end time); entries cached before 3.7.1 have no `end_time` and keep the time of END_RFC.
 			$end_time = preg_match( '/^(\d{1,2})[.:](\d{2})$/', $event['end_time'], $clock ) ? sprintf( '%02d:%s', $clock[1], $clock[2] ) : '';
 		}
 		if ( '' !== $end_date && $end_date !== $event['start_date'] ) {

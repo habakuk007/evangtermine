@@ -54,6 +54,8 @@
 
 		frame = document.createElement( 'iframe' );
 		frame.className = 'et_popup_frame';
+		// Same flags as the Content-Security-Policy of the route, in case a proxy or cache plugin drops the header.
+		frame.setAttribute( 'sandbox', 'allow-popups allow-popups-to-escape-sandbox' );
 
 		bar.appendChild( heading );
 		bar.appendChild( external );
