@@ -1,6 +1,6 @@
 # Dokumentation: Evangelische Termine
 
-Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.6). Sie beschreibt den Stand der Version 3.6; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
+Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.7). Sie beschreibt den Stand der Version 3.7; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
 
 Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt` (die Seite des Plugins auf [WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
 
@@ -42,6 +42,8 @@ Die Liste ist nicht vollständig und kann sich ändern. Für Westfalen ist nur `
 | [Werte der Parameter](de/parameter-werte.md) | Kategorien, Zielgruppen, Barrierefreiheit, Dekanatsnummern und weitere Werte des Kalenders |
 | [Eigenes CSS](de/eigenes-css.md) | Eigene CSS-Datei, `nocss`, die `et_`-Klassen |
 | [Häufige Fragen und Probleme](de/faq.md) | Fehlermeldungen, gesperrte Verbindungen, Cache, Suche |
+
+Die [Datenschutzerklärung](de/datenschutz.md) beschreibt die Reichweitenmessung dieser Dokumentationsseite. Das Plugin selbst misst nichts.
 
 ## Für Entwickler (English)
 
