@@ -109,7 +109,7 @@ class Evangtermine_Privacy {
 
 		$html .= '<p>' . sprintf(
 			/* translators: %s: host name of the event calendar, for example www.evangelische-termine.de */
-			esc_html__( 'This website shows events from the event calendar "Evangelische Termine". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests.', 'evangtermine' ),
+			esc_html__( 'This website shows events from the event calendar "Evangelische Termine". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar and the event popups, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests.', 'evangtermine' ),
 			$host_html
 		) . '</p>';
 
