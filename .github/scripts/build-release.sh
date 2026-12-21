@@ -105,16 +105,20 @@ PYEOF
 fi
 
 # Verify the ZIP itself: every entry lives in "evangtermine/".
-if [ -n "$(unzip -Z1 "${ZIP}" | grep -v "^${SLUG}/" || true)" ]; then
+# The list is read into a variable first: in a pipeline, a grep that stops at
+# the first match (-q, or output to /dev/null) gives unzip a SIGPIPE, which
+# "pipefail" reports as a failure.
+entries="$(unzip -Z1 "${ZIP}")"
+if grep -qv "^${SLUG}/" <<<"${entries}"; then
 	echo "::error::The ZIP has entries outside ${SLUG}/."
 	exit 1
 fi
-if ! unzip -Z1 "${ZIP}" | grep -qx "${SLUG}/${SLUG}.php"; then
+if ! grep -qx "${SLUG}/${SLUG}.php" <<<"${entries}"; then
 	echo "::error::${SLUG}/${SLUG}.php is missing in the ZIP."
 	exit 1
 fi
 
-echo "Built ${ZIP} (version ${VERSION}, $(du -h "${ZIP}" | cut -f1), $(unzip -Z1 "${ZIP}" | grep -vc '/$') files)"
+echo "Built ${ZIP} (version ${VERSION}, $(du -h "${ZIP}" | cut -f1), $(grep -vc '/$' <<<"${entries}") files)"
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
 	echo "zip=${ZIP}" >> "${GITHUB_OUTPUT}"
 	echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
