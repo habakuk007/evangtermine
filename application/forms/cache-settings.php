@@ -275,7 +275,8 @@ function evangtermine_handle_clear_cache() {
 add_action( 'admin_post_evangtermine_clear_cache', 'evangtermine_handle_clear_cache' );
 
 /**
- * Registriert den Abschnitt "Cache" und die beiden Einstellungen.
+ * Registriert den Abschnitt "Cache" und die beiden Einstellungen. Die Abschnitte erscheinen in der Reihenfolge der
+ * Registrierung: Priorität 11, damit "Cache" nach den Grundeinstellungen (options.php, Priorität 10) kommt.
  */
 function evangtermine_cache_settings_init() {
 	add_settings_section( 'et_cache_section', __( 'Cache', 'evangtermine' ), 'evangtermine_show_cache_section', 'et_menu_slug' );
@@ -285,4 +286,4 @@ function evangtermine_cache_settings_init() {
 	register_setting( 'et_group', Evangtermine_Datacache::OPTION_TTL_LIST, array( 'sanitize_callback' => 'evangtermine_sanitize_ttl_list' ) );
 	register_setting( 'et_group', Evangtermine_Datacache::OPTION_TTL_EVENT, array( 'sanitize_callback' => 'evangtermine_sanitize_ttl_event' ) );
 }
-add_action( 'admin_init', 'evangtermine_cache_settings_init' );
+add_action( 'admin_init', 'evangtermine_cache_settings_init', 11 );

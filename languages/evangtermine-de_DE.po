@@ -2,14 +2,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Evangelische Termine 3.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/evangtermine\n"
-"POT-Creation-Date: 2026-12-18T22:54:28+00:00\n"
-"PO-Revision-Date: 2026-12-18T22:54:28+00:00\n"
 "Last-Translator: habakuk\n"
 "Language-Team: German\n"
-"Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-18T22:54:28+00:00\n"
+"PO-Revision-Date: 2026-12-20T23:19:19+00:00\n"
+"Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -43,7 +43,8 @@ msgstr ""
 msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
-#: application/controllers/class.etwidget.php:42 application/views/class.evangtermine_listview.php:363
+#: application/controllers/class.etwidget.php:42
+#: application/views/class.evangtermine_listview.php:365
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
 
@@ -109,14 +110,14 @@ msgstr "Die beiden Dauern gelten für die Daten, die das Plugin über die JSON-S
 msgid "The cache duration must be a whole number of minutes. The previous value was kept."
 msgstr "Die Cache-Dauer muss eine ganze Zahl in Minuten sein. Der bisherige Wert wurde beibehalten."
 
-#. translators: 1: shortest value in minutes, 2: longest value in minutes, 3:
-#. value that was saved
+#. translators: 1: shortest value in minutes, 2: longest value in minutes, 3: value that was saved
 #: application/forms/cache-settings.php:88
 #, php-format
 msgid "The cache duration must be between %1$d and %2$d minutes. %3$d minutes were saved."
 msgstr "Die Cache-Dauer muss zwischen %1$d und %2$d Minuten liegen. Gespeichert wurden %3$d Minuten."
 
-#: application/forms/cache-settings.php:136 application/forms/cache-settings.php:236
+#: application/forms/cache-settings.php:136
+#: application/forms/cache-settings.php:236
 msgid "never"
 msgstr "nie"
 
@@ -202,11 +203,15 @@ msgstr "Treffer und Fehlzugriffe"
 msgid "Persistent object cache"
 msgstr "Persistenter Objekt-Cache"
 
-#: application/forms/cache-settings.php:221 application/forms/form.etwidget.php:82 application/forms/options.php:116
+#: application/forms/cache-settings.php:221
+#: application/forms/form.etwidget.php:82
+#: application/forms/options.php:116
 msgid "yes"
 msgstr "ja"
 
-#: application/forms/cache-settings.php:221 application/forms/form.etwidget.php:83 application/forms/options.php:117
+#: application/forms/cache-settings.php:221
+#: application/forms/form.etwidget.php:83
+#: application/forms/options.php:117
 msgid "no"
 msgstr "nein"
 
@@ -230,7 +235,8 @@ msgstr "kein Seitencache geleert"
 msgid "page cache purged: %s"
 msgstr "Seitencache geleert: %s"
 
-#: application/forms/cache-settings.php:234 application/forms/cache-settings.php:236
+#: application/forms/cache-settings.php:234
+#: application/forms/cache-settings.php:236
 msgid "Last cleared"
 msgstr "Zuletzt geleert"
 
@@ -256,7 +262,8 @@ msgstr "Ohne persistenten Objekt-Cache sind die Treffer eine Schätzung: Nur ein
 msgid "Another plugin or the server may have emptied the cache (for example a flush of the object cache). The plugin fetches the data again when it is needed."
 msgstr "Ein anderes Plugin oder der Server hat den Cache möglicherweise geleert (zum Beispiel durch ein Leeren des Objekt-Caches). Das Plugin ruft die Daten erneut ab, sobald sie gebraucht werden."
 
-#: application/forms/cache-settings.php:254 application/forms/cache-settings.php:259
+#: application/forms/cache-settings.php:254
+#: application/forms/cache-settings.php:259
 msgid "Clear cache"
 msgstr "Cache leeren"
 
@@ -264,7 +271,10 @@ msgstr "Cache leeren"
 msgid "Deletes the data the plugin has stored and empties the page cache of a detected caching plugin, so the next visit shows current events."
 msgstr "Löscht die vom Plugin gespeicherten Daten und leert den Seitencache eines erkannten Caching-Plugins, damit der nächste Besuch aktuelle Veranstaltungen zeigt."
 
-#: application/forms/cache-settings.php:268 application/forms/options.php:180 application/helper/class.evangtermine_basepage.php:344 application/helper/class.evangtermine_modenotice.php:70
+#: application/forms/cache-settings.php:268
+#: application/forms/options.php:180
+#: application/helper/class.evangtermine_basepage.php:344
+#: application/helper/class.evangtermine_modenotice.php:70
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Du hast nicht die erforderlichen Rechte, um diese Seite aufzurufen."
 
@@ -284,7 +294,8 @@ msgstr "Cache-Dauer einzelner Veranstaltungen"
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: application/forms/class.evangtermine_pluginoptionspage.php:27 application/forms/options.php:185
+#: application/forms/class.evangtermine_pluginoptionspage.php:27
+#: application/forms/options.php:185
 msgid "Documentation"
 msgstr "Dokumentation"
 
@@ -533,7 +544,8 @@ msgstr "Die Seite für die Veranstaltungen befindet sich im Papierkorb. Ohne sie
 msgid "The page for the events is not published. Without it the events get no pages of their own."
 msgstr "Die Seite für die Veranstaltungen ist nicht veröffentlicht. Ohne sie erhalten die Veranstaltungen keine eigenen Seiten."
 
-#: application/helper/class.evangtermine_basepage.php:321 application/helper/class.evangtermine_modenotice.php:55
+#: application/helper/class.evangtermine_basepage.php:321
+#: application/helper/class.evangtermine_modenotice.php:55
 msgid "Open the setting"
 msgstr "Einstellung öffnen"
 
@@ -545,7 +557,8 @@ msgstr "Die Seite für die Veranstaltungen wurde erstellt. Jede Veranstaltung ha
 msgid "An existing page with the placeholder [et_detail] is used for the events. Every event now has an address below it:"
 msgstr "Eine vorhandene Seite mit dem Platzhalter [et_detail] wird für die Veranstaltungen verwendet. Jede Veranstaltung hat nun darunter eine eigene Adresse:"
 
-#: application/helper/class.evangtermine_basepage.php:333 application/helper/class.evangtermine_modenotice.php:57
+#: application/helper/class.evangtermine_basepage.php:333
+#: application/helper/class.evangtermine_modenotice.php:57
 msgid "Dismiss this notice"
 msgstr "Diesen Hinweis ausblenden"
 
@@ -805,8 +818,7 @@ msgstr "Dieser Textvorschlag beschreibt, was das Plugin „Evangelische Termine�
 msgid "Suggested text:"
 msgstr "Textvorschlag:"
 
-#. translators: %s: host name of the event calendar, for example
-#. www.evangelische-termine.de
+#. translators: %s: host name of the event calendar, for example www.evangelische-termine.de
 #: application/helper/class.evangtermine_privacy.php:112
 #, php-format
 msgid "This website shows events from the event calendar \"Evangelische Termine\". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests."
@@ -815,8 +827,8 @@ msgstr "Diese Website zeigt Veranstaltungen aus dem Veranstaltungskalender „Ev
 #. translators: %s: host name of the event calendar
 #: application/helper/class.evangtermine_privacy.php:118
 #, php-format
-msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
-msgstr "Dein Browser lädt die Bilder von Veranstaltungen direkt von den Servern des Kalenders: in der Detailansicht einer Veranstaltung, in der Panel-Liste und im Pop-up des Mini-Kalenders. Diese Bilder liegen auf %s (oder dessen Variante mit „www.“) oder bei dessen Hosting-Anbieter."
+msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the event popups (mini calendar, teaser, widget and panels). These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
+msgstr "Dein Browser lädt die Bilder von Veranstaltungen direkt von den Servern des Kalenders: in der Detailansicht einer Veranstaltung, in der Panel-Liste und in den Pop-ups der Veranstaltungen (Mini-Kalender, Teaser, Widget und Panels). Diese Bilder liegen auf %s (oder dessen Variante mit „www.“) oder bei dessen Hosting-Anbieter."
 
 #. translators: %s: host name of the image hosting provider
 #: application/helper/class.evangtermine_privacy.php:124
@@ -828,8 +840,7 @@ msgstr "Derzeit ist der Hosting-Anbieter %s."
 msgid "These servers receive your IP address and the technical data your browser sends with every request, for example the browser and the page address. The calendar lists, the teaser, the widget and the mini calendar itself load nothing from other servers: the mini calendar only calls this website, and scripts, stylesheets and fonts come from WordPress and from the plugin."
 msgstr "Diese Server erhalten deine IP-Adresse und die technischen Daten, die dein Browser bei jeder Anfrage mitsendet, zum Beispiel den Browser und die Seitenadresse. Die Veranstaltungslisten, der Teaser, das Widget und der Mini-Kalender selbst laden nichts von anderen Servern: Der Mini-Kalender ruft nur diese Website auf, und Skripte, Stylesheets und Schriften kommen von WordPress und vom Plugin."
 
-#. translators: %s: link to the privacy policy of the operator of the event
-#. calendar
+#. translators: %s: link to the privacy policy of the operator of the event calendar
 #: application/helper/class.evangtermine_privacy.php:135
 #, php-format
 msgid "The operator of the event calendar processes data on its own servers. You can find more information in its privacy policy: %s"
@@ -839,11 +850,15 @@ msgstr "Der Betreiber des Veranstaltungskalenders verarbeitet Daten auf seinen e
 msgid "The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a short time, by default 5 minutes."
 msgstr "Das Plugin speichert keine personenbezogenen Daten von Besuchern, setzt keine Cookies und verwendet keine Sitzung. Die Filter, die du im Kalender wählst, sind nur Teil der Seitenadresse. Um den Kalenderserver zu entlasten, hält unser Webserver dessen Antworten (Veranstaltungsdaten, keine Daten über Besucher) kurze Zeit vor, standardmäßig 5 Minuten."
 
-#: application/models/class.evangtermine_query.php:347 application/models/class.evangtermine_query.php:384 application/views/class.evangtermine_listview.php:145 application/views/class.evangtermine_listview.php:199
+#: application/models/class.evangtermine_query.php:347
+#: application/models/class.evangtermine_query.php:384
+#: application/views/class.evangtermine_listview.php:145
+#: application/views/class.evangtermine_listview.php:200
 msgid "The event calendar is currently unavailable."
 msgstr "Der Veranstaltungskalender ist derzeit nicht verfügbar."
 
-#: application/models/class.evangtermine_query.php:388 application/views/class.evangtermine_listview.php:103
+#: application/models/class.evangtermine_query.php:388
+#: application/views/class.evangtermine_listview.php:103
 msgid "Error: plugin \"Evangelische Termine\": the organizer ID is not set."
 msgstr "Fehler: Plugin „Evangelische Termine“: Die Veranstalter-ID ist nicht gesetzt."
 
@@ -860,7 +875,10 @@ msgstr "%s Uhr"
 #. translators: 1: first date, 2: last date
 #. translators: 1: start time, 2: end time
 #. translators: 1: start date and time, 2: end date and time
-#: application/views/class.evangtermine_eventdetail.php:213 application/views/class.evangtermine_eventdetail.php:230 application/views/class.evangtermine_eventdetail.php:238 application/views/class.evangtermine_eventdetail.php:245
+#: application/views/class.evangtermine_eventdetail.php:213
+#: application/views/class.evangtermine_eventdetail.php:230
+#: application/views/class.evangtermine_eventdetail.php:238
+#: application/views/class.evangtermine_eventdetail.php:245
 #, php-format
 msgid "%1$s to %2$s"
 msgstr "%1$s bis %2$s"
@@ -879,7 +897,8 @@ msgstr "Diese Veranstaltung hat bereits stattgefunden."
 msgid "Show on OpenStreetMap"
 msgstr "Auf OpenStreetMap anzeigen"
 
-#: application/views/class.evangtermine_eventdetail.php:400 application/views/class.evangtermine_listview.php:319
+#: application/views/class.evangtermine_eventdetail.php:400
+#: application/views/class.evangtermine_listview.php:321
 msgid "Place"
 msgstr "Ort"
 
@@ -895,11 +914,13 @@ msgstr "Veröffentlicht von:"
 msgid "Web:"
 msgstr "Web:"
 
-#: application/views/class.evangtermine_eventdetail.php:543 application/views/class.evangtermine_listview.php:301
+#: application/views/class.evangtermine_eventdetail.php:543
+#: application/views/class.evangtermine_listview.php:303
 msgid "Category"
 msgstr "Kategorie"
 
-#: application/views/class.evangtermine_eventdetail.php:544 application/views/class.evangtermine_listview.php:304
+#: application/views/class.evangtermine_eventdetail.php:544
+#: application/views/class.evangtermine_listview.php:306
 msgid "Target group"
 msgstr "Zielgruppe"
 
@@ -907,11 +928,13 @@ msgstr "Zielgruppe"
 msgid "Channels"
 msgstr "Kanäle"
 
-#: application/views/class.evangtermine_eventdetail.php:546 application/views/class.evangtermine_listview.php:325
+#: application/views/class.evangtermine_eventdetail.php:546
+#: application/views/class.evangtermine_listview.php:327
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:547 application/views/class.evangtermine_listview.php:331
+#: application/views/class.evangtermine_eventdetail.php:547
+#: application/views/class.evangtermine_listview.php:333
 msgid "Language"
 msgstr "Sprache"
 
@@ -923,109 +946,117 @@ msgstr "Zum Kalender hinzufügen (iCal)"
 msgid "Print"
 msgstr "Drucken"
 
-#: application/views/class.evangtermine_listview.php:278
+#: application/views/class.evangtermine_listview.php:280
 msgid "All dates"
 msgstr "Alle Termine"
 
-#: application/views/class.evangtermine_listview.php:290
+#: application/views/class.evangtermine_listview.php:292
 msgid "Month"
 msgstr "Monat"
 
-#: application/views/class.evangtermine_listview.php:296
+#: application/views/class.evangtermine_listview.php:298
 msgid "Search"
 msgstr "Suche"
 
-#: application/views/class.evangtermine_listview.php:301
+#: application/views/class.evangtermine_listview.php:303
 msgid "All categories"
 msgstr "Alle Kategorien"
 
-#: application/views/class.evangtermine_listview.php:304
+#: application/views/class.evangtermine_listview.php:306
 msgid "All target groups"
 msgstr "Alle Zielgruppen"
 
-#: application/views/class.evangtermine_listview.php:309
+#: application/views/class.evangtermine_listview.php:311
 msgid "Highlights"
 msgstr "Highlights"
 
-#: application/views/class.evangtermine_listview.php:311
+#: application/views/class.evangtermine_listview.php:313
 msgid "All events"
 msgstr "Alle Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:312
+#: application/views/class.evangtermine_listview.php:314
 msgid "Regional highlights"
 msgstr "Regionale Highlights"
 
-#: application/views/class.evangtermine_listview.php:313
+#: application/views/class.evangtermine_listview.php:315
 msgid "Organizer highlights (including regional)"
 msgstr "Highlights des Veranstalters (einschließlich regionaler)"
 
-#: application/views/class.evangtermine_listview.php:331
+#: application/views/class.evangtermine_listview.php:333
 msgid "All languages"
 msgstr "Alle Sprachen"
 
-#: application/views/class.evangtermine_listview.php:337
+#: application/views/class.evangtermine_listview.php:339
 msgid "ZIP code"
 msgstr "Postleitzahl"
 
-#: application/views/class.evangtermine_listview.php:345
+#: application/views/class.evangtermine_listview.php:347
 msgid "From"
 msgstr "Von"
 
-#: application/views/class.evangtermine_listview.php:351
+#: application/views/class.evangtermine_listview.php:353
 msgid "To"
 msgstr "Bis"
 
-#: application/views/class.evangtermine_listview.php:356
+#: application/views/class.evangtermine_listview.php:358
 msgid "Today only"
 msgstr "Nur heute"
 
-#: application/views/class.evangtermine_listview.php:361
+#: application/views/class.evangtermine_listview.php:363
 msgid "Time"
 msgstr "Zeit"
 
-#: application/views/class.evangtermine_listview.php:364
+#: application/views/class.evangtermine_listview.php:366
 msgid "Upcoming and past events"
 msgstr "Kommende und vergangene Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:365
+#: application/views/class.evangtermine_listview.php:367
 msgid "Past events only"
 msgstr "Nur vergangene Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:372
+#: application/views/class.evangtermine_listview.php:374
 msgid "Profession"
 msgstr "Beruf"
 
-#: application/views/class.evangtermine_listview.php:372
+#: application/views/class.evangtermine_listview.php:374
 msgid "All professions"
 msgstr "Alle Berufe"
 
-#: application/views/class.evangtermine_listview.php:373
+#: application/views/class.evangtermine_listview.php:375
 msgid "Topic"
 msgstr "Thema"
 
-#: application/views/class.evangtermine_listview.php:373
+#: application/views/class.evangtermine_listview.php:375
 msgid "All topics"
 msgstr "Alle Themen"
 
-#: application/views/class.evangtermine_listview.php:374
+#: application/views/class.evangtermine_listview.php:376
 msgid "Form"
 msgstr "Form"
 
-#: application/views/class.evangtermine_listview.php:374
+#: application/views/class.evangtermine_listview.php:376
 msgid "All forms"
 msgstr "Alle Formen"
 
-#: application/views/class.evangtermine_listview.php:383
+#: application/views/class.evangtermine_listview.php:385
 msgid "Channel"
 msgstr "Kanal"
 
-#: application/views/class.evangtermine_listview.php:383
+#: application/views/class.evangtermine_listview.php:385
 msgid "All channels"
 msgstr "Alle Kanäle"
 
-#: application/views/class.evangtermine_listview.php:465
+#: application/views/class.evangtermine_listview.php:467
 msgid "All places"
 msgstr "Alle Orte"
+
+#: application/views/class.evangtermine_listview.php:595
+msgid "Close"
+msgstr "Schließen"
+
+#: application/views/class.evangtermine_listview.php:596
+msgid "Open in a new window"
+msgstr "In neuem Fenster öffnen"
 
 #: application/views/templates/filter-form.php:19
 msgid "Filter"
@@ -1043,11 +1074,13 @@ msgstr "Veranstaltungen anzeigen"
 msgid "Reset filters"
 msgstr "Filter zurücksetzen"
 
-#: application/views/templates/list-item.php:42 application/views/templates/panels-tiles.php:39
+#: application/views/templates/list-item.php:42
+#: application/views/templates/panels-tiles.php:39
 msgid "(opens in a new window)"
 msgstr "(öffnet in einem neuen Fenster)"
 
-#: application/views/templates/list.php:36 application/views/templates/panels.php:21
+#: application/views/templates/list.php:36
+#: application/views/templates/panels.php:21
 msgid "No events found."
 msgstr "Keine Veranstaltungen gefunden."
 

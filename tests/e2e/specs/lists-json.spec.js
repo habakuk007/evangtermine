@@ -124,6 +124,57 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( page.locator( '.et_teaser .monthbar, .et_teaser .et_pager_container' ) ).toHaveCount( 0 );
 	} );
 
+	test( 'a plain left click opens the event in a popup dialog, the link stays for a new window', async ( { page } ) => {
+		await visit( page, '/et-teaser/' );
+		const link = page.locator( '.et_teaser a.et_link_title' ).first();
+		await expect( link ).toHaveAttribute( 'data-et-popup', /\/minical\/detail\?ID=1001&sig=[0-9a-f]{16}$/ );
+		// With the script the hint "(opens in a new window)" is hidden: the link opens the dialog.
+		await expect( link.locator( '.et_newwindow' ) ).toBeHidden();
+
+		await link.click();
+		const dialog = page.locator( 'dialog.et_popup' );
+		await expect( dialog ).toBeVisible();
+		await expect( dialog.locator( 'h2' ) ).toHaveText( /Offener Kreis/ );
+		await expect( dialog.locator( '.et_popup_external' ) ).toHaveAttribute( 'href', /\/veranstaltung_im_detail1001\.html$/ );
+		await expect( dialog.locator( '.et_popup_close' ) ).toBeFocused();
+		const frame = page.frameLocator( 'dialog.et_popup iframe' );
+		await expect( frame.locator( 'body' ) ).not.toBeEmpty();
+		expect( page.url() ).toMatch( /\/et-teaser\/$/ );
+
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toBeHidden();
+		await expect( link ).toBeFocused();
+	} );
+
+	test( 'the popup never loads an address from the markup (post content can carry any data-* value)', async ( { page } ) => {
+		await visit( page, '/et-teaser/' );
+		const sig = ( await page.locator( '.et_teaser a.et_link_title' ).first().getAttribute( 'data-et-popup' ) ).match( /sig=([0-9a-f]{16})/ )[ 1 ];
+		await page.evaluate( ( signature ) => {
+			const add = ( id, href, popup ) => {
+				const link = document.createElement( 'a' );
+				link.id = id;
+				link.href = href;
+				link.textContent = id;
+				link.setAttribute( 'data-et-popup', popup );
+				document.querySelector( '.et_teaser' ).prepend( link );
+			};
+			add( 'et-hostile-js', 'https://example.org/', 'javascript:alert(1)' );
+			add( 'et-hostile-smuggled', 'https://example.org/', 'javascript:alert(1)//?ID=1001&sig=' + signature );
+		}, sig );
+
+		// Without a numeric ID and a signature the click is left alone: no dialog.
+		await page.locator( '#et-hostile-js' ).evaluate( ( link ) => link.addEventListener( 'click', ( event ) => event.preventDefault() ) );
+		await page.locator( '#et-hostile-js' ).click();
+		await expect( page.locator( 'dialog.et_popup[open]' ) ).toHaveCount( 0 );
+
+		// ID and signature are taken, the address is always the plugin's own route.
+		await page.locator( '#et-hostile-smuggled' ).click();
+		const src = await page.locator( 'dialog.et_popup iframe' ).getAttribute( 'src' );
+		expect( new URL( src ).origin ).toBe( new URL( page.url() ).origin );
+		expect( src ).toMatch( /minical\/detail/ );
+		expect( src ).not.toContain( 'javascript' );
+	} );
+
 	test( 'the widget renders from JSON with the same links', async ( { page, site } ) => {
 		await visit( page, '/et-teaser/' );
 		const rows = page.locator( '.et_sidebar .et_content_row' );
