@@ -611,6 +611,8 @@ class Evangtermine_Listview {
 				array(
 					'close'     => __( 'Close', 'evangtermine' ),
 					'newWindow' => __( 'Open in a new window', 'evangtermine' ),
+					// The script builds the iframe address from this route, never from the markup.
+					'detailUrl' => $popup_url,
 				)
 			);
 		}

@@ -4,17 +4,20 @@
  * The links stay real links to the calendar's page in a new window: right click, middle click, modifier keys and
  * visitors without JavaScript (or without <dialog>) get that. A plain left click opens a native modal <dialog> instead,
  * with the detail view from the own site (route of the mini calendar, `data-et-popup`, signed ID) in an iframe.
+ * The iframe address is built from the route of the plugin (etPopupL10n.detailUrl) plus the numeric ID and the hex
+ * signature read from `data-et-popup`; the attribute itself is never used as an address. Post content may contain
+ * `data-*` attributes that WordPress does not filter, so a `javascript:` value there must not reach the iframe.
  * Esc and the close button close it; the focus returns to the link. One listener on the document, so tiles that
  * "load more" appends later work as well.
  */
 ( function () {
 	'use strict';
 
-	if ( typeof window.HTMLDialogElement !== 'function' || ! document.addEventListener ) {
+	var l10n = window.etPopupL10n || {};
+
+	if ( typeof window.HTMLDialogElement !== 'function' || ! document.addEventListener || ! window.URL || ! l10n.detailUrl ) {
 		return;
 	}
-
-	var l10n = window.etPopupL10n || {};
 	var dialog = null;
 	var frame = null;
 	var heading = null;
@@ -91,12 +94,40 @@
 		return clone.classList.contains( 'detailbutton' ) && colon > -1 ? text.slice( colon + 2 ) : text;
 	}
 
+	// Address of the detail route for the ID and signature in `data-et-popup`, or '' if the attribute does not carry both.
+	function popupUrl( link ) {
+		var value = String( link.getAttribute( 'data-et-popup' ) || '' );
+		var id = /[?&]ID=([0-9]{1,10})(?:&|$)/.exec( value );
+		var sig = /[?&]sig=([0-9a-f]{16})(?:&|$)/.exec( value );
+		if ( ! id || ! sig ) {
+			return '';
+		}
+		var url = new URL( l10n.detailUrl, window.location.href );
+		if ( url.origin !== window.location.origin ) {
+			return '';
+		}
+		url.searchParams.set( 'ID', id[ 1 ] );
+		url.searchParams.set( 'sig', sig[ 1 ] );
+		return url.href;
+	}
+
+	// The calendar's page for "open in a new window": only an http(s) address.
+	function externalUrl( link ) {
+		return /^https?:$/.test( link.protocol ) ? link.href : '';
+	}
+
 	document.addEventListener( 'click', function ( event ) {
 		if ( event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey ) {
 			return;
 		}
 		var link = event.target.closest ? event.target.closest( 'a[data-et-popup]' ) : null;
 		if ( ! link ) {
+			return;
+		}
+		var src = popupUrl( link );
+		var href = externalUrl( link );
+		if ( '' === src || '' === href ) {
+			// Not one of the plugin's links: leave the click alone.
 			return;
 		}
 		event.preventDefault();
@@ -107,8 +138,8 @@
 		var title = titleOf( link );
 		heading.textContent = title;
 		frame.title = title;
-		external.href = link.href;
-		frame.src = link.getAttribute( 'data-et-popup' );
+		external.href = href;
+		frame.src = src;
 		dialog.showModal();
 		closeButton.focus();
 	} );
