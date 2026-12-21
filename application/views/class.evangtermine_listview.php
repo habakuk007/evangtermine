@@ -111,6 +111,7 @@ class Evangtermine_Listview {
 				return $result;
 			}
 			self::maybe_enqueue_style( $kind, $query );
+			self::maybe_enqueue_popup( $result['popup_url'] );
 			if ( $result['has_next'] ) {
 				Evangtermine_Panelsmore::enqueue_script();
 			}
@@ -152,8 +153,10 @@ class Evangtermine_Listview {
 			$context['filter_form'] = self::filter_form( $context, $params, $layer, $count );
 		}
 
-		$context['kind']     = $kind;
-		$context['remote']   = $query->getRemoteBaseUrl();
+		$context['kind']      = $kind;
+		$context['remote']    = $query->getRemoteBaseUrl();
+		$context['popup_url'] = self::KIND_VERANSTALTER === $kind ? '' : self::popup_base( $context['remote'] );
+		self::maybe_enqueue_popup( $context['popup_url'] );
 		$context['events']   = $list['data'];
 		$context['per_page'] = $per_page;
 		$context['total']    = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
@@ -202,21 +205,22 @@ class Evangtermine_Listview {
 		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
 		$total    = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
 
-		$context             = wp_parse_args(
+		$context              = wp_parse_args(
 			$context,
 			array(
 				'link_args' => array(),
 				'base_url'  => '',
 			)
 		);
-		$context['kind']     = self::KIND_PANELS;
-		$context['remote']   = $remote;
-		$context['events']   = $list['data'];
-		$context['per_page'] = $per_page;
-		$context['total']    = $total;
-		$context['page']     = $page;
-		$context['has_next'] = $per_page > 0 && $total > $page * $per_page;
-		$context['more']     = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
+		$context['kind']      = self::KIND_PANELS;
+		$context['remote']    = $remote;
+		$context['popup_url'] = self::popup_base( $remote );
+		$context['events']    = $list['data'];
+		$context['per_page']  = $per_page;
+		$context['total']     = $total;
+		$context['page']      = $page;
+		$context['has_next']  = $per_page > 0 && $total > $page * $per_page;
+		$context['more']      = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
 		return $context;
 	}
 
@@ -533,9 +537,13 @@ class Evangtermine_Listview {
 	 * that the list keeps), in the teaser and the widget the remote detail page of the calendar.
 	 * 4.0.0 switches this function: event page for events in scope, remote page otherwise.
 	 *
+	 * Teaser, widget and panels also carry `popup`: the detail view on the own site (route of the mini calendar, signed ID)
+	 * that the script assets/scripts/et_popup.js shows in a dialog on a plain left click. The link itself stays the remote
+	 * page in a new window, for right click, modifier keys and visitors without JavaScript.
+	 *
 	 * @param array $event   Normalised event.
-	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`).
-	 * @return array array( 'url' => string, 'new_window' => bool )
+	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`, optional `popup_url`).
+	 * @return array array( 'url' => string, 'new_window' => bool, 'popup' => string )
 	 */
 	public static function event_url( array $event, array $context ) {
 		if ( self::KIND_VERANSTALTER === $context['kind'] ) {
@@ -544,12 +552,70 @@ class Evangtermine_Listview {
 			return array(
 				'url'        => add_query_arg( $args, self::base_url( $context ) ),
 				'new_window' => false,
+				'popup'      => '',
+			);
+		}
+		$url   = '' === $context['remote'] ? '' : $context['remote'] . '/veranstaltung_im_detail' . $event['id'] . '.html';
+		$popup = '';
+		if ( '' !== $url && ! empty( $context['popup_url'] ) ) {
+			$popup = add_query_arg(
+				array(
+					'ID'  => $event['id'],
+					'sig' => Evangtermine_MinicalProxy::signEventId( $event['id'] ),
+				),
+				$context['popup_url']
 			);
 		}
 		return array(
-			'url'        => '' === $context['remote'] ? '' : $context['remote'] . '/veranstaltung_im_detail' . $event['id'] . '.html',
+			'url'        => $url,
 			'new_window' => true,
+			'popup'      => $popup,
 		);
+	}
+
+	/**
+	 * Address of the detail route for the popup.
+	 *
+	 * The route fetches from the host of the settings; a list from another host (shortcode attribute) gets no popup.
+	 *
+	 * @param string $remote Base URL of the calendar host of the list.
+	 * @return string Empty if there is no popup.
+	 */
+	private static function popup_base( $remote ) {
+		$settings = new Evangtermine_Query();
+		if ( '' === $remote || $settings->getRemoteBaseUrl() !== $remote ) {
+			return '';
+		}
+		$urls = Evangtermine_MinicalProxy::getUrls();
+		return $urls['detailUrl'];
+	}
+
+	/**
+	 * Script and stylesheet of the popup, once per page. Only the shortcodes and the widget call this, not the REST route of
+	 * "load more" (its tiles land on a page that has them already).
+	 *
+	 * @param string $popup_url Address of the detail route (empty: no popup on this list).
+	 * @return void
+	 */
+	private static function maybe_enqueue_popup( $popup_url ) {
+		if ( '' === $popup_url ) {
+			return;
+		}
+		$base = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
+		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_VERSION );
+		if ( ! wp_script_is( 'evangtermine-popup', 'enqueued' ) ) {
+			wp_enqueue_script( 'evangtermine-popup', $base . 'scripts/et_popup.js', array(), ET_VERSION, true );
+			wp_localize_script(
+				'evangtermine-popup',
+				'etPopupL10n',
+				array(
+					'close'     => __( 'Close', 'evangtermine' ),
+					'newWindow' => __( 'Open in a new window', 'evangtermine' ),
+					// The script builds the iframe address from this route, never from the markup.
+					'detailUrl' => $popup_url,
+				)
+			);
+		}
 	}
 
 	/**
@@ -589,7 +655,9 @@ class Evangtermine_Listview {
 	 * Date and time of an event for the list, in the notation of the calendar.
 	 *
 	 * A single-day event gives day and time separately (`et_tag`, `et_uhrzeit`), anything else (several days,
-	 * "jeweils", all-day) the text that the calendar delivers.
+	 * "jeweils") the short text that the calendar delivers (`DATUM2`, "Di, 1.12. - Do, 24.12. 24 Uhr"), so that it
+	 * reads like the other entries; the long text (`DATUM`) only if the short one is missing (entries cached before 3.7.1).
+	 * The end time comes from `END_UHRZEIT`: the calendar fills `END_RFC` with start + 1 hour when an event has no end time.
 	 *
 	 * @param array $event Normalised event.
 	 * @return array array( 'day' => string, 'time' => string, 'text' => string ); `text` is set instead of day/time for the free-text case.
@@ -598,7 +666,7 @@ class Evangtermine_Listview {
 		$fallback = array(
 			'day'  => '',
 			'time' => '',
-			'text' => $event['date_text'],
+			'text' => isset( $event['date_text_short'] ) && '' !== $event['date_text_short'] ? $event['date_text_short'] : $event['date_text'],
 		);
 		if ( 'vonbis' !== $event['mode'] || ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $event['start_date'], $date ) ) {
 			return $fallback;
@@ -608,6 +676,10 @@ class Evangtermine_Listview {
 		if ( '' !== $event['end_rfc'] && preg_match( '/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/', $event['end_rfc'], $end ) ) {
 			$end_date = $end[1];
 			$end_time = $end[2];
+		}
+		if ( isset( $event['end_time'] ) ) {
+			// "22.00" or empty (no end time); entries cached before 3.7.1 have no `end_time` and keep the time of END_RFC.
+			$end_time = preg_match( '/^(\d{1,2})[.:](\d{2})$/', $event['end_time'], $clock ) ? sprintf( '%02d:%s', $clock[1], $clock[2] ) : '';
 		}
 		if ( '' !== $end_date && $end_date !== $event['start_date'] ) {
 			return $fallback;

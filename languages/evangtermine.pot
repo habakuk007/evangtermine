@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T01:30:03+00:00\n"
+"POT-Creation-Date: 2026-12-20T23:19:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -44,7 +44,7 @@ msgid "Shows a list of the upcoming events."
 msgstr ""
 
 #: application/controllers/class.etwidget.php:42
-#: application/views/class.evangtermine_listview.php:363
+#: application/views/class.evangtermine_listview.php:365
 msgid "Upcoming events"
 msgstr ""
 
@@ -827,7 +827,7 @@ msgstr ""
 #. translators: %s: host name of the event calendar
 #: application/helper/class.evangtermine_privacy.php:118
 #, php-format
-msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the popup of the mini calendar. These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
+msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the event popups (mini calendar, teaser, widget and panels). These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
 msgstr ""
 
 #. translators: %s: host name of the image hosting provider
@@ -853,7 +853,7 @@ msgstr ""
 #: application/models/class.evangtermine_query.php:347
 #: application/models/class.evangtermine_query.php:384
 #: application/views/class.evangtermine_listview.php:145
-#: application/views/class.evangtermine_listview.php:199
+#: application/views/class.evangtermine_listview.php:200
 msgid "The event calendar is currently unavailable."
 msgstr ""
 
@@ -898,7 +898,7 @@ msgid "Show on OpenStreetMap"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:400
-#: application/views/class.evangtermine_listview.php:319
+#: application/views/class.evangtermine_listview.php:321
 msgid "Place"
 msgstr ""
 
@@ -915,12 +915,12 @@ msgid "Web:"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:543
-#: application/views/class.evangtermine_listview.php:301
+#: application/views/class.evangtermine_listview.php:303
 msgid "Category"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:544
-#: application/views/class.evangtermine_listview.php:304
+#: application/views/class.evangtermine_listview.php:306
 msgid "Target group"
 msgstr ""
 
@@ -929,12 +929,12 @@ msgid "Channels"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:546
-#: application/views/class.evangtermine_listview.php:325
+#: application/views/class.evangtermine_listview.php:327
 msgid "Accessibility"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:547
-#: application/views/class.evangtermine_listview.php:331
+#: application/views/class.evangtermine_listview.php:333
 msgid "Language"
 msgstr ""
 
@@ -946,108 +946,116 @@ msgstr ""
 msgid "Print"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:278
+#: application/views/class.evangtermine_listview.php:280
 msgid "All dates"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:290
+#: application/views/class.evangtermine_listview.php:292
 msgid "Month"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:296
+#: application/views/class.evangtermine_listview.php:298
 msgid "Search"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:301
+#: application/views/class.evangtermine_listview.php:303
 msgid "All categories"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:304
+#: application/views/class.evangtermine_listview.php:306
 msgid "All target groups"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:309
+#: application/views/class.evangtermine_listview.php:311
 msgid "Highlights"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:311
+#: application/views/class.evangtermine_listview.php:313
 msgid "All events"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:312
+#: application/views/class.evangtermine_listview.php:314
 msgid "Regional highlights"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:313
+#: application/views/class.evangtermine_listview.php:315
 msgid "Organizer highlights (including regional)"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:331
+#: application/views/class.evangtermine_listview.php:333
 msgid "All languages"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:337
+#: application/views/class.evangtermine_listview.php:339
 msgid "ZIP code"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:345
+#: application/views/class.evangtermine_listview.php:347
 msgid "From"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:351
+#: application/views/class.evangtermine_listview.php:353
 msgid "To"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:356
+#: application/views/class.evangtermine_listview.php:358
 msgid "Today only"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:361
+#: application/views/class.evangtermine_listview.php:363
 msgid "Time"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:364
+#: application/views/class.evangtermine_listview.php:366
 msgid "Upcoming and past events"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:365
+#: application/views/class.evangtermine_listview.php:367
 msgid "Past events only"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:372
+#: application/views/class.evangtermine_listview.php:374
 msgid "Profession"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:372
+#: application/views/class.evangtermine_listview.php:374
 msgid "All professions"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:373
+#: application/views/class.evangtermine_listview.php:375
 msgid "Topic"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:373
+#: application/views/class.evangtermine_listview.php:375
 msgid "All topics"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:374
+#: application/views/class.evangtermine_listview.php:376
 msgid "Form"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:374
+#: application/views/class.evangtermine_listview.php:376
 msgid "All forms"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:383
+#: application/views/class.evangtermine_listview.php:385
 msgid "Channel"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:383
+#: application/views/class.evangtermine_listview.php:385
 msgid "All channels"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:465
+#: application/views/class.evangtermine_listview.php:467
 msgid "All places"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:595
+msgid "Close"
+msgstr ""
+
+#: application/views/class.evangtermine_listview.php:596
+msgid "Open in a new window"
 msgstr ""
 
 #: application/views/templates/filter-form.php:19

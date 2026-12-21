@@ -35,11 +35,11 @@ $et_user   = $et_event['organiser']['name'];
 	</div>
 	<div class="et_content_title">
 		<?php if ( '' !== $et_link['url'] ) : ?>
-			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?>
+			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo '' !== $et_link['popup'] ? ' data-et-popup="' . esc_url( $et_link['popup'] ) . '"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?>
 			<?php
 			if ( $et_link['new_window'] ) :
 				?>
-				<span class="screen-reader-text"> <?php esc_html_e( '(opens in a new window)', 'evangtermine' ); ?></span><?php endif; ?></a>
+				<span class="screen-reader-text et_newwindow"> <?php esc_html_e( '(opens in a new window)', 'evangtermine' ); ?></span><?php endif; ?></a>
 		<?php else : ?>
 			<span class="et_link_title"><?php echo esc_html( $et_event['title'] ); ?></span>
 		<?php endif; ?>
