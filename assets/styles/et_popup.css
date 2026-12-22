@@ -58,6 +58,8 @@
 }
 
 .et_popup_external {
+	/* Tap height of at least 24px; the bar on wide screens keeps the height of the close button. */
+	padding: 0.25rem 0;
 	color: var(--et-accent, #0a5a9c);
 	text-decoration: underline;
 }
