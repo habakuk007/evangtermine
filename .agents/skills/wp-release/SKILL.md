@@ -75,6 +75,19 @@ Follow the rules in `.agents/instructions/readme-txt.instructions.md`:
 
 Add `== Upgrade Notice ==` entry **only** if there are breaking changes.
 
+### Step 4a: Check the translations
+
+The WordPress.org language packs can be older than the release. The plugin then falls back to the bundled `languages/evangtermine-de_DE.mo` and `-de_DE_formal.mo` (`Evangtermine_Translations`), so both must cover every new string. The pack wins for the strings it has: a changed German text for an unchanged English original only reaches users through translate.wordpress.org.
+
+1. Regenerate and compile (`composer make:pot`, `composer make:mo`), then check that every new `msgid` is translated in both `.po` files (the plugin header strings stay empty) and that the `.po` and `.mo` changes are committed.
+2. Look at the version of the language packs:
+
+```bash
+curl -s "https://api.wordpress.org/translations/plugins/1.0/?slug=evangtermine"
+```
+
+3. After the release (maintainer, by hand): import both `.po` files on translate.wordpress.org (projects "stable" and "development"), and check with the command above that the packs are rebuilt. Until then step 1 is what keeps German sites German.
+
 ### Step 5: Run PHPCS one last time
 
 ```bash
@@ -123,7 +136,7 @@ Optional idea (not implemented): an E2E smoke test in `tests/e2e/` that upgrades
 ### Step 7: Commit and tag
 
 ```bash
-git add evangtermine.php readme.txt
+git add evangtermine.php readme.txt languages/
 git commit -m "chore: release X.Y.Z"
 git tag X.Y.Z
 git push && git push --tags

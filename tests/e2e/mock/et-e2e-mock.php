@@ -28,6 +28,7 @@ define( 'ET_E2E_FIXTURES', dirname( __DIR__ ) . '/fixtures/' );
  * - fail:    "" (normal answer), "error" (connection error), "http500" (HTTP status 500) or "image" (only the images fail)
  * - ttl:     null (default of the plugin) or a number of seconds for the filter "evangtermine_cache_ttl"
  * - session: true starts a PHP session on every request
+ * - locale:  "" (language of the site) or a locale such as "de_DE"
  * - cold_limit: null (default of the plugin) or the number of remote fetches per minute for IDs that are not cached
  *
  * @return array
@@ -39,6 +40,7 @@ function et_e2e_config() {
 			'mode'    => 'live',
 			'fail'    => '',
 			'ttl'     => null,
+			'locale'  => '',
 			'session' => false,
 			'cold_limit' => null,
 		),
@@ -737,6 +739,99 @@ add_action( 'wp_head', 'et_e2e_tracker_head' );
 add_action( 'wp_footer', 'et_e2e_tracker_footer' );
 
 /**
+ * Site language of the test (issue #227), through the filter of get_locale(). The setting "locale" of the mock; the
+ * WordPress language files are not needed for the translations of the plugin.
+ *
+ * @param string $locale Locale of the site.
+ * @return string
+ */
+function et_e2e_locale( $locale ) {
+	$config = et_e2e_config();
+	return empty( $config['locale'] ) ? $locale : (string) $config['locale'];
+}
+add_filter( 'locale', 'et_e2e_locale' );
+
+/**
+ * Lets switch_to_locale() accept the German locales although their core language packs are not installed.
+ *
+ * @param array $languages Installed languages.
+ * @return array
+ */
+function et_e2e_available_languages( $languages ) {
+	return array_unique( array_merge( $languages, array( 'de_DE', 'de_DE_formal' ) ) );
+}
+add_filter( 'get_available_languages', 'et_e2e_available_languages' );
+
+// The tests write their own language packs; WordPress must not download the real ones over them.
+add_filter( 'automatic_updater_disabled', '__return_true' );
+
+/**
+ * Empties the language packs that an earlier test wrote: a pack without strings. They are not deleted, because in
+ * WordPress Playground a worker cannot write a file again after another worker has deleted it.
+ */
+function et_e2e_empty_language_packs() {
+	foreach ( (array) glob( WP_LANG_DIR . '/plugins/evangtermine-*' ) as $file ) {
+		if ( preg_match( '/evangtermine-([A-Za-z_]+)\.(mo|l10n\.php)$/', $file, $match ) ) {
+			et_e2e_write_language_pack( $match[1], array(), 'mo' === $match[2] ? 'mo' : 'php' );
+		}
+	}
+}
+
+/**
+ * Writes a language pack of the plugin, as WordPress.org would ship it: ".mo" or (WordPress 6.5+) ".l10n.php".
+ *
+ * @param string $locale   Locale.
+ * @param array  $messages Originals and their translations.
+ * @param string $format   "mo" or "php".
+ */
+function et_e2e_write_language_pack( $locale, array $messages, $format ) {
+	wp_mkdir_p( WP_LANG_DIR . '/plugins' );
+	$file = WP_LANG_DIR . '/plugins/evangtermine-' . sanitize_file_name( $locale );
+	if ( 'php' === $format ) {
+		file_put_contents( $file . '.l10n.php', '<?php return ' . var_export( array( 'messages' => $messages ), true ) . ';' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- test helper.
+		return;
+	}
+	require_once ABSPATH . WPINC . '/pomo/mo.php';
+	$mo = new MO();
+	foreach ( $messages as $original => $translation ) {
+		$mo->add_entry(
+			array(
+				'singular'     => $original,
+				'translations' => array( $translation ),
+			)
+		);
+	}
+	$mo->export_to_file( $file . '.mo' );
+}
+
+/**
+ * Translations of the plugin as PHP code would get them: now, or after switching the locale and back.
+ *
+ * @param array $originals Originals.
+ * @param array $locales   Locales to switch to, one after another (null entry: restore the previous locale).
+ * @return array One map "original => translation" for the start and one after each step.
+ */
+function et_e2e_translate( array $originals, array $locales ) {
+	$translate = function () use ( $originals ) {
+		$out = array();
+		foreach ( $originals as $original ) {
+			$out[ $original ] = translate( $original, 'evangtermine' ); // phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction, WordPress.WP.I18n.NonSingularStringLiteralText -- test helper.
+		}
+		return $out;
+	};
+	$results = array( $translate() );
+	foreach ( $locales as $locale ) {
+		if ( null === $locale ) {
+			restore_previous_locale();
+		} else {
+			switch_to_locale( $locale );
+		}
+		$results[] = $translate();
+	}
+	return $results;
+}
+
+/**
  * Sends a JSON answer and stops.
  *
  * @param mixed $data Data to send.
@@ -794,6 +889,7 @@ function et_e2e_control() {
 					wp_delete_file( $et_e2e_file );
 				}
 			}
+			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
 			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $name ) {
 				delete_option( $name );
@@ -809,6 +905,16 @@ function et_e2e_control() {
 				file_put_contents( WP_CONTENT_DIR . '/debug.log', '' );
 			}
 			et_e2e_send( et_e2e_config() );
+			break;
+
+		// Writes a language pack for the next requests (issue #227).
+		case 'language-pack':
+			et_e2e_write_language_pack( $input['locale'], $input['messages'], isset( $input['format'] ) ? $input['format'] : 'mo' );
+			et_e2e_send( array( 'ok' => true ) );
+			break;
+
+		case 'translate':
+			et_e2e_send( et_e2e_translate( $input['originals'], isset( $input['switch'] ) ? $input['switch'] : array() ) );
 			break;
 
 		// Activation as WordPress does it. "fresh": remove the settings of 3.6.x first (a new install); without it the

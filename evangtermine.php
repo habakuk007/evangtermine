@@ -64,8 +64,9 @@ class evangtermine {
 			Evangtermine_Autoloader::Register();
 		}
 
-		// No load_plugin_textdomain(): since WordPress 4.6 translations of plugins hosted on
-		// WordPress.org (text domain = slug) are loaded automatically from the language packs.
+		// No load_plugin_textdomain(): WordPress loads the language packs of WordPress.org itself. The class adds the
+		// bundled translations behind them, for strings that a language pack does not have yet (issue #227).
+		Evangtermine_Translations::register();
 
 		// integrate the options menu if an admin ist logged in.
 		if ( is_admin() ) {
