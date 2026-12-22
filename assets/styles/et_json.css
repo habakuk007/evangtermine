@@ -120,8 +120,14 @@
 	color: var(--et-accent);
 }
 
-#et_container .et_content_subtitle {
+/* One line per field (#229): the spacing is set here, the template prints nothing for empty fields. */
+#et_container .et_content_subtitle,
+#et_container .et_description,
+#et_container .et_placeline,
+#et_container .et_personname,
+#et_container .et_content_user {
 	display: block;
+	margin: 0.125rem 0 0;
 }
 
 #et_container .et_litname,
@@ -135,8 +141,9 @@
 	color: var(--et-muted);
 }
 
+/* The contact person has its own line: no dash of 3.x in front. */
 #et_container .et_personname:before {
-	content: " – ";
+	content: none;
 }
 
 /* Month bar: a solid, theme-neutral bar instead of the grey gradient of 3.x (text contrast on the dark end was too low). */

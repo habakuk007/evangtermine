@@ -84,7 +84,7 @@ class EventmodelTest extends TestCase {
 				'_event_IMAGE_LICENSE'         => 'CC BY 4.0',
 				'_event_IMAGE_ALT_DESCRIPTION' => 'Kirche',
 				'_place_GLAT'                  => '48.3',
-				'_person_NAME'                 => 'Anna',
+				'_person_NAME'                 => 'Anna Muster',
 				'_person_SURNAME'              => 'Muster',
 				'_user_REALNAME'               => 'Gemeinde',
 			)
@@ -95,5 +95,14 @@ class EventmodelTest extends TestCase {
 		$this->assertSame( '48.3', $event['place']['lat'] );
 		$this->assertSame( 'Anna Muster', $event['person']['name'] );
 		$this->assertSame( 'Gemeinde', $event['organiser']['name'] );
+	}
+
+	public function test_person_name_is_the_full_name_and_the_surname_only_the_fallback(): void {
+		$name = static function ( array $raw ) {
+			return Evangtermine_Eventmodel::normalise( array_merge( array( 'ID' => '1' ), $raw ) )['person']['name'];
+		};
+		$this->assertSame( 'Rosi Daum', $name( array( '_person_NAME' => 'Rosi Daum', '_person_SURNAME' => 'Daum' ) ) );
+		$this->assertSame( 'Daum', $name( array( '_person_NAME' => ' ', '_person_SURNAME' => 'Daum' ) ) );
+		$this->assertSame( '', $name( array() ) );
 	}
 }

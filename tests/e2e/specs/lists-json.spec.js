@@ -46,9 +46,31 @@ test.describe( 'et_veranstalter', () => {
 		await expect( row.locator( '.et_link_title' ) ).toHaveText( 'Orgelkonzert <script>window.etInjected=1</script>' );
 		expect( await page.evaluate( () => window.etInjected ) ).toBeUndefined();
 		await expect( row.locator( '.et_content_subtitle' ) ).toHaveText( 'Bach & Buxtehude' );
-		await expect( row.locator( '.et_description br' ) ).toHaveCount( 2 ); // One after the title, one from the line break.
+		await expect( row.locator( '.et_description br' ) ).toHaveCount( 1 ); // Only the line break of the text.
 		await expect( row.locator( '.et_description' ) ).toContainText( 'Zweite <b>Zeile</b>' );
 		await expect( row.locator( '.et_description b' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'one line per field, without blank lines and without anything for empty fields', async ( { page } ) => {
+		await visit( page, LIST );
+		const list = page.locator( '.et_veranstalter' );
+		await expect( list.locator( '.et_content_title br' ) ).toHaveCount( 1 ); // Only the line break inside one description.
+
+		// Subtitle and description follow each other with the small CSS margin only.
+		const row = list.locator( '.et_content_row' ).nth( 2 );
+		const subtitle = await row.locator( '.et_content_subtitle' ).boundingBox();
+		const description = await row.locator( '.et_description' ).boundingBox();
+		const gap = description.y - ( subtitle.y + subtitle.height );
+		expect( gap ).toBeGreaterThanOrEqual( 0 );
+		expect( gap ).toBeLessThan( 5 );
+
+		// Event 1007 has neither description nor place.
+		await visit( page, `${ LIST }?et_page=2` );
+		const bare = list.locator( '.et_content_row' ).filter( { hasText: 'Taizé-Andacht' } );
+		await expect( bare.locator( '.et_description, .et_placeline, .et_city, .et_placename, br:not(.et_content_date br)' ) ).toHaveCount( 0 );
+		const title = await bare.locator( '.et_link_title' ).boundingBox();
+		const organiser = await bare.locator( '.et_content_user' ).boundingBox();
+		expect( organiser.y - ( title.y + title.height ) ).toBeLessThan( 5 );
 	} );
 
 	test( 'every event is a real link to the detail view on the same page, as in 3.x', async ( { page, site } ) => {
