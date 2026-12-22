@@ -176,6 +176,53 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( link ).toBeFocused();
 	} );
 
+	// The address bar of a phone cannot be emulated: the rule for it (100dvh) needs a check on a real device (#241).
+	test( 'the popup bar shows title, link and close button on narrow screens', async ( { page } ) => {
+		await visit( page, '/et-teaser/' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		const dialog = page.locator( 'dialog.et_popup' );
+		await expect( dialog ).toBeVisible();
+		await dialog.evaluate( ( element ) => {
+			element.querySelector( '.et_popup_title' ).textContent = 'Stammtisch der Glaubenden und Zweifelnden im Gemeindehaus';
+			element.querySelector( '.et_popup_external' ).textContent = 'In neuem Fenster öffnen';
+		} );
+
+		for ( const [ width, height ] of [ [ 320, 568 ], [ 360, 640 ], [ 412, 780 ], [ 453, 800 ], [ 480, 800 ], [ 780, 360 ], [ 1280, 720 ] ] ) {
+			await page.setViewportSize( { width, height } );
+			const box = await dialog.evaluate( ( element ) => {
+				const rect = ( selector ) => {
+					const { top, right, bottom, left } = ( selector ? element.querySelector( selector ) : element ).getBoundingClientRect();
+					return { top, right, bottom, left };
+				};
+				const title = element.querySelector( '.et_popup_title' );
+				return {
+					dialog: rect(),
+					bar: rect( '.et_popup_bar' ),
+					title: rect( '.et_popup_title' ),
+					link: rect( '.et_popup_external' ),
+					close: rect( '.et_popup_close' ),
+					titleOverflow: title.scrollWidth - title.clientWidth,
+				};
+			} );
+			const at = `at ${ width } x ${ height }`;
+			// The whole popup is visible, with a margin at the top and bottom.
+			expect( box.dialog.top, at ).toBeGreaterThan( 8 );
+			expect( box.dialog.bottom, at ).toBeLessThan( height - 8 );
+			// The close button is at the top right and large enough.
+			expect( box.bar.right - box.close.right, at ).toBeLessThan( 10 );
+			expect( box.close.top - box.bar.top, at ).toBeLessThan( 10 );
+			expect( box.close.right - box.close.left, at ).toBeGreaterThanOrEqual( 44 );
+			expect( box.close.bottom - box.close.top, at ).toBeGreaterThanOrEqual( 44 );
+			// Title and link are inside the bar and do not run into the button.
+			expect( box.titleOverflow, at ).toBeLessThanOrEqual( 0 );
+			for ( const part of [ box.title, box.link ] ) {
+				expect( part.top, at ).toBeGreaterThanOrEqual( box.bar.top );
+				expect( part.bottom, at ).toBeLessThanOrEqual( box.bar.bottom );
+				expect( part.right, at ).toBeLessThanOrEqual( box.close.left );
+			}
+		}
+	} );
+
 	test( 'the popup never loads an address from the markup (post content can carry any data-* value)', async ( { page } ) => {
 		await visit( page, '/et-teaser/' );
 		const sig = ( await page.locator( '.et_teaser a.et_link_title' ).first().getAttribute( 'data-et-popup' ) ).match( /sig=([0-9a-f]{16})/ )[ 1 ];
