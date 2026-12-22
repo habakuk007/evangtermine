@@ -67,8 +67,9 @@ test.describe( 'cache settings and diagnostics', () => {
 		await visit( page, OPTIONS_PAGE );
 		await page.getByRole( 'button', { name: 'Clear cache' } ).click();
 
-		await expect( page ).toHaveURL( /et_cache_cleared=1/ );
 		await expect( page.locator( '.notice-success' ).filter( { hasText: 'The cache was cleared.' } ) ).toBeVisible();
+		// WordPress removes the parameter of the notice from the address after load.
+		await expect( page ).not.toHaveURL( /et_cache_cleared/ );
 		const state = await site.call( 'cache-state' );
 		expect( state.entries ).toBe( 0 );
 		expect( state.fired ).toBe( 1 );
@@ -78,6 +79,26 @@ test.describe( 'cache settings and diagnostics', () => {
 		await expect( row( page, 'Hits and misses' ) ).toContainText( '0 hits, 0 misses' );
 		await expect( row( page, 'Last cleared' ) ).toContainText( 'no page cache purged' );
 		await expect( row( page, 'External flush detected' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the notice does not show again after a reload or after saving', async ( { page } ) => {
+		const notice = page.locator( '.notice-success' ).filter( { hasText: 'The cache was cleared.' } );
+		await visit( page, OPTIONS_PAGE );
+
+		await page.getByRole( 'button', { name: 'Clear cache' } ).click();
+		await expect( notice ).toBeVisible();
+		await expect( page ).not.toHaveURL( /et_cache_cleared/ );
+		await page.reload();
+		await expect( page.getByRole( 'heading', { level: 2, name: 'Clear cache' } ) ).toBeVisible();
+		await expect( notice ).toHaveCount( 0 );
+
+		// Save right after clearing: the referer of the form must not carry the parameter.
+		await page.getByRole( 'button', { name: 'Clear cache' } ).click();
+		await expect( notice ).toBeVisible();
+		await page.locator( '#submit' ).click();
+		await expect( page.locator( '#setting-error-settings_updated' ) ).toBeVisible();
+		await expect( page ).not.toHaveURL( /et_cache_cleared/ );
+		await expect( notice ).toHaveCount( 0 );
 	} );
 
 	test( 'the button works with the keyboard', async ( { page, site } ) => {
