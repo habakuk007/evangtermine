@@ -138,6 +138,8 @@ The tests talk to the helper with `POST /?et_e2e=<action>` and a JSON body. In t
 | `info` | `site.info()` | Versions of PHP, WordPress and the plugin. |
 | `widget-form`, `widget-update` | see `render.spec.js` | Output of `EtWidget::form()` and result of `EtWidget::update()`. |
 | `minical-sign` | see `minical.spec.js` | Signature of a parameter set (`parameters`) and of event IDs (`ids`) for the minical proxy, as the shortcode and the events route create them (issue #147). |
+| `language-pack` | see `translations.spec.js` | Writes a language pack of the plugin (`locale`, `messages`, `format` `mo` or `php`) into `wp-content/languages/plugins/`. `reset` empties the packs (it does not delete them: a Playground worker cannot re-create a file that another one deleted). |
+| `translate` | see `translations.spec.js` | Translations of `originals` as PHP code gets them, also after switching the locale (`switch`). |
 
 Settings of the mock:
 
@@ -145,6 +147,7 @@ Settings of the mock:
 - `fail`: `error` (connection error) or `http500` (HTTP status 500), empty = normal answer
 - `ttl`: value for the filter `evangtermine_cache_ttl` (`0` = no cache)
 - `session`: `true` starts a PHP session on every request
+- `locale`: language of the site, for example `de_DE` (through the filter of `get_locale()`; the core language files are not installed)
 
 The helper also prints its state (request log, `debug.log`) into a hidden `<script id="et-e2e-state">` at the end of every page. The tests read it from there (`site.requests( page, filter )`). This saves one request per check: a request to Playground is slow because WordPress starts again every time.
 
@@ -157,6 +160,7 @@ The control interface has no access check. Never copy the helper to a real websi
 | `render.spec.js` | The four shortcodes and the widget show the calendar; widget form and saving; scripts come from WordPress and the plugin, not from the calendar host. |
 | `veranstalter.spec.js` | `et_veranstalter`: pagination, search, filter, reset, detail view. Every test runs without and with an active PHP session. |
 | `security.spec.js` | XSS probes (`et_q`, unknown parameters, `etID`), cookies are not forwarded, https by default, unsafe hosts are not requested, `et_minical` with an apostrophe. |
+| `translations.spec.js` | German site with an outdated or a current language pack of WordPress.org: the bundled translations fill the gaps, the pack wins (issue #227). |
 | `minical.spec.js` | `et_minical` and its same-origin proxy (REST routes `evangtermine/v1/minical/events` and `/detail`): the browser only talks to the own site, only allowlisted and cleaned parameters reach the calendar host, invalid values are rejected, short cache, host and protocol from the settings, unsafe hosts are not requested. |
 | `options.spec.js` | Options page: escaping, select fields, `ethost` is rejected for local addresses, output of the `css` option in the page head. |
 | `cache.spec.js` | Teaser and widget cache, `evangtermine_cache_ttl`, errors are not cached, default CSS of `et_teaser`. |
