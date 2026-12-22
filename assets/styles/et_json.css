@@ -120,8 +120,16 @@
 	color: var(--et-accent);
 }
 
-#et_container .et_content_subtitle {
-	display: block;
+/*
+ * One line per field (#229): the fields are <div>s, the template prints nothing for empty ones; only the spacing is set
+ * here. No "display" and low specificity (:where), so that site CSS can still hide or restyle a single field.
+ */
+:where(#et_container) .et_content_subtitle,
+:where(#et_container) .et_description,
+:where(#et_container) .et_placeline,
+:where(#et_container) .et_personname,
+:where(#et_container) .et_content_user {
+	margin: 0.125rem 0 0;
 }
 
 #et_container .et_litname,
@@ -135,8 +143,9 @@
 	color: var(--et-muted);
 }
 
-#et_container .et_personname:before {
-	content: " – ";
+/* The contact person has its own line: no dash of 3.x in front. */
+:where(#et_container) .et_personname:before {
+	content: none;
 }
 
 /* Month bar: a solid, theme-neutral bar instead of the grey gradient of 3.x (text contrast on the dark end was too low). */

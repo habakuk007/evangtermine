@@ -44,25 +44,26 @@ $et_user   = $et_event['organiser']['name'];
 			<span class="et_link_title"><?php echo esc_html( $et_event['title'] ); ?></span>
 		<?php endif; ?>
 		<?php if ( '' !== $et_event['subtitle'] ) : ?>
-			<span class="et_content_subtitle"><?php echo esc_html( $et_event['subtitle'] ); ?></span>
+			<div class="et_content_subtitle"><?php echo esc_html( $et_event['subtitle'] ); ?></div>
 		<?php endif; ?>
 		<?php if ( '' !== $et_desc ) : ?>
-			<span class="et_description"><br /><?php echo Evangtermine_Listview::text_to_html( $et_desc ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in text_to_html(). ?></span>
+			<div class="et_description"><?php echo Evangtermine_Listview::text_to_html( $et_desc ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in text_to_html(). ?></div>
 		<?php endif; ?>
 		<?php if ( '' !== $et_place['city'] || '' !== $et_place['name'] ) : ?>
-			<br />
-			<?php if ( '' !== $et_place['city'] ) : ?>
-				<span class="et_city"><?php echo esc_html( $et_place['city'] ); ?><?php echo '' !== $et_place['name'] ? ': ' : ''; ?></span>
-			<?php endif; ?>
-			<?php if ( '' !== $et_place['name'] ) : ?>
-				<span class="et_placename<?php echo $et_teaser ? ' teaserplace' : ''; ?>"><?php echo esc_html( $et_place['name'] ); ?></span>
-			<?php endif; ?>
+			<div class="et_placeline">
+				<?php if ( '' !== $et_place['city'] ) : ?>
+					<span class="et_city"><?php echo esc_html( $et_place['city'] ); ?><?php echo '' !== $et_place['name'] ? ': ' : ''; ?></span>
+				<?php endif; ?>
+				<?php if ( '' !== $et_place['name'] ) : ?>
+					<span class="et_placename<?php echo $et_teaser ? ' teaserplace' : ''; ?>"><?php echo esc_html( $et_place['name'] ); ?></span>
+				<?php endif; ?>
+			</div>
 		<?php endif; ?>
 		<?php if ( '' !== $et_person ) : ?>
-			<span class="et_personname"><?php echo esc_html( $et_person ); ?></span>
+			<div class="et_personname"><?php echo esc_html( $et_person ); ?></div>
 		<?php endif; ?>
 		<?php if ( '' !== $et_user ) : ?>
-			<span class="et_content_user"><?php echo esc_html( $et_user ); ?></span>
+			<div class="et_content_user"><?php echo esc_html( $et_user ); ?></div>
 		<?php endif; ?>
 	</div>
 </div>

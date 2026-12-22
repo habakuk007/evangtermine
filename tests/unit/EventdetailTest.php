@@ -85,7 +85,7 @@ class EventdetailTest extends Et_Test_Case {
 					'_place_GLAT'              => '48.333697',
 					'_place_GLONG'             => '10.901513',
 					'_place_INFO'              => "Bus 2\r\nHaltestelle Mitte",
-					'_person_NAME'             => 'Anna',
+					'_person_NAME'             => 'Anna Muster',
 					'_person_SURNAME'          => 'Muster',
 					'_person_EMAIL'            => 'anna@example.org',
 				),

@@ -131,7 +131,7 @@ function et_e2e_events() {
 			'DATUM'                    => 'Donnerstag, 12.11. 14:30-16:30 Uhr',
 			'_event_TITLE'             => 'Offener Kreis',
 			'_event_SHORT_DESCRIPTION' => 'Nachmittag mit Kaffee, Tee und Gespräch',
-			'_person_NAME'             => 'Erika',
+			'_person_NAME'             => 'Erika Beispiel',
 			'_person_SURNAME'          => 'Beispiel',
 		),
 		array(
@@ -184,6 +184,9 @@ function et_e2e_events() {
 			'START_RFC'    => '2026-12-04T20:00:00.000+01:00',
 			'DATUM'        => 'Freitag, 4.12. 20 Uhr',
 			'_event_TITLE' => 'Taizé-Andacht',
+			// No description and no place (issue #229): the list prints nothing for them.
+			'_place_NAME'  => '',
+			'_place_CITY'  => '',
 		),
 		array(
 			'ID'           => '1008',
