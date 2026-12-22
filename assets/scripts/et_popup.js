@@ -36,6 +36,10 @@
 		var bar = document.createElement( 'div' );
 		bar.className = 'et_popup_bar';
 
+		// Title and link share one column, so the close button stays at the top right when the link wraps (#241).
+		var head = document.createElement( 'div' );
+		head.className = 'et_popup_head';
+
 		heading = document.createElement( 'h2' );
 		heading.className = 'et_popup_title';
 		heading.id = 'et_popup_title';
@@ -60,8 +64,9 @@
 		// Same flags as the Content-Security-Policy of the route, in case a proxy or cache plugin drops the header.
 		frame.setAttribute( 'sandbox', 'allow-popups allow-popups-to-escape-sandbox' );
 
-		bar.appendChild( heading );
-		bar.appendChild( external );
+		head.appendChild( heading );
+		head.appendChild( external );
+		bar.appendChild( head );
 		bar.appendChild( closeButton );
 		dialog.appendChild( bar );
 		dialog.appendChild( frame );
