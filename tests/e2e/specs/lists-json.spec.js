@@ -73,6 +73,14 @@ test.describe( 'et_veranstalter', () => {
 		expect( organiser.y - ( title.y + title.height ) ).toBeLessThan( 5 );
 	} );
 
+	test( 'site CSS can still hide single fields', async ( { page } ) => {
+		await visit( page, LIST );
+		const fields = page.locator( '.et_veranstalter' ).locator( '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user' );
+		expect( await fields.filter( { visible: true } ).count() ).toBeGreaterThan( 0 );
+		await page.addStyleTag( { content: '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user { display: none; }' } );
+		await expect( fields.filter( { visible: true } ) ).toHaveCount( 0 );
+	} );
+
 	test( 'every event is a real link to the detail view on the same page, as in 3.x', async ( { page, site } ) => {
 		await visit( page, LIST );
 		const links = page.locator( '.et_veranstalter a.et_link_title' );

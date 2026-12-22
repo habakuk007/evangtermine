@@ -120,13 +120,15 @@
 	color: var(--et-accent);
 }
 
-/* One line per field (#229): the spacing is set here, the template prints nothing for empty fields. */
-#et_container .et_content_subtitle,
-#et_container .et_description,
-#et_container .et_placeline,
-#et_container .et_personname,
-#et_container .et_content_user {
-	display: block;
+/*
+ * One line per field (#229): the fields are <div>s, the template prints nothing for empty ones; only the spacing is set
+ * here. No "display" and low specificity (:where), so that site CSS can still hide or restyle a single field.
+ */
+:where(#et_container) .et_content_subtitle,
+:where(#et_container) .et_description,
+:where(#et_container) .et_placeline,
+:where(#et_container) .et_personname,
+:where(#et_container) .et_content_user {
 	margin: 0.125rem 0 0;
 }
 
@@ -142,7 +144,7 @@
 }
 
 /* The contact person has its own line: no dash of 3.x in front. */
-#et_container .et_personname:before {
+:where(#et_container) .et_personname:before {
 	content: none;
 }
 
