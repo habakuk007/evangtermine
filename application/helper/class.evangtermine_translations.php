@@ -32,10 +32,11 @@ class Evangtermine_Translations {
 	/**
 	 * Loads the language pack and then the bundled file, if the plugin has one for the locale.
 	 *
+	 * @param string $locale Locale; empty (as on "init"): the locale of the request.
 	 * @return void
 	 */
-	public static function load() {
-		$locale  = determine_locale();
+	public static function load( $locale = '' ) {
+		$locale  = $locale ? sanitize_file_name( $locale ) : sanitize_file_name( determine_locale() );
 		$bundled = self::bundled_file( $locale );
 		if ( '' === $bundled ) {
 			return;
@@ -51,14 +52,17 @@ class Evangtermine_Translations {
 	 * Before WordPress 6.5 the switch can leave only the bundled file loaded, which would then win over the pack
 	 * that is loaded afterwards. The unload is "reloadable", so WordPress can still load the domain just in time.
 	 *
+	 * The locale comes from the hook: before WordPress 6.2 determine_locale() does not follow the switch in wp-admin.
+	 *
+	 * @param string $locale Locale that was switched to.
 	 * @return void
 	 */
-	public static function reload() {
-		if ( '' === self::bundled_file( determine_locale() ) ) {
+	public static function reload( $locale ) {
+		if ( '' === self::bundled_file( $locale ) ) {
 			return;
 		}
 		unload_textdomain( self::DOMAIN, true );
-		self::load();
+		self::load( $locale );
 	}
 
 	/**
