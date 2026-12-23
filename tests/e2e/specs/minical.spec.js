@@ -110,6 +110,8 @@ test.describe( 'et_minical in the browser', () => {
 			expect( src.searchParams.get( 'sig' ) ).toBe( await signId( site, 1001 ) );
 			const popup = page.frameLocator( '#colorbox iframe' );
 			await expect( popup.locator( '#et_detail_bt' ) ).toContainText( 'Mock-Detail' );
+			// The place has no street: the host sends ",  Musterstadt", the popup shows no stray comma (#243).
+			await expect( popup.locator( '[data-cy="place_name"] + p' ) ).toHaveText( 'Musterstadt' );
 
 			// The popup is styled by the bundled stylesheet (#143): the share link shows its title as text, print is hidden.
 			await expect( popup.locator( '.hero-info-box' ) ).toHaveCSS( 'border-left-style', 'solid' );
