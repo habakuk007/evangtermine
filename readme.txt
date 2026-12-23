@@ -5,7 +5,7 @@ Tags: events, calendar, church, evangelische termine, elkb
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.7.1
+Stable tag: 3.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://trumpkin.de/donate
@@ -154,6 +154,16 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Changelog ==
 
+= 3.7.2 =
+* Fixed: on smartphones the event popup could be cut off at the top, and its close button moved to a second row. The "Open in a new window" link of the popup is also easier to tap.
+* Fixed: on German sites parts of the interface were English when the language pack of WordPress.org was older than the plugin. Missing texts now come from the translations of the plugin.
+* Fixed: the contact person was shown with the surname twice. Lists are corrected as soon as the cached data expires.
+* Fixed: lists in the JSON mode showed blank lines between subtitle and description and for empty fields. The contact person now has its own line. If your own CSS uses `span.et_...` selectors, change them: subtitle, description, person and organiser are now `div` elements.
+* Fixed: a stray comma before the town in the event popup when the place has no street.
+* Fixed: the suggested privacy text now says that the event popups, like the mini calendar, send no address of the viewed page.
+* Fixed: after "Clear cache" the notice no longer shows again when the settings page is reloaded or saved.
+* Added: icons for the calendar, e-mail and "Open in a new window" links of the event popup.
+
 = 3.7.1 =
 * Fixed: in the JSON mode a click on an event of `[et_teaser]`, `[et_panels]` or the widget opened a new window. It now opens the detail view in a popup on the page; right click, middle click and visitors without JavaScript still get the page of the calendar in a new window. The suggested privacy text names these popups.
 * Fixed: in the JSON mode events over several days showed a long date ("Dienstag, 1.12. - …") instead of the short form of the other events.
@@ -172,6 +182,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 3.7.2 =
+JSON mode lists: subtitle, description, contact person and organiser are now div elements. If your own CSS selects them with span.et_..., change these selectors.
 
 = 3.7.0 =
 New JSON mode with a new stylesheet. After updating, your site stays in the compatibility mode and looks as before; switch under "Settings" > "Evangelische Termine" when you are ready, and check your own CSS for the `.et_` classes first.
