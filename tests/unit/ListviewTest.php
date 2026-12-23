@@ -153,7 +153,7 @@ class ListviewTest extends Et_Test_Case {
 			'base_url'  => 'https://example.test/termine/',
 		);
 		$link    = Evangtermine_Listview::event_url( $this->event(), $context );
-		$this->assertSame( 'https://example.test/termine/?q=Chor&etID=8160643', $link['url'] );
+		$this->assertSame( 'https://example.test/termine/?q=Chor&etID=8160643#et_calendar', $link['url'] );
 		$this->assertFalse( $link['new_window'] );
 
 		foreach ( array( Evangtermine_Listview::KIND_TEASER, Evangtermine_Listview::KIND_SIDEBAR ) as $kind ) {
@@ -283,7 +283,7 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'Zwei &lt;b&gt;x&lt;/b&gt;', $html );
 		$this->assertSame( 2, substr_count( $html, 'class="monthbar"' ) );
 		$this->assertStringContainsString( 'et_highlight', $html );
-		$this->assertStringContainsString( 'href="https://example.test/termine/?etID=8160643"', $html );
+		$this->assertStringContainsString( 'href="https://example.test/termine/?et_page=2&etID=8160643#et_calendar"', $html );
 		// 5 events on pages of 2: three pages, two pagers, page 2 is the current one.
 		$this->assertSame( 2, substr_count( $html, 'aria-current="page"' ) );
 	}

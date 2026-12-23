@@ -251,9 +251,9 @@ class Evangtermine_Listview {
 				$context,
 				array(
 					'fields'    => $fields,
-					'action'    => strtok( $base, '?' ),
+					'action'    => strtok( $base, '?' ) . '#' . Evangtermine_Query::ANCHOR,
 					'hidden'    => $hidden,
-					'reset_url' => $base,
+					'reset_url' => $base . '#' . Evangtermine_Query::ANCHOR,
 					'active'    => ! empty( $context['filter_values'] ),
 				)
 			)
@@ -547,10 +547,13 @@ class Evangtermine_Listview {
 	 */
 	public static function event_url( array $event, array $context ) {
 		if ( self::KIND_VERANSTALTER === $context['kind'] ) {
-			$args         = $context['link_args'];
+			$args = $context['link_args'];
+			if ( isset( $context['page'] ) && $context['page'] > 1 ) {
+				$args['et_page'] = $context['page'];
+			}
 			$args['etID'] = $event['id'];
 			return array(
-				'url'        => add_query_arg( $args, self::base_url( $context ) ),
+				'url'        => Evangtermine_Query::add_args( self::base_url( $context ), $args, Evangtermine_Query::ANCHOR ),
 				'new_window' => false,
 				'popup'      => '',
 			);
@@ -648,7 +651,9 @@ class Evangtermine_Listview {
 		if ( $page > 1 ) {
 			$args['et_page'] = $page;
 		}
-		return add_query_arg( $args, self::base_url( $context ) );
+		// Only et_veranstalter has the anchor (#254): the page opens at the calendar.
+		$anchor = isset( $context['kind'] ) && self::KIND_VERANSTALTER === $context['kind'] ? Evangtermine_Query::ANCHOR : '';
+		return Evangtermine_Query::add_args( self::base_url( $context ), $args, $anchor );
 	}
 
 	/**

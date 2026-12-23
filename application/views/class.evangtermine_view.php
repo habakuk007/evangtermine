@@ -27,8 +27,12 @@ class Evangtermine_View {
 	 * Der Parameter ist die CSS-Klasse für das umschließende <div>-Tag.
 	 *
 	 * @param string $etwrapperclass
+	 * @param string $id Optionale ID des Wrappers (Ziel der Anker, siehe Evangtermine_Query::ANCHOR).
 	 */
-	public function __construct( $etwrapperclass = null ) {
+	public function __construct( $etwrapperclass = null, $id = '' ) {
+		if ( '' !== $id ) {
+			$this->wrapcontent = str_replace( '<div ', '<div id="' . esc_attr( $id ) . '" ', $this->wrapcontent );
+		}
 		if ( null !== $etwrapperclass && '' !== $etwrapperclass ) {
 			$this->wrapcontent = str_replace( '###etwrapperclass###', $etwrapperclass, $this->wrapcontent );
 		} else {

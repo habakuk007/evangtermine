@@ -14,6 +14,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Evangtermine_Query {
 
+	/**
+	 * ID des Kalenders auf der Seite (Wrapper von et_veranstalter), Ziel der Anker.
+	 *
+	 * @var string
+	 */
+	const ANCHOR = 'et_calendar';
+
+	/**
+	 * Parameter der Liste im Kompatibilitätsmodus, die in den Links zur Detailansicht und zurück erhalten bleiben.
+	 *
+	 * @var string[]
+	 */
+	const LIST_PARAMETERS = array( 'vid', 'region', 'aid', 'date', 'eventtype', 'highlight', 'people', 'itemsPerPage', 'pageID', 'q' );
+
 
 	// Regex-Teil: Anfang der Adresse einer Datei aus /bundles/vket/ der Evangelischen Termine, mit oder ohne Protokoll und Host.
 	const REMOTE_BUNDLE_PREFIX = '(?:(?:https?:)?//[a-z0-9.:-]+)?/bundles/vket/';
@@ -633,6 +647,11 @@ class Evangtermine_Query {
 		// .html?PHPSESSID=fvro05sp1he2294iq431do0972&popup=1&css=none','Detail','toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes,width=600,height=650,top=10,left=200');
 		// ggf. über eine Schleife alle Ersetzungen durchführen.
 
+		// Liste und Detailansicht von et_veranstalter: Links mit Anker und Zustand der Liste (#254).
+		if ( ET_VERANSTALTER_MODUL === $this->etFilename ) {
+			$stream = $this->linkToCalendar( $stream );
+		}
+
 		// URLs umschreiben.
 		$stream = str_replace( '/Upload/', $this->etProtocol . $this->etHost . '/Upload/', $stream );
 		$stream = str_replace( 'http://_HOST_/?', esc_attr( get_permalink() . '?' . $this->getQuerystring() ) . '&amp;', $stream );
@@ -662,6 +681,89 @@ class Evangtermine_Query {
 		// TODO Defaultwert für jquery herausfinden
 		// TODO Thumbnail abhängig von den Einstellungen im Optionsmenü ein-/ausschalten.
 
+		return $stream;
+	}
+
+	/**
+	 * Hängt Parameter und Anker an eine Adresse. Die Werte werden URL-kodiert (add_query_arg() tut das nicht).
+	 *
+	 * @param string $url      Adresse ohne Anker.
+	 * @param array  $args     Parameter.
+	 * @param string $fragment Anker ohne '#', leer: keiner.
+	 * @return string
+	 */
+	public static function add_args( $url, array $args, $fragment = '' ) {
+		$query = http_build_query( $args, '', '&' );
+		if ( '' !== $query ) {
+			$url .= ( false === strpos( $url, '?' ) ? '?' : '&' ) . $query;
+		}
+		return '' === $fragment ? $url : $url . '#' . $fragment;
+	}
+
+	/**
+	 * Filter, Suche und Seite der Liste aus der aktuellen Adresse, für die Links zur Detailansicht und zurück.
+	 * Nur bekannte Parameter; die Werte werden bereinigt und erst bei der Ausgabe kodiert und escaped.
+	 *
+	 * @return array
+	 */
+	public static function visitor_args() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- öffentliche Filter-Parameter, kein Formular mit Nonce
+		$source = $_GET;
+		if ( empty( $source ) || ( isset( $source['reset'] ) && '1' === $source['reset'] ) ) {
+			return array();
+		}
+		$args = array();
+		foreach ( array_merge( self::LIST_PARAMETERS, Evangtermine_Filters::url_parameters() ) as $name ) {
+			if ( ! isset( $source[ $name ] ) ) {
+				continue;
+			}
+			// Nur et_bf (Barrierefreiheit) ist eine Liste.
+			if ( is_array( $source[ $name ] ) ) {
+				$value = array_map( 'sanitize_text_field', wp_unslash( array_filter( $source[ $name ], 'is_scalar' ) ) );
+			} else {
+				$value = sanitize_text_field( wp_unslash( (string) $source[ $name ] ) );
+			}
+			if ( '' !== $value && array() !== $value ) {
+				$args[ $name ] = $value;
+			}
+		}
+		return $args;
+	}
+
+	/**
+	 * Links von et_veranstalter im HTML des Kalenders (#254): Blättern, Filtern, Detailansicht und "Zurück" laden die Seite
+	 * neu und springen mit dem Anker zum Kalender statt zum Seitenanfang. Der Link zur Detailansicht trägt Filter und Seite
+	 * der Liste, "Zurück" führt damit ohne JavaScript dorthin zurück (der Kalender liefert href="javascript:history.back()").
+	 * Die Detailansicht bekommt die Klasse et_remote_detail, an der ihr Stylesheet (et_detail.css) hängt.
+	 *
+	 * @param string $stream
+	 * @return string
+	 */
+	private function linkToCalendar( $stream ) {
+		$anchor = '#' . self::ANCHOR;
+		// Der Kalender schreibt nach dem E-Mail-Symbol "&nbsp" ohne Semikolon, WordPress macht daraus sichtbaren Text.
+		$stream = preg_replace( '/&nbsp(?![;a-z0-9])/i', '&nbsp;', $stream );
+		$stream = preg_replace( '~(href="http://_HOST_/\?[^"#]*)"~', '$1' . $anchor . '"', $stream );
+		$stream = str_replace( '<form method="get">', '<form method="get" action="' . $anchor . '">', $stream );
+
+		$state  = self::visitor_args();
+		$stream = preg_replace_callback(
+			'~href="\?(etID=\d+[^"#]*)"~',
+			static function ( $link ) use ( $state ) {
+				parse_str( html_entity_decode( $link[1], ENT_QUOTES, 'UTF-8' ), $args );
+				return 'href="' . esc_attr( self::add_args( '', $args + $state, self::ANCHOR ) ) . '"';
+			},
+			$stream
+		);
+
+		if ( false !== strpos( $stream, 'id="et_detail_header"' ) ) {
+			$back   = 'href="' . esc_url( self::add_args( (string) get_permalink(), $state, self::ANCHOR ) ) . '"';
+			$stream = str_replace(
+				array( 'href="javascript:history.back()"', '<div id="et_container">' ),
+				array( $back, '<div id="et_container" class="et_remote_detail">' ),
+				$stream
+			);
+		}
 		return $stream;
 	}
 
