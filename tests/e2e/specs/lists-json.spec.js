@@ -190,6 +190,7 @@ test.describe( 'et_teaser and widget', () => {
 			await expect( link ).toBeVisible();
 			await expect( link ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, before );
 			// Icon and text stay side by side, the text wraps next to the icon.
+			await expect( link ).toHaveCSS( 'display', /^(inline-)?flex$/ );
 			await expect( link ).toHaveCSS( 'flex-wrap', 'nowrap' );
 			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
 			await expect( link ).toHaveCSS( 'background-color', color, before );
@@ -201,10 +202,12 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( frame.locator( '#etfunc_copy' ) ).toBeHidden();
 		await expect( frame.locator( '#etfunc_print' ) ).toBeHidden();
 
-		// Forced colours (high contrast): the icon keeps a visible colour.
+		// Forced colours (high contrast): the icon has the forced colour of the link, not of the background.
 		await page.emulateMedia( { forcedColors: 'active' } );
 		for ( const link of [ external, ical, email ] ) {
 			await expect( link ).toHaveCSS( 'forced-color-adjust', 'none', before );
+			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
+			await expect( link ).toHaveCSS( 'background-color', color, before );
 		}
 	} );
 
