@@ -218,7 +218,7 @@ test.describe( 'et_teaser and widget', () => {
 		const dialog = page.locator( 'dialog.et_popup' );
 		await expect( dialog ).toBeVisible();
 		await dialog.evaluate( ( element ) => {
-			element.querySelector( '.et_popup_title' ).textContent = 'Stammtisch der Glaubenden und Zweifelnden im Gemeindehaus';
+			element.querySelector( '.et_popup_title' ).textContent = 'Stammtisch der Glaubenden und Zweifelnden im Kirchengemeindeverwaltungsverbandsgebäude';
 			element.querySelector( '.et_popup_external' ).textContent = 'In neuem Fenster öffnen';
 		} );
 
@@ -248,6 +248,12 @@ test.describe( 'et_teaser and widget', () => {
 			expect( box.close.top - box.bar.top, at ).toBeLessThan( 10 );
 			expect( box.close.right - box.close.left, at ).toBeGreaterThanOrEqual( 44 );
 			expect( box.close.bottom - box.close.top, at ).toBeGreaterThanOrEqual( 44 );
+			expect( box.link.bottom - box.link.top, at ).toBeGreaterThanOrEqual( 24 );
+			// On a wide screen title and link share one row, as before.
+			if ( width >= 1280 ) {
+				expect( box.link.top, at ).toBeLessThan( box.title.bottom );
+				expect( box.link.left, at ).toBeGreaterThanOrEqual( box.title.right );
+			}
 			// Title and link are inside the bar and do not run into the button.
 			expect( box.titleOverflow, at ).toBeLessThanOrEqual( 0 );
 			for ( const part of [ box.title, box.link ] ) {
