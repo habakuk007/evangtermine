@@ -169,6 +169,8 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( dialog.locator( '.et_popup_close' ) ).toBeFocused();
 		const frame = page.frameLocator( 'dialog.et_popup iframe' );
 		await expect( frame.locator( 'body' ) ).not.toBeEmpty();
+		// The place has no street: the host sends ",  Musterstadt", the popup shows no stray comma (#243).
+		await expect( frame.locator( '[data-cy="place_name"] + p' ) ).toHaveText( 'Musterstadt' );
 		expect( page.url() ).toMatch( /\/et-teaser\/$/ );
 
 		await page.keyboard.press( 'Escape' );
