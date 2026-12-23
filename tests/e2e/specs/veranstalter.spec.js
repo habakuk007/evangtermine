@@ -174,7 +174,8 @@ async function expectAtCalendar( page ) {
 function overlaps( page ) {
 	return page.evaluate( () => {
 		const cells = Array.from( document.querySelectorAll( '.et_remote_detail .et_content_detaillabel, .et_remote_detail .et_content_detailvalue, .et_detail_backlink, .et_sharefunctions' ) )
-			.map( ( el ) => ( { text: el.textContent.trim().slice( 0, 30 ), box: el.getBoundingClientRect() } ) )
+			// The links next to "Zurück" are icons without text.
+			.map( ( el ) => ( { text: el.textContent.trim().slice( 0, 30 ) || ( el.querySelector( 'a' ) ? el.className : '' ), box: el.getBoundingClientRect() } ) )
 			.filter( ( cell ) => cell.text && cell.box.height > 0 );
 		const found = [];
 		cells.forEach( ( a, i ) => cells.slice( i + 1 ).forEach( ( b ) => {

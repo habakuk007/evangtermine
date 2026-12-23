@@ -28,7 +28,6 @@ class Evangtermine_Query {
 	 */
 	const LIST_PARAMETERS = array( 'vid', 'region', 'aid', 'date', 'eventtype', 'highlight', 'people', 'itemsPerPage', 'pageID', 'q' );
 
-
 	// Regex-Teil: Anfang der Adresse einer Datei aus /bundles/vket/ der Evangelischen Termine, mit oder ohne Protokoll und Host.
 	const REMOTE_BUNDLE_PREFIX = '(?:(?:https?:)?//[a-z0-9.:-]+)?/bundles/vket/';
 
@@ -685,7 +684,8 @@ class Evangtermine_Query {
 	}
 
 	/**
-	 * Hängt Parameter und Anker an eine Adresse. Die Werte werden URL-kodiert (add_query_arg() tut das nicht).
+	 * Hängt Parameter und Anker an eine Adresse. Die Werte werden URL-kodiert (add_query_arg() tut das nicht), die
+	 * Adresse ist nicht escaped: bei der Ausgabe esc_url() oder esc_attr() verwenden.
 	 *
 	 * @param string $url      Adresse ohne Anker.
 	 * @param array  $args     Parameter.
@@ -702,7 +702,7 @@ class Evangtermine_Query {
 
 	/**
 	 * Filter, Suche und Seite der Liste aus der aktuellen Adresse, für die Links zur Detailansicht und zurück.
-	 * Nur bekannte Parameter; die Werte werden bereinigt und erst bei der Ausgabe kodiert und escaped.
+	 * Nur GET (die Formulare senden GET) und nur bekannte Parameter; die Werte werden bereinigt und erst bei der Ausgabe kodiert und escaped.
 	 *
 	 * @return array
 	 */
@@ -718,10 +718,12 @@ class Evangtermine_Query {
 				continue;
 			}
 			// Nur et_bf (Barrierefreiheit) ist eine Liste.
-			if ( is_array( $source[ $name ] ) ) {
+			if ( 'et_bf' === $name && is_array( $source[ $name ] ) ) {
 				$value = array_map( 'sanitize_text_field', wp_unslash( array_filter( $source[ $name ], 'is_scalar' ) ) );
-			} else {
+			} elseif ( is_scalar( $source[ $name ] ) ) {
 				$value = sanitize_text_field( wp_unslash( (string) $source[ $name ] ) );
+			} else {
+				continue;
 			}
 			if ( '' !== $value && array() !== $value ) {
 				$args[ $name ] = $value;
@@ -744,14 +746,15 @@ class Evangtermine_Query {
 		// Der Kalender schreibt nach dem E-Mail-Symbol "&nbsp" ohne Semikolon, WordPress macht daraus sichtbaren Text.
 		$stream = preg_replace( '/&nbsp(?![;a-z0-9])/i', '&nbsp;', $stream );
 		$stream = preg_replace( '~(href="http://_HOST_/\?[^"#]*)"~', '$1' . $anchor . '"', $stream );
-		$stream = str_replace( '<form method="get">', '<form method="get" action="' . $anchor . '">', $stream );
+		$stream = preg_replace( '~<form\b(?![^>]*\saction=)(?=[^>]*\smethod="get")~i', '$0 action="' . $anchor . '"', $stream );
 
 		$state  = self::visitor_args();
 		$stream = preg_replace_callback(
 			'~href="\?(etID=\d+[^"#]*)"~',
 			static function ( $link ) use ( $state ) {
 				parse_str( html_entity_decode( $link[1], ENT_QUOTES, 'UTF-8' ), $args );
-				return 'href="' . esc_attr( self::add_args( '', $args + $state, self::ANCHOR ) ) . '"';
+				// Vollständige Adresse: "?etID=" allein würde bei einfachen Permalinks die Seite (page_id) verlieren.
+				return 'href="' . esc_url( self::add_args( (string) get_permalink(), $args + $state, self::ANCHOR ) ) . '"';
 			},
 			$stream
 		);

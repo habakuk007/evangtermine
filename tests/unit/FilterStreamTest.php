@@ -10,6 +10,11 @@ use Brain\Monkey\Functions;
 
 class FilterStreamTest extends Et_Test_Case {
 
+	protected function tearDown(): void {
+		$_GET = array();
+		parent::tearDown();
+	}
+
 	private function filter( $html, array $options = array(), $load_css = true ) {
 		$query = $this->make_query( array_merge( array( 'vid' => '1' ), $options ) );
 		$query->setLoadCSS( $load_css );
@@ -154,13 +159,14 @@ class FilterStreamTest extends Et_Test_Case {
 			'pageID'    => '2',
 			'q'         => 'Kaffee & "Tee"',
 			'et_bf'     => array( 'p1', array( 'x' ) ),
+			'people'    => array( '5' ),
 			'evil'      => 'x',
 		);
 		$html = $this->filter( '<form method="get"><a href="?etID=7&amp;q=Chor">a</a><a href="http://_HOST_/?pageID=3">3</a>' );
 		$_GET = array();
-		$this->assertStringContainsString( '<form method="get" action="#et_calendar">', $html );
+		$this->assertStringContainsString( '<form action="#et_calendar" method="get">', $html );
 		// The value of the link wins, missing ones are added, unknown ones are not.
-		$this->assertStringContainsString( 'href="?etID=7&amp;q=Chor&amp;eventtype=1&amp;pageID=2&amp;et_bf%5B0%5D=p1#et_calendar"', $html );
+		$this->assertStringContainsString( 'href="https://example.test/termine/?etID=7&q=Chor&eventtype=1&pageID=2&et_bf%5B0%5D=p1#et_calendar"', $html );
 		$this->assertMatchesRegularExpression( '~href="https://example\.test/termine/\?[^"]*pageID=3#et_calendar"~', $html );
 	}
 
