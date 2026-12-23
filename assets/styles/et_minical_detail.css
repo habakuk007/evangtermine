@@ -199,7 +199,7 @@ img {
 	margin-bottom: 0;
 }
 
-/* Teilen und Kalender: Text statt der Symbolschrift (Font Awesome wird nicht geladen) */
+/* Teilen und Kalender: Text statt der Symbolschrift (Font Awesome wird nicht geladen), mit eigenen Symbolen (#244) */
 .et_sharefunctions {
 	margin-top: 0.75rem;
 }
@@ -215,6 +215,44 @@ img {
 
 .et_sharefunctions .fa {
 	display: none;
+}
+
+/* Symbole als data:-URI: keine weitere Anfrage. Eine Schrift würde im Iframe (sandbox, eigene Origin) nur mit CORS-Header laden.
+   Selbst gezeichnet, keine fremde Lizenz. Die Maske übernimmt die Linkfarbe. */
+#etfunc_ical {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v16H4zM4 10h16M8 2v5M16 2v5'/%3E%3C/svg%3E");
+}
+
+#etfunc_email {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM3 6l9 7 9-7'/%3E%3C/svg%3E");
+}
+
+#etfunc_ical,
+#etfunc_email {
+	display: inline-flex;
+	gap: 0.4em;
+}
+
+#etfunc_ical::before,
+#etfunc_email::before {
+	content: "";
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+	/* Zeilenhöhe 1.5: mittig zur ersten Zeile, auch wenn der Text umbricht. */
+	margin-top: 0.125em;
+	background-color: currentColor;
+	-webkit-mask: var(--et-icon) center / contain no-repeat;
+	mask: var(--et-icon) center / contain no-repeat;
+}
+
+/* Kontrastmodus: der Browser würde die Hintergrundfarbe ersetzen, das Symbol wäre unsichtbar. */
+@media (forced-colors: active) {
+	#etfunc_ical::before,
+	#etfunc_email::before {
+		forced-color-adjust: none;
+		background-color: LinkText;
+	}
 }
 
 /* Kopieren und Drucken brauchen JavaScript, das im Popup nicht läuft. */

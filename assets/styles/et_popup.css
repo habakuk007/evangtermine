@@ -58,12 +58,35 @@
 }
 
 .et_popup_external {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
 	/* Tap height of at least 24px, also with a small font of the theme; the bar on wide screens keeps the height of the close button. */
 	box-sizing: border-box;
 	min-height: 24px;
 	padding: 0.25rem 0;
 	color: var(--et-accent, #0a5a9c);
 	text-decoration: underline;
+}
+
+/* Decorative icon (#244), drawn for the plugin; the mask takes the colour of the link. */
+.et_popup_external::before {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'/%3E%3C/svg%3E");
+	content: "";
+	flex: none;
+	width: 1.1em;
+	height: 1.1em;
+	background-color: currentColor;
+	-webkit-mask: var(--et-icon) center / contain no-repeat;
+	mask: var(--et-icon) center / contain no-repeat;
+}
+
+/* Forced colours replace the background colour, the icon would be invisible. */
+@media (forced-colors: active) {
+	.et_popup_external::before {
+		forced-color-adjust: none;
+		background-color: LinkText;
+	}
 }
 
 .et_popup_close {

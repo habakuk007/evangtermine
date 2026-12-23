@@ -176,6 +176,41 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( link ).toBeFocused();
 	} );
 
+	test( 'the links of the popup have decorative icons in the colour of the text (#244)', async ( { page } ) => {
+		await visit( page, '/et-teaser/' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		const external = page.locator( 'dialog.et_popup .et_popup_external' );
+		const frame = page.frameLocator( 'dialog.et_popup iframe' );
+		const ical = frame.locator( '#etfunc_ical' );
+		const email = frame.locator( '#etfunc_email' );
+		const before = { pseudo: 'before' };
+
+		await page.setViewportSize( { width: 320, height: 568 } );
+		for ( const link of [ external, ical, email ] ) {
+			await expect( link ).toBeVisible();
+			await expect( link ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, before );
+			// Icon and text stay side by side, the text wraps next to the icon.
+			await expect( link ).toHaveCSS( 'display', /^(inline-)?flex$/ );
+			await expect( link ).toHaveCSS( 'flex-wrap', 'nowrap' );
+			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
+			await expect( link ).toHaveCSS( 'background-color', color, before );
+		}
+		// The icons do not change the names of the links.
+		await expect( ical ).toHaveAccessibleName( 'in eigenen Kalender übernehmen (iCal-Export)' );
+		await expect( email ).toHaveAccessibleName( 'per E-Mail einladen' );
+		await expect( external ).toHaveAccessibleName( ( await external.textContent() ).trim() );
+		await expect( frame.locator( '#etfunc_copy' ) ).toBeHidden();
+		await expect( frame.locator( '#etfunc_print' ) ).toBeHidden();
+
+		// Forced colours (high contrast): the icon has the forced colour of the link, not of the background.
+		await page.emulateMedia( { forcedColors: 'active' } );
+		for ( const link of [ external, ical, email ] ) {
+			await expect( link ).toHaveCSS( 'forced-color-adjust', 'none', before );
+			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
+			await expect( link ).toHaveCSS( 'background-color', color, before );
+		}
+	} );
+
 	// The address bar of a phone cannot be emulated: the rule for it (100dvh) needs a check on a real device (#241).
 	test( 'the popup bar shows title, link and close button on narrow screens', async ( { page } ) => {
 		await visit( page, '/et-teaser/' );
