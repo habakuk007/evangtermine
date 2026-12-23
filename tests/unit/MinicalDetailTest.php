@@ -66,4 +66,41 @@ class MinicalDetailTest extends Et_Test_Case {
 		$out = Evangtermine_MinicalProxy::rewriteDetailHtml( '<head></head>', 'https://cal.example/$1' );
 		$this->assertStringContainsString( '<base href="https://cal.example/$1/">', $out );
 	}
+
+	// Markup of the module detail-bt of the calendar host (December 2026), with the raw address line.
+	private function place_markup( $address_paragraph ) {
+		return '<head></head><aside class="col-md-4"><h2 class="h4 fw-bold mb-4">Ort</h2>' . "\n" . '<div class="mb-4">' . "\n"
+			. '<p class="fw-bold mb-1" data-cy="place_name">Digital, online</p>' . $address_paragraph . "\n\n"
+			. '<p class="mb-2">, Hinweis,  zum Ort,</p>' . "\n" . '<p></p></div></aside>'
+			. '<div class="detailttext"><p class="mb-3">,  Text der Beschreibung,</p></div>';
+	}
+
+	/**
+	 * @dataProvider address_lines
+	 */
+	public function test_the_address_line_has_no_stray_commas( $raw, $expected ) {
+		$before = "\n" . '<p class="mb-3">';
+		$out    = $this->rewrite( $this->place_markup( $before . $raw . '</p>' ) );
+		$clean  = '' === $expected ? '' : $before . $expected . '</p>';
+		// Compares the whole page, so the texts around the address line must be unchanged as well.
+		$this->assertStringEndsWith( substr( $this->place_markup( $clean ), strlen( '<head></head>' ) ), $out );
+	}
+
+	public static function address_lines() {
+		return array(
+			'town only'                 => array( ',  Fürth', 'Fürth' ),
+			'zip and town'              => array( ', 92637 Weiden', '92637 Weiden' ),
+			'street, zip and town'      => array( 'Lange Str. 81, 90762 Fürth', 'Lange Str. 81, 90762 Fürth' ),
+			'street and town'           => array( 'Lange Str. 81,  Fürth', 'Lange Str. 81, Fürth' ),
+			'street only'               => array( 'Lange Str. 81,  ', 'Lange Str. 81' ),
+			'no address'                => array( ',  ', '' ),
+			'comma inside the street'   => array( 'Hof 3, Haus à, 90762 Fürth', 'Hof 3, Haus à, 90762 Fürth' ),
+			'dollar sign and backslash' => array( ', $1 \\1', '$1 \\1' ),
+		);
+	}
+
+	public function test_an_unknown_address_markup_is_left_alone() {
+		$markup = $this->place_markup( '<div>,  Fürth</div>' );
+		$this->assertStringEndsWith( substr( $markup, strlen( '<head></head>' ) ), $this->rewrite( $markup ) );
+	}
 }

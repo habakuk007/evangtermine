@@ -321,6 +321,7 @@ class Evangtermine_MinicalProxy {
 	 *   (Skripte liefen ohnehin nicht, die Sandbox erlaubt keine Skripte),
 	 * - stattdessen wird das Stylesheet assets/styles/et_minical_detail.css des Plugins eingebunden,
 	 * - <base href> zeigt auf den Host der Evangelischen Termine, damit relative Links und Bilder (#121) funktionieren.
+	 * Außerdem wird die Adresszeile des Ortes bereinigt (#243, siehe cleanAddressLine()).
 	 *
 	 * @param string $html Detailansicht der Evangelischen Termine
 	 * @param string $base Basisadresse des Hosts (Protokoll und Host, ohne / am Ende)
@@ -352,6 +353,7 @@ class Evangtermine_MinicalProxy {
 		if ( null === $stripped || $stripped !== $previous ) {
 			$stripped = '';
 		}
+		$stripped = self::cleanAddressLine( $stripped );
 
 		$stylesheet = plugins_url( 'assets/styles/et_minical_detail.css', ET_BASE_PATH . '/evangtermine.php' );
         // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- eigenständige HTML-Seite im Iframe, kein WordPress-Theme
@@ -368,6 +370,28 @@ class Evangtermine_MinicalProxy {
 			$count
 		);
 		return ( $count && null !== $withHead ) ? $withHead : $head . $stripped;
+	}
+
+	/**
+	 * Entfernt überflüssige Kommas und Leerzeichen aus der Adresszeile des Ortes (#243).
+	 *
+	 * Die Evangelischen Termine setzen das Komma zwischen Straße und PLZ/Ort immer, auch wenn ein Teil fehlt (",  Fürth").
+	 * Geändert wird nur der Absatz direkt nach dem Namen des Ortes (data-cy="place_name"), eine leere Adresszeile entfällt.
+	 * Ändert der Dienst das Markup, greift das Muster nicht und das HTML bleibt unverändert (siehe MinicalDetailTest).
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	private static function cleanAddressLine( $html ) {
+		$cleaned = preg_replace_callback(
+			'#(<p\b[^>]*\bdata-cy="place_name"[^>]*>(?:(?!</p>).)*+</p>)(\s*<p class="mb-3">)([^<]*)</p>#is',
+			static function ( $matches ) {
+				$address = trim( preg_replace( '/[ \t\r\n]+/', ' ', $matches[3] ), ' ,' );
+				return '' === $address ? $matches[1] : $matches[1] . $matches[2] . $address . '</p>';
+			},
+			$html
+		);
+		return null === $cleaned ? $html : $cleaned;
 	}
 
 	/**
