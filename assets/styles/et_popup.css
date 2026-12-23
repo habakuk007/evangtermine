@@ -58,7 +58,9 @@
 }
 
 .et_popup_external {
-	/* Tap height of at least 24px; the bar on wide screens keeps the height of the close button. */
+	/* Tap height of at least 24px, also with a small font of the theme; the bar on wide screens keeps the height of the close button. */
+	box-sizing: border-box;
+	min-height: 24px;
 	padding: 0.25rem 0;
 	color: var(--et-accent, #0a5a9c);
 	text-decoration: underline;
