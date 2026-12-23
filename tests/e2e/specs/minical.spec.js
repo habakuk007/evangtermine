@@ -110,10 +110,17 @@ test.describe( 'et_minical in the browser', () => {
 			expect( src.searchParams.get( 'sig' ) ).toBe( await signId( site, 1001 ) );
 			const popup = page.frameLocator( '#colorbox iframe' );
 			await expect( popup.locator( '#et_detail_bt' ) ).toContainText( 'Mock-Detail' );
+			// The place has no street: the host sends ",  Musterstadt", the popup shows no stray comma (#243).
+			await expect( popup.locator( '[data-cy="place_name"] + p' ) ).toHaveText( 'Musterstadt' );
 
-			// The popup is styled by the bundled stylesheet (#143): the share link shows its title as text, print is hidden.
+			// The popup is styled by the bundled stylesheet (#143): the share links show an icon (#244) and
+			// their title as text; copy and print need JavaScript and are hidden.
 			await expect( popup.locator( '.hero-info-box' ) ).toHaveCSS( 'border-left-style', 'solid' );
-			await expect( popup.locator( '#etfunc_ical' ) ).toBeVisible();
+			for ( const id of [ '#etfunc_ical', '#etfunc_email' ] ) {
+				await expect( popup.locator( id ) ).toBeVisible();
+				await expect( popup.locator( id ) ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, { pseudo: 'before' } );
+			}
+			await expect( popup.locator( '#etfunc_copy' ) ).toBeHidden();
 			await expect( popup.locator( '#etfunc_print' ) ).toBeHidden();
 
 			// The detail page itself was fetched by the server; the popup loaded nothing from the calendar host (#143).

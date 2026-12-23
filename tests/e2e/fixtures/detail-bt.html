@@ -25,11 +25,18 @@ function ET_openWindow(etURL,windowName,features) { window.open(etURL,windowName
 </div>
 <div class="et_sharefunctions et_sharefunctions_hero mt-3">
 <a href="/ical-1001" target="_blank" title="in eigenen Kalender übernehmen (iCal-Export)" id="etfunc_ical"><i class="fa fa-calendar"></i></a>
+<a href="/einladung-1001" target="_blank" title="per E-Mail einladen" id="etfunc_email"><i class="fa fa-envelope"></i></a>
+<a style="cursor:pointer;" data-href="/d-1001" title="Link in Zwischenablage kopieren" id="etfunc_copy"><i class="fa fa-link"></i></a>
 <a href="javascript:window.print();" title="Druckversion" id="etfunc_print"><i class="fa fa-print"></i></a>
 </div></div>
 </div></div></section>
 <main class="container my-3 py-3"><div class="row g-5">
-<aside class="col-md-4"><h2 class="h4 fw-bold mb-4">Veranstaltungsort</h2><p class="fw-bold mb-1">Gemeindehaus Musterstadt</p></aside>
+<aside class="col-md-4"><h2 class="h4 fw-bold mb-4">Veranstaltungsort</h2><div class="mb-4">
+<p class="fw-bold mb-1" data-cy="place_name">Gemeindehaus Musterstadt</p>
+<p class="mb-3">,  Musterstadt</p>
+
+<p class="mb-2">Eingang im Hof, barrierefrei</p>
+</div></aside>
 <article class="col-md-8"><h2 class="h4 fw-bold mb-4">Details</h2><div class="detailttext lh-lg mb-4">Beschreibung der Veranstaltung.</div></article>
 </div></main>
 </div>

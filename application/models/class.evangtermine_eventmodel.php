@@ -86,7 +86,8 @@ class Evangtermine_Eventmodel {
 				),
 			),
 			'person'            => array(
-				'name'    => trim( self::str( $raw, '_person_NAME' ) . ' ' . self::str( $raw, '_person_SURNAME' ) ),
+				// `_person_NAME` is the full name, `_person_SURNAME` only the surname (the fallback).
+				'name'    => '' !== self::str( $raw, '_person_NAME' ) ? self::str( $raw, '_person_NAME' ) : self::str( $raw, '_person_SURNAME' ),
 				'email'   => self::str( $raw, '_person_EMAIL' ),
 				'contact' => self::str( $raw, '_person_CONTACT' ),
 			),

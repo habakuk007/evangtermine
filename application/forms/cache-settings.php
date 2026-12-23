@@ -275,6 +275,19 @@ function evangtermine_handle_clear_cache() {
 add_action( 'admin_post_evangtermine_clear_cache', 'evangtermine_handle_clear_cache' );
 
 /**
+ * WordPress entfernt den Parameter der Erfolgsmeldung nach dem Laden aus der Adresse, damit die Meldung nach einem
+ * Neuladen nicht erneut erscheint (wie bei "settings-updated").
+ *
+ * @param array $args Entfernbare Query-Parameter.
+ * @return array
+ */
+function evangtermine_removable_query_args( $args ) {
+	$args[] = 'et_cache_cleared';
+	return $args;
+}
+add_filter( 'removable_query_args', 'evangtermine_removable_query_args' );
+
+/**
  * Registriert den Abschnitt "Cache" und die beiden Einstellungen. Die Abschnitte erscheinen in der Reihenfolge der
  * Registrierung: Priorität 11, damit "Cache" nach den Grundeinstellungen (options.php, Priorität 10) kommt.
  */

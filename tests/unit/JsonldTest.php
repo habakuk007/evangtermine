@@ -114,7 +114,7 @@ class JsonldTest extends Et_Test_Case {
 					'_user_REALNAME'           => 'Ev.-Luth. Kirchengemeinde Beispiel',
 					'_user_URL'                => 'https://www.kirche-beispiel.de',
 					'_user_EMAIL'              => 'gemeinde@example.org',
-					'_person_NAME'             => 'Anna',
+					'_person_NAME'             => 'Anna Muster',
 					'_person_SURNAME'          => 'Muster',
 					'_person_EMAIL'            => 'anna.muster@example.org',
 					'_person_CONTACT'          => 'Tel. 0821 123456',

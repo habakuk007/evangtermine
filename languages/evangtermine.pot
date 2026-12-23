@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Evangelische Termine 3.7.1\n"
+"Project-Id-Version: Evangelische Termine 3.7.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/evangtermine\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T00:40:10+00:00\n"
+"POT-Creation-Date: 2026-12-23T10:34:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -278,15 +278,15 @@ msgstr ""
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: application/forms/cache-settings.php:282
+#: application/forms/cache-settings.php:295
 msgid "Cache"
 msgstr ""
 
-#: application/forms/cache-settings.php:283
+#: application/forms/cache-settings.php:296
 msgid "Cache duration of event lists"
 msgstr ""
 
-#: application/forms/cache-settings.php:284
+#: application/forms/cache-settings.php:297
 msgid "Cache duration of single events"
 msgstr ""
 
@@ -467,55 +467,55 @@ msgstr ""
 msgid "The cache was cleared."
 msgstr ""
 
-#: application/forms/options.php:290
+#: application/forms/options.php:295
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr ""
 
-#: application/forms/options.php:312
+#: application/forms/options.php:317
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:316
+#: application/forms/options.php:321
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:326
+#: application/forms/options.php:331
 msgid "Basic settings"
 msgstr ""
 
-#: application/forms/options.php:328
+#: application/forms/options.php:333
 msgid "Output mode"
 msgstr ""
 
-#: application/forms/options.php:329
+#: application/forms/options.php:334
 msgid "Organizer ID"
 msgstr ""
 
-#: application/forms/options.php:330
+#: application/forms/options.php:335
 msgid "Deanery ID"
 msgstr ""
 
-#: application/forms/options.php:331
+#: application/forms/options.php:336
 msgid "Show events until they end"
 msgstr ""
 
-#: application/forms/options.php:332
+#: application/forms/options.php:337
 msgid "CSS file"
 msgstr ""
 
-#: application/forms/options.php:335
+#: application/forms/options.php:340
 msgid "Character encoding"
 msgstr ""
 
-#: application/forms/options.php:336
+#: application/forms/options.php:341
 msgid "Protocol"
 msgstr ""
 
-#: application/forms/options.php:337
+#: application/forms/options.php:342
 msgid "Calendar operator host"
 msgstr ""
 
-#: application/forms/options.php:340
+#: application/forms/options.php:345
 msgid "Event page"
 msgstr ""
 
@@ -821,7 +821,7 @@ msgstr ""
 #. translators: %s: host name of the event calendar, for example www.evangelische-termine.de
 #: application/helper/class.evangtermine_privacy.php:112
 #, php-format
-msgid "This website shows events from the event calendar \"Evangelische Termine\". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests."
+msgid "This website shows events from the event calendar \"Evangelische Termine\". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar and the event popups, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests."
 msgstr ""
 
 #. translators: %s: host name of the event calendar

@@ -3,7 +3,7 @@
  * Entry point of the plugin: constants, shortcodes, widget and CSS hook.
  *
  * @package evangtermine
- * @version 3.7.1
+ * @version 3.7.2
  */
 
 /*
@@ -11,7 +11,7 @@
  * Plugin URI: https://github.com/habakuk007/evangtermine
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
- * Version: 3.7.1
+ * Version: 3.7.2
  * Requires at least: 5.0
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
@@ -40,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ET_VERSION', '3.7.1' );
+define( 'ET_VERSION', '3.7.2' );
 
 define( 'ET_DEBUG', false );
 
@@ -64,8 +64,9 @@ class evangtermine {
 			Evangtermine_Autoloader::Register();
 		}
 
-		// No load_plugin_textdomain(): since WordPress 4.6 translations of plugins hosted on
-		// WordPress.org (text domain = slug) are loaded automatically from the language packs.
+		// No load_plugin_textdomain(): WordPress loads the language packs of WordPress.org itself. The class adds the
+		// bundled translations behind them, for strings that a language pack does not have yet (issue #227).
+		Evangtermine_Translations::register();
 
 		// integrate the options menu if an admin ist logged in.
 		if ( is_admin() ) {

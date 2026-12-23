@@ -46,9 +46,39 @@ test.describe( 'et_veranstalter', () => {
 		await expect( row.locator( '.et_link_title' ) ).toHaveText( 'Orgelkonzert <script>window.etInjected=1</script>' );
 		expect( await page.evaluate( () => window.etInjected ) ).toBeUndefined();
 		await expect( row.locator( '.et_content_subtitle' ) ).toHaveText( 'Bach & Buxtehude' );
-		await expect( row.locator( '.et_description br' ) ).toHaveCount( 2 ); // One after the title, one from the line break.
+		await expect( row.locator( '.et_description br' ) ).toHaveCount( 1 ); // Only the line break of the text.
 		await expect( row.locator( '.et_description' ) ).toContainText( 'Zweite <b>Zeile</b>' );
 		await expect( row.locator( '.et_description b' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'one line per field, without blank lines and without anything for empty fields', async ( { page } ) => {
+		await visit( page, LIST );
+		const list = page.locator( '.et_veranstalter' );
+		await expect( list.locator( '.et_content_title br' ) ).toHaveCount( 1 ); // Only the line break inside one description.
+
+		// Subtitle and description follow each other with the small CSS margin only.
+		const row = list.locator( '.et_content_row' ).nth( 2 );
+		const subtitle = await row.locator( '.et_content_subtitle' ).boundingBox();
+		const description = await row.locator( '.et_description' ).boundingBox();
+		const gap = description.y - ( subtitle.y + subtitle.height );
+		expect( gap ).toBeGreaterThanOrEqual( 0 );
+		expect( gap ).toBeLessThan( 5 );
+
+		// Event 1007 has neither description nor place.
+		await visit( page, `${ LIST }?et_page=2` );
+		const bare = list.locator( '.et_content_row' ).filter( { hasText: 'Taizé-Andacht' } );
+		await expect( bare.locator( '.et_description, .et_placeline, .et_city, .et_placename, br:not(.et_content_date br)' ) ).toHaveCount( 0 );
+		const title = await bare.locator( '.et_link_title' ).boundingBox();
+		const organiser = await bare.locator( '.et_content_user' ).boundingBox();
+		expect( organiser.y - ( title.y + title.height ) ).toBeLessThan( 5 );
+	} );
+
+	test( 'site CSS can still hide single fields', async ( { page } ) => {
+		await visit( page, LIST );
+		const fields = page.locator( '.et_veranstalter' ).locator( '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user' );
+		expect( await fields.filter( { visible: true } ).count() ).toBeGreaterThan( 0 );
+		await page.addStyleTag( { content: '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user { display: none; }' } );
+		await expect( fields.filter( { visible: true } ) ).toHaveCount( 0 );
 	} );
 
 	test( 'every event is a real link to the detail view on the same page, as in 3.x', async ( { page, site } ) => {
@@ -139,11 +169,101 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( dialog.locator( '.et_popup_close' ) ).toBeFocused();
 		const frame = page.frameLocator( 'dialog.et_popup iframe' );
 		await expect( frame.locator( 'body' ) ).not.toBeEmpty();
+		// The place has no street: the host sends ",  Musterstadt", the popup shows no stray comma (#243).
+		await expect( frame.locator( '[data-cy="place_name"] + p' ) ).toHaveText( 'Musterstadt' );
 		expect( page.url() ).toMatch( /\/et-teaser\/$/ );
 
 		await page.keyboard.press( 'Escape' );
 		await expect( dialog ).toBeHidden();
 		await expect( link ).toBeFocused();
+	} );
+
+	test( 'the links of the popup have decorative icons in the colour of the text (#244)', async ( { page } ) => {
+		await visit( page, '/et-teaser/' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		const external = page.locator( 'dialog.et_popup .et_popup_external' );
+		const frame = page.frameLocator( 'dialog.et_popup iframe' );
+		const ical = frame.locator( '#etfunc_ical' );
+		const email = frame.locator( '#etfunc_email' );
+		const before = { pseudo: 'before' };
+
+		await page.setViewportSize( { width: 320, height: 568 } );
+		for ( const link of [ external, ical, email ] ) {
+			await expect( link ).toBeVisible();
+			await expect( link ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, before );
+			// Icon and text stay side by side, the text wraps next to the icon.
+			await expect( link ).toHaveCSS( 'display', /^(inline-)?flex$/ );
+			await expect( link ).toHaveCSS( 'flex-wrap', 'nowrap' );
+			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
+			await expect( link ).toHaveCSS( 'background-color', color, before );
+		}
+		// The icons do not change the names of the links.
+		await expect( ical ).toHaveAccessibleName( 'in eigenen Kalender übernehmen (iCal-Export)' );
+		await expect( email ).toHaveAccessibleName( 'per E-Mail einladen' );
+		await expect( external ).toHaveAccessibleName( ( await external.textContent() ).trim() );
+		await expect( frame.locator( '#etfunc_copy' ) ).toBeHidden();
+		await expect( frame.locator( '#etfunc_print' ) ).toBeHidden();
+
+		// Forced colours (high contrast): the icon has the forced colour of the link, not of the background.
+		await page.emulateMedia( { forcedColors: 'active' } );
+		for ( const link of [ external, ical, email ] ) {
+			await expect( link ).toHaveCSS( 'forced-color-adjust', 'none', before );
+			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
+			await expect( link ).toHaveCSS( 'background-color', color, before );
+		}
+	} );
+
+	// The address bar of a phone cannot be emulated: the rule for it (100dvh) needs a check on a real device (#241).
+	test( 'the popup bar shows title, link and close button on narrow screens', async ( { page } ) => {
+		await visit( page, '/et-teaser/' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		const dialog = page.locator( 'dialog.et_popup' );
+		await expect( dialog ).toBeVisible();
+		await dialog.evaluate( ( element ) => {
+			element.querySelector( '.et_popup_title' ).textContent = 'Stammtisch der Glaubenden und Zweifelnden im Kirchengemeindeverwaltungsverbandsgebäude';
+			element.querySelector( '.et_popup_external' ).textContent = 'In neuem Fenster öffnen';
+		} );
+
+		for ( const [ width, height ] of [ [ 320, 568 ], [ 360, 640 ], [ 412, 780 ], [ 453, 800 ], [ 480, 800 ], [ 780, 360 ], [ 1280, 720 ] ] ) {
+			await page.setViewportSize( { width, height } );
+			const box = await dialog.evaluate( ( element ) => {
+				const rect = ( selector ) => {
+					const { top, right, bottom, left } = ( selector ? element.querySelector( selector ) : element ).getBoundingClientRect();
+					return { top, right, bottom, left };
+				};
+				const title = element.querySelector( '.et_popup_title' );
+				return {
+					dialog: rect(),
+					bar: rect( '.et_popup_bar' ),
+					title: rect( '.et_popup_title' ),
+					link: rect( '.et_popup_external' ),
+					close: rect( '.et_popup_close' ),
+					titleOverflow: title.scrollWidth - title.clientWidth,
+				};
+			} );
+			const at = `at ${ width } x ${ height }`;
+			// The whole popup is visible, with a margin at the top and bottom.
+			expect( box.dialog.top, at ).toBeGreaterThan( 8 );
+			expect( box.dialog.bottom, at ).toBeLessThan( height - 8 );
+			// The close button is at the top right and large enough.
+			expect( box.bar.right - box.close.right, at ).toBeLessThan( 10 );
+			expect( box.close.top - box.bar.top, at ).toBeLessThan( 10 );
+			expect( box.close.right - box.close.left, at ).toBeGreaterThanOrEqual( 44 );
+			expect( box.close.bottom - box.close.top, at ).toBeGreaterThanOrEqual( 44 );
+			expect( box.link.bottom - box.link.top, at ).toBeGreaterThanOrEqual( 24 );
+			// On a wide screen title and link share one row, as before.
+			if ( width >= 1280 ) {
+				expect( box.link.top, at ).toBeLessThan( box.title.bottom );
+				expect( box.link.left, at ).toBeGreaterThanOrEqual( box.title.right );
+			}
+			// Title and link are inside the bar and do not run into the button.
+			expect( box.titleOverflow, at ).toBeLessThanOrEqual( 0 );
+			for ( const part of [ box.title, box.link ] ) {
+				expect( part.top, at ).toBeGreaterThanOrEqual( box.bar.top );
+				expect( part.bottom, at ).toBeLessThanOrEqual( box.bar.bottom );
+				expect( part.right, at ).toBeLessThanOrEqual( box.close.left );
+			}
+		}
 	} );
 
 	test( 'the popup never loads an address from the markup (post content can carry any data-* value)', async ( { page } ) => {

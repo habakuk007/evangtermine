@@ -68,6 +68,7 @@ application/
   helper/class.evangtermine_mode.php                  ← Evangtermine_Mode: JSON mode or compatibility mode (option evangtermine_mode)
   helper/class.evangtermine_modenotice.php            ← Evangtermine_ModeNotice: one-time admin notice about the mode
   helper/class.evangtermine_debugging.php             ← Evangtermine_Debugging (only active if ET_DEBUG is true)
+  helper/class.evangtermine_translations.php          ← Evangtermine_Translations: loads the bundled languages/*.mo behind the WordPress.org language pack
   forms/options.php                      ← Settings API page (loaded in wp-admin only)
   forms/class.evangtermine_pluginoptionspage.php      ← "Einstellungen" link on the plugins page
   forms/form.etwidget.php                ← widget form

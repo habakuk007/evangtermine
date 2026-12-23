@@ -186,6 +186,11 @@ function evangtermine_options() {
 	<?php if ( isset( $_GET['et_cache_cleared'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message. ?>
 	<div class="notice notice-success is-dismissible" role="status"><p><?php esc_html_e( 'The cache was cleared.', 'evangtermine' ); ?></p></div>
 	<?php endif; ?>
+	<?php
+	// Das Formular merkt sich die Adresse für den Rücksprung (_wp_http_referer): ohne den Parameter der Meldung,
+	// sonst erscheint sie nach "Änderungen speichern" erneut.
+	$_SERVER['REQUEST_URI'] = remove_query_arg( 'et_cache_cleared' );
+	?>
 	<form method="post" action="options.php">
 		<?php settings_fields( 'et_group' ); ?>
 		<?php do_settings_sections( 'et_menu_slug' ); ?>
