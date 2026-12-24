@@ -398,7 +398,7 @@ test.describe( 'et_teaser and widget', () => {
 		expect( await clipboard() ).toMatch( /^https:\/\/.+\/veranstaltung_im_detail1001\.html$/ );
 		await page.keyboard.press( 'Escape' );
 
-		// HTTP page: the API refuses, the old command copies. The focus stays on the button; the old message is gone.
+		// The API refuses, the old command copies. The focus stays on the button; the old message is gone.
 		await page.evaluate( () => {
 			navigator.clipboard.writeText = () => Promise.reject( new Error( 'refused' ) );
 		} );
@@ -408,6 +408,17 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( status ).toHaveText( 'Link copied' );
 		await expect( copy ).toBeFocused();
 		expect( await clipboard() ).toMatch( /\/veranstaltung_im_detail1002\.html$/ );
+
+		// HTTP page: there is no API at all.
+		await page.evaluate( () => {
+			window.etClipboard = navigator.clipboard;
+			Object.defineProperty( navigator, 'clipboard', { value: undefined, configurable: true } );
+		} );
+		await page.keyboard.press( 'Escape' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		await copy.click();
+		await expect( status ).toHaveText( 'Link copied' );
+		expect( await page.evaluate( () => window.etClipboard.readText() ) ).toMatch( /\/veranstaltung_im_detail1001\.html$/ );
 
 		// Refused completely: the visitor is told.
 		await page.evaluate( () => {

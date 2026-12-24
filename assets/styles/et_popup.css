@@ -69,7 +69,7 @@
 	display: none;
 }
 
-.et_popup .et_popup_external,
+.et_popup_external,
 .et_popup .et_popup_copy {
 	display: inline-flex;
 	align-items: center;

@@ -45,9 +45,11 @@
 		field.value = value;
 		field.readOnly = true;
 		field.className = 'et_popup_copyfield';
-		field.setAttribute( 'aria-hidden', 'true' );
+		field.tabIndex = -1;
 		dialog.appendChild( field );
 		field.select();
+		// iOS needs an explicit range.
+		field.setSelectionRange( 0, value.length );
 		try {
 			done = document.execCommand( 'copy' );
 		} catch ( error ) {
@@ -60,11 +62,17 @@
 
 	function copyLink() {
 		var address = external.href;
+		// The popup may be closed or show another event by now.
+		function isCurrent() {
+			return dialog.open && address === external.href;
+		}
+		// Later than the empty text: otherwise screen readers do not notice the change when the text is the same as before.
 		function report( done ) {
-			// The popup may show another event by now.
-			if ( address === external.href ) {
-				copyStatus.textContent = done ? l10n.copied || 'Link copied' : l10n.copyFailed || 'The link could not be copied.';
-			}
+			setTimeout( function () {
+				if ( isCurrent() ) {
+					copyStatus.textContent = done ? l10n.copied || 'Link copied' : l10n.copyFailed || 'The link could not be copied.';
+				}
+			}, 50 );
 		}
 		// Empty first: screen readers announce the same text again.
 		copyStatus.textContent = '';
@@ -72,13 +80,12 @@
 			navigator.clipboard.writeText( address ).then( function () {
 				report( true );
 			}, function () {
-				report( copyWithCommand( address ) );
+				if ( isCurrent() ) {
+					report( copyWithCommand( address ) );
+				}
 			} );
 		} else {
-			var done = copyWithCommand( address );
-			setTimeout( function () {
-				report( done );
-			}, 50 );
+			report( copyWithCommand( address ) );
 		}
 	}
 
