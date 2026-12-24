@@ -33,7 +33,7 @@ class Evangtermine_Listview {
 	 *
 	 * @var string[]
 	 */
-	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'additionalParameters' );
+	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'compact', 'additionalParameters' );
 
 	/**
 	 * Fields of a list entry that can be switched off (#230) with their allowed values, the default first.
@@ -102,6 +102,17 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Is the compact list switched on (shortcode attribute or widget field `compact`, #236)?
+	 *
+	 * @param mixed $attributes Shortcode attributes or widget instance.
+	 * @return bool
+	 */
+	public static function is_compact( $attributes ) {
+		return is_array( $attributes ) && isset( $attributes['compact'] ) && is_scalar( $attributes['compact'] )
+			&& in_array( strtolower( trim( (string) $attributes['compact'] ) ), array( '1', 'true', 'yes' ), true );
+	}
+
+	/**
 	 * Which of the optional fields the entries of this page show. `auto` leaves a field out if it says the same on every
 	 * entry; entries without a value (an online event has no city) do not count.
 	 *
@@ -136,7 +147,7 @@ class Evangtermine_Listview {
 	 * @param array              $context Optional: `link_args` (array, request values that links keep, e.g. the search term),
 	 *                                    `visitor_input` (bool), `page` (int, current page), `base_url` (string, page of the shortcode),
 	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values),
-	 *                                    `display` (array, see display_options()).
+	 *                                    `display` (array, see display_options()), `compact` (bool, see is_compact()).
 	 * @return string HTML (without the wrapper of Evangtermine_View).
 	 */
 	public static function render( $kind, Evangtermine_Query $query, array $context = array() ) {
@@ -150,6 +161,7 @@ class Evangtermine_Listview {
 				'filters'       => array(),
 				'filter_values' => array(),
 				'display'       => array(),
+				'compact'       => false,
 			)
 		);
 

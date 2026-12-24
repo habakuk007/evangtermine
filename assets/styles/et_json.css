@@ -86,7 +86,8 @@
 /* Small screens: date, title and place stacked. The row keeps its padding for the tap area. */
 #et_container:where(:not(.et_remote_detail)) .et_content_row {
 	display: block;
-	padding: 0.5rem 0.5rem;
+	padding: 0.25rem 0.5rem;
+	line-height: 1.4;
 	border-block-end: 1px solid var(--et-surface);
 }
 
@@ -103,7 +104,7 @@
 }
 
 #et_container:where(:not(.et_remote_detail)) .et_content_date {
-	margin-block-end: 0.125rem;
+	margin-block-end: 0.0625rem;
 }
 
 #et_container:where(:not(.et_remote_detail)) .odd {
@@ -118,7 +119,7 @@
 #et_container .et_content_title a.et_link_title {
 	display: inline-block;
 	min-block-size: 1.5rem;
-	padding-block: 0.125rem;
+	padding-block: 0.0625rem;
 	color: inherit;
 	font-weight: bold;
 	text-decoration: underline;
@@ -139,7 +140,7 @@
 :where(#et_container) .et_placeline,
 :where(#et_container) .et_personname,
 :where(#et_container) .et_content_user {
-	margin: 0.125rem 0 0;
+	margin: 0.0625rem 0 0;
 }
 
 #et_container .et_litname,
@@ -187,6 +188,49 @@
 
 	#et_container:where(:not(.et_remote_detail)) .et_content_date {
 		margin-block-end: 0;
+	}
+}
+
+/*
+ * Compact list (attribute or widget field `compact`, #236): smaller text, no description (the template leaves it out), one
+ * line per event where it fits. The layout follows the width of the list, not of the window: it is meant for sidebars.
+ */
+#et_container.et_compact {
+	container-type: inline-size;
+}
+
+#et_container.et_compact .et_content_row,
+#et_container.et_compact .monthbar,
+#et_container.et_compact .et_content_user {
+	font-size: 0.875rem;
+}
+
+#et_container.et_compact .et_content_row {
+	display: block;
+	padding-block: 0.125rem;
+}
+
+#et_container.et_compact .et_content_date br {
+	display: none;
+}
+
+#et_container.et_compact .et_content_title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 0.75rem;
+}
+
+#et_container.et_compact .et_content_title > * {
+	margin: 0;
+}
+
+@container (min-width: 34rem) {
+	#et_container.et_compact .et_content_row {
+		display: grid;
+		grid-template-columns: 13rem minmax(0, 1fr);
+		column-gap: 0.75rem;
+		align-items: baseline;
 	}
 }
 

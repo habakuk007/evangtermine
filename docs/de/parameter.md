@@ -27,6 +27,7 @@ Diese Attribute gelten für alle vier Shortcodes: `[et_veranstalter]`, `[et_teas
 | `show_organiser` | Veranstalter an jedem Termin: `auto` (nur wenn sich die Veranstalter auf der angezeigten Seite unterscheiden), `show` oder `hide`. Siehe [Felder anzeigen oder ausblenden](#felder-anzeigen-oder-ausblenden) | `auto` | `show_organiser="show"` |
 | `show_city` | Ort (Stadt) an jedem Termin: `auto`, `show` oder `hide` | `auto` | `show_city="hide"` |
 | `show_person` | Ansprechpartner an jedem Termin: `show` oder `hide` | `hide` | `show_person="show"` |
+| `compact` | `1`: kompakte Liste mit kleinerer Schrift, ohne Beschreibung und, wo der Platz reicht, mit einer Zeile je Termin. Siehe [Felder anzeigen oder ausblenden](#felder-anzeigen-oder-ausblenden) | aus | `compact="1"` |
 | `auswahl` | Vordefinierte Auswahl; `eb` zeigt die Termine der Erwachsenenbildung in Bayern (Veranstaltungstyp oder Kanal „Erwachsenenbildung“) | nicht gesetzt | `auswahl="eb"` |
 
 Beispiel mit mehreren Attributen:
@@ -41,6 +42,12 @@ Beispiel mit mehreren Attributen:
 
 ```text
 [et_teaser vid="952,988" show_organiser="show" show_city="hide"]
+```
+
+`compact="1"` macht die Listen des JSON-Modus kompakt, gedacht für Seitenleisten und kurze Listen „Nächste Termine“. Datum, Uhrzeit, Titel, Untertitel und Ort bleiben, die Beschreibung fehlt. Der Container der Liste hat dann die Klasse `et_compact`.
+
+```text
+[et_teaser vid="952" itemsperpage="5" compact="1"]
 ```
 
 ### Weitere Parameter des Kalenders

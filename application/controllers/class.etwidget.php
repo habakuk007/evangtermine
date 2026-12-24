@@ -34,6 +34,7 @@ class EtWidget extends WP_Widget {
 		// Der Modus ist kein Abfrageparameter (Evangtermine_Query::setEtParameters entfernt ihn), das Formular braucht ihn trotzdem.
 		$mode    = Evangtermine_Mode::override_from( $instance );
 		$display = Evangtermine_Listview::display_options( $instance );
+		$compact = Evangtermine_Listview::is_compact( $instance );
 
 		$etstream = new Evangtermine_Query( ET_TEMPLATE_TEASER_WIDGET );
 		$etstream->setEtParameters( $instance );
@@ -52,7 +53,7 @@ class EtWidget extends WP_Widget {
 		);
 		// Widgets ohne das Feld (und "global") verwenden den globalen Modus.
 		$instance['mode'] = null === $mode ? 'global' : $mode;
-		$instance         = array_merge( $instance, $display );
+		$instance         = array_merge( $instance, $display, array( 'compact' => $compact ) );
 
 		// Formular einbinden
 		// TODO evtl. eigene Klasse für das Formular entwickeln.
@@ -103,6 +104,9 @@ class EtWidget extends WP_Widget {
 			}
 		}
 
+		// Kontrollkästchen: Ein nicht angekreuztes Feld fehlt im Formular, der alte Wert gilt dann nicht weiter.
+		$instance['compact'] = Evangtermine_Listview::is_compact( $new_instance ) ? '1' : '';
+
 		// Weitere Parameter: fertiger Teil-Querystring, nur URL-taugliche Zeichen (wie in Evangtermine_Query::getQuerystring).
 		$additional = '';
 		if ( isset( $new_instance['additionalParameters'] ) && is_scalar( $new_instance['additionalParameters'] ) ) {
@@ -152,7 +156,14 @@ class EtWidget extends WP_Widget {
 		// Ausgabemodus: Das Feld "mode" überschreibt die Einstellung ("global" oder fehlend: Einstellung). Im JSON-Modus rendert
 		// das Plugin die Liste selbst (#116).
 		if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $instance ) ) ) {
-			$content = Evangtermine_Listview::render( Evangtermine_Listview::KIND_SIDEBAR, $etstream, array( 'display' => Evangtermine_Listview::display_options( $instance ) ) );
+			$content = Evangtermine_Listview::render(
+				Evangtermine_Listview::KIND_SIDEBAR,
+				$etstream,
+				array(
+					'display' => Evangtermine_Listview::display_options( $instance ),
+					'compact' => Evangtermine_Listview::is_compact( $instance ),
+				)
+			);
 		} else {
 			$queryString = $etstream->getQuerystring();
 			$content     = $etstream->retrieveStream( $queryString );

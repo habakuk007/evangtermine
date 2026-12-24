@@ -17,7 +17,7 @@ $et_teaser = Evangtermine_Listview::KIND_VERANSTALTER !== $view['kind'];
 $et_link   = Evangtermine_Listview::event_url( $et_event, $view );
 $et_date   = Evangtermine_Listview::date_parts( $et_event );
 $et_class  = 'et_content_row ' . $view['parity'] . ( $et_teaser ? ' teaserrow' : '' ) . ( in_array( $et_event['highlight'], array( 'high', 'rhigh' ), true ) ? ' et_highlight' : '' );
-$et_desc   = $et_event['description_short'];
+$et_desc   = empty( $view['compact'] ) ? $et_event['description_short'] : '';
 $et_place  = $et_event['place'];
 $et_city   = $view['show']['city'] ? $et_place['city'] : '';
 $et_person = $view['show']['person'] ? $et_event['person']['name'] : '';

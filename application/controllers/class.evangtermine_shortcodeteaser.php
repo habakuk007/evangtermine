@@ -35,7 +35,16 @@ class Evangtermine_ShortcodeTeaser {
 		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. Im JSON-Modus rendert das Plugin die Liste selbst (#116).
 		if ( Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ) ) {
 			$view = new Evangtermine_View( 'et_teaser' );
-			return $view->buildView( Evangtermine_Listview::render( Evangtermine_Listview::KIND_TEASER, $etstream, array( 'display' => Evangtermine_Listview::display_options( $attr ) ) ) );
+			return $view->buildView(
+				Evangtermine_Listview::render(
+					Evangtermine_Listview::KIND_TEASER,
+					$etstream,
+					array(
+						'display' => Evangtermine_Listview::display_options( $attr ),
+						'compact' => Evangtermine_Listview::is_compact( $attr ),
+					)
+				)
+			);
 		}
 
 		// Querystring erstellen.
