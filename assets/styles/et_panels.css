@@ -152,7 +152,7 @@
 	overflow-wrap: anywhere;
 }
 .et_panel .detailbutton:focus-visible {
-	outline: 3px solid var(--wp--preset--color--primary, #0b5cad);
+	outline: 3px solid var(--et-accent, var(--wp--preset--color--primary, #0b5cad));
 	outline-offset: 2px;
 }
 @media (prefers-contrast: more) {

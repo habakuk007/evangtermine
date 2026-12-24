@@ -7,7 +7,7 @@
  * - Class names are those of 3.x (`.et_`). Do not rename them: sites have custom CSS for them.
  * - The interim popup of teaser, widget and panels has its own stylesheet (et_popup.css); the popup of 4.0 (#118) can reuse the custom properties and the `.et_button` / `.et_hide_mobile` classes.
  *
- * Custom properties (set them on `#et_container` to restyle; docs/de/eigenes-css.md lists them):
+ * Custom properties (set them on `#et_container`, on event pages on `.et_event`, to restyle; docs/de/eigenes-css.md lists them):
  *   --et-accent       links, focus ring, highlight bar, current page: the primary colour of a block theme, else blue
  *   --et-accent-text  text on the accent colour
  *   --et-border       borders of inputs, buttons and the filter box
@@ -576,11 +576,14 @@
 	}
 }
 
+/* Not in `:where()`: for visitors who ask for more contrast these values win over the colours of the site, accent and its text as a pair. */
 @media (prefers-contrast: more) {
-	:where(#et_container, .et_event) {
+	#et_container,
+	.et_event {
 		--et-border: currentColor;
 		--et-muted: currentColor;
 		--et-accent: #003d80;
+		--et-accent-text: #fff;
 	}
 
 	#et_container .et_content_title a.et_link_title:hover {
