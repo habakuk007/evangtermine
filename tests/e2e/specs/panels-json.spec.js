@@ -107,6 +107,11 @@ test.describe( 'et_panels in the JSON mode: tiles', () => {
 			const clipped = Array.from( document.querySelectorAll( '.et_panel .thumbnail' ) ).filter( ( tile ) => {
 				const link = tile.querySelector( '.detailbutton' ).getBoundingClientRect();
 				const above = tile.querySelector( '.et_details' ).previousElementSibling.getBoundingClientRect();
+				const date = tile.querySelector( '.et-datum' ).getBoundingClientRect();
+				const credit = tile.querySelector( '.et_caption' );
+				if ( credit && credit.getBoundingClientRect().top < date.bottom - 0.5 ) {
+					return true;
+				}
 				return link.bottom > tile.getBoundingClientRect().bottom + 0.5 || above.bottom > link.top + 0.5;
 			} ).length;
 			return { tiles: heights( '.thumbnail' ), images: heights( '.imagecontainer' ), texts: heights( '.caption' ), clipped };
@@ -121,9 +126,16 @@ test.describe( 'et_panels in the JSON mode: tiles', () => {
 			canvas.height = 500;
 			const image = new Image();
 			image.src = canvas.toDataURL();
-			document.querySelector( '.et_panel .imagecontainer' ).replaceChildren( image );
+			const credit = document.createElement( 'div' );
+			credit.className = 'et_caption';
+			credit.textContent = '© Fotografin Erika Beispiel, Musterstadt, CC BY-SA 4.0';
+			const area = document.querySelector( '.et_panel .imagecontainer' );
+			area.querySelectorAll( 'img, .et_caption' ).forEach( ( old ) => old.remove() );
+			area.append( image, credit );
 			await image.decode();
 			document.querySelectorAll( '.et_panel h5' )[ 4 ].textContent = 'Ein sehr langer Titel, der niemals in drei Zeilen passt '.repeat( 6 );
+			document.querySelector( '.et_panel .et_subtitle' ).textContent = 'Ein langer Untertitel '.repeat( 12 );
+			document.querySelectorAll( '.et_panel .caption p' )[ 0 ].textContent = 'Ein langer Ort '.repeat( 12 );
 		} );
 		await page.locator( '.et_panel a.et_loadbutton' ).click();
 		await expect( page.locator( '.et_panel .thumbnail' ) ).toHaveCount( 8 );
@@ -141,7 +153,9 @@ test.describe( 'et_panels in the JSON mode: tiles', () => {
 		// The image is shown whole and the long title is cut only visually.
 		await expect( page.locator( '.et_panel img' ).first() ).toHaveCSS( 'object-fit', 'contain' );
 		const title = page.locator( '.et_panel h5' ).nth( 4 );
-		expect( await title.evaluate( ( el ) => el.scrollHeight > el.clientHeight ) ).toBe( true );
+		for ( const text of [ title, page.locator( '.et_panel .et_subtitle' ).first(), page.locator( '.et_panel .caption p' ).first() ] ) {
+			expect( await text.evaluate( ( el ) => el.scrollHeight > el.clientHeight ) ).toBe( true );
+		}
 		expect( ( await title.textContent() ).length ).toBeGreaterThan( 300 );
 	} );
 
