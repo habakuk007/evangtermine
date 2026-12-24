@@ -233,6 +233,16 @@
 	font-size: 0.9em;
 }
 
+/* Only for screen readers; some themes have no rule for `screen-reader-text`. */
+.et_minical_list .et_newwindow {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 @media (forced-colors: active) {
 	#et_minicalendar .ui-datepicker-calendar td.et_day a {
 		border: 1px solid LinkText;

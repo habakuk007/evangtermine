@@ -89,8 +89,8 @@ class MinicalSignatureTest extends Et_Test_Case {
 				'place'  => "St. Mary's",
 				'region' => '407',
 				'vid'    => 'all',
-				'd'      => '0',
-				'month'  => '12.26',
+				'start'  => '2026-12-01',
+				'end'    => '2026-12-31',
 			),
 			$query
 		);
@@ -179,9 +179,38 @@ class MinicalSignatureTest extends Et_Test_Case {
 	public function test_month_has_one_spelling() {
 		$short = Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array(), array( 'month' => '1.27' ) ), $this->now );
 		$long  = Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array(), array( 'month' => '01.27' ) ), $this->now );
-		$this->assertSame( '1.27', $short['month'] );
+		$this->assertSame( '2027-01-01', $short['start'] );
 		$this->assertSame( $short, $long );
-		$this->assertSame( '10.27', Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array(), array( 'month' => '10.27' ) ), $this->now )['month'] );
+		$this->assertSame( '2027-10-31', Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array(), array( 'month' => '10.27' ) ), $this->now )['end'] );
+	}
+
+	public function test_past_is_signed_and_sent_only_if_wanted() {
+		$yes = $this->signed_request( array( 'vid' => '952', 'past' => 'yes' ) );
+		$no  = $this->signed_request( array( 'vid' => '952', 'past' => 'no' ) );
+		$this->assertSame( '2', Evangtermine_MinicalProxy::buildEventsQuery( $yes, $this->now )['past'] );
+		$this->assertArrayNotHasKey( 'past', Evangtermine_MinicalProxy::buildEventsQuery( $no, $this->now ) );
+		// Page from a cache of an older version: no `past`, the signature is still valid.
+		$this->assertArrayNotHasKey( 'past', Evangtermine_MinicalProxy::buildEventsQuery( $this->signed_request( array( 'vid' => '952' ) ), $this->now ) );
+		$this->assert_status( 403, Evangtermine_MinicalProxy::buildEventsQuery( array_merge( $no, array( 'past' => 'yes' ) ), $this->now ) );
+	}
+
+	public function test_calendar_parameters_of_the_shortcode() {
+		$params = array( 'vid' => '952', 'itemsPerPage' => '20' );
+		$this->assertSame( array( 'vid' => '952', 'itemsPerPage' => '1000', 'past' => 'yes' ), Evangtermine_ShortcodeMinical::calendarParameters( $params, '' ) );
+		$this->assertSame( '20', Evangtermine_ShortcodeMinical::calendarParameters( $params, array( 'itemsperpage' => '20' ) )['itemsPerPage'] );
+		foreach ( array( 'no', 'No ', '0', 'false' ) as $value ) {
+			$this->assertSame( 'no', Evangtermine_ShortcodeMinical::calendarParameters( array( 'past' => $value ), '' )['past'] );
+		}
+		foreach ( array( '', 'yes', '2', array( 'no' ) ) as $value ) {
+			$this->assertSame( 'yes', Evangtermine_ShortcodeMinical::calendarParameters( array( 'past' => $value ), '' )['past'] );
+		}
+	}
+
+	public function test_events_are_reduced_to_the_needed_fields() {
+		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
+		$body = '[{"Veranstaltung":{"ID":"7","START":"2026-12-05 18:00:00","_event_TITLE":"Chor","_person_EMAIL":"a@example.org"}},"x"]';
+		$this->assertSame( '[{"Veranstaltung":{"ID":"7","START":"2026-12-05 18:00:00","_event_TITLE":"Chor"}}]', Evangtermine_MinicalProxy::reduceEvents( $body ) );
+		$this->assertSame( '', Evangtermine_MinicalProxy::reduceEvents( '<html>' ) );
 	}
 
 	public function test_month_window_constants() {

@@ -240,6 +240,8 @@
 		if ( event.place ) {
 			link.append( ' ', $( '<span class="et_minical_placename"></span>' ).text( event.place ) );
 		}
+		// Ohne <dialog> öffnet der Link ein neues Fenster; mit dem Popup blendet et_popup.css den Hinweis aus.
+		link.append( ' ', $( '<span class="et_newwindow"></span>' ).text( text( 'newWindow' ) ) );
 		return $( '<li></li>' ).append( link );
 	}
 
@@ -354,10 +356,11 @@
 				closeList( false );
 			}
 		} );
-		// Ist die Liste nach dem Schließen des Popups weg, kehrt der Fokus zum Tag zurück.
+		// Der Fokus kehrt aus dem Popup auf den Link zurück; ist die Liste geschlossen, auf den Tag.
 		document.addEventListener( 'et_popup_closed', function ( e ) {
 			var day = e.detail && e.detail.opener ? e.detail.opener.getAttribute( 'data-day' ) : '';
-			if ( day ) {
+			if ( day && ! openDay ) {
+				e.preventDefault();
 				dayLink( day ).trigger( 'focus' );
 			}
 		} );

@@ -34,5 +34,6 @@ require_once ET_BASE_PATH . '/application/helper/class.evangtermine_mode.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_modenotice.php';
 require_once ET_BASE_PATH . '/application/controllers/class.etwidget.php';
 require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_minicalproxy.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_shortcodeminical.php';
 require_once __DIR__ . '/class-et-test-case.php';
 require_once __DIR__ . '/class-et-data-test-case.php';

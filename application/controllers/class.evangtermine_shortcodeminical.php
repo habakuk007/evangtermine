@@ -125,16 +125,17 @@ class Evangtermine_ShortcodeMinical {
 	private static function getTexts() {
 		return array(
 			/* translators: 1: first day, 2: last day of an event, for example "1.12." and "24.12." */
-			'range'    => __( '%1$s to %2$s', 'evangtermine' ),
-			'allDay'   => __( 'All day', 'evangtermine' ),
-			'oneEvent' => __( '1 event', 'evangtermine' ),
+			'range'     => __( '%1$s to %2$s', 'evangtermine' ),
+			'allDay'    => __( 'All day', 'evangtermine' ),
+			'oneEvent'  => __( '1 event', 'evangtermine' ),
 			/* translators: %s: number of events of a day */
-			'events'   => __( '%s events', 'evangtermine' ),
-			'pastDay'  => __( 'already over', 'evangtermine' ),
-			'over'     => __( 'This event has already taken place.', 'evangtermine' ),
-			'close'    => __( 'Close', 'evangtermine' ),
-			'prev'     => __( 'Previous month', 'evangtermine' ),
-			'next'     => __( 'Next month', 'evangtermine' ),
+			'events'    => __( '%s events', 'evangtermine' ),
+			'pastDay'   => __( 'already over', 'evangtermine' ),
+			'newWindow' => __( '(opens in a new window)', 'evangtermine' ),
+			'over'      => __( 'This event has already taken place.', 'evangtermine' ),
+			'close'     => __( 'Close', 'evangtermine' ),
+			'prev'      => __( 'Previous month', 'evangtermine' ),
+			'next'      => __( 'Next month', 'evangtermine' ),
 		);
 	}
 }
