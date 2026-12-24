@@ -31,12 +31,16 @@ foreach ( $view['events'] as $et_event ) :
 				<?php endif; ?>
 			</div>
 			<div class="caption">
-				<h5><?php echo esc_html( $et_event['title'] ); ?><?php echo '' !== $et_event['subtitle'] ? ' <span class="et_subtitle">' . esc_html( $et_event['subtitle'] ) . '</span>' : ''; ?></h5>
+				<h5><?php echo esc_html( $et_event['title'] ); ?></h5>
+				<?php if ( '' !== $et_event['subtitle'] ) : ?>
+					<div class="et_subtitle"><?php echo esc_html( $et_event['subtitle'] ); ?></div>
+				<?php endif; ?>
 				<?php if ( '' !== $et_event['place']['name'] ) : ?>
 					<p><?php echo esc_html( $et_event['place']['name'] ); ?></p>
 				<?php endif; ?>
 				<?php if ( '' !== $et_link['url'] ) : ?>
-					<p><a class="btn btn-sm btn-default detailbutton" href="<?php echo esc_url( $et_link['url'] ); ?>"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo '' !== $et_link['popup'] ? ' data-et-popup="' . esc_url( $et_link['popup'] ) . '"' : ''; ?>><?php esc_html_e( 'Details', 'evangtermine' ); ?><span class="screen-reader-text">: <?php echo esc_html( $et_event['title'] ); ?><?php echo $et_link['new_window'] ? '<span class="et_newwindow"> ' . esc_html__( '(opens in a new window)', 'evangtermine' ) . '</span>' : ''; ?></span></a></p>
+					<?php // The stylesheet stretches this one link over the whole tile (#253). ?>
+					<p class="et_details"><a class="btn btn-sm btn-default detailbutton" href="<?php echo esc_url( $et_link['url'] ); ?>"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo '' !== $et_link['popup'] ? ' data-et-popup="' . esc_url( $et_link['popup'] ) . '"' : ''; ?>><?php esc_html_e( 'Details', 'evangtermine' ); ?><span class="screen-reader-text">: <?php echo esc_html( $et_event['title'] ); ?><?php echo $et_link['new_window'] ? '<span class="et_newwindow"> ' . esc_html__( '(opens in a new window)', 'evangtermine' ) . '</span>' : ''; ?></span></a></p>
 				<?php endif; ?>
 			</div>
 		</div>

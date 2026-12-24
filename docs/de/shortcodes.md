@@ -50,6 +50,8 @@ Die Termine als Kacheln mit Bild. Die Gestaltung nutzt Bootstrap 3 (nur CSS) und
 
 Im JSON-Modus baut das Plugin die Kacheln selbst auf: ohne Bootstrap, Font Awesome und Skripte des Kalenderservers, mit einem eigenen Stylesheet (`et_panels.css`). `itemsperpage` legt fest, wie viele Kacheln zuerst erscheinen. Gibt es weitere Termine, folgt unter den Kacheln die Schaltfläche „Weitere Termine laden“: Sie lädt die nächsten Kacheln von Ihrer eigenen Website nach (der Browser fragt den Kalenderserver nie), setzt den Fokus auf die erste neue Kachel und kündigt die Zahl der neuen Kacheln an; nach der letzten Seite verschwindet sie. Ohne JavaScript ist die Schaltfläche ein Link auf die nächste Seite der Kacheln (`?et_page=2`), dort führt „Vorherige Termine“ zurück. Der Parameter `et_page` gilt für die ganze Seite; mehrere `[et_panels]` oder ein `[et_veranstalter]` auf derselben Seite blättern dann gemeinsam. „Details“ öffnet den Termin in einem Pop-up auf der Seite (wie beim Teaser, siehe unten); mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet er sich in einem neuen Fenster. Die Bilder werden bei der ersten Ausgabe auf Ihren Server geladen (höchstens vier neue Bilder je Seitenaufruf, der Rest folgt beim nächsten Aufruf) und von dort ausgeliefert; Urheber und Lizenz stehen am Bild.
 
+Alle Kacheln sind gleich groß: Jedes Bild steht vollständig in einem Quadrat, lange Titel, Untertitel und Orte enden mit „…“. Ein Klick irgendwo auf die Kachel wirkt wie ein Klick auf „Details“. Der Titel hat die Überschriften-Schrift Ihres Themes, alle anderen Texte haben dessen Textschrift.
+
 ```text
 [et_panels vid="952"]
 ```

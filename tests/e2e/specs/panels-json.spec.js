@@ -98,6 +98,85 @@ test.describe( 'et_panels in the JSON mode', () => {
 	} );
 } );
 
+// Equal tiles, fonts and the whole tile as click area (issue #253).
+test.describe( 'et_panels in the JSON mode: tiles', () => {
+	/** Heights of tiles, image areas and text parts, rounded. */
+	function sizes( page ) {
+		return page.evaluate( () => {
+			const heights = ( selector ) => Array.from( new Set( Array.from( document.querySelectorAll( `.et_panel ${ selector }` ) ).map( ( el ) => Math.round( el.getBoundingClientRect().height ) ) ) );
+			const clipped = Array.from( document.querySelectorAll( '.et_panel .thumbnail' ) ).filter( ( tile ) => {
+				const link = tile.querySelector( '.detailbutton' ).getBoundingClientRect();
+				const above = tile.querySelector( '.et_details' ).previousElementSibling.getBoundingClientRect();
+				return link.bottom > tile.getBoundingClientRect().bottom + 0.5 || above.bottom > link.top + 0.5;
+			} ).length;
+			return { tiles: heights( '.thumbnail' ), images: heights( '.imagecontainer' ), texts: heights( '.caption' ), clipped };
+		} );
+	}
+
+	test( 'all tiles are equally high, also with a portrait image, long texts, more tiles and 200 % text size', async ( { page } ) => {
+		await visit( page, PANELS );
+		await page.evaluate( async () => {
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 200;
+			canvas.height = 500;
+			const image = new Image();
+			image.src = canvas.toDataURL();
+			document.querySelector( '.et_panel .imagecontainer' ).replaceChildren( image );
+			await image.decode();
+			document.querySelectorAll( '.et_panel h5' )[ 4 ].textContent = 'Ein sehr langer Titel, der niemals in drei Zeilen passt '.repeat( 6 );
+		} );
+		await page.locator( '.et_panel a.et_loadbutton' ).click();
+		await expect( page.locator( '.et_panel .thumbnail' ) ).toHaveCount( 8 );
+		for ( const [ width, text ] of [ [ 599, '100%' ], [ 1280, '100%' ], [ 320, '100%' ], [ 599, '200%' ] ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await page.evaluate( ( size ) => {
+				document.documentElement.style.fontSize = size;
+			}, text );
+			const found = await sizes( page );
+			expect( found.tiles, `tiles at ${ width }px, ${ text }` ).toHaveLength( 1 );
+			expect( found.images ).toHaveLength( 1 );
+			expect( found.texts ).toHaveLength( 1 );
+			expect( found.clipped ).toBe( 0 );
+		}
+		// The image is shown whole and the long title is cut only visually.
+		await expect( page.locator( '.et_panel img' ).first() ).toHaveCSS( 'object-fit', 'contain' );
+		const title = page.locator( '.et_panel h5' ).nth( 4 );
+		expect( await title.evaluate( ( el ) => el.scrollHeight > el.clientHeight ) ).toBe( true );
+		expect( ( await title.textContent() ).length ).toBeGreaterThan( 300 );
+	} );
+
+	test( 'only the title uses the heading font', async ( { page } ) => {
+		await visit( page, PANELS );
+		await page.addStyleTag( { content: '.et_panel h5 { font-family: monospace; font-weight: 900; }' } );
+		const tile = page.locator( '.et_panel .thumbnail' ).nth( 2 );
+		const font = ( selector ) => tile.locator( selector ).first().evaluate( ( el ) => getComputedStyle( el ).fontFamily );
+		expect( await font( 'h5' ) ).toBe( 'monospace' );
+		const text = await font( '.et-datum' );
+		expect( text ).not.toBe( 'monospace' );
+		for ( const selector of [ '.et_subtitle', '.caption p', '.detailbutton' ] ) {
+			expect( await font( selector ), selector ).toBe( text );
+		}
+		await expect( tile.locator( '.et_subtitle' ) ).toHaveCSS( 'font-weight', '400' );
+		await expect( tile.locator( 'h5 .et_subtitle' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'a click on the image, date or title opens the popup, with one link per tile, also on loaded tiles', async ( { page } ) => {
+		await visit( page, PANELS );
+		await page.locator( '.et_panel a.et_loadbutton' ).click();
+		await expect( page.locator( '.et_panel .thumbnail' ) ).toHaveCount( 8 );
+		for ( const [ index, selector ] of [ [ 0, '.imagecontainer' ], [ 1, '.et-datum' ], [ 7, 'h5' ] ] ) {
+			const tile = page.locator( '.et_panel .thumbnail' ).nth( index );
+			await expect( tile.locator( 'a' ) ).toHaveCount( 1 );
+			await tile.scrollIntoViewIfNeeded();
+			const box = await tile.locator( selector ).boundingBox();
+			await page.mouse.click( box.x + box.width / 2, box.y + box.height / 2 );
+			await expect( page.locator( 'dialog.et_popup' ) ).toBeVisible();
+			await page.keyboard.press( 'Escape' );
+			await expect( tile.locator( 'a' ) ).toBeFocused();
+		}
+	} );
+} );
+
 // "Load more" (issue #206): the mock has eight events, the page shows six tiles, so there is a second page with two.
 test.describe( 'et_panels in the JSON mode: load more', () => {
 	test( 'the first page ends with a button that is a real link to the next page', async ( { page } ) => {
