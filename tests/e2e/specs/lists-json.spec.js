@@ -540,6 +540,47 @@ test.describe( 'visitor filters (#117)', () => {
 		expect( requests.every( ( entry ) => undefined === entry.query.eventtype ) ).toBe( true );
 	} );
 
+	test( 'filters= sets the order, unknown names are ignored (#234)', async ( { page, site } ) => {
+		const path = await site.page( 'et-filters-order', '[et_veranstalter vid="all" region="407" itemsperpage="5" filters="highlight,bogus,q,type,month"]' );
+		await visit( page, path );
+		const names = await page.locator( 'form.et_filter_form' ).locator( 'select, input[type="search"]' ).evaluateAll( ( fields ) => fields.map( ( field ) => field.name ) );
+		expect( names ).toEqual( [ 'et_highlight', 'et_q', 'et_type', 'et_month' ] );
+	} );
+
+	test( 'fields without a choice are hidden, a filter in use keeps its field, no field means no form (#234)', async ( { page, site } ) => {
+		await site.config( { plain: true } );
+		const form = page.locator( 'form.et_filter_form' );
+		await visit( page, LIST );
+		await expect( form.locator( '[name="et_month"], [name="et_q"]' ) ).toHaveCount( 2 );
+		await expect( form.locator( '[name="et_type"], [name="et_people"], [name="et_highlight"], [name="et_organiser"]' ) ).toHaveCount( 0 );
+		await visit( page, `${ LIST }?et_type=4` );
+		await expect( form.getByLabel( 'Category' ) ).toHaveValue( '4' );
+		const path = await site.page( 'et-filters-empty', '[et_veranstalter vid="all" region="407" itemsperpage="5" filters="type,people"]' );
+		await visit( page, path );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+		await expect( form ).toHaveCount( 0 );
+	} );
+
+	test( 'organiser field: with two organisers, narrows the list, never leaves the scope (#234)', async ( { page, site } ) => {
+		const form = page.locator( 'form.et_filter_form' );
+		await visit( page, LIST );
+		await expect( form.locator( '[name="et_organiser"]' ) ).toHaveCount( 0 );
+		await site.config( { organisers: true } );
+		await visit( page, LIST );
+		await expect( form.getByLabel( 'Organizer', { exact: true } ).locator( 'option' ) ).toHaveText( [ 'All organizers', 'Dekanat Nebenstadt', 'Evang.-Luth. Kirchengemeinde Musterstadt' ] );
+		await form.getByLabel( 'Organizer', { exact: true } ).selectOption( '988' );
+		await form.getByRole( 'button', { name: 'Show events' } ).click();
+		await expect( page ).toHaveURL( /[?&]et_organiser=988(&|$)/ );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 1 );
+		await expect( form.getByLabel( 'Organizer', { exact: true } ) ).toHaveValue( '988' );
+		// The region of the shortcode stays.
+		expect( ( await site.requests( page, { module: 'json', vid: '988', region: '407' } ) ).length ).toBeGreaterThan( 0 );
+		// An organiser outside the scope is dropped before a request is made.
+		await visit( page, `${ LIST }?et_organiser=1474` );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+		expect( await site.requests( page, { vid: '1474' } ) ).toHaveLength( 0 );
+	} );
+
 	test( 'filters="none" has no form', async ( { page } ) => {
 		await visit( page, '/et-filters-none/?et_q=Chor' );
 		await expect( page.locator( 'form.et_filter_form' ) ).toHaveCount( 0 );

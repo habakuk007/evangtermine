@@ -33,13 +33,15 @@ class FiltersTest extends Et_Test_Case {
 	}
 
 	public function test_default_set_without_attribute_and_none(): void {
-		$this->assertSame( array( 'month', 'q', 'eventtype', 'people', 'highlight' ), Evangtermine_Filters::enabled( null ) );
+		$this->assertSame( array( 'month', 'q', 'eventtype', 'people', 'highlight', 'organiser' ), Evangtermine_Filters::enabled( null ) );
 		$this->assertSame( array(), Evangtermine_Filters::enabled( '' ) );
 		$this->assertSame( array(), Evangtermine_Filters::enabled( 'none' ) );
 	}
 
-	public function test_the_order_is_fixed_and_unknown_names_are_ignored(): void {
-		$this->assertSame( array( 'month', 'q', 'zip' ), Evangtermine_Filters::enabled( ' zip, bogus, Q ,month' ) );
+	public function test_the_attribute_sets_the_order_and_unknown_names_are_ignored(): void {
+		$this->assertSame( array( 'zip', 'q', 'month' ), Evangtermine_Filters::enabled( ' zip, bogus, Q ,month, q' ) );
+		// `type` is the short form of `eventtype`.
+		$this->assertSame( array( 'eventtype', 'q' ), Evangtermine_Filters::enabled( 'type,q,eventtype' ) );
 	}
 
 	public function test_only_enabled_filters_are_read(): void {
@@ -168,11 +170,37 @@ class FiltersTest extends Et_Test_Case {
 	public function test_only_known_remote_keys_can_ever_be_produced(): void {
 		$request = Evangtermine_Filters::read_request( array_keys( Evangtermine_Filters::FILTERS ), array_fill_keys( Evangtermine_Filters::url_parameters(), '1' ) );
 		foreach ( array_keys( Evangtermine_Filters::remote_params( $request['values'] ) ) as $key ) {
-			$this->assertContains( $key, Evangtermine_Filters::REMOTE_KEYS );
+			// `vid` only comes from the organiser filter, see the next tests.
+			$this->assertContains( $key, array_merge( array( 'vid' ), ...array_values( Evangtermine_Filters::REMOTE_KEYS ) ) );
 		}
 		foreach ( array( 'vid', 'region', 'kk', 'own', 'dest', 'auswahl', 'itemsPerPage', 'pageID' ) as $scope ) {
-			$this->assertNotContains( $scope, Evangtermine_Filters::REMOTE_KEYS );
+			$this->assertNotContains( $scope, array_merge( ...array_values( Evangtermine_Filters::REMOTE_KEYS ) ) );
 		}
+	}
+
+	public function test_an_organiser_can_only_narrow_the_scope(): void {
+		$names = array( '952' => 'A', '988' => 'B' );
+		// List of the shortcode: only its own IDs, whatever the events say.
+		$this->assertTrue( Evangtermine_Filters::organiser_in_scope( '953', array( 'vid' => '952, 953' ), array() ) );
+		$this->assertFalse( Evangtermine_Filters::organiser_in_scope( '988', array( 'vid' => '952,953' ), $names ) );
+		// All organisers of a region: only those with an event in the scope.
+		$this->assertTrue( Evangtermine_Filters::organiser_in_scope( '988', array( 'vid' => 'all', 'region' => '407' ), $names ) );
+		$this->assertFalse( Evangtermine_Filters::organiser_in_scope( '9999', array( 'vid' => 'all', 'region' => '407' ), $names ) );
+		// A single organiser or no `vid` at all: nothing to choose.
+		$this->assertFalse( Evangtermine_Filters::organiser_in_scope( '988', array( 'vid' => '952' ), $names ) );
+		$this->assertFalse( Evangtermine_Filters::organiser_in_scope( '988', array(), $names ) );
+	}
+
+	public function test_the_organiser_value_is_one_id(): void {
+		foreach ( array( '952,953', 'all', '0x1', '-1', array( '952' ) ) as $value ) {
+			$this->assertSame( array(), Evangtermine_Filters::read_request( array( 'organiser' ), array( 'et_organiser' => $value ) )['values'] );
+		}
+		$this->assertSame( array( 'et_organiser' => '952' ), Evangtermine_Filters::read_request( array( 'organiser' ), array( 'et_organiser' => '952' ) )['values'] );
+	}
+
+	public function test_scope_keeps_the_presets_of_filters_that_are_off(): void {
+		$params = array( 'vid' => '952', 'eventtype' => '5', 'people' => '3', 'pageID' => '2', 'itemsPerPage' => '5' );
+		$this->assertSame( array( 'vid' => '952', 'eventtype' => '5', 'itemsPerPage' => '3000' ), Evangtermine_Filters::scope_params( $params, array( 'people', 'organiser' ) ) );
 	}
 
 	public function test_page_number(): void {
@@ -255,7 +283,7 @@ class FiltersTest extends Et_Test_Case {
 
 	public function test_a_default_filter_that_the_shortcode_presets_is_not_offered(): void {
 		$this->assertSame(
-			array( 'month', 'q', 'people' ),
+			array( 'month', 'q', 'people', 'organiser' ),
 			Evangtermine_Filters::enabled(
 				null,
 				array(

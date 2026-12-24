@@ -83,6 +83,7 @@ except the `show_` attributes and `compact`: they only change the lists of the J
 | `q` | Search terms, separated by spaces | empty |
 | `show_organiser`, `show_city` | Organiser and city of each event: `auto` (only if they differ on the page), `show` or `hide` | `auto` |
 | `show_person` | Contact person of each event: `show` or `hide` | `hide` |
+| `filters` | Fields of the filter form (`[et_veranstalter]`) and their order, for example `organiser,month,type,q`; `none` = no form | `month,q,eventtype,people,highlight,organiser` |
 | `compact` | `1` = compact list: smaller text, no description, one line per event where it fits | off |
 | `auswahl` | Predefined selection, for example `eb` (adult education in Bavaria) | not set |
 

@@ -35,7 +35,8 @@ class ListviewTest extends Et_Test_Case {
 		);
 	}
 
-	private function layer( array $lookups, array $events = array() ): Evangtermine_Datalayer {
+	/** Layer with fixed answers; $total is the size of the scope (null: the calendar does not answer the count request). */
+	private function layer( array $lookups, array $events = array(), ?int $total = null ): Evangtermine_Datalayer {
 		$layer = $this->createMock( Evangtermine_Datalayer::class );
 		$layer->method( 'get_lookup' )->willReturnCallback(
 			function ( $name ) use ( $lookups ) {
@@ -52,6 +53,12 @@ class ListviewTest extends Et_Test_Case {
 			array(
 				'status' => Evangtermine_Datalayer::STATUS_OK,
 				'data'   => $events,
+			)
+		);
+		$layer->method( 'get_count' )->willReturn(
+			array(
+				'status' => null === $total ? Evangtermine_Datalayer::STATUS_ERROR : Evangtermine_Datalayer::STATUS_OK,
+				'data'   => null === $total ? null : array( 'total' => $total, 'months' => array() ),
 			)
 		);
 		return $layer;
@@ -125,6 +132,55 @@ class ListviewTest extends Et_Test_Case {
 		// PHP turns numeric string keys into integers.
 		$this->assertSame( array( '', '502', '501' ), array_map( 'strval', array_keys( $place['options'] ) ) );
 		$this->assertSame( 'Gemeindehaus, Musterstadt', $place['options']['501'] );
+	}
+
+	/** Names of the fields for a scope with these events. */
+	private function names( array $events, array $values = array(), ?int $total = 2, array $enabled = array( 'highlight', 'type', 'q', 'people', 'place' ), array $scope = array( 'vid' => '952' ) ): array {
+		$entries = array( array( 'id' => '4', 'name' => 'Eintrag' ) );
+		$layer   = $this->layer( array( 'eventtypes' => $entries, 'people' => $entries ), $events, $total );
+		return array_column( Evangtermine_Listview::filter_fields( Evangtermine_Filters::enabled( implode( ',', $enabled ) ), $values, $scope, $layer, null ), 'name' );
+	}
+
+	public function test_fields_without_a_choice_are_hidden(): void {
+		$place = array( 'id' => '501', 'name' => 'Gemeindehaus', 'city' => '' );
+		$same  = array(
+			$this->event( array( 'type' => 'Gottesdienste', 'people' => 'Alle', 'highlight' => 'low', 'place' => $place ) ),
+			$this->event( array( 'type' => 'Gottesdienste', 'people' => 'Alle Zielgruppen', 'highlight' => 'low', 'place' => $place ) ),
+		);
+		$this->assertSame( array( 'et_q' ), $this->names( $same ) );
+		// A filter in use keeps its field.
+		$this->assertSame( array( 'et_highlight', 'et_type', 'et_q' ), $this->names( $same, array( 'et_type' => '4', 'et_highlight' => 'high' ) ) );
+		$mixed   = $same;
+		$mixed[] = $this->event( array( 'type' => 'Konzerte', 'people' => 'Senioren', 'highlight' => 'rhigh', 'place' => array( 'id' => '502', 'name' => 'Kirche', 'city' => '' ) ) );
+		$this->assertSame( array( 'et_highlight', 'et_type', 'et_q', 'et_people', 'et_place' ), $this->names( $mixed ) );
+		// Nothing left: no fields, so no form.
+		$this->assertSame( array(), $this->names( $same, array(), 2, array( 'type', 'highlight' ) ) );
+	}
+
+	public function test_every_field_stays_if_the_scope_is_large_or_unknown(): void {
+		$all = array( 'et_highlight', 'et_type', 'et_q', 'et_people', 'et_place' );
+		$this->assertSame( $all, $this->names( array(), array(), Evangtermine_Listview::MAX_SCOPE_EVENTS + 1 ) );
+		$this->assertSame( $all, $this->names( array(), array(), null ) );
+		$this->assertSame( array( 'et_q' ), $this->names( array(), array(), Evangtermine_Listview::MAX_SCOPE_EVENTS ) );
+	}
+
+	public function test_organiser_field_needs_two_organisers(): void {
+		$organiser = function ( $id, $name ) {
+			return $this->event( array( 'organiser' => array( 'id' => $id, 'name' => $name ) ) );
+		};
+		$two       = array( $organiser( '988', 'B' ), $organiser( '952', 'A' ), $organiser( '952', 'A' ) );
+		$names     = function ( $events, $vid, $total = 3, $values = array() ) {
+			return $this->names( $events, $values, $total, array( 'organiser' ), array( 'vid' => $vid ) );
+		};
+		$this->assertSame( array( 'et_organiser' ), $names( $two, 'all' ) );
+		$this->assertSame( array(), $names( array( $two[0] ), 'all' ) );
+		$this->assertSame( array(), $names( $two, '952' ) );
+		// Large scope: only with a list of IDs in the shortcode, and only these.
+		$this->assertSame( array(), $names( $two, 'all', 5000 ) );
+		$this->assertSame( array( 'et_organiser' ), $names( $two, '952,988', 5000 ) );
+		$this->assertSame( array(), $names( $two, '952,953' ) );
+		$this->assertSame( array( 'et_organiser' ), $names( array( $two[0] ), 'all', 1, array( 'et_organiser' => '988' ) ) );
+		$this->assertSame( array( '952' => 'A', '988' => 'B' ), Evangtermine_Listview::organisers( $this->layer( array(), $two, 3 ), array( 'vid' => 'all' ) ) );
 	}
 
 	public function test_channel_filter_needs_exactly_one_organiser_and_skips_the_all_entry(): void {

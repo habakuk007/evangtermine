@@ -29,6 +29,9 @@ define( 'ET_E2E_FIXTURES', dirname( __DIR__ ) . '/fixtures/' );
  * - ttl:     null (default of the plugin) or a number of seconds for the filter "evangtermine_cache_ttl"
  * - session: true starts a PHP session on every request
  * - locale:  "" (language of the site) or a locale such as "de_DE"
+ * - theme:   "" (theme of the blueprint) or the folder of another installed theme
+ * - organisers: true gives event 1002 another organiser and city
+ * - plain:   true gives every event the same category and target group and no highlight
  * - cold_limit: null (default of the plugin) or the number of remote fetches per minute for IDs that are not cached
  *
  * @return array
@@ -119,7 +122,10 @@ function et_e2e_events() {
 		'_place_ID'               => '501',
 		'_place_CITY'             => 'Musterstadt',
 		'_place_NAME'             => 'Gemeindehaus Musterstadt',
+		'_user_ID'                => '952',
 		'_user_REALNAME'          => 'Evang.-Luth. Kirchengemeinde Musterstadt',
+		'_event_EVENTTYPE'        => 'Gottesdienste',
+		'_event_PEOPLE'           => 'Alle Zielgruppen',
 		'_event_IMAGE'            => 'https://www.evangelische-termine.de/Upload/e2e-image.jpg',
 		'_event_THUMBNAIL'        => 'https://www.evangelische-termine.de/Upload/e2e-thumb.jpg',
 		'_event_IMAGE_COPYRIGHTS' => 'E2E',
@@ -153,6 +159,7 @@ function et_e2e_events() {
 			'DATUM'                    => 'Samstag, 14.11. 18 Uhr',
 			'_event_TITLE'             => 'Orgelkonzert <script>window.etInjected=1</script>',
 			'SUBTITLE'                 => 'Bach & Buxtehude',
+			'_event_EVENTTYPE'         => 'Konzerte / Theater / Musik',
 			'_event_SHORT_DESCRIPTION' => "Erste Zeile\r\nZweite <b>Zeile</b>",
 		),
 		array(
@@ -178,6 +185,7 @@ function et_e2e_events() {
 			'START_RFC'        => '2026-12-03T15:00:00.000+01:00',
 			'DATUM'            => 'Donnerstag, 3.12. 15 Uhr',
 			'_event_TITLE'     => 'Seniorennachmittag',
+			'_event_PEOPLE'    => 'Senioren',
 			'_event_HIGHLIGHT' => 'rhigh',
 		),
 		array(
@@ -205,8 +213,17 @@ function et_e2e_events() {
 	// Setting "organisers": the event 1002 belongs to a second organiser in another city (issue #230).
 	$config = et_e2e_config();
 	if ( ! empty( $config['organisers'] ) ) {
+		$result[1]['_user_ID']       = '988';
 		$result[1]['_user_REALNAME'] = 'Dekanat Nebenstadt';
 		$result[1]['_place_CITY']    = 'Nebenstadt';
+	}
+	// Setting "plain": one category, one target group and no highlights (issue #234).
+	if ( ! empty( $config['plain'] ) ) {
+		foreach ( $result as $index => $fields ) {
+			$result[ $index ]['_event_EVENTTYPE'] = 'Gottesdienste';
+			$result[ $index ]['_event_PEOPLE']    = 0 === $index ? 'Alle' : 'Alle Zielgruppen';
+			$result[ $index ]['_event_HIGHLIGHT'] = 'low';
+		}
 	}
 	return $result;
 }
@@ -347,6 +364,9 @@ function et_e2e_filter_events( array $events, array $query ) {
 	};
 	$out = array();
 	foreach ( $events as $fields ) {
+		if ( preg_match( '/^[0-9]+$/', $get( 'vid' ) ) && isset( $fields['_user_ID'] ) && $fields['_user_ID'] !== $get( 'vid' ) ) {
+			continue;
+		}
 		if ( '' !== $get( 'q' ) && false === stripos( $fields['_event_TITLE'], $get( 'q' ) ) ) {
 			continue;
 		}

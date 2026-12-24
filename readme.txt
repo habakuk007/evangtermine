@@ -127,7 +127,7 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 
 **auswahl**: `eb` for adult education events in Bavaria.
 
-**filters**: filters of the visitor form of `[et_veranstalter]` in the JSON mode, separated by commas: `month`, `q`, `eventtype`, `people`, `highlight`, `place`, `bf`, `lang`, `zip`, `daterange`, `today`, `past`, `education`, `channel`; `none` hides the form.
+**filters**: filters of the visitor form of `[et_veranstalter]` in the JSON mode, separated by commas, in the order of the form: `month`, `q`, `eventtype` (or `type`), `people`, `highlight`, `organiser` (these six are the default), `place`, `bf`, `lang`, `zip`, `daterange`, `today`, `past`, `education`, `channel`; `none` hides the form. Fields without a choice are left out (checked for up to 300 events).
 
 **mode**: `json` or `compat` (see "Output mode"): overrides the global setting "Output mode" for this one shortcode.
 

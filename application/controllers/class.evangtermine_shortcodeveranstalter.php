@@ -138,6 +138,11 @@ class Evangtermine_ShortcodeVeranstalter {
 	private static function renderJson( Evangtermine_Query $etstream, array $attr ) {
 		$enabled = Evangtermine_Filters::enabled( isset( $attr['filters'] ) ? $attr['filters'] : null, $attr );
 		$request = Evangtermine_Filters::read_request( $enabled );
+		$scope   = Evangtermine_Filters::scope_params( Evangtermine_Listview::build_params( $etstream ), $enabled );
+		// Der Veranstalter ist Teil des Umfangs: Der Besucher darf nur auf einen Veranstalter des Umfangs einschränken.
+		if ( isset( $request['values']['et_organiser'] ) && ! Evangtermine_Filters::organiser_in_scope( $request['values']['et_organiser'], $scope, Evangtermine_Listview::organisers( new Evangtermine_Datalayer(), $scope ) ) ) {
+			unset( $request['values']['et_organiser'] );
+		}
 		// setEtParameters() und nicht setEtParameter(): Dieses verwirft Werte wie d=0 (ganzer Monat).
 		$etstream->setEtParameters( Evangtermine_Filters::remote_params( $request['values'] ) );
 		if ( $request['page'] > 1 ) {
@@ -154,6 +159,7 @@ class Evangtermine_ShortcodeVeranstalter {
 				'page'          => $request['page'],
 				'filters'       => $enabled,
 				'filter_values' => $request['values'],
+				'scope'         => $scope,
 				'display'       => Evangtermine_Listview::display_options( $attr ),
 				'compact'       => Evangtermine_Listview::is_compact( $attr ),
 			)

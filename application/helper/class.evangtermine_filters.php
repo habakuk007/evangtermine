@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Security model (D13, docs/specs/4.0-event-pages.md section 10):
  * - The scope (`vid`, `region`, `kk`, `own`, `dest`, `auswahl`) and the pre-filters never come from the request.
+ *   The filter `organiser` can only narrow `vid` to one organiser of the scope (organiser_in_scope()).
  * - Only the filters that the shortcode enables (attribute `filters`) are read, only from `$_GET`, only under their
  *   `et_` name, and every value is validated against a strict format or a fixed list. An invalid value is dropped,
  *   never repaired and never passed on.
@@ -23,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Filters {
 
 	/**
-	 * Filters in their fixed order; `default` says whether the filter is on when the shortcode has no `filters` attribute.
+	 * Filters in the order of the default form; `default` says whether the filter is on when the shortcode has no `filters` attribute.
 	 *
 	 * @var array
 	 */
@@ -33,6 +34,7 @@ class Evangtermine_Filters {
 		'eventtype' => array( 'default' => true ),
 		'people'    => array( 'default' => true ),
 		'highlight' => array( 'default' => true ),
+		'organiser' => array( 'default' => true ),
 		'place'     => array( 'default' => false ),
 		'bf'        => array( 'default' => false ),
 		'lang'      => array( 'default' => false ),
@@ -56,6 +58,7 @@ class Evangtermine_Filters {
 		'eventtype' => array( 'et_type' ),
 		'people'    => array( 'et_people' ),
 		'highlight' => array( 'et_highlight' ),
+		'organiser' => array( 'et_organiser' ),
 		'place'     => array( 'et_place' ),
 		'bf'        => array( 'et_bf' ),
 		'lang'      => array( 'et_lang' ),
@@ -68,11 +71,34 @@ class Evangtermine_Filters {
 	);
 
 	/**
-	 * Remote parameters that a filter sets (they replace the shortcode's value while the visitor filter is in use).
+	 * Other names of a filter in the attribute `filters` (the name in the URL is `et_type`).
 	 *
 	 * @var array
 	 */
-	const REMOTE_KEYS = array( 'd', 'month', 'q', 'eventtype', 'people', 'highlight', 'place', 'bf', 'lang', 'zip', 'start', 'end', 'today', 'past', 'prof', 'topic', 'ctype', 'cha' );
+	const ALIASES = array( 'type' => 'eventtype' );
+
+	/**
+	 * Remote parameters that each filter sets (they replace the shortcode's value while the visitor filter is in use).
+	 * `organiser` is missing on purpose: `vid` belongs to the scope, see organiser_in_scope().
+	 *
+	 * @var array
+	 */
+	const REMOTE_KEYS = array(
+		'month'     => array( 'd', 'month' ),
+		'q'         => array( 'q' ),
+		'eventtype' => array( 'eventtype' ),
+		'people'    => array( 'people' ),
+		'highlight' => array( 'highlight' ),
+		'place'     => array( 'place' ),
+		'bf'        => array( 'bf' ),
+		'lang'      => array( 'lang' ),
+		'zip'       => array( 'zip' ),
+		'daterange' => array( 'start', 'end' ),
+		'today'     => array( 'today' ),
+		'past'      => array( 'past' ),
+		'education' => array( 'prof', 'topic', 'ctype' ),
+		'channel'   => array( 'cha' ),
+	);
 
 	/**
 	 * Parameters of 3.x that get a 301 to the new name (`false`: dropped, the scope is not a visitor matter).
@@ -125,7 +151,7 @@ class Evangtermine_Filters {
 	);
 
 	/**
-	 * Names of the filters that the shortcode enables, in the fixed order.
+	 * Names of the filters that the shortcode enables, in the order of the attribute (without it: the default order).
 	 *
 	 * @param mixed $attribute Value of the attribute `filters` (comma list), or null if the attribute is missing:
 	 *                         then the default set is on. An empty value or `none` switches the form off.
@@ -137,7 +163,7 @@ class Evangtermine_Filters {
 			$wanted = array();
 			foreach ( array_keys( array_filter( wp_list_pluck( self::FILTERS, 'default' ) ) ) as $name ) {
 				$preset = false;
-				foreach ( self::PRESET_KEYS[ $name ] as $key ) {
+				foreach ( isset( self::PRESET_KEYS[ $name ] ) ? self::PRESET_KEYS[ $name ] : array() as $key ) {
 					if ( isset( $presets[ $key ] ) && is_scalar( $presets[ $key ] ) && '' !== trim( (string) $presets[ $key ] ) ) {
 						$preset = true;
 					}
@@ -150,12 +176,60 @@ class Evangtermine_Filters {
 			$wanted = array_map( 'trim', explode( ',', strtolower( (string) $attribute ) ) );
 		}
 		$enabled = array();
-		foreach ( array_keys( self::FILTERS ) as $name ) {
-			if ( in_array( $name, $wanted, true ) ) {
+		foreach ( $wanted as $name ) {
+			$name = isset( self::ALIASES[ $name ] ) ? self::ALIASES[ $name ] : $name;
+			if ( isset( self::FILTERS[ $name ] ) && ! in_array( $name, $enabled, true ) ) {
 				$enabled[] = $name;
 			}
 		}
 		return $enabled;
+	}
+
+	/**
+	 * The parameters of the shortcode without what the enabled filters can replace: the scope from which the options of
+	 * the filter form are derived (#234).
+	 *
+	 * @param array    $params  Query parameters of the shortcode, before the visitor values are merged in.
+	 * @param string[] $enabled Enabled filters.
+	 * @return array
+	 */
+	public static function scope_params( array $params, array $enabled ) {
+		foreach ( $enabled as $name ) {
+			$params = array_diff_key( $params, array_flip( isset( self::REMOTE_KEYS[ $name ] ) ? self::REMOTE_KEYS[ $name ] : array() ) );
+		}
+		unset( $params['pageID'] );
+		$params['itemsPerPage'] = (string) Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE;
+		return $params;
+	}
+
+	/**
+	 * Organiser IDs of the scope if the shortcode names several.
+	 *
+	 * @param array $scope Parameters of the scope.
+	 * @return string[] Empty for a single organiser and for `all`.
+	 */
+	public static function organiser_ids( array $scope ) {
+		$ids = isset( $scope['vid'] ) ? array_map( 'trim', explode( ',', (string) $scope['vid'] ) ) : array();
+		$ids = array_values( array_unique( preg_grep( '/^[0-9]+$/', $ids ) ) );
+		return count( $ids ) > 1 ? $ids : array();
+	}
+
+	/**
+	 * May a visitor narrow the list to this organiser? The remote parameter is `vid`, the scope itself, so the ID has to be
+	 * one of the shortcode's own list, or with `vid=all` the organiser of an event of the scope (region and all other
+	 * parameters stay as they are). Everything else is refused: a visitor never widens the scope (D13).
+	 *
+	 * @param string $id    Organiser ID (validated format).
+	 * @param array  $scope Parameters of the scope.
+	 * @param array  $names Organisers of the events in the scope (ID => name), see Evangtermine_Listview::organisers().
+	 * @return bool
+	 */
+	public static function organiser_in_scope( $id, array $scope, array $names ) {
+		$ids = self::organiser_ids( $scope );
+		if ( ! empty( $ids ) ) {
+			return in_array( (string) $id, $ids, true );
+		}
+		return isset( $scope['vid'] ) && 'all' === $scope['vid'] && isset( $names[ $id ] );
 	}
 
 	/**
@@ -239,6 +313,7 @@ class Evangtermine_Filters {
 				return '' === $text ? null : mb_substr( $text, 0, self::MAX_SEARCH_LENGTH, 'UTF-8' );
 			case 'et_type':
 			case 'et_place':
+			case 'et_organiser':
 			case 'et_channel':
 				return preg_match( '/^[0-9]{1,10}$/', $value ) ? (string) (int) $value : null;
 			case 'et_people':
@@ -289,24 +364,25 @@ class Evangtermine_Filters {
 	 * The remote parameters that the validated values stand for. This is the only way request data reaches the URL
 	 * of the calendar host.
 	 *
-	 * @param array $values Validated values (read_request()).
+	 * @param array $values Validated values (read_request()); `et_organiser` only after organiser_in_scope().
 	 * @return array Remote parameter => value.
 	 */
 	public static function remote_params( array $values ) {
 		$map    = array(
-			'et_q'       => 'q',
-			'et_type'    => 'eventtype',
-			'et_people'  => 'people',
-			'et_place'   => 'place',
-			'et_lang'    => 'lang',
-			'et_zip'     => 'zip',
-			'et_start'   => 'start',
-			'et_end'     => 'end',
-			'et_past'    => 'past',
-			'et_prof'    => 'prof',
-			'et_topic'   => 'topic',
-			'et_ctype'   => 'ctype',
-			'et_channel' => 'cha',
+			'et_q'         => 'q',
+			'et_type'      => 'eventtype',
+			'et_people'    => 'people',
+			'et_place'     => 'place',
+			'et_lang'      => 'lang',
+			'et_zip'       => 'zip',
+			'et_start'     => 'start',
+			'et_end'       => 'end',
+			'et_past'      => 'past',
+			'et_prof'      => 'prof',
+			'et_topic'     => 'topic',
+			'et_ctype'     => 'ctype',
+			'et_channel'   => 'cha',
+			'et_organiser' => 'vid',
 		);
 		$params = array();
 		foreach ( $map as $field => $remote ) {
