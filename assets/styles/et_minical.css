@@ -1,38 +1,244 @@
-/* Formatierungen für den Mini-Kalender und seinen Tooltip (Shortcode [et_minical]). */
-.et_minical_hr {
+/*
+ * Mini calendar and the list of a day ([et_minical], both output modes). Loaded after the base theme of jQuery UI.
+ *
+ * Days with events (#256): upcoming = solid in the accent colour, bold; past = pale tint, normal weight. A multi-day event is
+ * a connected band (background of the cells), a day with an additional single event is an inverted field inside the band.
+ * The rules carry the ID of the calendar, so table styles of the theme do not change it.
+ * --et-accent and --et-accent-text are the custom properties of et_json.css; `:where()` lets the site override them.
+ */
+:where(.et_minical) {
+	--et-accent: var(--wp--preset--color--primary, #0b5cad);
+	--et-accent-text: #fff;
+	--et-past: #dbe7f3;
+}
+
+@supports (color: color-mix(in srgb, red 10%, blue)) {
+	:where(.et_minical) {
+		--et-past: color-mix(in srgb, var(--et-accent) 15%, #fff);
+	}
+}
+
+.et_minical {
+	position: relative;
+}
+
+#et_minicalendar .ui-datepicker {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 22rem;
+	font-family: inherit;
+}
+
+#et_minicalendar .ui-datepicker-prev,
+#et_minicalendar .ui-datepicker-next {
+	cursor: pointer;
+}
+
+#et_minicalendar table.ui-datepicker-calendar {
+	width: 100%;
+	margin: 0;
 	border: 0;
-	height: 1px;
-	background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+	border-collapse: separate;
+	border-spacing: 0 3px;
+	table-layout: fixed;
+	font-size: 0.9em;
 }
 
-.et_minical_placename {
-	color: #666666;
-	font-size: 80%;
+#et_minicalendar .ui-datepicker-calendar tr {
+	border: 0;
+	background: none;
 }
 
-.et_minical_time {
+#et_minicalendar .ui-datepicker-calendar th {
+	padding: 0.4em 0;
+	border: 0;
+	background: none;
+	color: inherit;
 	font-weight: bold;
+	text-align: center;
 }
 
-a.et_minical_link {
+#et_minicalendar .ui-datepicker-calendar td {
+	padding: 0;
+	border: 0;
+	background: none;
+	opacity: 1;
+	text-align: center;
+}
+
+#et_minicalendar .ui-datepicker-calendar td a,
+#et_minicalendar .ui-datepicker-calendar td span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 2.2rem;
+	margin: 0 1px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: #595959;
+	font-weight: normal;
+	text-align: center;
 	text-decoration: none;
 }
 
-.ui_widget {
-	font-family: 'Lato', Helvetica, Arial, Lucida, sans-serif;
+/* Today: a thin ring, also without an event. */
+#et_minicalendar .ui-datepicker-calendar .ui-datepicker-today a,
+#et_minicalendar .ui-datepicker-calendar .ui-datepicker-today span {
+	box-shadow: inset 0 0 0 2px currentColor;
 }
 
-.entry-content tr td,
-body.et-pb-preview #main-content .container tr td {
-	border-top: 1px solid #eee;
-	padding: 0px 0px;
-}
-
-.entry-content tr th,
-.entry-content thead th,
-body.et-pb-preview #main-content .container tr th,
-body.et-pb-preview #main-content .container thead th {
-	color: #555;
+#et_minicalendar .ui-datepicker-calendar td.et_day_upcoming a {
+	background: var(--et-accent);
+	color: var(--et-accent-text);
 	font-weight: bold;
-	padding: 0px;
+}
+
+#et_minicalendar .ui-datepicker-calendar td.et_day_past a {
+	background: var(--et-past);
+	color: #1e1e1e;
+}
+
+/* Band of a multi-day event: the cells touch, the field of the day itself is transparent. */
+#et_minicalendar .ui-datepicker-calendar td.et_day_multi.et_day_upcoming {
+	background: var(--et-accent);
+}
+
+#et_minicalendar .ui-datepicker-calendar td.et_day_multi.et_day_past {
+	background: var(--et-past);
+}
+
+#et_minicalendar .ui-datepicker-calendar td.et_day_multi a {
+	background: none;
+}
+
+#et_minicalendar .ui-datepicker-calendar td.et_day_multi_start {
+	border-start-start-radius: 1rem;
+	border-end-start-radius: 1rem;
+}
+
+#et_minicalendar .ui-datepicker-calendar td.et_day_multi_end {
+	border-start-end-radius: 1rem;
+	border-end-end-radius: 1rem;
+}
+
+/* A single event on a day of the band. */
+#et_minicalendar .ui-datepicker-calendar td.et_day_multi.et_day_single a {
+	min-height: calc(2.2rem - 6px);
+	margin: 3px;
+	background: var(--et-accent-text);
+	color: var(--et-accent);
+}
+
+#et_minicalendar .ui-datepicker-calendar td.et_day_multi.et_day_single.et_day_past a {
+	background: #fff;
+	color: #1e1e1e;
+}
+
+#et_minicalendar .ui-datepicker-calendar td.et_day a:hover {
+	text-decoration: underline;
+}
+
+#et_minicalendar .ui-datepicker-prev:focus-visible,
+#et_minicalendar .ui-datepicker-next:focus-visible,
+#et_minicalendar .ui-datepicker-calendar td a:focus-visible,
+.et_minical_list:focus-visible,
+.et_minical_list .et_minical_link:focus-visible,
+.et_minical_close:focus-visible {
+	outline: 3px solid #1e1e1e;
+	outline-offset: 2px;
+}
+
+/* List of a day. */
+.et_minical_list {
+	position: absolute;
+	z-index: 1000;
+	box-sizing: border-box;
+	width: min(20rem, calc(100vw - 1rem));
+	padding: 0.5rem 0.75rem 0.75rem;
+	border: 1px solid #767676;
+	border-radius: 4px;
+	background: #fff;
+	color: #1e1e1e;
+	box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.3);
+	font-size: 0.9rem;
+	line-height: 1.4;
+}
+
+.et_minical_list[hidden] {
+	display: none;
+}
+
+.et_minical_list .et_minical_day {
+	margin: 0;
+	padding-inline-end: 2.5rem;
+	font-weight: bold;
+	line-height: 2rem;
+}
+
+.et_minical_list .et_minical_close {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 1.5rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.et_minical_list .et_minical_events {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.et_minical_list .et_minical_events li {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.et_minical_list .et_minical_events li + li {
+	border-top: 1px solid #c5c5c5;
+}
+
+.et_minical_list a.et_minical_link {
+	display: block;
+	padding: 0.5rem 0;
+	color: inherit;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+
+.et_minical_list a.et_minical_link:hover .et_minical_title,
+.et_minical_list a.et_minical_link:focus .et_minical_title {
+	text-decoration: underline;
+}
+
+.et_minical_list .et_minical_time {
+	display: block;
+	font-weight: bold;
+}
+
+.et_minical_list .et_minical_placename {
+	display: block;
+	color: #595959;
+	font-size: 0.9em;
+}
+
+@media (forced-colors: active) {
+	#et_minicalendar .ui-datepicker-calendar td.et_day a {
+		border: 1px solid LinkText;
+	}
+
+	#et_minicalendar .ui-datepicker-calendar td.et_day_upcoming a {
+		border-width: 3px;
+	}
 }

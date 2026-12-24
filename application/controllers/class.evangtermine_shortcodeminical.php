@@ -30,7 +30,7 @@ class Evangtermine_ShortcodeMinical {
 		wp_register_script(
 			'evangtermine-minical',
 			$baseUrl . 'scripts/et_minical.js',
-			array( 'jquery', 'jquery-ui-datepicker', 'jquery-ui-tooltip', 'moment' ),
+			array( 'jquery', 'jquery-ui-datepicker', 'moment' ),
 			ET_VERSION,
 			true
 		);
@@ -73,7 +73,7 @@ class Evangtermine_ShortcodeMinical {
 		// Parameter und Adressen des Proxys (REST-Routen der eigenen Website) an das Skript übergeben (nur einmal je Seite).
 		if ( ! wp_script_is( 'evangtermine-minical', 'done' ) && ! wp_scripts()->get_data( 'evangtermine-minical', 'before' ) ) {
 			// Nur die Parameter, die der Proxy weitergibt, bereinigt; die Signatur deckt genau diese Werte ab (Issue #147).
-			$parameters = Evangtermine_MinicalProxy::cleanFilterParameters( $etstream->getEtParameters() );
+			$parameters = Evangtermine_MinicalProxy::cleanFilterParameters( self::calendarParameters( $etstream->getEtParameters(), $attr ) );
 			$data       = array_merge(
 				array(
 					'parameters'  => $parameters,
@@ -83,6 +83,7 @@ class Evangtermine_ShortcodeMinical {
 					'monthsAhead' => Evangtermine_MinicalProxy::MONTH_WINDOW_FUTURE,
 					// Kalender-Host für die Links der Termine (neues Fenster, ohne Popup).
 					'remote'      => $settings->getRemoteBaseUrl(),
+					'texts'       => self::getTexts(),
 				),
 				$urls
 			);
@@ -94,8 +95,46 @@ class Evangtermine_ShortcodeMinical {
 		}
 
 		// Hier erscheint der Minikalender:.
-		$content .= '<div id="et_minicalendar"></div>';
+		$content .= '<div class="et_minical"><div id="et_minicalendar"></div></div>';
 
 		return $content;
+	}
+
+	/**
+	 * Parameter, die für den Kalender anders sind als für die Listen (#256): vergangene Termine erscheinen, außer mit past="no",
+	 * und ohne eigenes itemsperpage gilt nicht die Seitenlänge der Listen, sonst blieben Tage am Ende des Monats leer.
+	 *
+	 * @param array        $params Zusammengeführte Parameter.
+	 * @param array|string $attr   Attribute des Shortcodes.
+	 * @return array
+	 */
+	public static function calendarParameters( array $params, $attr ) {
+		$past           = isset( $params['past'] ) && is_scalar( $params['past'] ) ? strtolower( trim( (string) $params['past'] ) ) : '';
+		$params['past'] = in_array( $past, array( 'no', '0', 'false' ), true ) ? 'no' : 'yes';
+		if ( ! is_array( $attr ) || empty( $attr['itemsperpage'] ) ) {
+			$params['itemsPerPage'] = (string) Evangtermine_MinicalProxy::MAX_EVENTS;
+		}
+		return $params;
+	}
+
+	/**
+	 * Texte des Skripts.
+	 *
+	 * @return array
+	 */
+	private static function getTexts() {
+		return array(
+			/* translators: 1: first day, 2: last day of an event, for example "1.12." and "24.12." */
+			'range'    => __( '%1$s to %2$s', 'evangtermine' ),
+			'allDay'   => __( 'All day', 'evangtermine' ),
+			'oneEvent' => __( '1 event', 'evangtermine' ),
+			/* translators: %s: number of events of a day */
+			'events'   => __( '%s events', 'evangtermine' ),
+			'pastDay'  => __( 'already over', 'evangtermine' ),
+			'over'     => __( 'This event has already taken place.', 'evangtermine' ),
+			'close'    => __( 'Close', 'evangtermine' ),
+			'prev'     => __( 'Previous month', 'evangtermine' ),
+			'next'     => __( 'Next month', 'evangtermine' ),
+		);
 	}
 }
