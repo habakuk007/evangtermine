@@ -201,6 +201,9 @@ class FiltersTest extends Et_Test_Case {
 	public function test_scope_keeps_the_presets_of_filters_that_are_off(): void {
 		$params = array( 'vid' => '952', 'eventtype' => '5', 'people' => '3', 'pageID' => '2', 'itemsPerPage' => '5' );
 		$this->assertSame( array( 'vid' => '952', 'eventtype' => '5', 'itemsPerPage' => '3000' ), Evangtermine_Filters::scope_params( $params, array( 'people', 'organiser' ) ) );
+		// The dates of the shortcode and neutral defaults stay, the month goes.
+		$params = array( 'past' => '3', 'start' => '2026-01-01', 'people' => '0', 'place' => 'all', 'd' => '0', 'month' => '1.27', 'itemsPerPage' => '3000' );
+		$this->assertSame( array( 'past' => '3', 'start' => '2026-01-01', 'people' => '0', 'place' => 'all', 'itemsPerPage' => '3000' ), Evangtermine_Filters::scope_params( $params, array( 'past', 'daterange', 'people', 'place', 'month' ) ) );
 	}
 
 	public function test_page_number(): void {

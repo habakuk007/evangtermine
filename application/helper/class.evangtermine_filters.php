@@ -187,7 +187,9 @@ class Evangtermine_Filters {
 
 	/**
 	 * The parameters of the shortcode without what the enabled filters can replace: the scope from which the options of
-	 * the filter form are derived (#234).
+	 * the filter form are derived (#234). The dates of the shortcode (`past`, `start`, `end`, `today`) stay, else the options
+	 * would come from other events than the list. Neutral defaults (`people=0`, `place=all`) stay as well: without a visitor
+	 * filter this is then the count request of the pager, from the cache.
 	 *
 	 * @param array    $params  Query parameters of the shortcode, before the visitor values are merged in.
 	 * @param string[] $enabled Enabled filters.
@@ -195,7 +197,14 @@ class Evangtermine_Filters {
 	 */
 	public static function scope_params( array $params, array $enabled ) {
 		foreach ( $enabled as $name ) {
-			$params = array_diff_key( $params, array_flip( isset( self::REMOTE_KEYS[ $name ] ) ? self::REMOTE_KEYS[ $name ] : array() ) );
+			if ( ! isset( self::REMOTE_KEYS[ $name ] ) || in_array( $name, array( 'past', 'daterange', 'today' ), true ) ) {
+				continue;
+			}
+			foreach ( self::REMOTE_KEYS[ $name ] as $key ) {
+				if ( 'month' === $name || ! isset( $params[ $key ] ) || ! in_array( (string) $params[ $key ], array( '0', 'all' ), true ) ) {
+					unset( $params[ $key ] );
+				}
+			}
 		}
 		unset( $params['pageID'] );
 		$params['itemsPerPage'] = (string) Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE;
