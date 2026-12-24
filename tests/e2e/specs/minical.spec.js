@@ -145,7 +145,8 @@ test.describe( 'et_minical in the browser', () => {
 			await day.focus();
 			const link = page.locator( '.ui-tooltip .et_minical_link' ).first();
 			await expect( link ).toBeVisible();
-			await link.click();
+			await link.focus();
+			await page.keyboard.press( 'Enter' );
 			const close = page.locator( 'dialog.et_popup .et_popup_close' );
 			await expect( close ).toBeFocused();
 			const box = await close.boundingBox();
@@ -154,8 +155,10 @@ test.describe( 'et_minical in the browser', () => {
 			expect( box.y + box.height ).toBeLessThanOrEqual( 667 );
 			await page.keyboard.press( 'Escape' );
 			await expect( page.locator( 'dialog.et_popup' ) ).toBeHidden();
-			// The list of the day may be gone; the focus is on its link or on the day, never lost.
-			await expect.poll( () => page.evaluate( () => document.activeElement.matches( '.et_minical_link, #et_minicalendar td a' ) ) ).toBe( true );
+			// The list of the day may fade out; the focus is on the day and stays there.
+			await expect( day ).toBeFocused();
+			await page.waitForTimeout( 1000 );
+			await expect( day ).toBeFocused();
 		} );
 	}
 } );

@@ -20,7 +20,6 @@
 	var monthsBack = parseInt( window.etMinicalData.monthsBack, 10 ) || 12;
 	var monthsAhead = parseInt( window.etMinicalData.monthsAhead, 10 ) || 24;
 	var eventsUrl = window.etMinicalData.eventsUrl;
-	var detailUrl = window.etMinicalData.detailUrl;
 	// Adresse des Kalenders für die Links, nur http(s).
 	var remote = /^https?:\/\//.test( String( window.etMinicalData.remote ) ) ? window.etMinicalData.remote : '';
 	var eventdata = {};
@@ -77,14 +76,15 @@
 		return url + ( url.indexOf( '?' ) === -1 ? '?' : '&' ) + query;
 	}
 
-	// Setzt den Fokus auf einen Tag (YYYY-MM-DD) des angezeigten Monats, falls er anklickbar ist.
+	// Setzt den Fokus auf einen Tag (YYYY-MM-DD) des angezeigten Monats; false, wenn er nicht anklickbar ist.
 	function focusDay( day ) {
 		var date = window.moment( day, 'YYYY-MM-DD' );
-		$( '#et_minicalendar td[data-year="' + date.year() + '"][data-month="' + date.month() + '"] a' )
+		var link = $( '#et_minicalendar td[data-year="' + date.year() + '"][data-month="' + date.month() + '"] a' )
 			.filter( function () {
 				return parseInt( $( this ).text(), 10 ) === date.date();
-			} )
-			.trigger( 'focus' );
+			} );
+		link.trigger( 'focus' );
+		return link.length > 0;
 	}
 
 	function beforeShowDay( day ) {
@@ -162,11 +162,11 @@
 			},
 		} );
 
-		// Nach dem Schließen des Popups ist der Tooltip mit dem Link meist weg: der Fokus kehrt zum Tag zurück.
+		// Nach dem Schließen des Popups verschwindet der Tooltip mit dem Link: der Fokus kehrt immer zum Tag zurück.
 		document.addEventListener( 'et_popup_closed', function ( e ) {
 			var day = e.detail && e.detail.opener ? e.detail.opener.getAttribute( 'data-day' ) : '';
-			if ( day ) {
-				focusDay( day );
+			if ( day && focusDay( day ) ) {
+				e.preventDefault();
 			}
 		} );
 	} );
