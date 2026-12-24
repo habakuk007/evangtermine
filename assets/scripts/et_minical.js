@@ -1,8 +1,8 @@
 /*
  * Mini-Kalender der Evangelischen Termine (Shortcode [et_minical]).
  *
- * Verwendet jQuery, jQuery UI (Datepicker, Tooltip) und moment aus WordPress sowie Colorbox
- * (assets/scripts/jquery.colorbox-min.js). Die Daten des Shortcodes stehen in etMinicalData:
+ * Verwendet jQuery, jQuery UI (Datepicker, Tooltip) und moment aus WordPress. Die Links der Termine öffnen das Popup der
+ * Listen (assets/scripts/et_popup.js, Attribut data-et-popup, #255); ohne <dialog> die Seite des Kalenders. Die Daten des Shortcodes stehen in etMinicalData:
  * parameters = Abfrageparameter, sig = Signatur der Parameter, eventsUrl / detailUrl = Routen des Proxys der eigenen
  * Website. Jede Veranstaltung bringt die Signatur ihrer ID für die Detailansicht mit (Issue #147). Der Browser ruft die
  * Evangelischen Termine nicht direkt ab; der Server holt die Daten (Host aus den Einstellungen).
@@ -21,6 +21,8 @@
 	var monthsAhead = parseInt( window.etMinicalData.monthsAhead, 10 ) || 24;
 	var eventsUrl = window.etMinicalData.eventsUrl;
 	var detailUrl = window.etMinicalData.detailUrl;
+	// Adresse des Kalenders für die Links, nur http(s).
+	var remote = /^https?:\/\//.test( String( window.etMinicalData.remote ) ) ? window.etMinicalData.remote : '';
 	var eventdata = {};
 
 	/*
@@ -66,12 +68,23 @@
 	function esc( value ) {
 		return $( '<div>' )
 			.text( value === null || value === undefined ? '' : String( value ) )
-			.html();
+			.html()
+			.replace( /"/g, '&quot;' );
 	}
 
 	// Hängt Parameter an die Adresse einer Route (bei einfachen Permalinks enthält sie schon ein '?').
 	function withQuery( url, query ) {
 		return url + ( url.indexOf( '?' ) === -1 ? '?' : '&' ) + query;
+	}
+
+	// Setzt den Fokus auf einen Tag (YYYY-MM-DD) des angezeigten Monats, falls er anklickbar ist.
+	function focusDay( day ) {
+		var date = window.moment( day, 'YYYY-MM-DD' );
+		$( '#et_minicalendar td[data-year="' + date.year() + '"][data-month="' + date.month() + '"] a' )
+			.filter( function () {
+				return parseInt( $( this ).text(), 10 ) === date.date();
+			} )
+			.trigger( 'focus' );
 	}
 
 	function beforeShowDay( day ) {
@@ -99,7 +112,8 @@
 				// Signatur der ID für die Detailansicht: nur Hex-Zeichen.
 				var sig = /^[0-9a-f]{16}$/.test( String( event.sig ) ) ? event.sig : '';
 				var text =
-					'<a class="et_minical_link" href="#" data-eventid="' + id + '" data-sig="' + sig + '">' +
+					'<a class="et_minical_link" target="_blank" rel="noopener" href="' + esc( remote + '/veranstaltung_im_detail' + id + '.html' ) + '"' +
+					' data-day="' + esc( key ) + '" data-et-popup="?ID=' + id + '&amp;sig=' + sig + '" data-et-popup-title="' + esc( event._event_TITLE ) + '">' +
 					'<span class="et_minical_time">' + esc( event.START_UHRZEIT ) + ' Uhr</span> : ' +
 					'<span class="et_minical_title">' + esc( event._event_TITLE ) + '</span>' +
 					'<br /><span class="et_minical_placename">' + esc( event._place_NAME ) + '</span></a>';
@@ -148,17 +162,12 @@
 			},
 		} );
 
-		$( document ).on( 'click', '.et_minical_link', function ( e ) {
-			e.preventDefault();
-			var id = parseInt( $( this ).data( 'eventid' ), 10 ) || 0;
-			var sig = String( $( this ).attr( 'data-sig' ) || '' );
-			$.colorbox( {
-				iframe: true,
-				href: withQuery( detailUrl, $.param( { ID: id, sig: sig } ) ),
-				width: '100%',
-				height: '100%',
-				maxWidth: '900px',
-			} );
+		// Nach dem Schließen des Popups ist der Tooltip mit dem Link meist weg: der Fokus kehrt zum Tag zurück.
+		document.addEventListener( 'et_popup_closed', function ( e ) {
+			var day = e.detail && e.detail.opener ? e.detail.opener.getAttribute( 'data-day' ) : '';
+			if ( day ) {
+				focusDay( day );
+			}
 		} );
 	} );
 } )( jQuery );

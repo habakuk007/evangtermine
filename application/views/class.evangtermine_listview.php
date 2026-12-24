@@ -787,13 +787,13 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Script and stylesheet of the popup, once per page. Only the shortcodes and the widget call this, not the REST route of
+	 * Script and stylesheet of the popup, once per page. Only the shortcodes (also `et_minical`) and the widget call this, not the REST route of
 	 * "load more" (its tiles land on a page that has them already).
 	 *
 	 * @param string $popup_url Address of the detail route (empty: no popup on this list).
 	 * @return void
 	 */
-	private static function maybe_enqueue_popup( $popup_url ) {
+	public static function maybe_enqueue_popup( $popup_url ) {
 		if ( '' === $popup_url ) {
 			return;
 		}
