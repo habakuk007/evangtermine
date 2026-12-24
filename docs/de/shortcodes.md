@@ -76,7 +76,7 @@ Der Kalender zeigt auch vergangene Termine, bis zu zwölf Monate zurück. `past=
 [et_minical vid="952" past="no"]
 ```
 
-Ohne `itemsperpage` zeigt der Kalender bis zu 1000 Termine je Monat. Die Farben ändern Sie mit CSS, siehe [Eigenes CSS](eigenes-css.md#farben-des-mini-kalenders).
+Der Kalender zeigt bis zu 1000 Termine je Monat; `itemsperpage` kann diese Zahl nur erhöhen. Die Farben ändern Sie mit CSS, siehe [Eigenes CSS](eigenes-css.md#farben-des-mini-kalenders).
 
 Der Mini-Kalender wird mit JavaScript aufgebaut. Der Browser des Besuchers fragt dafür nur **Ihre eigene Website** (REST-Route `/wp-json/evangtermine/v1/minical/…`); Ihr Server holt die Daten vom Host aus den Einstellungen und hält sie kurz im Zwischenspeicher. Der Server der Evangelischen Termine erfährt dadurch nicht die IP-Adresse der Besucher. Welche Server der Browser bei den einzelnen Shortcodes direkt kontaktiert (zum Beispiel Bilder), steht im Abschnitt „External service“ der `readme.txt` (auf der Seite des Plugins bei WordPress.org). Beachten Sie das in Ihrer Datenschutzerklärung.
 

@@ -151,6 +151,15 @@
 	outline-offset: 2px;
 }
 
+/* Loading failed. */
+.et_minical_message {
+	margin: 0.5rem 0 0;
+}
+
+.et_minical_message:empty {
+	display: none;
+}
+
 /* List of a day. */
 .et_minical_list {
 	position: absolute;

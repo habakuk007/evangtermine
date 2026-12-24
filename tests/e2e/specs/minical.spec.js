@@ -188,6 +188,12 @@ test.describe( 'et_minical in the browser', () => {
 		} );
 	}
 
+	test( 'a failed request says so instead of showing an empty month (#256)', async ( { page, site } ) => {
+		await site.config( { fail: 'http500' } );
+		await visit( page, '/et-minical/' );
+		await expect( page.locator( '.et_minical' ).getByRole( 'status' ) ).toHaveText( 'The events could not be loaded.' );
+	} );
+
 	test.describe( 'marked days (#256)', () => {
 		// The mock has events around the 15th of the current month.
 		const at = ( day, offset = 0 ) => new Date( Date.UTC( NOW.getUTCFullYear(), NOW.getUTCMonth() + offset, day, 12 ) );
@@ -223,6 +229,13 @@ test.describe( 'et_minical in the browser', () => {
 			await expect( list.locator( '.et_minical_title' ) ).toHaveText( [ 'Lebendiger Adventskalender', 'Konzert' ] );
 			await page.keyboard.press( 'Escape' );
 
+			// An event without an end time is not over an hour after it began, only after its last day.
+			await page.clock.setFixedTime( new Date( at( 22 ).getTime() + 9.5 * 3600 * 1000 ) );
+			await cell( page, 22 ).locator( 'a' ).click();
+			await expect( list.locator( '.et_minical_link' ) ).toHaveAttribute( 'data-et-popup-note', '' );
+			await page.keyboard.press( 'Escape' );
+			await page.clock.setFixedTime( at( 15 ) );
+
 			// The popup of a past event says so; that of an upcoming event does not.
 			const note = page.locator( 'dialog.et_popup .et_popup_note' );
 			await cell( page, 3 ).locator( 'a' ).click();
@@ -253,6 +266,16 @@ test.describe( 'et_minical in the browser', () => {
 			await expect( page.locator( '#et_minicalendar .ui-datepicker-prev' ) ).toHaveClass( /ui-state-disabled/ );
 			const [ sent ] = await remoteRequests( site, 'json' );
 			expect( sent.query ).not.toHaveProperty( 'past' );
+
+			// Back at the first month the arrow is locked: the focus goes to the other one instead of getting lost.
+			const next = page.locator( '#et_minicalendar .ui-datepicker-next' );
+			await next.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( cell( page, 4 ) ).toHaveClass( /et_day_multi_end/ );
+			await page.locator( '#et_minicalendar .ui-datepicker-prev' ).focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( cell( page, 22 ) ).toHaveClass( /et_day_upcoming/ );
+			await expect( next ).toBeFocused();
 		} );
 	} );
 } );
