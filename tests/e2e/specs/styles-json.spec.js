@@ -176,6 +176,18 @@ test.describe( 'dense and compact lists', () => {
 	} );
 } );
 
+test( 'compact widget on a page without another list: it brings its own stylesheet', async ( { page, site } ) => {
+	await site.call( 'widget-field', { name: 'compact', value: '1' } );
+	await page.setViewportSize( DESKTOP );
+	await visit( page, '/et-minical/' );
+	await expect( page.locator( SHEET ) ).toHaveCount( 0 );
+	const row = page.locator( '.et_sidebar .et_compact .et_content_row' ).first();
+	await expect( row ).toHaveCSS( 'font-size', '14px' );
+	await expect( row ).toHaveCSS( 'display', 'flex' );
+	await expect( page.locator( '.et_sidebar .et_description' ) ).toHaveCount( 0 );
+	expect( ( await row.locator( 'a.et_link_title' ).boundingBox() ).height ).toBeGreaterThanOrEqual( 24 );
+} );
+
 test.describe( 'event page layout', () => {
 	test.beforeEach( async ( { site } ) => {
 		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } );

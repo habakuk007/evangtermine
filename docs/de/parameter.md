@@ -44,7 +44,7 @@ Beispiel mit mehreren Attributen:
 [et_teaser vid="952,988" show_organiser="show" show_city="hide"]
 ```
 
-`compact="1"` macht die Listen des JSON-Modus kompakt, gedacht für Seitenleisten und kurze Listen „Nächste Termine“. Datum, Uhrzeit, Titel, Untertitel und Ort bleiben, die Beschreibung fehlt. Der Container der Liste hat dann die Klasse `et_compact`.
+`compact="1"` (seit Version 3.8.0) macht die Listen des JSON-Modus kompakt, gedacht für Seitenleisten und kurze Listen „Nächste Termine“. Datum, Uhrzeit, Titel, Untertitel und Ort bleiben, die Beschreibung fehlt. Der Container der Liste hat dann die Klasse `et_compact`. Mit einer eigenen CSS-Datei (oder `nocss` in den Einstellungen) fehlt nur die Beschreibung; die Gestaltung bestimmt dann Ihr CSS.
 
 ```text
 [et_teaser vid="952" itemsperpage="5" compact="1"]

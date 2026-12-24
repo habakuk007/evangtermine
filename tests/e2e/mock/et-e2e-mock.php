@@ -903,14 +903,22 @@ function et_e2e_control() {
 			et_e2e_set_options( $options );
 			// The widget of the test site has no mode (= global) at the start of a test.
 			$instances = get_option( 'widget_etwidget' );
-			if ( is_array( $instances ) && isset( $instances[2]['mode'] ) ) {
-				unset( $instances[2]['mode'] );
+			if ( is_array( $instances ) && array_intersect_key( $instances[2], array_flip( array( 'mode', 'compact' ) ) ) ) {
+				unset( $instances[2]['mode'], $instances[2]['compact'] );
 				update_option( 'widget_etwidget', $instances );
 			}
 			if ( file_exists( WP_CONTENT_DIR . '/debug.log' ) ) {
 				file_put_contents( WP_CONTENT_DIR . '/debug.log', '' );
 			}
 			et_e2e_send( et_e2e_config() );
+			break;
+
+		// Sets one field of the widget of the test site (until the next reset, see there).
+		case 'widget-field':
+			$instances = get_option( 'widget_etwidget' );
+			$instances[2][ $input['name'] ] = $input['value'];
+			update_option( 'widget_etwidget', $instances );
+			et_e2e_send( array( 'ok' => true ) );
 			break;
 
 		// Creates or changes a page with this content, for shortcodes that have no page in the blueprint.

@@ -64,7 +64,7 @@ Examples:
 
 All four shortcodes accept the same attributes. An attribute overrides the value from the settings page
 for this one shortcode. The plugin passes the attributes on to the calendar as query parameters,
-except the `show_` attributes and `compact`: they only change the lists of the JSON mode.
+except the `show_` attributes and `compact`: they only change the lists of the JSON mode (not `[et_panels]` and `[et_minical]`).
 
 | Attribute | Meaning | Default |
 |-----------|---------|---------|

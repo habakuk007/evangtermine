@@ -192,49 +192,6 @@
 	}
 }
 
-/*
- * Compact list (attribute or widget field `compact`, #236): smaller text, no description (the template leaves it out), one
- * line per event where it fits. The layout follows the width of the list, not of the window: it is meant for sidebars.
- */
-#et_container.et_compact {
-	container-type: inline-size;
-}
-
-#et_container.et_compact .et_content_row,
-#et_container.et_compact .monthbar,
-#et_container.et_compact .et_content_user {
-	font-size: 0.875rem;
-}
-
-#et_container.et_compact .et_content_row {
-	display: block;
-	padding-block: 0.125rem;
-}
-
-#et_container.et_compact .et_content_date br {
-	display: none;
-}
-
-#et_container.et_compact .et_content_title {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	column-gap: 0.75rem;
-}
-
-#et_container.et_compact .et_content_title > * {
-	margin: 0;
-}
-
-@container (min-width: 34rem) {
-	#et_container.et_compact .et_content_row {
-		display: grid;
-		grid-template-columns: 13rem minmax(0, 1fr);
-		column-gap: 0.75rem;
-		align-items: baseline;
-	}
-}
-
 /* ---------------------------------------------------------- Filter form */
 
 #et_container .et_filter_toggle {
