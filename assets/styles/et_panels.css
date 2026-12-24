@@ -18,6 +18,8 @@
 }
 .et_panel .thumbnail {
 	position: relative;
+	/* The layers inside the tile must not cover a sticky header or a menu of the theme. */
+	isolation: isolate;
 	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;
@@ -118,6 +120,8 @@
 	white-space: nowrap;
 }
 .et_panel .detailbutton {
+	/* Not "relative" (some themes set it for .btn): the ::after below belongs to the tile. */
+	position: static;
 	display: inline-block;
 	padding: 3px 8px;
 	font-size: 0.85em;
@@ -131,7 +135,7 @@
 .et_panel .detailbutton:focus {
 	background-color: #e6e6e6;
 }
-/* A click anywhere on the tile is a click on "Details": one link per tile, nothing to do for the popup script. */
+/* A click anywhere on the tile is a click on "Details": one link per tile, nothing to do for the popup script. The price: text on a tile cannot be selected with the mouse. */
 .et_panel .detailbutton::after {
 	content: "";
 	position: absolute;
