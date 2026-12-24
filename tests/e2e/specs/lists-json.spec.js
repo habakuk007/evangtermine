@@ -291,12 +291,13 @@ test.describe( 'et_teaser and widget', () => {
 		await page.locator( '.et_teaser a.et_link_title' ).first().click();
 		const external = page.locator( 'dialog.et_popup .et_popup_external' );
 		const frame = page.frameLocator( 'dialog.et_popup iframe' );
+		const copy = page.locator( 'dialog.et_popup .et_popup_copy' );
 		const ical = frame.locator( '#etfunc_ical' );
 		const email = frame.locator( '#etfunc_email' );
 		const before = { pseudo: 'before' };
 
 		await page.setViewportSize( { width: 320, height: 568 } );
-		for ( const link of [ external, ical, email ] ) {
+		for ( const link of [ external, copy, ical, email ] ) {
 			await expect( link ).toBeVisible();
 			await expect( link ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, before );
 			// Icon and text stay side by side, the text wraps next to the icon.
@@ -314,7 +315,7 @@ test.describe( 'et_teaser and widget', () => {
 
 		// Forced colours (high contrast): the icon has the forced colour of the link, not of the background.
 		await page.emulateMedia( { forcedColors: 'active' } );
-		for ( const link of [ external, ical, email ] ) {
+		for ( const link of [ external, copy, ical, email ] ) {
 			await expect( link ).toHaveCSS( 'forced-color-adjust', 'none', before );
 			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
 			await expect( link ).toHaveCSS( 'background-color', color, before );
@@ -330,6 +331,8 @@ test.describe( 'et_teaser and widget', () => {
 		await dialog.evaluate( ( element ) => {
 			element.querySelector( '.et_popup_title' ).textContent = 'Stammtisch der Glaubenden und Zweifelnden im Kirchengemeindeverwaltungsverbandsgebäude';
 			element.querySelector( '.et_popup_external' ).textContent = 'In neuem Fenster öffnen';
+			element.querySelector( '.et_popup_copy' ).textContent = 'Link kopieren';
+			element.querySelector( '.et_popup_status' ).textContent = 'Der Link konnte nicht kopiert werden.';
 		} );
 
 		for ( const [ width, height ] of [ [ 320, 568 ], [ 360, 640 ], [ 412, 780 ], [ 453, 800 ], [ 480, 800 ], [ 780, 360 ], [ 1280, 720 ] ] ) {
@@ -345,6 +348,8 @@ test.describe( 'et_teaser and widget', () => {
 					bar: rect( '.et_popup_bar' ),
 					title: rect( '.et_popup_title' ),
 					link: rect( '.et_popup_external' ),
+					copy: rect( '.et_popup_copy' ),
+					status: rect( '.et_popup_status' ),
 					close: rect( '.et_popup_close' ),
 					titleOverflow: title.scrollWidth - title.clientWidth,
 				};
@@ -359,6 +364,7 @@ test.describe( 'et_teaser and widget', () => {
 			expect( box.close.right - box.close.left, at ).toBeGreaterThanOrEqual( 44 );
 			expect( box.close.bottom - box.close.top, at ).toBeGreaterThanOrEqual( 44 );
 			expect( box.link.bottom - box.link.top, at ).toBeGreaterThanOrEqual( 24 );
+			expect( box.copy.bottom - box.copy.top, at ).toBeGreaterThanOrEqual( 24 );
 			// On a wide screen title and link share one row, as before.
 			if ( width >= 1280 ) {
 				expect( box.link.top, at ).toBeLessThan( box.title.bottom );
@@ -366,12 +372,57 @@ test.describe( 'et_teaser and widget', () => {
 			}
 			// Title and link are inside the bar and do not run into the button.
 			expect( box.titleOverflow, at ).toBeLessThanOrEqual( 0 );
-			for ( const part of [ box.title, box.link ] ) {
+			for ( const part of [ box.title, box.link, box.copy, box.status ] ) {
 				expect( part.top, at ).toBeGreaterThanOrEqual( box.bar.top );
 				expect( part.bottom, at ).toBeLessThanOrEqual( box.bar.bottom );
 				expect( part.right, at ).toBeLessThanOrEqual( box.close.left );
 			}
 		}
+	} );
+
+	test( 'copy link: the address of the event page, with a confirmation, also without the clipboard API (#245)', async ( { page, context, baseURL } ) => {
+		await context.grantPermissions( [ 'clipboard-read', 'clipboard-write' ], { origin: new URL( baseURL ).origin } );
+		await visit( page, '/et-teaser/' );
+		const dialog = page.locator( 'dialog.et_popup' );
+		const copy = dialog.getByRole( 'button', { name: 'Copy link' } );
+		const status = dialog.getByRole( 'status' );
+		const clipboard = () => page.evaluate( () => navigator.clipboard.readText() );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		await expect( status ).toHaveText( '' );
+		await copy.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( status ).toHaveText( 'Link copied' );
+		expect( await clipboard() ).toMatch( /^https:\/\/.+\/veranstaltung_im_detail1001\.html$/ );
+		await page.keyboard.press( 'Escape' );
+
+		// HTTP page: the API refuses, the old command copies. The focus stays on the button; the old message is gone.
+		await page.evaluate( () => {
+			navigator.clipboard.writeText = () => Promise.reject( new Error( 'refused' ) );
+		} );
+		await page.locator( '.et_teaser a.et_link_title' ).nth( 1 ).click();
+		await expect( status ).toHaveText( '' );
+		await copy.click();
+		await expect( status ).toHaveText( 'Link copied' );
+		await expect( copy ).toBeFocused();
+		expect( await clipboard() ).toMatch( /\/veranstaltung_im_detail1002\.html$/ );
+
+		// Refused completely: the visitor is told.
+		await page.evaluate( () => {
+			document.execCommand = () => false;
+		} );
+		await copy.click();
+		await expect( status ).toHaveText( 'The link could not be copied.' );
+	} );
+
+	test( 'copy link: no button if the browser cannot copy (#245)', async ( { page } ) => {
+		await page.addInitScript( () => {
+			Object.defineProperty( navigator, 'clipboard', { value: undefined } );
+			document.queryCommandSupported = () => false;
+		} );
+		await visit( page, '/et-teaser/' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		await expect( page.locator( 'dialog.et_popup' ) ).toBeVisible();
+		await expect( page.locator( 'dialog.et_popup .et_popup_copy' ) ).toHaveCount( 0 );
 	} );
 
 	test( 'the popup never loads an address from the markup (post content can carry any data-* value)', async ( { page } ) => {

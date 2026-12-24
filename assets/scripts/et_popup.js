@@ -25,11 +25,62 @@
 	var heading = null;
 	var note = null;
 	var external = null;
+	var copyButton = null;
+	var copyStatus = null;
 	var closeButton = null;
 	var opener = null;
 
 	// With the script the links open the dialog, not a new window: hide the screen reader hint "(opens in a new window)".
 	document.documentElement.classList.add( 'et_js_popup' );
+
+	// Copying needs the clipboard API (only on HTTPS pages) or the old command; without both there is no button (#245).
+	function canCopy() {
+		return !! ( navigator.clipboard && navigator.clipboard.writeText ) || !! ( document.queryCommandSupported && document.queryCommandSupported( 'copy' ) );
+	}
+
+	// Old way for pages without HTTPS. The field has to be inside the dialog, everything outside is inert.
+	function copyWithCommand( value ) {
+		var field = document.createElement( 'textarea' );
+		var done = false;
+		field.value = value;
+		field.readOnly = true;
+		field.className = 'et_popup_copyfield';
+		field.setAttribute( 'aria-hidden', 'true' );
+		dialog.appendChild( field );
+		field.select();
+		try {
+			done = document.execCommand( 'copy' );
+		} catch ( error ) {
+			done = false;
+		}
+		dialog.removeChild( field );
+		copyButton.focus();
+		return done;
+	}
+
+	function copyLink() {
+		var address = external.href;
+		function report( done ) {
+			// The popup may show another event by now.
+			if ( address === external.href ) {
+				copyStatus.textContent = done ? l10n.copied || 'Link copied' : l10n.copyFailed || 'The link could not be copied.';
+			}
+		}
+		// Empty first: screen readers announce the same text again.
+		copyStatus.textContent = '';
+		if ( navigator.clipboard && navigator.clipboard.writeText ) {
+			navigator.clipboard.writeText( address ).then( function () {
+				report( true );
+			}, function () {
+				report( copyWithCommand( address ) );
+			} );
+		} else {
+			var done = copyWithCommand( address );
+			setTimeout( function () {
+				report( done );
+			}, 50 );
+		}
+	}
 
 	function build() {
 		dialog = document.createElement( 'dialog' );
@@ -58,6 +109,16 @@
 		external.rel = 'noopener';
 		external.textContent = l10n.newWindow || 'Open in a new window';
 
+		// Copies the address of the link before it (#245). Outside the iframe, so its sandbox stays as it is.
+		copyButton = document.createElement( 'button' );
+		copyButton.type = 'button';
+		copyButton.className = 'et_popup_copy';
+		copyButton.textContent = l10n.copy || 'Copy link';
+		copyButton.addEventListener( 'click', copyLink );
+		copyStatus = document.createElement( 'span' );
+		copyStatus.className = 'et_popup_status';
+		copyStatus.setAttribute( 'role', 'status' );
+
 		closeButton = document.createElement( 'button' );
 		closeButton.type = 'button';
 		closeButton.className = 'et_popup_close';
@@ -75,6 +136,10 @@
 		head.appendChild( heading );
 		head.appendChild( note );
 		head.appendChild( external );
+		if ( canCopy() ) {
+			head.appendChild( copyButton );
+			head.appendChild( copyStatus );
+		}
 		bar.appendChild( head );
 		bar.appendChild( closeButton );
 		dialog.appendChild( bar );
@@ -164,6 +229,7 @@
 			dialog.setAttribute( 'aria-describedby', 'et_popup_note' );
 		}
 		external.href = href;
+		copyStatus.textContent = '';
 		frame.src = src;
 		dialog.showModal();
 		closeButton.focus();

@@ -808,10 +808,13 @@ class Evangtermine_Listview {
 				'evangtermine-popup',
 				'etPopupL10n',
 				array(
-					'close'     => __( 'Close', 'evangtermine' ),
-					'newWindow' => __( 'Open in a new window', 'evangtermine' ),
+					'close'      => __( 'Close', 'evangtermine' ),
+					'newWindow'  => __( 'Open in a new window', 'evangtermine' ),
+					'copy'       => __( 'Copy link', 'evangtermine' ),
+					'copied'     => __( 'Link copied', 'evangtermine' ),
+					'copyFailed' => __( 'The link could not be copied.', 'evangtermine' ),
 					// The script builds the iframe address from this route, never from the markup.
-					'detailUrl' => $popup_url,
+					'detailUrl'  => $popup_url,
 				)
 			);
 		}
