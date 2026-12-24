@@ -9,24 +9,25 @@ const SCOPE = 'vid="all" region="407" itemsperpage="5"';
 
 // Number of results and previous/next (issues #231, #232).
 test.describe( 'result count and pager', () => {
-	const COUNT = '.et_veranstalter .et_count';
+	const COUNT = '.et_veranstalter p[role="status"]';
 
 	test( 'the count is the same on every page, follows the filter and has a singular and a zero form', async ( { page } ) => {
 		for ( const [ query, text ] of [ [ '', '8 events' ], [ '?et_page=2', '8 events' ], [ '?et_month=12.26', '4 events' ], [ '?et_q=Offener', '1 event' ], [ '?et_q=nichtsgefunden', 'No events found.' ] ] ) {
 			await visit( page, LIST + query );
 			await expect( page.locator( COUNT ), query ).toHaveText( text );
 			await expect( page.locator( COUNT ) ).toHaveCount( 1 );
-			await expect( page.locator( COUNT ) ).toHaveAttribute( 'role', 'status' );
 		}
+		// Hiding the count with its class keeps the message for an empty list.
+		await expect( page.locator( '.et_veranstalter .et_count' ) ).toHaveCount( 0 );
 		await visit( page, '/et-teaser/' );
 		await expect( page.locator( '.et_count' ) ).toHaveCount( 0 );
 	} );
 
-	test( 'the count is written once more after a filter, so that it is announced once; paging announces nothing', async ( { page } ) => {
+	test( 'the count is written once more after a filter, so that it is announced once; paging announces nothing', async ( { page, site } ) => {
 		await page.addInitScript( () => {
 			window.etAnnounced = [];
 			new MutationObserver( ( records ) => records.forEach( ( record ) => {
-				if ( window.etLoaded && record.target.nodeType === 1 && record.target.matches( '.et_count' ) && record.addedNodes.length ) {
+				if ( window.etLoaded && record.target.nodeType === 1 && record.target.matches( 'p[role="status"]' ) && record.addedNodes.length ) {
 					window.etAnnounced.push( record.target.textContent );
 				}
 			} ) ).observe( document, { childList: true, subtree: true } );
@@ -37,8 +38,10 @@ test.describe( 'result count and pager', () => {
 		await visit( page, LIST + '?et_q=Offener' );
 		await expect.poll( () => page.evaluate( () => window.etAnnounced ) ).toEqual( [ '1 event' ] );
 		await expect( page.locator( COUNT ) ).toHaveText( '1 event' );
-		await visit( page, LIST + '?et_page=2' );
+		// Page 2 of a filtered list.
+		await visit( page, `${ await site.page( 'et-pager', '[et_veranstalter vid="all" region="407" itemsperpage="2"]' ) }?et_month=12.26&et_page=2` );
 		await page.waitForTimeout( 600 );
+		await expect( page.locator( COUNT ) ).toHaveText( '4 events' );
 		expect( await page.evaluate( () => window.etAnnounced ) ).toEqual( [] );
 	} );
 

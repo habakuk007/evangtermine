@@ -40,7 +40,7 @@ if ( $et_pages > 1 ) {
 <div id="et_container"<?php echo empty( $view['compact'] ) ? '' : ' class="et_compact"'; ?>>
 <?php echo isset( $view['filter_form'] ) ? $view['filter_form'] : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the filter form template. ?>
 <?php if ( empty( $view['events'] ) ) : ?>
-	<p class="et_message et_empty<?php echo $et_teaser ? '' : ' et_count'; ?>"<?php echo $et_teaser ? '' : ' role="status"'; ?>><?php esc_html_e( 'No events found.', 'evangtermine' ); ?></p>
+	<p class="et_message et_empty"<?php echo $et_teaser ? '' : ' role="status"'; ?>><?php esc_html_e( 'No events found.', 'evangtermine' ); ?></p>
 	<?php if ( (int) $view['page'] > 1 ) : ?>
 		<p class="et_message et_first_page"><a href="<?php echo esc_url( Evangtermine_Listview::page_url( $view, 1 ) ); ?>"><?php esc_html_e( 'Back to the first page', 'evangtermine' ); ?></a></p>
 	<?php endif; ?>
