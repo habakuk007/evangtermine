@@ -33,7 +33,7 @@
 	var remote = /^https?:\/\//.test( String( settings.remote ) ) ? settings.remote : '';
 	// Tag (YYYY-MM-DD) => Termine des Tages, Mehrtägige zuerst.
 	var days = {};
-	var calendar, list;
+	var calendar, list, message;
 	// Geöffnete Terminliste: Tag, und ob sie geöffnet bleibt (Klick) oder nur beim Überfahren erscheint.
 	var openDay = '';
 	var pinned = false;
@@ -84,7 +84,8 @@
 			sig: /^[0-9a-f]{16}$/.test( String( raw.sig ) ) ? raw.sig : '',
 			start: start,
 			end: end,
-			endTime: Date.parse( raw.END_RFC || '' ),
+			// Ohne END_UHRZEIT steht in END_RFC nur Beginn + 1 Stunde.
+			endTime: raw.END_UHRZEIT ? Date.parse( raw.END_RFC || '' ) : NaN,
 			multi: end > start,
 			daily: 'jeweils' === raw.MODE,
 			time: allDay ? '' : String( raw.START_UHRZEIT || '' ),
@@ -193,7 +194,9 @@
 		return function () {
 			decorate();
 			if ( arrow.length ) {
-				calendar.find( selector ).trigger( 'focus' );
+				// Am Rand des Zeitraums ist der Pfeil gesperrt: der andere bekommt den Fokus.
+				var target = calendar.find( selector ).not( '.ui-state-disabled' );
+				( target.length ? target : calendar.find( '.ui-datepicker-prev, .ui-datepicker-next' ).not( '.ui-state-disabled' ) ).first().trigger( 'focus' );
 			}
 		};
 	}
@@ -205,6 +208,7 @@
 
 		days = {};
 		closeList( false );
+		message.text( '' );
 		$.getJSON( url, function ( data ) {
 			// Antwort eines Monats, der nicht mehr angezeigt wird.
 			if ( current !== request ) {
@@ -214,6 +218,10 @@
 			var restore = keepArrowFocus();
 			calendar.datepicker( 'refresh' );
 			restore();
+		} ).fail( function () {
+			if ( current === request ) {
+				message.text( text( 'failed' ) );
+			}
 		} );
 	}
 
@@ -255,7 +263,8 @@
 			} )
 			.appendTo( list );
 		$( '<ul class="et_minical_events"></ul>' ).appendTo( list );
-		calendar.after( list );
+		message = $( '<p class="et_minical_message" role="status"></p>' );
+		calendar.after( list, message );
 	}
 
 	// Setzt die Liste unter den Tag, ganz im sichtbaren Bereich der Breite.
@@ -313,8 +322,15 @@
 	}
 
 	function bindList() {
-		// Maus: öffnen beim Überfahren, schließen, wenn der Zeiger weder auf dem Tag noch auf der Liste steht.
-		calendar.on( 'mouseenter', 'td.et_day', function () {
+		// Nur Maus (Tippen löst dieselben Ereignisse aus): öffnen beim Überfahren, schließen, wenn der Zeiger weder auf dem
+		// Tag noch auf der Liste steht.
+		function isMouse( e ) {
+			return 'mouse' === ( e.originalEvent || e ).pointerType;
+		}
+		calendar.on( 'pointerenter', 'td.et_day', function ( e ) {
+			if ( ! isMouse( e ) ) {
+				return;
+			}
 			var day = cellDay( $( this ) );
 			clearTimeout( timer );
 			if ( ! pinned ) {
@@ -323,7 +339,10 @@
 				}, 100 );
 			}
 		} );
-		function leave() {
+		function leave( e ) {
+			if ( ! isMouse( e ) ) {
+				return;
+			}
 			clearTimeout( timer );
 			if ( ! pinned ) {
 				timer = setTimeout( function () {
@@ -331,13 +350,14 @@
 				}, 300 );
 			}
 		}
-		calendar.on( 'mouseleave', 'td.et_day', leave );
-		list.on( 'mouseleave', leave ).on( 'mouseenter', function () {
+		calendar.on( 'pointerleave', 'td.et_day', leave );
+		list.on( 'pointerleave', leave ).on( 'pointerenter', function () {
 			clearTimeout( timer );
 		} );
 		// Ein Termin wird geöffnet: die Liste bleibt stehen, der Fokus kehrt aus dem Popup auf den Link zurück.
 		list.on( 'click', '.et_minical_link', function () {
 			pinned = true;
+			decorate();
 		} );
 		calendar.on( 'keydown', '.ui-datepicker-prev, .ui-datepicker-next', function ( e ) {
 			if ( 'Enter' === e.key || ' ' === e.key ) {
@@ -352,7 +372,7 @@
 		} );
 		// Klick oder Fokus außerhalb schließt die Liste.
 		$( document ).on( 'mousedown focusin', function ( e ) {
-			if ( pinned && ! popupIsOpen() && ! $( e.target ).closest( list.parent() ).length && ! $( e.target ).closest( 'dialog.et_popup' ).length ) {
+			if ( pinned && ! popupIsOpen() && ! $( e.target ).closest( '.et_minical .ui-datepicker, .et_minical_list, dialog.et_popup' ).length ) {
 				closeList( false );
 			}
 		} );

@@ -195,14 +195,15 @@ class MinicalSignatureTest extends Et_Test_Case {
 	}
 
 	public function test_calendar_parameters_of_the_shortcode() {
-		$params = array( 'vid' => '952', 'itemsPerPage' => '20' );
-		$this->assertSame( array( 'vid' => '952', 'itemsPerPage' => '1000', 'past' => 'yes' ), Evangtermine_ShortcodeMinical::calendarParameters( $params, '' ) );
-		$this->assertSame( '20', Evangtermine_ShortcodeMinical::calendarParameters( $params, array( 'itemsperpage' => '20' ) )['itemsPerPage'] );
-		foreach ( array( 'no', 'No ', '0', 'false' ) as $value ) {
-			$this->assertSame( 'no', Evangtermine_ShortcodeMinical::calendarParameters( array( 'past' => $value ), '' )['past'] );
+		foreach ( array( '20', '', '1000' ) as $number ) {
+			$this->assertSame( '1000', Evangtermine_ShortcodeMinical::calendarParameters( array( 'itemsPerPage' => $number ) )['itemsPerPage'] );
+		}
+		$this->assertSame( '2000', Evangtermine_ShortcodeMinical::calendarParameters( array( 'itemsPerPage' => '2000' ) )['itemsPerPage'] );
+		foreach ( array( 'no', 'No ', '0', '1', 'false' ) as $value ) {
+			$this->assertSame( 'no', Evangtermine_ShortcodeMinical::calendarParameters( array( 'past' => $value ) )['past'] );
 		}
 		foreach ( array( '', 'yes', '2', array( 'no' ) ) as $value ) {
-			$this->assertSame( 'yes', Evangtermine_ShortcodeMinical::calendarParameters( array( 'past' => $value ), '' )['past'] );
+			$this->assertSame( 'yes', Evangtermine_ShortcodeMinical::calendarParameters( array( 'past' => $value ) )['past'] );
 		}
 	}
 

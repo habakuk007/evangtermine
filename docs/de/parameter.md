@@ -19,7 +19,7 @@ Diese Attribute gelten, wo nichts anderes steht, für alle vier Shortcodes: `[et
 | `place` | Veranstaltungsorte; mehrere mit Komma getrennt; `all` setzt zurück | `all` | `place="45,32"` |
 | `ipm` | Veranstaltungstypen (Eingabemasken); mehrere mit Komma getrennt | `all` | `ipm="60"` |
 | `cha` | Kanäle; mehrere mit Komma getrennt | `all` | `cha="2"` |
-| `itemsperpage` | Anzahl der Termine je Seite. Bei `[et_veranstalter]` sind 5, 10, 20, 30, 40, 50 und 100 vorgesehen. Bei `[et_minical]` je Monat, Standard dort 1000 | `20` | `itemsperpage="5"` |
+| `itemsperpage` | Anzahl der Termine je Seite. Bei `[et_veranstalter]` sind 5, 10, 20, 30, 40, 50 und 100 vorgesehen. `[et_minical]` zeigt immer mindestens 1000 je Monat | `20` | `itemsperpage="5"` |
 | `dest` | `extern` (öffentliche Termine), `intern` oder `all` | `extern` | `dest="all"` |
 | `until` | `yes`: Termin bis zu seinem Ende anzeigen; `no`: nur bis zum Beginn | Einstellung „Termine bis zu ihrem Ende anzeigen“ (`yes`) | `until="no"` |
 | `q` | Suchbegriffe, durch Leerzeichen getrennt (nicht durch Komma); durchsucht unter anderem Titel, Beschreibung, Ort und Person | leer | `q="Senioren Konzert"` |
