@@ -183,7 +183,7 @@
 }
 
 /* Number of results above the list (#231). */
-#et_container .et_count:not(.et_message) {
+#et_container .et_count {
 	margin: 0 0 0.25rem;
 	padding-inline: 0.5rem;
 	font-weight: bold;

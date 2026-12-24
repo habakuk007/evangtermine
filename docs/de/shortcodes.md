@@ -30,6 +30,7 @@ Hinweise:
 - Mit `region` ohne eigene Veranstalter-ID: `[et_veranstalter vid="all" region="201"]`. Die Liste enthält dann ein Feld zur Auswahl des Veranstalters.
 - Verwenden Sie nur einen `[et_veranstalter]` je Seite: Filter und Blätterfunktion stehen in der Adresse der Seite und gelten damit für jede Liste auf dieser Seite.
 - Die Detailansicht eines Termins wird auf derselben Seite angezeigt (Parameter `etID` in der Adresse). „Zurück“ führt zur Liste mit denselben Filtern und derselben Seite.
+- Im JSON-Modus steht über der Liste die Zahl der Termine (Klasse `et_count`, mit `.et_count { display: none; }` blenden Sie sie aus) und unter der Liste eine Blätterfunktion mit „Zurück“ und „Weiter“.
 - Blättern, Filtern, Detailansicht und „Zurück“ laden die Seite neu und springen zum Kalender (Anker `#et_calendar`), auch ohne JavaScript.
 
 ## `[et_teaser]`
