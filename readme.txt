@@ -123,7 +123,7 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 
 **until**: show an event until its end date (`yes`, default) or not (`no`).
 
-**past**: `[et_minical]` shows past events, up to 12 months back; `past="no"` switches them off.
+**past**: `[et_minical]` shows past events by default, up to 12 months back; `past="no"` switches them off.
 
 **q**: search terms, separated by spaces.
 
