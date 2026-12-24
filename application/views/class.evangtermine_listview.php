@@ -218,6 +218,7 @@ class Evangtermine_Listview {
 		$context['filter_form'] = '';
 		if ( $pager && ! empty( $context['filters'] ) ) {
 			$context['filter_form'] = self::filter_form( $context, $params, $layer, $count );
+			wp_enqueue_script( 'evangtermine-count', plugins_url( 'assets/scripts/et_count.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION, true );
 		}
 
 		$context['kind']      = $kind;
