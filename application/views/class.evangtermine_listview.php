@@ -213,7 +213,7 @@ class Evangtermine_Listview {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
 
-		self::maybe_enqueue_style( $kind, $query );
+		self::maybe_enqueue_style( $kind, $query, (bool) $context['compact'] );
 
 		$context['filter_form'] = '';
 		if ( $pager && ! empty( $context['filters'] ) ) {
@@ -557,9 +557,10 @@ class Evangtermine_Listview {
 	 *
 	 * @param string             $kind  List kind.
 	 * @param Evangtermine_Query $query Query object.
+	 * @param bool               $compact Compact list (see is_compact()).
 	 * @return void
 	 */
-	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query ) {
+	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query, $compact = false ) {
 		// The panels need their own layout (grid of tiles) whatever the option says: it replaces the Bootstrap grid of the remote module (#120).
 		if ( self::KIND_PANELS === $kind ) {
 			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
@@ -567,6 +568,10 @@ class Evangtermine_Listview {
 		}
 		if ( '' !== (string) get_option( 'css' ) ) {
 			return;
+		}
+		// The widget has no list stylesheet (as in 3.x), the compact list needs its own.
+		if ( $compact && ( self::KIND_TEASER !== $kind || 'nocss' !== $query->getEtParameter( 'css' ) ) ) {
+			wp_enqueue_style( 'evangtermine-compact', plugins_url( 'assets/styles/et_compact.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
 		}
 		if ( self::KIND_VERANSTALTER !== $kind && 'nocss' === $query->getEtParameter( 'css' ) ) {
 			return;
