@@ -153,6 +153,8 @@ class ListviewTest extends Et_Test_Case {
 		$mixed   = $same;
 		$mixed[] = $this->event( array( 'type' => 'Konzerte', 'people' => 'Senioren', 'highlight' => 'rhigh', 'place' => array( 'id' => '502', 'name' => 'Kirche', 'city' => '' ) ) );
 		$this->assertSame( array( 'et_highlight', 'et_type', 'et_q', 'et_people', 'et_place' ), $this->names( $mixed ) );
+		// Other dates than those of the scope: nothing is hidden.
+		$this->assertSame( array( 'et_highlight', 'et_type', 'et_q', 'et_people', 'et_place' ), $this->names( $same, array( 'et_past' => '3' ) ) );
 		// Nothing left: no fields, so no form.
 		$this->assertSame( array(), $this->names( $same, array(), 2, array( 'type', 'highlight' ) ) );
 	}

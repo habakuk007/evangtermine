@@ -552,8 +552,8 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Events of the scope, if there are not more than MAX_SCOPE_EVENTS. The count is the request of the pager and the list
-	 * the one of the place filter; both are cached.
+	 * Events of the scope, if there are not more than MAX_SCOPE_EVENTS. Both requests are cached; without a visitor
+	 * filter the count is the one of the pager.
 	 *
 	 * @param Evangtermine_Datalayer $layer Data layer.
 	 * @param array                  $scope Parameters of the scope.
@@ -617,7 +617,8 @@ class Evangtermine_Listview {
 
 	/**
 	 * Organisers a visitor can choose from: those of the events in the scope. With a list of IDs in the shortcode only
-	 * these (an event can come from another organiser), with `vid=all` only if the scope is small enough to be loaded.
+	 * these (an event can come from another organiser); in a large scope those of the next MAX_SCOPE_EVENTS events. With
+	 * `vid=all` only if the scope is small enough to be loaded.
 	 *
 	 * @param Evangtermine_Datalayer $layer Data layer.
 	 * @param array                  $scope Parameters of the scope.
@@ -625,16 +626,18 @@ class Evangtermine_Listview {
 	 */
 	public static function organisers( Evangtermine_Datalayer $layer, array $scope ) {
 		$ids = Evangtermine_Filters::organiser_ids( $scope );
-		if ( ! empty( $ids ) ) {
-			$list   = $layer->get_list( $scope );
-			$events = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : array();
-		} elseif ( isset( $scope['vid'] ) && 'all' === $scope['vid'] ) {
-			$events = (array) self::scope_events( $layer, $scope );
-		} else {
+		if ( empty( $ids ) && ( ! isset( $scope['vid'] ) || 'all' !== $scope['vid'] ) ) {
 			return array();
 		}
+		$events = self::scope_events( $layer, $scope );
+		if ( null === $events && ! empty( $ids ) ) {
+			// Large scope: the next events are enough for the names and the request stays small.
+			$scope['itemsPerPage'] = (string) self::MAX_SCOPE_EVENTS;
+			$list                  = $layer->get_list( $scope );
+			$events                = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
+		}
 		$organisers = array();
-		foreach ( $events as $event ) {
+		foreach ( (array) $events as $event ) {
 			$id = $event['organiser']['id'];
 			if ( preg_match( '/^[0-9]+$/', $id ) && '' !== $event['organiser']['name'] && ( empty( $ids ) || in_array( $id, $ids, true ) ) ) {
 				$organisers[ $id ] = $event['organiser']['name'];
