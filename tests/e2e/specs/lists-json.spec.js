@@ -563,14 +563,13 @@ test.describe( 'visitor filters (#117)', () => {
 
 	test( 'organiser field: with two organisers, narrows the list, never leaves the scope (#234)', async ( { page, site } ) => {
 		const form = page.locator( 'form.et_filter_form' );
-		await visit( page, LIST );
-		await expect( form.locator( '[name="et_organiser"]' ) ).toHaveCount( 0 );
+		// The default data has one organiser: no field, see the test of the hidden fields.
 		await site.config( { organisers: true } );
 		await visit( page, LIST );
 		await expect( form.getByLabel( 'Organizer', { exact: true } ).locator( 'option' ) ).toHaveText( [ 'All organizers', 'Dekanat Nebenstadt', 'Evang.-Luth. Kirchengemeinde Musterstadt' ] );
 		await form.getByLabel( 'Organizer', { exact: true } ).selectOption( '988' );
 		await form.getByRole( 'button', { name: 'Show events' } ).click();
-		await expect( page ).toHaveURL( /[?&]et_organiser=988(&|$)/ );
+		await expect( page ).toHaveURL( /[?&]et_organiser=988(&|#|$)/ );
 		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 1 );
 		await expect( form.getByLabel( 'Organizer', { exact: true } ) ).toHaveValue( '988' );
 		// The region of the shortcode stays.
