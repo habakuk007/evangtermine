@@ -64,7 +64,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endif; ?>
 			<?php endforeach; ?>
 			<div class="et_filter_buttons">
-				<button type="submit" class="et_filter_submit"><?php esc_html_e( 'Show events', 'evangtermine' ); ?></button>
+				<button type="submit" class="et_filter_submit wp-element-button"><?php esc_html_e( 'Show events', 'evangtermine' ); ?></button>
 				<?php if ( $view['active'] ) : ?>
 					<a class="et_filter_reset" href="<?php echo esc_url( $view['reset_url'] ); ?>"><?php esc_html_e( 'Reset filters', 'evangtermine' ); ?></a>
 				<?php endif; ?>
