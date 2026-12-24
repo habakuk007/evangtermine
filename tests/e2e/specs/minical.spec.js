@@ -199,6 +199,12 @@ test.describe( 'et_minical in the browser', () => {
 		const at = ( day, offset = 0 ) => new Date( Date.UTC( NOW.getUTCFullYear(), NOW.getUTCMonth() + offset, day, 12 ) );
 		const cell = ( page, day ) => page.locator( '#et_minicalendar .ui-datepicker-calendar td' ).filter( { hasText: new RegExp( `^${ day }$` ) } );
 		const marked = ( page, name = 'et_day' ) => page.locator( `#et_minicalendar td.${ name }` ).allTextContents();
+		// The list is filled just after the click; until then it holds the entries of the day before.
+		const openDay = async ( page, day ) => {
+			await cell( page, day ).locator( 'a' ).click();
+			await expect( page.locator( '.et_minical_list .et_minical_day' ) ).toHaveText( new RegExp( `^${ day }\\. ` ) );
+			await expect( page.locator( '.et_minical_list' ) ).toBeVisible();
+		};
 		const range = ( from, to ) => Array.from( { length: to - from + 1 }, ( x, index ) => String( from + index ) );
 
 		test( 'every day of an event, past and upcoming, band, today, following month', async ( { page, site } ) => {
@@ -222,7 +228,7 @@ test.describe( 'et_minical in the browser', () => {
 			await expect( cell( page, 15 ).locator( 'a' ) ).toHaveAttribute( 'aria-current', 'date' );
 
 			// The list: the multi-day event first, with its dates instead of a time.
-			await cell( page, 18 ).locator( 'a' ).click();
+			await openDay( page, 18 );
 			const list = page.locator( '.et_minical_list' );
 			const month = at( 15 ).getUTCMonth() + 1;
 			await expect( list.locator( '.et_minical_time' ) ).toHaveText( [ `10.${ month }. to 20.${ month }., 17.00 Uhr`, '19.30 Uhr' ] );
@@ -231,18 +237,18 @@ test.describe( 'et_minical in the browser', () => {
 
 			// An event without an end time is not over an hour after it began, only after its last day.
 			await page.clock.setFixedTime( new Date( at( 22 ).getTime() + 9.5 * 3600 * 1000 ) );
-			await cell( page, 22 ).locator( 'a' ).click();
+			await openDay( page, 22 );
 			await expect( list.locator( '.et_minical_link' ) ).toHaveAttribute( 'data-et-popup-note', '' );
 			await page.keyboard.press( 'Escape' );
 			await page.clock.setFixedTime( at( 15 ) );
 
 			// The popup of a past event says so; that of an upcoming event does not.
 			const note = page.locator( 'dialog.et_popup .et_popup_note' );
-			await cell( page, 3 ).locator( 'a' ).click();
+			await openDay( page, 3 );
 			await list.locator( '.et_minical_link' ).last().click();
 			await expect( note ).toHaveText( 'This event has already taken place.' );
 			await page.keyboard.press( 'Escape' );
-			await cell( page, 22 ).locator( 'a' ).click();
+			await openDay( page, 22 );
 			await list.locator( '.et_minical_link' ).click();
 			await expect( page.locator( 'dialog.et_popup' ) ).toBeVisible();
 			await expect( note ).toBeHidden();
