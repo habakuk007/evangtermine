@@ -24,7 +24,7 @@ Diese Attribute gelten für alle vier Shortcodes: `[et_veranstalter]`, `[et_teas
 | `until` | `yes`: Termin bis zu seinem Ende anzeigen; `no`: nur bis zum Beginn | Einstellung „Termine bis zu ihrem Ende anzeigen“ (`yes`) | `until="no"` |
 | `q` | Suchbegriffe, durch Leerzeichen getrennt (nicht durch Komma); durchsucht unter anderem Titel, Beschreibung, Ort und Person | leer | `q="Senioren Konzert"` |
 | `mode` | Ausgabemodus nur für diesen Shortcode: `json` oder `compat` (siehe [Ausgabemodus](einstellungen.md#ausgabemodus)). Wird nicht an den Kalender gesendet | Einstellung „Ausgabemodus“ | `mode="compat"` |
-| `show_organiser` | Veranstalter an jedem Termin: `auto` (nur wenn sich die Veranstalter auf der angezeigten Seite unterscheiden), `show` oder `hide`. Siehe [Felder ein- und ausblenden](#felder-ein-und-ausblenden) | `auto` | `show_organiser="show"` |
+| `show_organiser` | Veranstalter an jedem Termin: `auto` (nur wenn sich die Veranstalter auf der angezeigten Seite unterscheiden), `show` oder `hide`. Siehe [Felder anzeigen oder ausblenden](#felder-anzeigen-oder-ausblenden) | `auto` | `show_organiser="show"` |
 | `show_city` | Ort (Stadt) an jedem Termin: `auto`, `show` oder `hide` | `auto` | `show_city="hide"` |
 | `show_person` | Ansprechpartner an jedem Termin: `show` oder `hide` | `hide` | `show_person="show"` |
 | `auswahl` | Vordefinierte Auswahl; `eb` zeigt die Termine der Erwachsenenbildung in Bayern (Veranstaltungstyp oder Kanal „Erwachsenenbildung“) | nicht gesetzt | `auswahl="eb"` |
@@ -35,7 +35,7 @@ Beispiel mit mehreren Attributen:
 [et_teaser vid="952,988" eventtype="1" highlight="high" itemsperpage="5"]
 ```
 
-### Felder ein- und ausblenden
+### Felder anzeigen oder ausblenden
 
 `show_organiser`, `show_city` und `show_person` gelten im JSON-Modus für `[et_veranstalter]`, `[et_teaser]` und das Widget (seit Version 3.8.0). Mit `auto` fehlt die Angabe, wenn sie bei allen Terminen der angezeigten Seite gleich ist; Termine ohne Ort zählen dabei nicht mit. Was nicht angezeigt wird, steht auch nicht im HTML. Verwechseln Sie `show_person` nicht mit `person`: `person` wählt Termine nach dem Ansprechpartner aus.
 

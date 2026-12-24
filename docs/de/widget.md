@@ -24,7 +24,7 @@ Die Felder eines neuen Widgets sind mit den [Einstellungen](einstellungen.md) vo
 | Anzeige der Veranstaltung bis zum Enddatum (ja/nein) | `until` | aus den Einstellungen (ja) |
 | Suchbegriffe (durch Leerzeichen getrennt) | `q` | leer |
 | Ausgabemodus (global / JSON / Kompatibilität) | `mode` (wird nicht an den Kalender gesendet) | global, das heißt die Einstellung „Ausgabemodus“; Widgets, die vor 3.7.0 gespeichert wurden, haben das Feld nicht und verwenden ebenfalls die Einstellung |
-| Veranstalter anzeigen, Ort anzeigen, Ansprechpartner anzeigen (JSON-Modus) | `show_organiser`, `show_city`, `show_person` (werden nicht an den Kalender gesendet) | automatisch, automatisch, ausblenden; siehe [Felder ein- und ausblenden](parameter.md#felder-ein-und-ausblenden) |
+| Veranstalter anzeigen, Ort anzeigen, Ansprechpartner anzeigen (JSON-Modus) | `show_organiser`, `show_city`, `show_person` (werden nicht an den Kalender gesendet) | automatisch, automatisch, ausblenden; siehe [Felder anzeigen oder ausblenden](parameter.md#felder-anzeigen-oder-ausblenden) |
 | Weitere Parameter | `additionalParameters` | leer |
 
 Das Widget hat keine Felder für `people` (Zielgruppe) und `person` (Ansprechpartner). Verwenden Sie dafür das Feld „Weitere Parameter“.
