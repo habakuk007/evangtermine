@@ -33,7 +33,18 @@ class Evangtermine_Listview {
 	 *
 	 * @var string[]
 	 */
-	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'additionalParameters' );
+	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'additionalParameters' );
+
+	/**
+	 * Fields of a list entry that can be switched off (#230) with their allowed values, the default first.
+	 *
+	 * @var array
+	 */
+	const SHOW_FIELDS = array(
+		'show_organiser' => array( 'auto', 'show', 'hide' ),
+		'show_city'      => array( 'auto', 'show', 'hide' ),
+		'show_person'    => array( 'hide', 'show' ),
+	);
 
 	// Weekdays, months and "Uhr" follow the notation of the calendar (German); they are deliberately not translatable.
 	const WEEKDAYS = array( 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa' );
@@ -76,13 +87,56 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Display settings from shortcode attributes or widget fields; a missing or unknown value is the default.
+	 *
+	 * @param mixed $attributes Shortcode attributes or widget instance.
+	 * @return array Name of the setting => value, see SHOW_FIELDS.
+	 */
+	public static function display_options( $attributes ) {
+		$options = array();
+		foreach ( self::SHOW_FIELDS as $name => $allowed ) {
+			$value            = is_array( $attributes ) && isset( $attributes[ $name ] ) && is_scalar( $attributes[ $name ] ) ? strtolower( trim( (string) $attributes[ $name ] ) ) : '';
+			$options[ $name ] = in_array( $value, $allowed, true ) ? $value : $allowed[0];
+		}
+		return $options;
+	}
+
+	/**
+	 * Which of the optional fields the entries of this page show. `auto` leaves a field out if it says the same on every
+	 * entry; entries without a value (an online event has no city) do not count.
+	 *
+	 * @param array[] $events  Events of the page.
+	 * @param array   $options Display settings, see display_options().
+	 * @return array `organiser`, `city`, `person` => bool
+	 */
+	public static function shown_fields( array $events, array $options ) {
+		$options = array_merge( self::display_options( array() ), $options );
+		$values  = array(
+			'organiser' => array(),
+			'city'      => array(),
+		);
+		foreach ( $events as $event ) {
+			$values['organiser'][ trim( $event['organiser']['name'] ) ] = true;
+			$values['city'][ trim( $event['place']['city'] ) ]          = true;
+		}
+		$show = array( 'person' => 'show' === $options['show_person'] );
+		foreach ( $values as $field => $found ) {
+			unset( $found[''] );
+			$setting        = $options[ 'show_' . $field ];
+			$show[ $field ] = 'auto' === $setting ? count( $found ) > 1 : 'show' === $setting;
+		}
+		return $show;
+	}
+
+	/**
 	 * Renders a list.
 	 *
 	 * @param string             $kind    KIND_VERANSTALTER, KIND_TEASER, KIND_SIDEBAR or KIND_PANELS.
 	 * @param Evangtermine_Query $query   Query object after all values were merged in.
 	 * @param array              $context Optional: `link_args` (array, request values that links keep, e.g. the search term),
 	 *                                    `visitor_input` (bool), `page` (int, current page), `base_url` (string, page of the shortcode),
-	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values).
+	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values),
+	 *                                    `display` (array, see display_options()).
 	 * @return string HTML (without the wrapper of Evangtermine_View).
 	 */
 	public static function render( $kind, Evangtermine_Query $query, array $context = array() ) {
@@ -95,6 +149,7 @@ class Evangtermine_Listview {
 				'base_url'      => '',
 				'filters'       => array(),
 				'filter_values' => array(),
+				'display'       => array(),
 			)
 		);
 
@@ -174,6 +229,7 @@ class Evangtermine_Listview {
 			$context['events'] = array_slice( $highlights, ( max( 1, (int) $context['page'] ) - 1 ) * $per_page, $per_page );
 		}
 
+		$context['show'] = self::shown_fields( $context['events'], $context['display'] );
 		return self::template( 'list', $context );
 	}
 

@@ -22,6 +22,13 @@ class Evangtermine_Query {
 	const ANCHOR = 'et_calendar';
 
 	/**
+	 * Attribute und Widget-Felder, die nur die Ausgabe des Plugins im JSON-Modus steuern: Sie gehen nie an den Kalenderserver.
+	 *
+	 * @var string[]
+	 */
+	const LOCAL_ATTRIBUTES = array( 'mode', 'filters', 'show_organiser', 'show_city', 'show_person' );
+
+	/**
 	 * Parameter der Liste im Kompatibilitätsmodus, die in den Links zur Detailansicht und zurück erhalten bleiben.
 	 *
 	 * @var string[]
@@ -262,10 +269,8 @@ class Evangtermine_Query {
 			if ( array_key_exists( 'css', $etParameters ) && 'nocss' !== $etParameters['css'] ) {
 				unset( $etParameters['css'] );
 			}
-			// Der Ausgabemodus (Shortcode-Attribut, Widget-Feld) ist keine Abfrage an den Kalenderserver (siehe Evangtermine_Mode).
-			unset( $etParameters['mode'] );
-			// Das Attribut filters wählt die Filter der Besucher im JSON-Modus (Evangtermine_Filters), es ist ebenfalls keine Abfrage.
-			unset( $etParameters['filters'] );
+			// Ausgabemodus, Filter der Besucher und Anzeige der Felder sind keine Abfrage an den Kalenderserver.
+			$etParameters       = array_diff_key( $etParameters, array_flip( self::LOCAL_ATTRIBUTES ) );
 			$this->etParameters = array_merge( $this->etParameters, $etParameters );
 			if ( array_key_exists( 'itemsperpage', $this->etParameters ) ) {
 				if ( $etParameters['itemsperpage'] ) {

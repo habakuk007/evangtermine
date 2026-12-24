@@ -131,6 +131,10 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 
 **mode**: `json` or `compat` (see "Output mode"): overrides the global setting "Output mode" for this one shortcode.
 
+**show_organiser**, **show_city**: `auto`, `show` or `hide` the organiser and the city of each event in the lists of the JSON mode; `auto` (default) leaves them out if they are the same for all events of the page.
+
+**show_person**: `show` or `hide` (default) the contact person of each event in the lists of the JSON mode.
+
 = Widget =
 
 The widget form offers these parameters except `people` and `person`, plus a field for additional parameters in the form `param1=value1&param2=value2`.

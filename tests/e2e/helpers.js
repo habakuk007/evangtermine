@@ -46,6 +46,12 @@ class Site {
 		return this.call( 'reset', setup );
 	}
 
+	/** Create (or change) a page with this shortcode; returns its path. */
+	async page( slug, content ) {
+		await this.call( 'page', { slug, content } );
+		return `/${ slug }/`;
+	}
+
 	/** Change settings of the mock without a reset: { mode, fail, ttl, session }. */
 	config( config ) {
 		return this.call( 'config', config );

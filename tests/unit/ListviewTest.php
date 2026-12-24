@@ -66,6 +66,37 @@ class ListviewTest extends Et_Test_Case {
 		return null;
 	}
 
+	public function test_display_options_fall_back_to_the_defaults(): void {
+		$defaults = array( 'show_organiser' => 'auto', 'show_city' => 'auto', 'show_person' => 'hide' );
+		$this->assertSame( $defaults, Evangtermine_Listview::display_options( '' ) );
+		$this->assertSame( $defaults, Evangtermine_Listview::display_options( array( 'show_person' => 'auto', 'show_city' => array( 'x' ), 'show_organiser' => 'yes' ) ) );
+		$this->assertSame( 'show', Evangtermine_Listview::display_options( array( 'show_person' => ' Show ' ) )['show_person'] );
+	}
+
+	public function test_auto_shows_a_field_only_if_it_differs(): void {
+		$event = function ( $organiser, $city ) {
+			return $this->event( array( 'organiser' => array( 'id' => '', 'name' => $organiser ), 'place' => array( 'id' => '', 'name' => '', 'city' => $city ) ) );
+		};
+		$same  = array( $event( 'A', 'X' ), $event( 'A', '' ), $event( 'A', 'X' ) );
+		$this->assertSame( array( 'person' => false, 'organiser' => false, 'city' => false ), Evangtermine_Listview::shown_fields( $same, array() ) );
+		$mixed = array( $event( 'A', 'X' ), $event( 'B', 'X' ) );
+		$this->assertSame( array( 'person' => false, 'organiser' => true, 'city' => false ), Evangtermine_Listview::shown_fields( $mixed, array() ) );
+		$this->assertSame(
+			array( 'person' => true, 'organiser' => false, 'city' => true ),
+			Evangtermine_Listview::shown_fields( $mixed, array( 'show_person' => 'show', 'show_organiser' => 'hide', 'show_city' => 'show' ) )
+		);
+		$this->assertSame( array( 'person' => false, 'organiser' => false, 'city' => false ), Evangtermine_Listview::shown_fields( array(), array() ) );
+	}
+
+	public function test_display_attributes_are_not_sent_to_the_calendar(): void {
+		$query = new Evangtermine_Query();
+		$query->setEtParameters( array( 'vid' => '952', 'show_city' => 'show', 'show_person' => 'show', 'show_organiser' => 'show', 'person' => '7', 'additionalParameters' => 'show_city=show&people=5' ) );
+		$params = Evangtermine_Listview::build_params( $query );
+		$this->assertSame( array(), preg_grep( '/^show_/', array_keys( $params ) ) );
+		$this->assertSame( '7', $params['person'] );
+		$this->assertStringNotContainsString( 'show_person', $query->getQuerystring() );
+	}
+
 	public function test_place_options_are_derived_from_the_scope_list_sorted_and_without_duplicates(): void {
 		$events = array(
 			$this->event( array( 'place' => array( 'id' => '502', 'name' => 'Friedenskirche', 'city' => '' ) ) ),
@@ -275,6 +306,7 @@ class ListviewTest extends Et_Test_Case {
 				'link_args' => array(),
 				'remote'    => 'https://www.evangelische-termine.de',
 				'base_url'  => 'https://example.test/termine/',
+				'show'      => Evangtermine_Listview::shown_fields( $events, array() ),
 			)
 		);
 		$this->assertStringContainsString( 'Konzert &lt;script&gt;x&lt;/script&gt;', $html );
