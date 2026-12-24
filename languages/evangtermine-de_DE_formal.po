@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-18T22:54:28+00:00\n"
-"PO-Revision-Date: 2026-12-21T23:09:29+00:00\n"
+"PO-Revision-Date: 2026-12-24T17:59:54+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -43,8 +43,8 @@ msgstr ""
 msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
-#: application/controllers/class.etwidget.php:42
-#: application/views/class.evangtermine_listview.php:367
+#: application/controllers/class.etwidget.php:44
+#: application/views/class.evangtermine_listview.php:464
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
 
@@ -75,6 +75,65 @@ msgid "%d more event loaded."
 msgid_plural "%d more events loaded."
 msgstr[0] "%d weitere Veranstaltung geladen."
 msgstr[1] "%d weitere Veranstaltungen geladen."
+
+#. translators: 1: first day, 2: last day of an event, for example "1.12." and "24.12."
+#. translators: 1: first date, 2: last date
+#. translators: 1: start time, 2: end time
+#. translators: 1: start date and time, 2: end date and time
+#: application/controllers/class.evangtermine_shortcodeminical.php:128
+#: application/views/class.evangtermine_eventdetail.php:213
+#: application/views/class.evangtermine_eventdetail.php:230
+#: application/views/class.evangtermine_eventdetail.php:238
+#: application/views/class.evangtermine_eventdetail.php:245
+#, php-format
+msgid "%1$s to %2$s"
+msgstr "%1$s bis %2$s"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:129
+msgid "All day"
+msgstr "Ganztägig"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:130
+msgid "1 event"
+msgstr "1 Veranstaltung"
+
+#. translators: %s: number of events of a day
+#: application/controllers/class.evangtermine_shortcodeminical.php:132
+#, php-format
+msgid "%s events"
+msgstr "%s Veranstaltungen"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:133
+msgid "already over"
+msgstr "bereits vorbei"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:134
+#: application/views/templates/list-item.php:43
+#: application/views/templates/panels-tiles.php:43
+msgid "(opens in a new window)"
+msgstr "(öffnet in einem neuen Fenster)"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:135
+#: application/views/class.evangtermine_eventdetail.php:285
+msgid "This event has already taken place."
+msgstr "Diese Veranstaltung hat bereits stattgefunden."
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:136
+msgid "The events could not be loaded."
+msgstr "Die Veranstaltungen konnten nicht geladen werden."
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:137
+#: application/views/class.evangtermine_listview.php:811
+msgid "Close"
+msgstr "Schließen"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:138
+msgid "Previous month"
+msgstr "Vorheriger Monat"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:139
+msgid "Next month"
+msgstr "Nächster Monat"
 
 #: application/forms/cache-settings.php:28
 msgid "minutes"
@@ -395,7 +454,38 @@ msgctxt "widget mode option"
 msgid "compatibility"
 msgstr "Kompatibilität"
 
-#: application/forms/form.etwidget.php:109
+#: application/forms/form.etwidget.php:110
+msgid "Show the organizer (JSON mode):"
+msgstr "Veranstalter anzeigen (JSON-Modus):"
+
+#: application/forms/form.etwidget.php:111
+msgid "Show the city (JSON mode):"
+msgstr "Ort anzeigen (JSON-Modus):"
+
+#: application/forms/form.etwidget.php:112
+msgid "Show the contact person (JSON mode):"
+msgstr "Ansprechpartner anzeigen (JSON-Modus):"
+
+#: application/forms/form.etwidget.php:115
+msgctxt "widget display field option"
+msgid "automatic (only if it differs between the events)"
+msgstr "automatisch (nur wenn die Veranstaltungen sich darin unterscheiden)"
+
+#: application/forms/form.etwidget.php:116
+msgctxt "widget display field option"
+msgid "show"
+msgstr "anzeigen"
+
+#: application/forms/form.etwidget.php:117
+msgctxt "widget display field option"
+msgid "hide"
+msgstr "ausblenden"
+
+#: application/forms/form.etwidget.php:132
+msgid "Compact list: smaller text, no description (JSON mode)"
+msgstr "Kompakte Liste: kleinere Schrift, keine Beschreibung (JSON-Modus)"
+
+#: application/forms/form.etwidget.php:135
 msgid "Additional parameters (format param1=value1&param2=value2[&..]):"
 msgstr "Weitere Parameter (Format param1=value1&param2=value2[&..]):"
 
@@ -578,223 +668,223 @@ msgstr "in %s"
 msgid "Organiser: %s"
 msgstr "Veranstalter: %s"
 
-#: application/helper/class.evangtermine_filters.php:354
+#: application/helper/class.evangtermine_filters.php:439
 msgid "Wheelchair accessible venue"
 msgstr "Veranstaltungsort rollstuhlgerecht"
 
-#: application/helper/class.evangtermine_filters.php:355
+#: application/helper/class.evangtermine_filters.php:440
 msgid "Induction loop at the venue"
 msgstr "Induktionsschleife am Veranstaltungsort"
 
-#: application/helper/class.evangtermine_filters.php:356
+#: application/helper/class.evangtermine_filters.php:441
 msgid "Accessible toilet"
 msgstr "Barrierefreie Toilette"
 
-#: application/helper/class.evangtermine_filters.php:357
+#: application/helper/class.evangtermine_filters.php:442
 msgid "Accessible parking"
 msgstr "Barrierefreier Parkplatz"
 
-#: application/helper/class.evangtermine_filters.php:358
+#: application/helper/class.evangtermine_filters.php:443
 msgid "Sign language present"
 msgstr "Gebärdensprache vorhanden"
 
-#: application/helper/class.evangtermine_filters.php:359
+#: application/helper/class.evangtermine_filters.php:444
 msgid "Sermon or liturgy in writing"
 msgstr "Predigt oder Liturgie schriftlich"
 
-#: application/helper/class.evangtermine_filters.php:360
+#: application/helper/class.evangtermine_filters.php:445
 msgid "Easy language"
 msgstr "Leichte Sprache"
 
-#: application/helper/class.evangtermine_filters.php:361
+#: application/helper/class.evangtermine_filters.php:446
 msgid "Sign language interpreter on request"
 msgstr "Gebärdensprachdolmetscher auf Anfrage"
 
-#: application/helper/class.evangtermine_filters.php:362
+#: application/helper/class.evangtermine_filters.php:447
 msgid "Pick-up or transport service on request"
 msgstr "Abhol- oder Fahrdienst auf Anfrage"
 
-#: application/helper/class.evangtermine_filters.php:363
+#: application/helper/class.evangtermine_filters.php:448
 msgid "Induction hearing system"
 msgstr "Induktive Höranlage"
 
-#: application/helper/class.evangtermine_filters.php:364
+#: application/helper/class.evangtermine_filters.php:449
 msgid "FM system"
 msgstr "FM-Anlage"
 
-#: application/helper/class.evangtermine_filters.php:365
+#: application/helper/class.evangtermine_filters.php:450
 msgid "Braille or large print on request"
 msgstr "Brailleschrift oder Großdruck auf Anfrage"
 
-#: application/helper/class.evangtermine_filters.php:366
+#: application/helper/class.evangtermine_filters.php:451
 msgid "Escort service on request"
 msgstr "Begleitdienst auf Anfrage"
 
-#: application/helper/class.evangtermine_filters.php:377
+#: application/helper/class.evangtermine_filters.php:462
 msgid "German"
 msgstr "Deutsch"
 
-#: application/helper/class.evangtermine_filters.php:378
+#: application/helper/class.evangtermine_filters.php:463
 msgid "English"
 msgstr "Englisch"
 
-#: application/helper/class.evangtermine_filters.php:379
+#: application/helper/class.evangtermine_filters.php:464
 msgid "French"
 msgstr "Französisch"
 
-#: application/helper/class.evangtermine_filters.php:380
+#: application/helper/class.evangtermine_filters.php:465
 msgid "Italian"
 msgstr "Italienisch"
 
-#: application/helper/class.evangtermine_filters.php:381
+#: application/helper/class.evangtermine_filters.php:466
 msgid "Spanish"
 msgstr "Spanisch"
 
-#: application/helper/class.evangtermine_filters.php:382
+#: application/helper/class.evangtermine_filters.php:467
 msgid "Polish"
 msgstr "Polnisch"
 
-#: application/helper/class.evangtermine_filters.php:383
+#: application/helper/class.evangtermine_filters.php:468
 msgid "Other languages"
 msgstr "Andere Sprachen"
 
-#: application/helper/class.evangtermine_filters.php:397
+#: application/helper/class.evangtermine_filters.php:482
 msgid "All staff"
 msgstr "Alle Mitarbeitenden"
 
-#: application/helper/class.evangtermine_filters.php:398
+#: application/helper/class.evangtermine_filters.php:483
 msgid "Deacons"
 msgstr "Diakone"
 
-#: application/helper/class.evangtermine_filters.php:399
+#: application/helper/class.evangtermine_filters.php:484
 msgid "Digitalisation, IT, marketing"
 msgstr "Digitalisierung, IT, Marketing"
 
-#: application/helper/class.evangtermine_filters.php:400
+#: application/helper/class.evangtermine_filters.php:485
 msgid "Volunteers"
 msgstr "Ehrenamtliche"
 
-#: application/helper/class.evangtermine_filters.php:401
+#: application/helper/class.evangtermine_filters.php:486
 msgid "Educators"
 msgstr "Erzieher"
 
-#: application/helper/class.evangtermine_filters.php:402
+#: application/helper/class.evangtermine_filters.php:487
 msgid "Trainers"
 msgstr "Fortbildner"
 
-#: application/helper/class.evangtermine_filters.php:403
+#: application/helper/class.evangtermine_filters.php:488
 msgid "Managers"
 msgstr "Führungskräfte"
 
-#: application/helper/class.evangtermine_filters.php:404
+#: application/helper/class.evangtermine_filters.php:489
 msgid "Facility management, sextons, housekeeping"
 msgstr "Haustechnik, Mesner, Hauswirtschaft"
 
-#: application/helper/class.evangtermine_filters.php:405
+#: application/helper/class.evangtermine_filters.php:490
 msgid "Youth workers"
 msgstr "Jugendreferenten"
 
-#: application/helper/class.evangtermine_filters.php:406
+#: application/helper/class.evangtermine_filters.php:491
 msgid "Lawyers"
 msgstr "Juristen"
 
-#: application/helper/class.evangtermine_filters.php:407
+#: application/helper/class.evangtermine_filters.php:492
 msgid "Church musicians"
 msgstr "Kirchenmusiker"
 
-#: application/helper/class.evangtermine_filters.php:408
+#: application/helper/class.evangtermine_filters.php:493
 msgid "Pastors"
 msgstr "Pfarrer"
 
-#: application/helper/class.evangtermine_filters.php:409
+#: application/helper/class.evangtermine_filters.php:494
 msgid "Religious education teachers, catechists"
 msgstr "Religionspädagogen, Katecheten"
 
-#: application/helper/class.evangtermine_filters.php:410
+#: application/helper/class.evangtermine_filters.php:495
 msgid "Social workers"
 msgstr "Sozialpädagogen"
 
-#: application/helper/class.evangtermine_filters.php:411
+#: application/helper/class.evangtermine_filters.php:496
 msgid "Administrative staff"
 msgstr "Verwaltungsangestellte"
 
-#: application/helper/class.evangtermine_filters.php:412
+#: application/helper/class.evangtermine_filters.php:497
 msgid "Others"
 msgstr "Sonstige"
 
-#: application/helper/class.evangtermine_filters.php:416
+#: application/helper/class.evangtermine_filters.php:501
 msgid "Society and history"
 msgstr "Gesellschaft und Geschichte"
 
-#: application/helper/class.evangtermine_filters.php:417
+#: application/helper/class.evangtermine_filters.php:502
 msgid "Education, psychology, family"
 msgstr "Bildung, Psychologie, Familie"
 
-#: application/helper/class.evangtermine_filters.php:418
+#: application/helper/class.evangtermine_filters.php:503
 msgid "Religion, spirituality, philosophy"
 msgstr "Religion, Spiritualität, Philosophie"
 
-#: application/helper/class.evangtermine_filters.php:419
+#: application/helper/class.evangtermine_filters.php:504
 msgid "Integration, migration"
 msgstr "Integration, Migration"
 
-#: application/helper/class.evangtermine_filters.php:420
+#: application/helper/class.evangtermine_filters.php:505
 msgid "Art, culture"
 msgstr "Kunst, Kultur"
 
-#: application/helper/class.evangtermine_filters.php:421
+#: application/helper/class.evangtermine_filters.php:506
 msgid "Media, internet"
 msgstr "Medien, Internet"
 
-#: application/helper/class.evangtermine_filters.php:422
+#: application/helper/class.evangtermine_filters.php:507
 msgid "Science, technology"
 msgstr "Wissenschaft, Technik"
 
-#: application/helper/class.evangtermine_filters.php:423
+#: application/helper/class.evangtermine_filters.php:508
 msgid "Ecology, sustainability"
 msgstr "Ökologie, Nachhaltigkeit"
 
-#: application/helper/class.evangtermine_filters.php:424
+#: application/helper/class.evangtermine_filters.php:509
 msgid "Languages"
 msgstr "Sprachen"
 
-#: application/helper/class.evangtermine_filters.php:425
+#: application/helper/class.evangtermine_filters.php:510
 msgid "Countries, cultures"
 msgstr "Länder, Kulturen"
 
-#: application/helper/class.evangtermine_filters.php:426
+#: application/helper/class.evangtermine_filters.php:511
 msgid "Health, care, household, nutrition"
 msgstr "Gesundheit, Pflege, Haushalt, Ernährung"
 
-#: application/helper/class.evangtermine_filters.php:427
+#: application/helper/class.evangtermine_filters.php:512
 msgid "Practical life topics"
 msgstr "Praktische Lebensthemen"
 
-#: application/helper/class.evangtermine_filters.php:428
+#: application/helper/class.evangtermine_filters.php:513
 msgid "School qualifications"
 msgstr "Schulabschlüsse"
 
-#: application/helper/class.evangtermine_filters.php:429
+#: application/helper/class.evangtermine_filters.php:514
 msgid "Further education, profession"
 msgstr "Weiterbildung, Beruf"
 
-#: application/helper/class.evangtermine_filters.php:433
+#: application/helper/class.evangtermine_filters.php:518
 msgid "In person"
 msgstr "Präsenz"
 
-#: application/helper/class.evangtermine_filters.php:434
+#: application/helper/class.evangtermine_filters.php:519
 msgid "Online, live"
 msgstr "Online, live"
 
-#: application/helper/class.evangtermine_filters.php:435
+#: application/helper/class.evangtermine_filters.php:520
 msgid "Online, self-paced"
 msgstr "Online, im eigenen Tempo"
 
-#: application/helper/class.evangtermine_filters.php:436
+#: application/helper/class.evangtermine_filters.php:521
 msgid "Hybrid"
 msgstr "Hybrid"
 
-#: application/helper/class.evangtermine_filters.php:437
+#: application/helper/class.evangtermine_filters.php:522
 msgid "Blended"
 msgstr "Blended Learning"
 
@@ -850,15 +940,15 @@ msgstr "Der Betreiber des Veranstaltungskalenders verarbeitet Daten auf seinen e
 msgid "The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a short time, by default 5 minutes."
 msgstr "Das Plugin speichert keine personenbezogenen Daten von Besuchern, setzt keine Cookies und verwendet keine Sitzung. Die Filter, die Sie im Kalender wählen, sind nur Teil der Seitenadresse. Um den Kalenderserver zu entlasten, hält unser Webserver dessen Antworten (Veranstaltungsdaten, keine Daten über Besucher) kurze Zeit vor, standardmäßig 5 Minuten."
 
-#: application/models/class.evangtermine_query.php:347
-#: application/models/class.evangtermine_query.php:384
-#: application/views/class.evangtermine_listview.php:146
-#: application/views/class.evangtermine_listview.php:202
+#: application/models/class.evangtermine_query.php:365
+#: application/models/class.evangtermine_query.php:402
+#: application/views/class.evangtermine_listview.php:223
+#: application/views/class.evangtermine_listview.php:281
 msgid "The event calendar is currently unavailable."
 msgstr "Der Veranstaltungskalender ist derzeit nicht verfügbar."
 
-#: application/models/class.evangtermine_query.php:388
-#: application/views/class.evangtermine_listview.php:103
+#: application/models/class.evangtermine_query.php:406
+#: application/views/class.evangtermine_listview.php:180
 msgid "Error: plugin \"Evangelische Termine\": the organizer ID is not set."
 msgstr "Fehler: Plugin „Evangelische Termine“: Die Veranstalter-ID ist nicht gesetzt."
 
@@ -872,33 +962,18 @@ msgstr "Wann:"
 msgid "%s o'clock"
 msgstr "%s Uhr"
 
-#. translators: 1: first date, 2: last date
-#. translators: 1: start time, 2: end time
-#. translators: 1: start date and time, 2: end date and time
-#: application/views/class.evangtermine_eventdetail.php:213
-#: application/views/class.evangtermine_eventdetail.php:230
-#: application/views/class.evangtermine_eventdetail.php:238
-#: application/views/class.evangtermine_eventdetail.php:245
-#, php-format
-msgid "%1$s to %2$s"
-msgstr "%1$s bis %2$s"
-
 #. translators: 1: start time, 2: end time, each day
 #: application/views/class.evangtermine_eventdetail.php:220
 #, php-format
 msgid "each day %1$s to %2$s"
 msgstr "täglich %1$s bis %2$s"
 
-#: application/views/class.evangtermine_eventdetail.php:285
-msgid "This event has already taken place."
-msgstr "Diese Veranstaltung hat bereits stattgefunden."
-
 #: application/views/class.evangtermine_eventdetail.php:394
 msgid "Show on OpenStreetMap"
 msgstr "Auf OpenStreetMap anzeigen"
 
 #: application/views/class.evangtermine_eventdetail.php:400
-#: application/views/class.evangtermine_listview.php:323
+#: application/views/class.evangtermine_listview.php:410
 msgid "Place"
 msgstr "Ort"
 
@@ -915,12 +990,12 @@ msgid "Web:"
 msgstr "Web:"
 
 #: application/views/class.evangtermine_eventdetail.php:543
-#: application/views/class.evangtermine_listview.php:305
+#: application/views/class.evangtermine_listview.php:392
 msgid "Category"
 msgstr "Kategorie"
 
 #: application/views/class.evangtermine_eventdetail.php:544
-#: application/views/class.evangtermine_listview.php:308
+#: application/views/class.evangtermine_listview.php:395
 msgid "Target group"
 msgstr "Zielgruppe"
 
@@ -929,12 +1004,12 @@ msgid "Channels"
 msgstr "Kanäle"
 
 #: application/views/class.evangtermine_eventdetail.php:546
-#: application/views/class.evangtermine_listview.php:329
+#: application/views/class.evangtermine_listview.php:426
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
 #: application/views/class.evangtermine_eventdetail.php:547
-#: application/views/class.evangtermine_listview.php:335
+#: application/views/class.evangtermine_listview.php:432
 msgid "Language"
 msgstr "Sprache"
 
@@ -946,117 +1021,133 @@ msgstr "Zum Kalender hinzufügen (iCal)"
 msgid "Print"
 msgstr "Drucken"
 
-#: application/views/class.evangtermine_listview.php:282
+#: application/views/class.evangtermine_listview.php:369
 msgid "All dates"
 msgstr "Alle Termine"
 
-#: application/views/class.evangtermine_listview.php:294
+#: application/views/class.evangtermine_listview.php:381
 msgid "Month"
 msgstr "Monat"
 
-#: application/views/class.evangtermine_listview.php:300
+#: application/views/class.evangtermine_listview.php:387
 msgid "Search"
 msgstr "Suche"
 
-#: application/views/class.evangtermine_listview.php:305
+#: application/views/class.evangtermine_listview.php:392
 msgid "All categories"
 msgstr "Alle Kategorien"
 
-#: application/views/class.evangtermine_listview.php:308
+#: application/views/class.evangtermine_listview.php:395
 msgid "All target groups"
 msgstr "Alle Zielgruppen"
 
-#: application/views/class.evangtermine_listview.php:313
+#: application/views/class.evangtermine_listview.php:400
 msgid "Highlights"
 msgstr "Highlights"
 
-#: application/views/class.evangtermine_listview.php:315
+#: application/views/class.evangtermine_listview.php:402
 msgid "All events"
 msgstr "Alle Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:316
+#: application/views/class.evangtermine_listview.php:403
 msgid "Regional highlights"
 msgstr "Regionale Highlights"
 
-#: application/views/class.evangtermine_listview.php:317
+#: application/views/class.evangtermine_listview.php:404
 msgid "Organizer highlights (including regional)"
 msgstr "Highlights des Veranstalters (einschließlich regionaler)"
 
-#: application/views/class.evangtermine_listview.php:335
+#: application/views/class.evangtermine_listview.php:419
+msgid "Organizer"
+msgstr "Veranstalter"
+
+#: application/views/class.evangtermine_listview.php:419
+msgid "All organizers"
+msgstr "Alle Veranstalter"
+
+#: application/views/class.evangtermine_listview.php:432
 msgid "All languages"
 msgstr "Alle Sprachen"
 
-#: application/views/class.evangtermine_listview.php:341
+#: application/views/class.evangtermine_listview.php:438
 msgid "ZIP code"
 msgstr "Postleitzahl"
 
-#: application/views/class.evangtermine_listview.php:349
+#: application/views/class.evangtermine_listview.php:446
 msgid "From"
 msgstr "Von"
 
-#: application/views/class.evangtermine_listview.php:355
+#: application/views/class.evangtermine_listview.php:452
 msgid "To"
 msgstr "Bis"
 
-#: application/views/class.evangtermine_listview.php:360
+#: application/views/class.evangtermine_listview.php:457
 msgid "Today only"
 msgstr "Nur heute"
 
-#: application/views/class.evangtermine_listview.php:365
+#: application/views/class.evangtermine_listview.php:462
 msgid "Time"
 msgstr "Zeit"
 
-#: application/views/class.evangtermine_listview.php:368
+#: application/views/class.evangtermine_listview.php:465
 msgid "Upcoming and past events"
 msgstr "Kommende und vergangene Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:369
+#: application/views/class.evangtermine_listview.php:466
 msgid "Past events only"
 msgstr "Nur vergangene Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:376
+#: application/views/class.evangtermine_listview.php:473
 msgid "Profession"
 msgstr "Beruf"
 
-#: application/views/class.evangtermine_listview.php:376
+#: application/views/class.evangtermine_listview.php:473
 msgid "All professions"
 msgstr "Alle Berufe"
 
-#: application/views/class.evangtermine_listview.php:377
+#: application/views/class.evangtermine_listview.php:474
 msgid "Topic"
 msgstr "Thema"
 
-#: application/views/class.evangtermine_listview.php:377
+#: application/views/class.evangtermine_listview.php:474
 msgid "All topics"
 msgstr "Alle Themen"
 
-#: application/views/class.evangtermine_listview.php:378
+#: application/views/class.evangtermine_listview.php:475
 msgid "Form"
 msgstr "Form"
 
-#: application/views/class.evangtermine_listview.php:378
+#: application/views/class.evangtermine_listview.php:475
 msgid "All forms"
 msgstr "Alle Formen"
 
-#: application/views/class.evangtermine_listview.php:387
+#: application/views/class.evangtermine_listview.php:484
 msgid "Channel"
 msgstr "Kanal"
 
-#: application/views/class.evangtermine_listview.php:387
+#: application/views/class.evangtermine_listview.php:484
 msgid "All channels"
 msgstr "Alle Kanäle"
 
-#: application/views/class.evangtermine_listview.php:469
+#: application/views/class.evangtermine_listview.php:660
 msgid "All places"
 msgstr "Alle Orte"
 
-#: application/views/class.evangtermine_listview.php:612
-msgid "Close"
-msgstr "Schließen"
-
-#: application/views/class.evangtermine_listview.php:613
+#: application/views/class.evangtermine_listview.php:812
 msgid "Open in a new window"
 msgstr "In neuem Fenster öffnen"
+
+#: application/views/class.evangtermine_listview.php:813
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#: application/views/class.evangtermine_listview.php:814
+msgid "Link copied"
+msgstr "Link kopiert"
+
+#: application/views/class.evangtermine_listview.php:815
+msgid "The link could not be copied."
+msgstr "Der Link konnte nicht kopiert werden."
 
 #: application/views/templates/filter-form.php:19
 msgid "Filter"
@@ -1074,17 +1165,20 @@ msgstr "Veranstaltungen anzeigen"
 msgid "Reset filters"
 msgstr "Filter zurücksetzen"
 
-#: application/views/templates/list-item.php:42
-#: application/views/templates/panels-tiles.php:39
-msgid "(opens in a new window)"
-msgstr "(öffnet in einem neuen Fenster)"
+#. translators: %s: number of events.
+#: application/views/templates/list.php:25
+#, php-format
+msgid "%s event"
+msgid_plural "%s events"
+msgstr[0] "%s Veranstaltung"
+msgstr[1] "%s Veranstaltungen"
 
-#: application/views/templates/list.php:36
+#: application/views/templates/list.php:43
 #: application/views/templates/panels.php:21
 msgid "No events found."
 msgstr "Keine Veranstaltungen gefunden."
 
-#: application/views/templates/list.php:38
+#: application/views/templates/list.php:45
 msgid "Back to the first page"
 msgstr "Zurück zur ersten Seite"
 
@@ -1092,7 +1186,17 @@ msgstr "Zurück zur ersten Seite"
 msgid "Pages"
 msgstr "Seiten"
 
-#: application/views/templates/panels-tiles.php:39
+#: application/views/templates/pager.php:18
+msgctxt "pager: previous page"
+msgid "Previous"
+msgstr "Zurück"
+
+#: application/views/templates/pager.php:40
+msgctxt "pager: next page"
+msgid "Next"
+msgstr "Weiter"
+
+#: application/views/templates/panels-tiles.php:43
 msgid "Details"
 msgstr "Details"
 

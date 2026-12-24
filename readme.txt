@@ -5,7 +5,7 @@ Tags: events, calendar, church, evangelische termine, elkb
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.7.2
+Stable tag: 3.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://trumpkin.de/donate
@@ -38,7 +38,7 @@ Under "Settings" > "Evangelische Termine" > "Output mode" you choose between the
 This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
 
 * **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The event lists of the JSON mode are cached for the duration set under "Cache" in the settings (default 15 minutes), the output of `[et_teaser]` and of the widget for 5 minutes, so the service is not asked on every view. `[et_minical]` loads its data from your own site: its JavaScript calls public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/`). In the JSON mode the "Load more events" button of `[et_panels]` (`/wp-json/evangtermine/v1/panels`) and the event popups of `[et_teaser]`, `[et_panels]` and the widget (`/wp-json/evangtermine/v1/minical/detail`) do the same. Your server fetches the data from the host in the settings (cached for 5 minutes too).
-* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for `[et_minical]` and the event popups) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For `[et_minical]` only known filters, the month and the ID of an event are passed on, for the event popups only the ID of the event.
+* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for `[et_minical]` and the event popups) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For `[et_minical]` only known filters, the first and last day of the month and the ID of an event are passed on, for the event popups only the ID of the event.
 * **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin, not from the service.
 * **What the visitor's browser loads directly:** the images of events in the detail view and in the event popups (of `[et_minical]`, and in the JSON mode of `[et_teaser]`, `[et_panels]` and the widget), and in the compatibility mode in `[et_panels]`. They come from a server of the calendar host in the settings, which receives the IP address and the user agent of the visitor. In the JSON mode your server downloads the images of the lists once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
 * **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
@@ -162,6 +162,18 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Changelog ==
 
+= 3.8.0 =
+* Fixed: the detail view of `[et_veranstalter]` is usable again and readable on phones. After a click on an event, a filter or a page number the page opens at the calendar, not at its top.
+* Added: `[et_minical]` shows past events, up to 12 months back; `past="no"` switches them off. Every day of an event over several days is marked. The events of a day appear in a list that works with mouse, touch and keyboard. Months with more than 20 events are complete.
+* Changed: `[et_minical]` opens events in the same popup as the lists. The Colorbox library is gone; your own CSS for `#colorbox` or `.ui-tooltip` no longer has an effect. The stylesheet of the mini calendar no longer changes other tables of the page.
+* Added: "Copy link" in the event popup.
+* Changed: in the JSON mode the lists show organiser and city only if they differ between the events, and no contact person. The attributes `show_organiser`, `show_city` and `show_person` and new widget fields change that.
+* Changed: the lists of the JSON mode need less space. `compact="1"` and a widget field make them smaller still.
+* Changed: in the JSON mode the whole tile of `[et_panels]` can be clicked, and all images are square.
+* Added: in the JSON mode `[et_veranstalter]` shows the number of events. The page numbers are only below the list, with "Previous" and "Next".
+* Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables `--et-accent` and `--et-accent-text` set your own.
+* Added: a field for the organiser in the filter form of the JSON mode. `filters` now also sets the order of the fields; fields without a choice are left out.
+
 = 3.7.2 =
 * Fixed: on smartphones the event popup could be cut off at the top, and its close button moved to a second row. The "Open in a new window" link of the popup is also easier to tap.
 * Fixed: on German sites parts of the interface were English when the language pack of WordPress.org was older than the plugin. Missing texts now come from the translations of the plugin.
@@ -190,6 +202,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 3.8.0 =
+JSON mode: lists no longer show the contact person, and organiser and city only if they differ (show_person, show_city, show_organiser). Use .et_subtitle instead of h5 .et_subtitle in your own CSS. The mini calendar now shows past events; past="no" hides them.
 
 = 3.7.2 =
 JSON mode lists: subtitle, description, contact person and organiser are now div elements. If your own CSS selects them with span.et_..., change these selectors.
