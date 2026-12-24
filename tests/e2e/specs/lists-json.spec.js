@@ -117,6 +117,10 @@ test.describe( 'et_veranstalter', () => {
 		await visit( page, await site.page( 'et-show', `[et_veranstalter ${ SCOPE } show_organiser="show" show_city="show" show_person="show"]` ) );
 		const fields = page.locator( '.et_veranstalter' ).locator( '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user' );
 		expect( await fields.filter( { visible: true } ).count() ).toBeGreaterThan( 0 );
+		await expect( page.locator( '.et_veranstalter .et_city' ).first() ).toBeVisible();
+		await page.addStyleTag( { content: '.et_veranstalter .et_city { display: none; }' } );
+		await expect( page.locator( '.et_veranstalter .et_city' ).filter( { visible: true } ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_veranstalter .et_placename' ).first() ).toBeVisible();
 		await page.addStyleTag( { content: '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user { display: none; }' } );
 		await expect( fields.filter( { visible: true } ) ).toHaveCount( 0 );
 	} );
