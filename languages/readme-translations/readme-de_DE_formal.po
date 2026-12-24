@@ -236,8 +236,8 @@ msgid "The request to the calendar failed or took too long. Check that your serv
 msgstr "Die Anfrage an den Kalender ist fehlgeschlagen oder hat zu lange gedauert. Prüfen Sie, ob Ihr Server ausgehende HTTPS-Verbindungen zum Host aufbauen darf und ob die Einstellung „Host des Kalenderbetreibers“ stimmt. Das Plugin wartet bis zu 15 Sekunden; der Filter <code>evangtermine_http_timeout</code> ändert das (1 bis 30)."
 
 #. Found in faq paragraph.
-msgid "Yes. <code>[et_veranstalter]</code> always shows the filter form. Use <code>[et_teaser]</code> for a plain list."
-msgstr "Ja. <code>[et_veranstalter]</code> zeigt immer das Filterformular. Für eine einfache Liste verwenden Sie <code>[et_teaser]</code>."
+msgid "Yes. Use <code>[et_teaser]</code> for a plain list. In the JSON mode <code>[et_veranstalter filters=\"none\"]</code> hides the form too."
+msgstr "Ja. Verwenden Sie <code>[et_teaser]</code> für eine reine Liste. Im JSON-Modus blendet auch <code>[et_veranstalter filters=\"none\"]</code> das Formular aus."
 
 #. Found in faq header.
 msgid "How do I use my own styles?"
@@ -387,8 +387,8 @@ msgstr "Geändert: Die Listen des JSON-Modus brauchen weniger Platz. <code>compa
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Changed: in the JSON mode the whole tile of <code>[et_panels]</code> can be clicked, and all images are square."
-msgstr "Geändert: Im JSON-Modus ist die ganze Kachel von <code>[et_panels]</code> anklickbar, und alle Bilder sind quadratisch."
+msgid "Changed: in the JSON mode the whole tile of <code>[et_panels]</code> can be clicked, and all images are square. The subtitle is no longer inside an <code>h5</code>: use <code>.et_subtitle</code> instead of <code>h5 .et_subtitle</code> in your own CSS."
+msgstr "Geändert: Im JSON-Modus ist die ganze Kachel von <code>[et_panels]</code> anklickbar, und alle Bilder sind quadratisch. Der Untertitel steht nicht mehr in einem <code>h5</code>: Verwenden Sie in Ihrem eigenen CSS <code>.et_subtitle</code> statt <code>h5 .et_subtitle</code>."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -397,8 +397,8 @@ msgstr "Hinzugefügt: Im JSON-Modus zeigt <code>[et_veranstalter]</code> die Anz
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables <code>--et-accent</code> and <code>--et-accent-text</code> set your own."
-msgstr "Geändert: Schaltflächen, Links und Monatsüberschriften des JSON-Modus folgen den Farben des Themes. Mit den CSS-Variablen <code>--et-accent</code> und <code>--et-accent-text</code> legen Sie eigene fest."
+msgid "Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables <code>--et-accent</code> and <code>--et-accent-text</code> set your own accent colour (highlights, current page, focus)."
+msgstr "Geändert: Schaltflächen, Links und Monatsüberschriften des JSON-Modus folgen den Farben des Themes. Mit den CSS-Variablen <code>--et-accent</code> und <code>--et-accent-text</code> legen Sie eine eigene Akzentfarbe fest (Hervorhebungen, aktuelle Seite, Fokus)."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -478,7 +478,7 @@ msgstr "Hinzugefügt: Ein Filterformular und nummerierte Seiten für <code>[et_v
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Added: the \"Load more events\" button of <code>[et_panels]</code> in the JSON mode loads the next tiles from your own site; without JavaScript it is a link to the next page."
-msgstr "Hinzugefügt: Die Schaltfläche „Mehr Veranstaltungen laden“ von <code>[et_panels]</code> lädt im JSON-Modus die nächsten Kacheln von Ihrer eigenen Website; ohne JavaScript ist sie ein Link zur nächsten Seite."
+msgstr "Hinzugefügt: Die Schaltfläche „Weitere Veranstaltungen laden“ von <code>[et_panels]</code> lädt im JSON-Modus die nächsten Kacheln von Ihrer eigenen Website; ohne JavaScript ist sie ein Link zur nächsten Seite."
 
 #. Found in changelog list item.
 #, gp-priority: low

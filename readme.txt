@@ -72,7 +72,7 @@ Enter one of these domain names as "Calendar operator host" to show the calendar
 
 = Can I show a list without the search form? =
 
-Yes. `[et_veranstalter]` always shows the filter form. Use `[et_teaser]` for a plain list.
+Yes. Use `[et_teaser]` for a plain list. In the JSON mode `[et_veranstalter filters="none"]` hides the form too.
 
 = My regional church runs its own calendar host. Can I use it? =
 
@@ -169,9 +169,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: "Copy link" in the event popup.
 * Changed: in the JSON mode the lists show organiser and city only if they differ between the events, and no contact person. The attributes `show_organiser`, `show_city` and `show_person` and new widget fields change that.
 * Changed: the lists of the JSON mode need less space. `compact="1"` and a widget field make them smaller still.
-* Changed: in the JSON mode the whole tile of `[et_panels]` can be clicked, and all images are square.
+* Changed: in the JSON mode the whole tile of `[et_panels]` can be clicked, and all images are square. The subtitle is no longer inside an `h5`: use `.et_subtitle` instead of `h5 .et_subtitle` in your own CSS.
 * Added: in the JSON mode `[et_veranstalter]` shows the number of events. The page numbers are only below the list, with "Previous" and "Next".
-* Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables `--et-accent` and `--et-accent-text` set your own.
+* Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables `--et-accent` and `--et-accent-text` set your own accent colour (highlights, current page, focus).
 * Added: a field for the organiser in the filter form of the JSON mode. `filters` now also sets the order of the fields; fields without a choice are left out.
 
 = 3.7.2 =
@@ -204,7 +204,7 @@ See changelog.txt for older entries.
 == Upgrade Notice ==
 
 = 3.8.0 =
-JSON mode: lists no longer show the contact person, and organiser and city only if they differ (show_person, show_city, show_organiser). Use .et_subtitle instead of h5 .et_subtitle in your own CSS. The mini calendar now shows past events; past="no" hides them.
+JSON mode: lists no longer show the contact person, and organiser and city only if they differ. In your own CSS for [et_panels] use .et_subtitle instead of h5 .et_subtitle. The mini calendar shows past events (past="no" hides them); CSS for #colorbox and .ui-tooltip has no effect any more.
 
 = 3.7.2 =
 JSON mode lists: subtitle, description, contact person and organiser are now div elements. If your own CSS selects them with span.et_..., change these selectors.
