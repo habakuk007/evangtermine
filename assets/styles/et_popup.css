@@ -83,16 +83,14 @@
 	text-decoration: underline;
 }
 
-/* A button that looks like the link next to it, whatever the theme does with buttons (#245). */
-.et_popup .et_popup_copy,
-.et_popup .et_popup_copy:hover,
-.et_popup .et_popup_copy:focus {
+/* A button that looks like the link next to it. `!important`: themes colour every button with long selectors, for example `button:not(:hover):not(:active)` in Twenty Twenty-One (#245). */
+.et_popup .et_popup_copy {
 	margin: 0;
 	border: 0;
 	border-radius: 0;
-	background: none;
+	background: none !important;
 	box-shadow: none;
-	color: var(--et-accent, #0b5cad);
+	color: var(--et-accent, #0b5cad) !important;
 	font: inherit;
 	letter-spacing: normal;
 	text-transform: none;
