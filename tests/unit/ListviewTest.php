@@ -89,6 +89,9 @@ class ListviewTest extends Et_Test_Case {
 	}
 
 	public function test_display_attributes_are_not_sent_to_the_calendar(): void {
+		// Every local attribute is in both lists: the query object and the data layer leave it out.
+		$this->assertSame( array(), array_diff( array_keys( Evangtermine_Listview::SHOW_FIELDS ), Evangtermine_Query::LOCAL_ATTRIBUTES ) );
+		$this->assertSame( array(), array_diff( Evangtermine_Query::LOCAL_ATTRIBUTES, Evangtermine_Listview::LOCAL_PARAMETERS ) );
 		$query = new Evangtermine_Query();
 		$query->setEtParameters( array( 'vid' => '952', 'show_city' => 'show', 'show_person' => 'show', 'show_organiser' => 'show', 'person' => '7', 'additionalParameters' => 'show_city=show&people=5' ) );
 		$params = Evangtermine_Listview::build_params( $query );

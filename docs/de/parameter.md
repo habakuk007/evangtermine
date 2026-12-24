@@ -6,7 +6,7 @@ Die Angaben auf dieser Seite wurden gegen den Code des Plugins geprüft (Version
 
 ## Shortcode-Attribute
 
-Diese Attribute gelten für alle vier Shortcodes: `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` und `[et_minical]`. Das Plugin nimmt die Attribute des Shortcodes, ergänzt sie um die [Einstellungen](einstellungen.md) und die Standardwerte aus der Tabelle und sendet sie an den Kalender. Ein Attribut überschreibt die Einstellung.
+Diese Attribute gelten, wo nichts anderes steht, für alle vier Shortcodes: `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` und `[et_minical]`. Das Plugin nimmt die Attribute des Shortcodes, ergänzt sie um die [Einstellungen](einstellungen.md) und die Standardwerte aus der Tabelle und sendet sie an den Kalender. Ein Attribut überschreibt die Einstellung.
 
 | Attribut | Bedeutung | Standard | Beispiel |
 |----------|-----------|----------|----------|
@@ -24,9 +24,9 @@ Diese Attribute gelten für alle vier Shortcodes: `[et_veranstalter]`, `[et_teas
 | `until` | `yes`: Termin bis zu seinem Ende anzeigen; `no`: nur bis zum Beginn | Einstellung „Termine bis zu ihrem Ende anzeigen“ (`yes`) | `until="no"` |
 | `q` | Suchbegriffe, durch Leerzeichen getrennt (nicht durch Komma); durchsucht unter anderem Titel, Beschreibung, Ort und Person | leer | `q="Senioren Konzert"` |
 | `mode` | Ausgabemodus nur für diesen Shortcode: `json` oder `compat` (siehe [Ausgabemodus](einstellungen.md#ausgabemodus)). Wird nicht an den Kalender gesendet | Einstellung „Ausgabemodus“ | `mode="compat"` |
-| `show_organiser` | Veranstalter an jedem Termin: `auto` (nur wenn sich die Veranstalter auf der angezeigten Seite unterscheiden), `show` oder `hide`. Siehe [Felder anzeigen oder ausblenden](#felder-anzeigen-oder-ausblenden) | `auto` | `show_organiser="show"` |
-| `show_city` | Ort (Stadt) an jedem Termin: `auto`, `show` oder `hide` | `auto` | `show_city="hide"` |
-| `show_person` | Ansprechpartner an jedem Termin: `show` oder `hide` | `hide` | `show_person="show"` |
+| `show_organiser` | Veranstalter an jedem Termin: `auto` (nur wenn sich die Veranstalter auf der angezeigten Seite unterscheiden), `show` oder `hide`. Nur Listen im JSON-Modus, siehe [Felder anzeigen oder ausblenden](#felder-anzeigen-oder-ausblenden) | `auto` | `show_organiser="show"` |
+| `show_city` | Ort (Stadt) an jedem Termin: `auto`, `show` oder `hide`. Nur Listen im JSON-Modus | `auto` | `show_city="hide"` |
+| `show_person` | Ansprechpartner an jedem Termin: `show` oder `hide`. Nur Listen im JSON-Modus | `hide` | `show_person="show"` |
 | `auswahl` | Vordefinierte Auswahl; `eb` zeigt die Termine der Erwachsenenbildung in Bayern (Veranstaltungstyp oder Kanal „Erwachsenenbildung“) | nicht gesetzt | `auswahl="eb"` |
 
 Beispiel mit mehreren Attributen:
@@ -53,7 +53,7 @@ Das Plugin gibt **jedes andere** Attribut eines Shortcodes unverändert an den K
 
 ## Widget
 
-Das Widget hat ein Formular mit festen Feldern. Welche Felder es gibt, steht in [Widget](widget.md). Sie entsprechen den Attributen `vid`, `region`, `eventtype`, `highlight`, `place`, `ipm`, `auswahl`, `cha`, `itemsperpage` (im Formular `itemsPerPage`), `dest`, `until` und `q`. `people` und `person` gibt es im Widget nur über das Feld „Weitere Parameter“ (`additionalParameters`), das eine Zeichenkette der Form `param1=wert1&param2=wert2` annimmt.
+Das Widget hat ein Formular mit festen Feldern. Welche Felder es gibt, steht in [Widget](widget.md). Sie entsprechen den Attributen `vid`, `region`, `eventtype`, `highlight`, `place`, `ipm`, `auswahl`, `cha`, `itemsperpage` (im Formular `itemsPerPage`), `dest`, `until`, `q`, `mode`, `show_organiser`, `show_city` und `show_person`. `people` und `person` gibt es im Widget nur über das Feld „Weitere Parameter“ (`additionalParameters`), das eine Zeichenkette der Form `param1=wert1&param2=wert2` annimmt.
 
 ## Parameter in der Adresse der Seite (`[et_veranstalter]`)
 

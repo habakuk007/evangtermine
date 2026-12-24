@@ -153,8 +153,9 @@
 	color: var(--et-muted);
 }
 
-/* The template prints the city only if it is wanted (#230); the 3.x stylesheet hides it. Site CSS can still hide it. */
-:where(#et_container) .et_placeline .et_city {
+/* The template prints the city only if it is wanted (#230); the 3.x stylesheet hides it. As weak as that
+   rule, so site CSS like `.et_teaser .et_city` wins; the attribute show_city="hide" is the better way. */
+:where(#et_container .et_placeline) .et_city {
 	display: inline;
 }
 

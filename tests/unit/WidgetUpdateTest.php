@@ -43,6 +43,13 @@ class WidgetUpdateTest extends Et_Test_Case {
 		$this->assertSame( '5', $result['itemsPerPage'] );
 	}
 
+	public function test_display_fields_accept_only_their_values() {
+		$result = $this->update( array( 'show_organiser' => 'hide', 'show_city' => '<b>', 'show_person' => 'auto' ), array( 'show_city' => 'show' ) );
+		$this->assertSame( 'hide', $result['show_organiser'] );
+		$this->assertSame( 'show', $result['show_city'] );
+		$this->assertSame( 'hide', $result['show_person'] );
+	}
+
 	public function test_unknown_fields_are_dropped() {
 		$result = $this->update( array( 'evil' => 'x', 'vid' => '1' ), array( 'other' => 'y' ) );
 		$this->assertArrayNotHasKey( 'evil', $result );
