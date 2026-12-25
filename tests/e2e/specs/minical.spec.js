@@ -253,6 +253,8 @@ test.describe( 'et_minical in the browser', () => {
 			await expect( page.locator( 'dialog.et_popup' ) ).toBeVisible();
 			await expect( note ).toBeHidden();
 			await page.keyboard.press( 'Escape' );
+			// The popup gives the focus back just after it closed; before that the arrow would lose it again.
+			await expect( list.locator( '.et_minical_link' ) ).toBeFocused();
 
 			// The following month has the days of the event that started before; the arrow works with the keyboard.
 			const next = page.locator( '#et_minicalendar .ui-datepicker-next' );
