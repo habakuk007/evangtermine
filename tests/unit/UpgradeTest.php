@@ -30,6 +30,7 @@ class UpgradeTest extends Et_Data_Test_Case {
 
 	protected function setUp(): void {
 		parent::setUp();
+		Functions\when( 'delete_option' )->justReturn( true );
 		$this->version = '4.0.0';
 		$this->options = array();
 		Functions\when( 'apply_filters' )->alias(

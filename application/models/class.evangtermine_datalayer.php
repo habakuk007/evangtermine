@@ -83,6 +83,21 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
+	 * Several event lists, requested at the same time.
+	 *
+	 * @param array[] $lists Query parameters of each list.
+	 * @param array   $opts  Options.
+	 * @return array[] Results in the order of the lists.
+	 */
+	public function get_lists( array $lists, array $opts = array() ) {
+		$jobs = array();
+		foreach ( array_values( $lists ) as $index => $params ) {
+			$jobs[ 'list' . $index ] = $this->list_job( $params, $opts );
+		}
+		return empty( $jobs ) ? array() : array_values( $this->resolve( $jobs, $opts ) );
+	}
+
+	/**
 	 * Event list straight from the calendar, without the cache: for the background job of the sitemap, whose lists are large
 	 * and are not needed again.
 	 *

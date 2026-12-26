@@ -294,6 +294,7 @@ function evangtermine_show_calendar_page() {
 			'name'              => esc_attr( Evangtermine_Basepage::OPTION_CALENDAR ),
 			'id'                => 'et_option_calendar_page',
 			'selected'          => absint( get_option( Evangtermine_Basepage::OPTION_CALENDAR ) ),
+			'exclude'           => array( Evangtermine_Basepage::page_id() ),
 			'show_option_none'  => esc_html__( '— Automatic —', 'evangtermine' ),
 			'option_none_value' => '0',
 			'echo'              => false,

@@ -267,6 +267,8 @@ class EventpageTest extends Et_Test_Case {
 		$published = array( 7 );
 		$this->assertSame( 'https://example.test/', Evangtermine_Basepage::calendar_url(), 'Drafts are never linked.' );
 
+		$this->options['evangtermine_calendar_page'] = '7';
+		$this->assertSame( 'https://example.test/', Evangtermine_Basepage::calendar_url(), 'Not the event page itself.' );
 		$this->assertSame( 0, Evangtermine_Basepage::sanitize_calendar( '7' ), 'Not the event page itself.' );
 		$this->assertSame( 0, Evangtermine_Basepage::sanitize_calendar( '6' ) );
 		$published = array( 6 );

@@ -45,7 +45,7 @@ class Evangtermine_Basepage {
 		add_action( 'deleted_post', array( __CLASS__, 'sync' ) );
 		add_action( 'init', array( __CLASS__, 'flush_if_flagged' ), 99 );
 		// A changed page can be the one with the list of events, or not any more: it is looked for again.
-		foreach ( array( 'save_post_page', 'deleted_post', 'update_option_page_on_front', 'update_option_' . self::OPTION_PAGE ) as $hook ) {
+		foreach ( array( 'save_post_page', 'deleted_post', 'update_option_page_on_front', 'update_option_' . self::OPTION_PAGE, 'add_option_' . self::OPTION_PAGE ) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'forget_calendar' ), 10, 0 );
 		}
 		add_action( 'update_option_' . self::OPTION_PAGE, array( __CLASS__, 'sync' ) );
@@ -248,6 +248,8 @@ class Evangtermine_Basepage {
 	 * @return void
 	 */
 	public static function on_activation() {
+		// Pages can have changed while the plugin was off.
+		self::forget_calendar();
 		if ( Evangtermine_Eventpage::is_enabled() ) {
 			self::ensure();
 			update_option( self::OPTION_VERSION, ET_VERSION );
@@ -304,13 +306,13 @@ class Evangtermine_Basepage {
 	}
 
 	/**
-	 * Address of a page that visitors can open.
+	 * Address of a page that visitors can open. Never the base page itself: the link would lead to where the visitor is.
 	 *
 	 * @param int $id Page ID.
 	 * @return string Empty if there is no such page, or it is not published.
 	 */
 	private static function public_url( $id ) {
-		if ( $id <= 0 || 'publish' !== get_post_status( $id ) ) {
+		if ( $id <= 0 || self::page_id() === $id || 'publish' !== get_post_status( $id ) ) {
 			return '';
 		}
 		$url = get_permalink( $id );
@@ -443,7 +445,7 @@ class Evangtermine_Basepage {
 	 */
 	public static function sanitize_calendar( $value ) {
 		$id = is_scalar( $value ) ? absint( $value ) : 0;
-		return self::page_id() !== $id && 'page' === get_post_type( $id ) && '' !== self::public_url( $id ) ? $id : 0;
+		return 'page' === get_post_type( $id ) && '' !== self::public_url( $id ) ? $id : 0;
 	}
 
 	/**

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T16:49:42+00:00\n"
+"POT-Creation-Date: 2026-12-26T16:56:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -44,7 +44,8 @@ msgid "Shows a list of the upcoming events."
 msgstr ""
 
 #: application/controllers/class.etwidget.php:44
-#: application/views/class.evangtermine_listview.php:563
+#: application/controllers/class.evangtermine_eventpage.php:568
+#: application/views/class.evangtermine_listview.php:587
 msgid "Upcoming events"
 msgstr ""
 
@@ -65,13 +66,13 @@ msgstr ""
 msgid "Please choose an event from the calendar."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:567
+#: application/controllers/class.evangtermine_eventpage.php:569
 #: application/views/class.evangtermine_eventdetail.php:263
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:568
+#: application/controllers/class.evangtermine_eventpage.php:573
 #: application/views/class.evangtermine_eventdetail.php:367
 msgid "Show the upcoming events"
 msgstr ""
@@ -95,7 +96,7 @@ msgid "The event pages do not support the SEO plugin %1$s yet. It would tell sea
 msgstr ""
 
 #: application/controllers/class.evangtermine_seo.php:587
-#: application/helper/class.evangtermine_basepage.php:419
+#: application/helper/class.evangtermine_basepage.php:421
 #: application/helper/class.evangtermine_modenotice.php:57
 #: application/helper/class.evangtermine_upgrade.php:253
 msgid "Dismiss this notice"
@@ -105,7 +106,7 @@ msgstr ""
 #: application/forms/cache-settings.php:268
 #: application/forms/options.php:181
 #: application/forms/scope-settings.php:152
-#: application/helper/class.evangtermine_basepage.php:430
+#: application/helper/class.evangtermine_basepage.php:432
 #: application/helper/class.evangtermine_modenotice.php:70
 #: application/helper/class.evangtermine_upgrade.php:329
 msgid "You do not have sufficient permissions to access this page."
@@ -158,7 +159,7 @@ msgid "The events could not be loaded."
 msgstr ""
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:146
-#: application/views/class.evangtermine_listview.php:949
+#: application/views/class.evangtermine_listview.php:973
 msgid "Close"
 msgstr ""
 
@@ -605,93 +606,93 @@ msgstr ""
 msgid "A click on an event opens it in a popup above the list. Otherwise the page of the event opens. The links always lead to the page, for example in a new tab or from a search engine."
 msgstr ""
 
-#: application/forms/options.php:297
+#: application/forms/options.php:298
 msgid "— Automatic —"
 msgstr ""
 
 #. translators: %s: address of a page
-#: application/forms/options.php:303
+#: application/forms/options.php:304
 #, php-format
 msgid "The links to all events lead here. “Automatic” takes the parent page of the event page or the first page with a list of events. At the moment: %s"
 msgstr ""
 
-#: application/forms/options.php:313
+#: application/forms/options.php:314
 msgid "Do not show in search engines (default)"
 msgstr ""
 
-#: application/forms/options.php:314
+#: application/forms/options.php:315
 msgid "Show in search engines"
 msgstr ""
 
-#: application/forms/options.php:317
+#: application/forms/options.php:318
 msgid "Events that were entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only tells search engines not to list these pages (noindex)."
 msgstr ""
 
-#: application/forms/options.php:369
+#: application/forms/options.php:370
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr ""
 
-#: application/forms/options.php:391
+#: application/forms/options.php:392
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:395
+#: application/forms/options.php:396
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:405
+#: application/forms/options.php:406
 msgid "Basic settings"
 msgstr ""
 
-#: application/forms/options.php:407
+#: application/forms/options.php:408
 msgid "Output mode"
 msgstr ""
 
-#: application/forms/options.php:408
+#: application/forms/options.php:409
 msgid "Organizer ID"
 msgstr ""
 
-#: application/forms/options.php:409
+#: application/forms/options.php:410
 msgid "Deanery ID"
 msgstr ""
 
-#: application/forms/options.php:410
+#: application/forms/options.php:411
 msgid "Show events until they end"
 msgstr ""
 
-#: application/forms/options.php:411
+#: application/forms/options.php:412
 msgid "CSS file"
 msgstr ""
 
-#: application/forms/options.php:415
+#: application/forms/options.php:416
 msgid "Character encoding"
 msgstr ""
 
-#: application/forms/options.php:418
+#: application/forms/options.php:419
 msgid "Protocol"
 msgstr ""
 
-#: application/forms/options.php:419
+#: application/forms/options.php:420
 msgid "Calendar operator host"
 msgstr ""
 
-#: application/forms/options.php:422
+#: application/forms/options.php:423
 msgid "Event page"
 msgstr ""
 
-#: application/forms/options.php:424
+#: application/forms/options.php:425
 msgid "Page with all events"
 msgstr ""
 
-#: application/forms/options.php:426
+#: application/forms/options.php:427
 msgid "Events with their own page"
 msgstr ""
 
-#: application/forms/options.php:427
+#: application/forms/options.php:428
 msgid "Internal events"
 msgstr ""
 
-#: application/forms/options.php:429
+#: application/forms/options.php:430
 msgid "Popup"
 msgstr ""
 
@@ -805,46 +806,46 @@ msgctxt "title of the base page"
 msgid "Event"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:392
+#: application/helper/class.evangtermine_basepage.php:394
 msgid "The event pages need pretty permalinks. Choose any structure other than “Plain” under Settings > Permalinks."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:396
+#: application/helper/class.evangtermine_basepage.php:398
 msgid "No page is set for the events yet. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:397
+#: application/helper/class.evangtermine_basepage.php:399
 msgid "The page for the events does not exist any more. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:398
+#: application/helper/class.evangtermine_basepage.php:400
 msgid "The page for the events is in the trash. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:399
+#: application/helper/class.evangtermine_basepage.php:401
 msgid "The page for the events is not published. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:402
-#: application/helper/class.evangtermine_basepage.php:408
+#: application/helper/class.evangtermine_basepage.php:404
+#: application/helper/class.evangtermine_basepage.php:410
 #: application/helper/class.evangtermine_modenotice.php:55
 #: application/helper/class.evangtermine_upgrade.php:227
 msgid "Open the setting"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:407
+#: application/helper/class.evangtermine_basepage.php:409
 msgid "No event gets its own page yet, because it is not set which events belong to this site. The lists link to the calendar of Evangelische Termine. Enter your organizer ID or deanery ID."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:415
+#: application/helper/class.evangtermine_basepage.php:417
 msgid "The page for the events was created. Every event now has an address below it:"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:416
+#: application/helper/class.evangtermine_basepage.php:418
 msgid "An existing page with the placeholder [et_detail] is used for the events. Every event now has an address below it:"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:463
+#: application/helper/class.evangtermine_basepage.php:465
 msgid "This page cannot be used for the events. The previous page was kept."
 msgstr ""
 
@@ -1201,7 +1202,7 @@ msgstr ""
 #: application/models/class.evangtermine_query.php:365
 #: application/models/class.evangtermine_query.php:402
 #: application/views/class.evangtermine_listview.php:234
-#: application/views/class.evangtermine_listview.php:380
+#: application/views/class.evangtermine_listview.php:404
 msgid "The event calendar is currently unavailable."
 msgstr ""
 
@@ -1235,7 +1236,7 @@ msgid "Show on OpenStreetMap"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:485
-#: application/views/class.evangtermine_listview.php:509
+#: application/views/class.evangtermine_listview.php:533
 msgid "Place"
 msgstr ""
 
@@ -1252,12 +1253,12 @@ msgid "Web:"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:721
-#: application/views/class.evangtermine_listview.php:491
+#: application/views/class.evangtermine_listview.php:515
 msgid "Category"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:722
-#: application/views/class.evangtermine_listview.php:494
+#: application/views/class.evangtermine_listview.php:518
 msgid "Target group"
 msgstr ""
 
@@ -1266,12 +1267,12 @@ msgid "Channels"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:724
-#: application/views/class.evangtermine_listview.php:525
+#: application/views/class.evangtermine_listview.php:549
 msgid "Accessibility"
 msgstr ""
 
 #: application/views/class.evangtermine_eventdetail.php:726
-#: application/views/class.evangtermine_listview.php:531
+#: application/views/class.evangtermine_listview.php:555
 msgid "Language"
 msgstr ""
 
@@ -1283,147 +1284,147 @@ msgstr ""
 msgid "Print"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:468
+#: application/views/class.evangtermine_listview.php:492
 msgid "All dates"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:480
+#: application/views/class.evangtermine_listview.php:504
 msgid "Month"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:486
+#: application/views/class.evangtermine_listview.php:510
 msgid "Search"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:491
+#: application/views/class.evangtermine_listview.php:515
 msgid "All categories"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:494
+#: application/views/class.evangtermine_listview.php:518
 msgid "All target groups"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:499
+#: application/views/class.evangtermine_listview.php:523
 msgid "Highlights"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:501
+#: application/views/class.evangtermine_listview.php:525
 msgid "All events"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:502
+#: application/views/class.evangtermine_listview.php:526
 msgid "Regional highlights"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:503
+#: application/views/class.evangtermine_listview.php:527
 msgid "Organizer highlights (including regional)"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:518
+#: application/views/class.evangtermine_listview.php:542
 msgid "Organizer"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:518
+#: application/views/class.evangtermine_listview.php:542
 msgid "All organizers"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:531
+#: application/views/class.evangtermine_listview.php:555
 msgid "All languages"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:537
+#: application/views/class.evangtermine_listview.php:561
 msgid "ZIP code"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:545
+#: application/views/class.evangtermine_listview.php:569
 msgid "From"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:551
+#: application/views/class.evangtermine_listview.php:575
 msgid "To"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:556
+#: application/views/class.evangtermine_listview.php:580
 msgid "Today only"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:561
+#: application/views/class.evangtermine_listview.php:585
 msgid "Time"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:564
+#: application/views/class.evangtermine_listview.php:588
 msgid "Upcoming and past events"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:565
+#: application/views/class.evangtermine_listview.php:589
 msgid "Past events only"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:572
+#: application/views/class.evangtermine_listview.php:596
 msgid "Profession"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:572
+#: application/views/class.evangtermine_listview.php:596
 msgid "All professions"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:573
+#: application/views/class.evangtermine_listview.php:597
 msgid "Topic"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:573
+#: application/views/class.evangtermine_listview.php:597
 msgid "All topics"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:574
+#: application/views/class.evangtermine_listview.php:598
 msgid "Form"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:574
+#: application/views/class.evangtermine_listview.php:598
 msgid "All forms"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:583
+#: application/views/class.evangtermine_listview.php:607
 msgid "Channel"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:583
+#: application/views/class.evangtermine_listview.php:607
 msgid "All channels"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:759
+#: application/views/class.evangtermine_listview.php:783
 msgid "All places"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:950
+#: application/views/class.evangtermine_listview.php:974
 msgid "Open in a new window"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:951
+#: application/views/class.evangtermine_listview.php:975
 msgid "Copy link"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:952
+#: application/views/class.evangtermine_listview.php:976
 msgid "Link copied"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:953
+#: application/views/class.evangtermine_listview.php:977
 msgid "The link could not be copied."
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:954
+#: application/views/class.evangtermine_listview.php:978
 msgid "Open as its own page"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:955
+#: application/views/class.evangtermine_listview.php:979
 msgid "Loading …"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:956
+#: application/views/class.evangtermine_listview.php:980
 msgid "The event has been loaded."
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:957
+#: application/views/class.evangtermine_listview.php:981
 msgid "The event could not be loaded."
 msgstr ""
 

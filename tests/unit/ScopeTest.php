@@ -623,4 +623,45 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertTrue( $scope->covers( array( 'vid' => '1000' ) ) );
 		$this->assertTrue( $scope->covers( array( 'vid' => '2149' ) ) );
 	}
+
+	/**
+	 * List of the base page without an event (#296): all alternatives in one round, each event once, in order.
+	 */
+	public function test_upcoming_events_of_all_alternatives(): void {
+		$this->options['evangtermine_scope'] = array( array( 'vid' => '3123' ), array( 'region' => '407' ) );
+		$event = function ( $id, $start ) {
+			return $this->raw_event(
+				array(
+					'ID'        => $id,
+					'START'     => $start . ' 19:30:00',
+					'START_RFC' => $start . 'T19:30:00.000+01:00',
+				)
+			);
+		};
+		$layer                        = $this->make_layer();
+		$layer->answers['vid=3123']   = array( 200, $this->list_body( array( $event( '1', '2026-12-03' ), $event( '2', '2026-12-05' ) ) ) );
+		$layer->answers['region=407'] = array( 200, $this->list_body( array( $event( '3', '2026-12-04' ), $event( '1', '2026-12-03' ) ) ) );
+		$params                       = array(
+			'vid'          => '99',
+			'dest'         => 'extern',
+			'itemsPerPage' => 2,
+		);
+
+		$result = Evangtermine_Listview::upcoming_events( $layer, $params, 2 );
+		$this->assertSame( array( '1', '3' ), array_map( 'strval', array_column( $result['events'], 'id' ) ) );
+		$this->assertFalse( $result['failed'] );
+		$this->assertCount( 1, $layer->rounds, 'All lists at the same time.' );
+		$this->assertCount( 2, $layer->rounds[0] );
+		foreach ( $layer->rounds[0] as $request ) {
+			$this->assertStringContainsString( 'dest=extern', $request['url'] );
+			$this->assertStringNotContainsString( 'vid=99', $request['url'] );
+		}
+
+		$layer                        = $this->make_layer();
+		$layer->answers['vid=3123']   = 'timeout';
+		$layer->answers['region=407'] = 'timeout';
+		$result                       = Evangtermine_Listview::upcoming_events( $layer, array( 'itemsPerPage' => 3 ), 3 );
+		$this->assertSame( array(), $result['events'] );
+		$this->assertTrue( $result['failed'] );
+	}
 }

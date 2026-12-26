@@ -57,7 +57,7 @@ Useful because the field names equal the JSON/XML keys of the output.
 
 - Required: `START` (`YYYY-MM-DD HH:MM:SS`), `_event_TITLE`, `_event_PLACE_ID`. Update with `ID` and `_event_ID`, delete with column `action` = `DELETE`, external IDs `EXTERNAL_ID` and `_event_EXTERNAL_ID`.
 - `MODE`: `vonbis` or `jeweils`. `END` for a same-day event is `0000-00-00 HH:MM:SS` (matches the raw value seen in JSON, use `END_RFC`).
-- `_event_DESTINATION`: `extern` or `intern`; `_event_STATUS`: `ok` or `standby`; `_event_LANG`: `deu eng fra ita spa pol rus fas mun zxx`; `_event_ACCESS`: 1 to 9 (same meaning as `bf` `v1`..`v9`); `_event_KOLLEKTE`: 0 neither, 1 export and calendar, 2 export only, 3 calendar only.
+- `_event_DESTINATION`: `extern` or `intern` (the JSON interface sends `öffentlich` for public events); `_event_STATUS`: `ok` or `standby`; `_event_LANG`: `deu eng fra ita spa pol rus fas mun zxx`; `_event_ACCESS`: 1 to 9 (same meaning as `bf` `v1`..`v9`); `_event_KOLLEKTE`: 0 neither, 1 export and calendar, 2 export only, 3 calendar only.
 - Type dependent fields: `_event_EVENTTYPE`, `_event_PEOPLE` (comma lists), `_event_SUBREGION_ID` (Dekanat), `_event_REGION_2_ID` (Kirche und Tourismus regions), `_event_REGION_3_ID` and `_event_MUSIC_KAT_ID` (Solideo). The field mapping per type is at `/Admin/ipminfo` on the calendar host (login required).
 - Not importable: places, people, resources, channels, web forms, images.
 

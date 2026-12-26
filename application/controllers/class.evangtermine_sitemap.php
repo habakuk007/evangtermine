@@ -50,7 +50,7 @@ class Evangtermine_Sitemap {
 		add_action( 'init', array( __CLASS__, 'register_provider' ), 20 );
 		add_filter( 'wpseo_sitemaps_providers', array( __CLASS__, 'add_yoast' ) );
 		add_filter( 'rank_math/sitemap/providers', array( __CLASS__, 'add_rank_math' ) );
-		// The base page has no content without an event (noindex), so no sitemap lists it.
+		// The base page is noindex without an event, so no sitemap lists it.
 		add_filter( 'wp_sitemaps_posts_query_args', array( __CLASS__, 'exclude_core' ), 10, 2 );
 		add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', array( __CLASS__, 'exclude_yoast' ) );
 		add_filter( 'rank_math/sitemap/entry', array( __CLASS__, 'exclude_rank_math' ), 10, 3 );
@@ -61,8 +61,8 @@ class Evangtermine_Sitemap {
 		add_action( 'update_option_evangtermine_mode', array( __CLASS__, 'clear_plugin_caches' ) );
 		add_action( 'evangtermine_cache_cleared', array( __CLASS__, 'expire' ) );
 		// The set holds internal events only while search engines may index them.
-		add_action( 'add_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'expire' ), 10, 0 );
-		add_action( 'update_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'expire' ), 10, 0 );
+		add_action( 'add_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'change_internal' ), 10, 0 );
+		add_action( 'update_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'change_internal' ), 10, 0 );
 	}
 
 	/**
@@ -125,6 +125,17 @@ class Evangtermine_Sitemap {
 		delete_option( self::STATE_OPTION );
 		self::$entries = null;
 		self::ensure_fresh();
+	}
+
+	/**
+	 * The setting for internal events was changed: the old set does not count any more (see key()), and the sitemaps stored
+	 * by an SEO plugin go at once, not after the next job.
+	 *
+	 * @return void
+	 */
+	public static function change_internal() {
+		self::expire();
+		self::clear_plugin_caches();
 	}
 
 	/**
@@ -240,6 +251,9 @@ class Evangtermine_Sitemap {
 				return null;
 			}
 			foreach ( $list['events'] as $event ) {
+				if ( $event['internal'] && ! Evangtermine_Seo::index_internal() ) {
+					continue;
+				}
 				$segment = Evangtermine_Eventpage::segment( $event );
 				// Without a title the page is `noindex` (Evangtermine_Seo::is_noindex()).
 				if ( '' !== $segment && '' !== (string) $event['title'] && 'ok' === $event['status'] && ( ! $only_highlights || in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) ) {

@@ -15,7 +15,7 @@ Diese Seiten gibt es nur im [JSON-Modus](einstellungen.md#ausgabemodus). Außerd
 Das Plugin legt **eine** Seite an: „Veranstaltung“. Sie enthält den Platzhalter `[et_detail]`, an dessen Stelle der Termin erscheint.
 
 - **Diese Seite können Sie bearbeiten.** Text vor oder nach dem Platzhalter erscheint auf jeder Veranstaltungsseite. Sie können die Seite umbenennen oder verschieben; alte Adressen werden weitergeleitet.
-- **Tipp:** Wählen Sie bei „Veranstaltung“ Ihre Kalenderseite als übergeordnete Seite. Der Link „Alle Termine anzeigen“ bei vergangenen und gelöschten Terminen führt dann dorthin, sonst zur Startseite. Am besten gleich nach der Installation, denn die Adressen der Termine ändern sich dadurch.
+- **Tipp:** Wählen Sie bei „Veranstaltung“ Ihre Kalenderseite als übergeordnete Seite. Dann führen auch die Links zu allen Terminen dorthin, siehe unten. Am besten gleich nach der Installation, denn die Adressen der Termine ändern sich dadurch.
 - **Die Seiten der einzelnen Termine können Sie nicht bearbeiten.** Sie stehen nicht in der Seitenübersicht von WordPress. Das Plugin erzeugt sie beim Aufruf aus den Daten der Evangelischen Termine. Änderungen nehmen Sie dort vor.
 
 Eine andere Seite wählen Sie in den Einstellungen unter „Veranstaltungsseite“. Liegt die Seite im Papierkorb, sind die Adressen der Termine nicht erreichbar, bis Sie sie wiederherstellen. Beim Löschen des Plugins bleibt die Seite erhalten, weil sie eigenen Text enthalten kann; löschen Sie sie bei Bedarf von Hand.

@@ -261,8 +261,8 @@ class Evangtermine_Seo {
 	}
 
 	/**
-	 * Breadcrumb before the event: home and the parent pages of the base page (D15). The base page itself is left out, it
-	 * has no content without an event.
+	 * Breadcrumb before the event: home and the parent pages of the base page (D15). The base page itself is left out:
+	 * without an event it is `noindex`.
 	 *
 	 * @return array[] Each: array( 'name' => string, 'url' => string ).
 	 */
