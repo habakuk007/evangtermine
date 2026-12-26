@@ -95,7 +95,6 @@ class DatacacheTest extends Et_Data_Test_Case {
 		$this->assertTrue( $this->page_view() );
 	}
 
-
 	public function test_corrupt_transient_is_a_miss(): void {
 		$key                      = Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_PREFIX, 'event', 'x' );
 		$this->transients[ $key ] = 'garbage';

@@ -22,10 +22,12 @@ test( 'above the limit a new search shows a message and sends no request; cached
 	await expect( page.locator( MESSAGE ) ).toHaveText( /Too many requests|Zu viele Anfragen/ );
 	await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 0 );
 	expect( searches( await site.requests( page ) ) ).toBe( before );
-	const search = page.locator( 'form.et_filter_form [name="et_q"]' );
-	if ( await search.count() ) {
-		await expect( search ).toHaveValue( 'Orgel' );
-	}
+
+	// The filter form stays and keeps the search.
+	await visit( page, '/et-filters-q/?et_q=Orgel' );
+	await expect( page.locator( MESSAGE ) ).toHaveCount( 1 );
+	await expect( page.locator( '.et_veranstalter [name="et_q"]' ) ).toHaveValue( 'Orgel' );
+	await visit( page, `${ LIST }?et_q=Orgel` );
 
 	// The link leads to the list without the search, which is never limited.
 	await page.locator( '.et_veranstalter .et_all_events a' ).click();

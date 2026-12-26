@@ -288,6 +288,10 @@ class Evangtermine_Listview {
 			$list         = $count;
 			$list['data'] = array();
 		} else {
+			if ( Evangtermine_Datalayer::STATUS_OK !== $count['status'] ) {
+				// Without the total every page number would cause a request, so these requests count towards the limit.
+				$opts['limit_cold'] = true;
+			}
 			$list = $layer->get_list( $params, $opts );
 		}
 		return array(
