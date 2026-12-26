@@ -14,33 +14,60 @@ test.afterAll( async ( { request } ) => {
 	await request.post( '/?et_e2e=plugins', { data: { active: [] } } );
 } );
 
-test( 'a locked event disappears after "Clear cache"; errors are not cached', async ( { playwright, baseURL, site } ) => {
+let visitor;
+
+test.beforeEach( async ( { playwright, baseURL, site } ) => {
 	await site.call( 'event-page' );
 	expect( ( await site.call( 'plugins', { active: [ FILE ] } ) ).active ).toEqual( [ FILE ] );
 	// The cookie tells Playground not to log the visitor in; it is not one of WordPress, so the page cache works.
-	const visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { Accept: 'text/html', Cookie: 'playground_auto_login_already_happened=1' } } );
-	const cached = async ( path ) => {
-		const response = await visitor.get( path, { maxRedirects: 0 } );
-		return { status: response.status(), text: await response.text() };
-	};
+	visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { Accept: 'text/html', Cookie: 'playground_auto_login_already_happened=1' } } );
+} );
 
-	expect( ( await cached( PATH ) ).status ).toBe( 200 );
-	const second = await cached( PATH );
-	expect( second.text ).toContain( 'Cache Enabler' );
-	expect( second.text ).toContain( 'Offener Kreis' );
-
-	// 503 while the calendar is down: not stored, the page works again at once.
-	await site.config( { fail: 'http500' } );
-	const other = '/veranstaltung/2026-11-13-veranstaltung-1002/';
-	expect( ( await cached( other ) ).status ).toBe( 503 );
-	await site.config( { fail: '' } );
-	expect( ( await cached( other ) ).status ).not.toBe( 503 );
-	expect( ( await cached( GONE ) ).status ).toBe( 404 );
-
-	// The organiser locks the event: the page cache still has the old page, "Clear cache" removes it.
-	await site.config( { locked: [ '1001' ] } );
-	expect( ( await cached( PATH ) ).status ).toBe( 200 );
-	await site.call( 'clear-all' );
-	expect( ( await cached( PATH ) ).status ).toBe( 410 );
+test.afterEach( async () => {
 	await visitor.dispose();
 } );
+
+async function get( path ) {
+	const response = await visitor.get( path, { maxRedirects: 0 } );
+	return { status: response.status(), text: await response.text(), location: response.headers().location || '' };
+}
+
+// The page is in the page cache: the second answer has the signature of Cache Enabler.
+async function store( path ) {
+	expect( ( await get( path ) ).status ).toBe( 200 );
+	const second = await get( path );
+	expect( second.status ).toBe( 200 );
+	expect( second.text ).toContain( 'Cache Enabler' );
+	return second;
+}
+
+test( 'errors are not cached', async ( { site } ) => {
+	// 503 while the calendar is down: the page works again at once.
+	await site.config( { fail: 'http500' } );
+	expect( ( await get( PATH ) ).status ).toBe( 503 );
+	await site.config( { fail: '' } );
+	await site.call( 'clear-all' );
+	expect( ( await get( PATH ) ).status ).toBe( 200 );
+
+	expect( ( await get( GONE ) ).status ).toBe( 404 );
+	const again = await get( GONE );
+	expect( again.status ).toBe( 404 );
+	expect( again.text ).not.toContain( 'Cache Enabler' );
+} );
+
+const CHANGES = [
+	{ name: 'locked', config: { locked: [ '1001' ] }, status: 410 },
+	{ name: 'deleted', config: { deleted: [ '1001' ] }, status: 410 },
+	{ name: 'moved', config: { titles: { 1001: 'Neuer Kreis' } }, status: 301, location: /\/veranstaltung\/2026-11-12-neuer-kreis-1001\/$/ },
+];
+for ( const change of CHANGES ) {
+	test( `a ${ change.name } event: the page cache keeps the old page until "Clear cache"`, async ( { site } ) => {
+		expect( ( await store( PATH ) ).text ).toContain( 'Offener Kreis' );
+		await site.config( change.config );
+		expect( ( await get( PATH ) ).status ).toBe( 200 );
+		await site.call( 'clear-all' );
+		const after = await get( PATH );
+		expect( after.status ).toBe( change.status );
+		expect( after.location ).toMatch( change.location || /^$/ );
+	} );
+}

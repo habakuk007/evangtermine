@@ -7,9 +7,10 @@ const OPTIONS = [ 'css', 'encoding', 'et_e2e_unrelated', 'ethost', 'etprotocol',
 
 test( 'the upgrade to 4.0 decides for every site of the network on its own (#123)', async ( { site } ) => {
 	const result = await site.call( 'upgrade-multisite' );
+	expect( result.error ).toBeUndefined();
 	expect( result.multisite, 'the test site is not a multisite' ).toBe( true );
-	expect( result.sites[ 0 ] ).toEqual( { mode: 'json', page: 'ok' } );
-	expect( result.sites[ 1 ] ).toEqual( { mode: 'compat', page: 'none' } );
+	expect( result.sites[ 0 ] ).toEqual( { mode: 'json', page: 'ok', again: false } );
+	expect( result.sites[ 1 ] ).toEqual( { mode: 'compat', page: 'none', again: false } );
 } );
 
 test.describe( 'uninstall in a multisite', () => {

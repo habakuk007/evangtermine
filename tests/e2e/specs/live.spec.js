@@ -136,7 +136,10 @@ test.describe( 'live: event pages', () => {
 	for ( const host of HOSTS ) {
 		test( `${ host }: list, event page and images without the calendar in the browser`, async ( { page, site } ) => {
 			// An organiser with events now: the scope of a site is never the whole calendar.
-			const events = await ( await page.request.get( `https://${ host }/json?vid=all&itemsPerPage=1` ) ).json();
+			const answer = await page.request.get( `https://${ host }/json?vid=all&itemsPerPage=1` );
+			expect( answer.status(), host ).toBe( 200 );
+			const events = await answer.json();
+			expect( events.length, host ).toBeGreaterThan( 0 );
 			const vid = String( events[ 0 ].Veranstaltung._user_ID );
 			expect( vid ).toMatch( /^\d+$/ );
 			await site.reset( { mode: 'live', options: { ethost: host, evangtermine_mode: 'json', vid, region: '' } } );
@@ -150,11 +153,19 @@ test.describe( 'live: event pages', () => {
 			await visit( page, href );
 			await expect( page.locator( 'article.et_event .et_event_when' ) ).toBeVisible();
 			await expect( page.locator( 'script[type="application/ld+json"]' ).first() ).toBeAttached();
-			for ( const image of await page.locator( 'article.et_event img' ).all() ) {
+			const images = await page.locator( 'article.et_event img' ).all();
+			test.info().annotations.push( { type: 'images', description: `${ host }: ${ images.length }` } );
+			for ( const image of images ) {
 				await image.scrollIntoViewIfNeeded();
 				await expect.poll( () => image.evaluate( ( element ) => element.naturalWidth ) ).toBeGreaterThan( 0 );
 			}
 			expect( page.externalRequests.filter( ( url ) => ! isCore( url ) ) ).toEqual( [] );
 		} );
 	}
+
+	test( 'parallel requests work with the HTTP library of WordPress', async ( { site } ) => {
+		const urls = HOSTS.slice( 0, 3 ).map( ( host ) => `https://${ host }/json?vid=all&itemsPerPage=1` );
+		const { answers } = await site.call( 'parallel', { urls } );
+		expect( answers ).toEqual( urls.map( () => ( { code: 200, error: '', json: true } ) ) );
+	} );
 } );

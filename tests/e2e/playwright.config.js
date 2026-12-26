@@ -25,8 +25,14 @@ if ( multisiteRun ) {
 	blueprint.steps.push( { step: 'enableMultisite' } );
 }
 // Plugin Check needs a current WordPress; the tests do not use it.
-if ( 'latest' !== wp && parseFloat( wp ) < 6.3 ) {
+const [ major, minor ] = wp.split( '.' ).map( Number );
+if ( 'latest' !== wp && ( major < 6 || ( 6 === major && minor < 3 ) ) ) {
 	blueprint.plugins = blueprint.plugins.filter( ( slug ) => 'plugin-check' !== slug );
+}
+// Twenty Twenty-One is the default theme of WordPress 5.8. Activating it again fails in Playground, because this version
+// prints a PHP notice without a web server.
+if ( '5.8' === wp ) {
+	blueprint.steps.filter( ( step ) => 'installTheme' === step.step ).forEach( ( step ) => ( step.options.activate = false ) );
 }
 // SEO run (npm run test:e2e:seo): the real SEO and page cache plugins and a block theme from WordPress.org, not active.
 if ( '1' === process.env.ET_E2E_SEO ) {
@@ -88,7 +94,8 @@ module.exports = defineConfig( {
 		},
 	],
 	webServer: {
-		command: `npx wp-playground-cli server --auto-mount --login --port=${ port }${ multisiteRun ? " --site-url=http://127.0.0.1" : "" } --php=${ php } --wp=${ wp } --blueprint=tests/e2e/${ tmpName }/blueprint.json`,
+		// One PHP process for the page cache plugin: each process keeps its own list of files and still sees deleted cache files.
+		command: `npx wp-playground-cli server --auto-mount --login --port=${ port }${ '1' === process.env.ET_E2E_SEO ? ' --workers=1' : '' }${ multisiteRun ? " --site-url=http://127.0.0.1" : "" } --php=${ php } --wp=${ wp } --blueprint=tests/e2e/${ tmpName }/blueprint.json`,
 		cwd: path.join( __dirname, '..', '..' ),
 		// A static file: pages of WordPress redirect to the automatic login, which the check of Playwright cannot follow.
 		url: `${ baseURL }/wp-includes/images/blank.gif`,

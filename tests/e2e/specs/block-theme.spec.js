@@ -1,5 +1,5 @@
 // Event pages, lists and popup with a block theme (issue #124). Run with: npm run test:e2e:seo
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, expectNoPhpMessages } = require( '../helpers' );
 
 const PATH = '/veranstaltung/2026-11-12-offener-kreis-1001/';
 
@@ -32,11 +32,13 @@ test( 'status codes: event outside the scope 404 with the 404 template, locked e
 	expect( missing.status() ).toBe( 404 );
 	await expect( page.locator( 'body.error404' ) ).toHaveCount( 1 );
 	await expect( page.locator( 'article.et_event' ) ).toHaveCount( 0 );
+	await expectNoPhpMessages( page );
 
 	const gone = await page.goto( '/veranstaltung/2026-12-08-x-2001/' );
 	expect( gone.status() ).toBe( 410 );
 	await expect( page.locator( 'body.error404' ) ).toHaveCount( 0 );
 	await expect( page.locator( 'main .et_event_notice' ) ).toBeVisible();
+	await expectNoPhpMessages( page );
 } );
 
 test( 'list and popup', async ( { page } ) => {

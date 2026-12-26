@@ -51,6 +51,9 @@ function et_e2e_config() {
 			'event_pages' => true,
 			// IDs of events that the organiser has locked since the start of the test.
 			'locked' => array(),
+			// IDs of events that were deleted, and new titles by ID, since the start of the test.
+			'deleted' => array(),
+			'titles'  => array(),
 			// true: the site is updated to 4.0.0 (issue #123).
 			'upgrade' => false,
 		),
@@ -368,8 +371,15 @@ function et_e2e_extra_events() {
 function et_e2e_event_json( $id ) {
 	foreach ( array_merge( et_e2e_events(), et_e2e_extra_events() ) as $fields ) {
 		if ( $id === $fields['ID'] ) {
-			if ( in_array( $id, array_map( 'strval', (array) et_e2e_config()['locked'] ), true ) ) {
+			$config = et_e2e_config();
+			if ( in_array( $id, array_map( 'strval', (array) $config['deleted'] ), true ) ) {
+				break;
+			}
+			if ( in_array( $id, array_map( 'strval', (array) $config['locked'] ), true ) ) {
 				$fields['_event_STATUS'] = 'standby';
+			}
+			if ( isset( $config['titles'][ $id ] ) ) {
+				$fields['_event_TITLE'] = $config['titles'][ $id ];
 			}
 			return wp_json_encode(
 				array(
@@ -1407,8 +1417,28 @@ function et_e2e_control() {
 			et_e2e_send( array( 'cleared' => true ) );
 			break;
 
+		// Parallel requests to the real calendar ({ "urls": [ ... ] }), without the filter of this file that switches them off (#124).
+		case 'parallel':
+			remove_filter( 'pre_http_request', 'et_e2e_pre_http_request', 10 );
+			$et_e2e_layer  = new Evangtermine_Datalayer();
+			$et_e2e_method = new ReflectionMethod( $et_e2e_layer, 'request_multiple' );
+			$et_e2e_method->setAccessible( true );
+			$et_e2e_requests = array();
+			foreach ( (array) $input['urls'] as $et_e2e_url ) {
+				$et_e2e_requests[] = array( 'url' => (string) $et_e2e_url, 'timeout' => 20 );
+			}
+			$et_e2e_answers = array();
+			foreach ( $et_e2e_method->invoke( $et_e2e_layer, $et_e2e_requests ) as $et_e2e_answer ) {
+				$et_e2e_answers[] = array( 'code' => $et_e2e_answer['code'], 'error' => $et_e2e_answer['error'], 'json' => is_array( json_decode( $et_e2e_answer['body'], true ) ) );
+			}
+			et_e2e_send( array( 'answers' => $et_e2e_answers ) );
+			break;
+
 		// Switches the theme (it must be installed).
 		case 'theme':
+			if ( empty( $input['slug'] ) || ! wp_get_theme( $input['slug'] )->exists() ) {
+				et_e2e_send( array( 'error' => 'theme not installed' ) );
+			}
 			switch_theme( $input['slug'] );
 			// Without this, WordPress puts its default widgets back on the first page view.
 			delete_option( 'theme_switched' );
@@ -1420,9 +1450,20 @@ function et_e2e_control() {
 			if ( ! is_multisite() ) {
 				et_e2e_send( array( 'multisite' => false ) );
 			}
-			$et_e2e_ids = array( get_current_blog_id(), wpmu_create_blog( get_network()->domain, get_network()->path . 'et-upgrade/', 'Upgrade site', 1, array( 'public' => 1 ), get_current_network_id() ) );
+			require_once ABSPATH . 'wp-admin/includes/ms.php';
+			// Left over from a run that broke off.
+			$et_e2e_old = get_blog_id_from_url( get_network()->domain, get_network()->path . 'et-upgrade/' );
+			if ( $et_e2e_old ) {
+				wpmu_delete_blog( $et_e2e_old, true );
+			}
+			$et_e2e_new = wpmu_create_blog( get_network()->domain, get_network()->path . 'et-upgrade/', 'Upgrade site', 1, array( 'public' => 1 ), get_current_network_id() );
+			if ( is_wp_error( $et_e2e_new ) ) {
+				et_e2e_send( array( 'multisite' => true, 'error' => $et_e2e_new->get_error_message() ) );
+			}
+			$et_e2e_ids = array( get_current_blog_id(), $et_e2e_new );
+			// Outside of cron and WP-CLI the upgrade needs an administrator.
+			wp_set_current_user( 1 );
 			$et_e2e_set = array( array( 'vid' => '952' ), array( 'vid' => '777', 'evangtermine_mode' => 'compat' ) );
-			update_option( ET_E2E_CONFIG, array_merge( et_e2e_config(), array( 'upgrade' => true ) ), false );
 			$et_e2e_modes = array();
 			foreach ( $et_e2e_ids as $et_e2e_index => $et_e2e_id ) {
 				switch_to_blog( $et_e2e_id );
@@ -1436,7 +1477,13 @@ function et_e2e_control() {
 					}
 				}
 				Evangtermine_Upgrade::maybe_run();
-				$et_e2e_modes[] = array( 'mode' => get_option( 'evangtermine_mode' ), 'page' => Evangtermine_Basepage::state() );
+				$et_e2e_result = array( 'mode' => get_option( 'evangtermine_mode' ), 'page' => Evangtermine_Basepage::state() );
+				// A second call changes nothing: the upgrade runs once per site.
+				delete_option( 'evangtermine_mode' );
+				Evangtermine_Upgrade::maybe_run();
+				$et_e2e_result['again'] = get_option( 'evangtermine_mode' );
+				update_option( 'evangtermine_mode', $et_e2e_result['mode'] );
+				$et_e2e_modes[] = $et_e2e_result;
 				restore_current_blog();
 			}
 			wpmu_delete_blog( $et_e2e_ids[1], true );

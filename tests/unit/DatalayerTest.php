@@ -495,6 +495,11 @@ class DatalayerTest extends Et_Data_Test_Case {
 				),
 			)
 		);
+		// Every request has its own hooks (Requests adds callbacks to them) with the certificates of WordPress.
+		$hooks = array_column( array_column( Requests::$batches[0], 'options' ), 'hooks' );
+		$this->assertCount( 2, $hooks );
+		$this->assertNotSame( $hooks[0], $hooks[1] );
+		$this->assertCount( 1, $hooks[1]->hooks['curl.before_multi_add'] );
 		$this->assertSame( 'A', $responses['a']['body'] );
 		$this->assertSame( 'B', $responses['b']['body'] );
 		$this->assertCount( 1, Requests::$batches );
