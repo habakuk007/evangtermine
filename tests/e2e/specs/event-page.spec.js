@@ -129,7 +129,8 @@ test.describe( 'event page (200)', () => {
 				expect( entry.query.vid, entry.url ).toBe( '952' );
 				expect( entry.query.region, entry.url ).toBe( '407' );
 				expect( entry.query.kk, entry.url ).toBeUndefined();
-				expect( entry.query.dest, entry.url ).toBeUndefined();
+				// Always the public events (D41), not the value of the visitor.
+				expect( entry.query.dest, entry.url ).toBe( 'extern' );
 			}
 		}
 	} );
