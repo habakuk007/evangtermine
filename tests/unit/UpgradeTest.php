@@ -1,0 +1,155 @@
+<?php
+/**
+ * Tests for the upgrade to 4.0 (issue #123): which mode a site gets and which scope is taken over.
+ *
+ * @package evangtermine
+ */
+
+use Brain\Monkey\Functions;
+
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_basepage.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_places.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_upgrade.php';
+
+class UpgradeTest extends Et_Data_Test_Case {
+
+	/**
+	 * Version the upgrade sees.
+	 *
+	 * @var string
+	 */
+	private $version = '4.0.0';
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->version = '4.0.0';
+		$this->options = array();
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) {
+				if ( 'evangtermine_event_pages_enabled' === $hook ) {
+					return false;
+				}
+				return 'evangtermine_upgrade_version' === $hook ? $this->version : $value;
+			}
+		);
+		Functions\when( 'add_option' )->alias(
+			function ( $name, $value ) {
+				if ( array_key_exists( $name, $this->options ) ) {
+					return false;
+				}
+				$this->options[ $name ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'admin_url' )->returnArg();
+		$GLOBALS['wpdb'] = new class() {
+			public $posts = 'wp_posts';
+
+			public function esc_like( $text ) {
+				return $text;
+			}
+
+			public function prepare( $query ) {
+				return $query;
+			}
+
+			public function get_results() {
+				return array();
+			}
+		};
+	}
+
+	protected function tearDown(): void {
+		unset( $GLOBALS['wpdb'] );
+		parent::tearDown();
+	}
+
+	/**
+	 * @dataProvider sites
+	 */
+	public function test_mode_of_the_site( array $options, string $mode, string $result ): void {
+		$this->options = $options;
+		Evangtermine_Upgrade::maybe_run();
+		$this->assertSame( $mode, $this->options['evangtermine_mode'] );
+		$this->assertSame( $result, $this->options[ Evangtermine_Upgrade::OPTION ]['mode'] );
+
+		// Only once: a later choice of the admin stays.
+		$this->options['evangtermine_mode'] = 'compat';
+		Evangtermine_Upgrade::maybe_run();
+		$this->assertSame( 'compat', $this->options['evangtermine_mode'] );
+	}
+
+	public static function sites(): array {
+		return array(
+			'3.x with settings'          => array( array( 'vid' => '952' ), 'json', Evangtermine_Upgrade::SWITCHED ),
+			'compatibility mode stored'  => array(
+				array(
+					'vid'               => '952',
+					'evangtermine_mode' => 'compat',
+				),
+				'compat',
+				Evangtermine_Upgrade::KEPT,
+			),
+			'notice dismissed'           => array(
+				array(
+					'vid'                                => '952',
+					'evangtermine_mode_notice_dismissed' => '1',
+				),
+				'compat',
+				Evangtermine_Upgrade::KEPT,
+			),
+			'JSON mode since 3.7'        => array(
+				array(
+					'vid'               => '952',
+					'evangtermine_mode' => 'json',
+				),
+				'json',
+				Evangtermine_Upgrade::SILENT,
+			),
+			'new site without anything'  => array( array(), 'json', Evangtermine_Upgrade::SILENT ),
+		);
+	}
+
+	public function test_nothing_happens_before_4_0(): void {
+		$this->version = '3.9.0';
+		$this->options = array( 'vid' => '952' );
+		Evangtermine_Upgrade::maybe_run();
+		$this->assertSame( array( 'vid' => '952' ), $this->options );
+	}
+
+	public function test_scope_from_the_places(): void {
+		$place = static function ( array $params ) {
+			return array( 'params' => $params );
+		};
+		$this->assertSame(
+			array( array( 'vid' => '777,952' ), array( 'region' => '407' ) ),
+			Evangtermine_Upgrade::scope_of(
+				array(
+					$place( array( 'vid' => '952' ) ),
+					$place(
+						array(
+							'vid'    => 'all',
+							'region' => '407',
+						)
+					),
+					$place( array( 'vid' => 'all' ) ),
+					$place( array( 'region' => 'all' ) ),
+					$place(
+						array(
+							'vid'    => '777',
+							'region' => 'all',
+						)
+					),
+					$place(
+						array(
+							'vid'  => '555',
+							'dest' => 'intern',
+						)
+					),
+				)
+			)
+		);
+		$this->assertSame( array(), Evangtermine_Upgrade::scope_of( array( $place( array( 'vid' => 'all' ) ) ) ) );
+	}
+}

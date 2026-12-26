@@ -363,7 +363,11 @@ function evangtermine_admin_init() {
 	add_settings_field( 'css', __( 'CSS file', 'evangtermine' ), 'evangtermine_show_css', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_css' ) );
 	// In 3.7.0 liefert auch der JSON-Modus noch das HTML des Kalenderservers, die Zeichenkodierung wird also in beiden
 	// Modi gebraucht. Ausblenden erst mit den JSON-Templates (#116, #120); JSON ist immer UTF-8.
-	add_settings_field( 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_encoding' ) );
+	// The JSON interface always delivers UTF-8. The stored value stays for single places with mode="compat".
+	if ( ! Evangtermine_Mode::is_json() ) {
+		add_settings_field( 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_encoding' ) );
+		register_setting( 'et_group', 'encoding', array( 'sanitize_callback' => 'evangtermine_sanitize_encoding' ) );
+	}
 	add_settings_field( 'etprotocol', __( 'Protocol', 'evangtermine' ), 'evangtermine_show_etprotocol', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_protocol' ) );
 	add_settings_field( 'ethost', __( 'Calendar operator host', 'evangtermine' ), 'evangtermine_show_ethost', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_ethost' ) );
 
@@ -380,7 +384,6 @@ function evangtermine_admin_init() {
 	register_setting( 'et_group', 'region', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 	register_setting( 'et_group', 'until', array( 'sanitize_callback' => 'evangtermine_sanitize_until' ) );
 	register_setting( 'et_group', 'css', array( 'sanitize_callback' => 'evangtermine_sanitize_css' ) );
-	register_setting( 'et_group', 'encoding', array( 'sanitize_callback' => 'evangtermine_sanitize_encoding' ) );
 	register_setting( 'et_group', 'etprotocol', array( 'sanitize_callback' => 'evangtermine_sanitize_etprotocol' ) );
 	register_setting( 'et_group', 'ethost', array( 'sanitize_callback' => 'evangtermine_sanitize_ethost' ) );
 }

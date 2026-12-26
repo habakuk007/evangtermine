@@ -69,6 +69,7 @@ application/
   views/templates/{list,list-item,pager}.php        ← list templates (markup and .et_ classes like 3.x)
   helper/class.evangtermine_includecss.php            ← Evangtermine_IncludeCSS: <link> tag in wp_head
   helper/class.evangtermine_mode.php                  ← Evangtermine_Mode: JSON mode or compatibility mode (option evangtermine_mode)
+  helper/class.evangtermine_upgrade.php               ← Evangtermine_Upgrade: one-time upgrade to 4.0 (mode, base page, scope) and its notice
   helper/class.evangtermine_modenotice.php            ← Evangtermine_ModeNotice: one-time admin notice about the mode
   helper/class.evangtermine_places.php                ← Evangtermine_Places: finds the shortcodes and widgets of the site (administration only)
   helper/class.evangtermine_debugging.php             ← Evangtermine_Debugging (only active if ET_DEBUG is true)

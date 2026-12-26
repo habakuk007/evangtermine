@@ -49,6 +49,8 @@ function et_e2e_config() {
 			'cold_limit' => null,
 			// false: the event pages stay off in the JSON mode too (links and popup of 3.x).
 			'event_pages' => true,
+			// true: the site is updated to 4.0.0 (issue #123).
+			'upgrade' => false,
 		),
 		is_array( $config ) ? $config : array()
 	);
@@ -839,6 +841,18 @@ function et_e2e_event_pages_enabled() {
 add_filter( 'evangtermine_event_pages_enabled', 'et_e2e_event_pages_enabled' );
 
 /**
+ * Version that decides about the upgrade to 4.0.
+ *
+ * @param string $version Version of the plugin.
+ * @return string
+ */
+function et_e2e_upgrade_version( $version ) {
+	$config = et_e2e_config();
+	return $config['upgrade'] ? '4.0.0' : $version;
+}
+add_filter( 'evangtermine_upgrade_version', 'et_e2e_upgrade_version' );
+
+/**
  * Cold-miss limit from the settings of the mock.
  *
  * @param int $limit Limit per minute.
@@ -1023,7 +1037,7 @@ function et_e2e_control() {
 			}
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_upgrade' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
@@ -1329,6 +1343,17 @@ function et_e2e_control() {
 			}
 			do_action( 'activate_' . plugin_basename( ET_BASE_PATH . '/evangtermine.php' ), false );
 			et_e2e_send( et_e2e_event_page_info() );
+			break;
+
+		// State of the upgrade to 4.0 (issue #123).
+		case 'upgrade-state':
+			et_e2e_send(
+				array(
+					'mode'  => get_option( 'evangtermine_mode' ),
+					'scope' => get_option( 'evangtermine_scope' ),
+					'page'  => Evangtermine_Basepage::state(),
+				)
+			);
 			break;
 
 		// Runs the background job of the sitemap now.

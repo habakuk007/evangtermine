@@ -26,7 +26,7 @@ function evangtermine_uninstall_site() {
 	}
 
 	// Veranstaltungsseiten (#110): Einstellung, Pfade, Merker. Die angelegte Basisseite bleibt stehen (Entscheidung in #123).
-	foreach ( array( 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_old_paths', 'evangtermine_flush_rules', 'evangtermine_pages_version', 'evangtermine_page_notice', 'evangtermine_rules_signature', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup' ) as $option ) {
+	foreach ( array( 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_old_paths', 'evangtermine_flush_rules', 'evangtermine_pages_version', 'evangtermine_page_notice', 'evangtermine_rules_signature', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_upgrade' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_option( 'rewrite_rules' );

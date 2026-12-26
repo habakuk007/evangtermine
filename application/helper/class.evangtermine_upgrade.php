@@ -1,0 +1,280 @@
+<?php
+/**
+ * One-time upgrade of a site to 4.0 (issue #123).
+ *
+ * @package evangtermine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Switches an updated site to the JSON mode, unless it chose the compatibility mode (D31), creates the base page and fills
+ * in an empty scope from the shortcodes and widgets of the site (D32). Then a notice says what happened and leads back.
+ *
+ * Runs once per site, in the administration or in a background job (automatic updates), never on a page of the site. Until
+ * then the site keeps its output: without a stored mode the compatibility mode applies.
+ */
+class Evangtermine_Upgrade {
+
+	/**
+	 * Option: result of the upgrade. Its existence is also the lock that keeps two requests from doing it twice.
+	 */
+	const OPTION = 'evangtermine_upgrade';
+
+	const ACTION_BACK    = 'et_upgrade_back';
+	const ACTION_DISMISS = 'et_upgrade_dismiss';
+
+	/**
+	 * Results: the mode was switched, the compatibility mode was kept, nothing to say about the mode.
+	 */
+	const SWITCHED = 'switched';
+	const KEPT     = 'kept';
+	const SILENT   = 'silent';
+
+	/**
+	 * Registers the hooks.
+	 *
+	 * @return void
+	 */
+	public static function register() {
+		// Before the base page looks at the mode (admin_init, default priority).
+		add_action( 'admin_init', array( __CLASS__, 'maybe_run' ), 1 );
+		if ( wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			add_action( 'init', array( __CLASS__, 'maybe_run' ), 20 );
+		}
+		if ( is_admin() ) {
+			add_action( 'admin_notices', array( __CLASS__, 'show_notice' ) );
+			add_action( 'admin_post_' . self::ACTION_BACK, array( __CLASS__, 'go_back' ) );
+			add_action( 'admin_post_' . self::ACTION_DISMISS, array( __CLASS__, 'dismiss' ) );
+		}
+	}
+
+	/**
+	 * Does the upgrade if this version has event pages and the site was not upgraded yet.
+	 *
+	 * @return void
+	 */
+	public static function maybe_run() {
+		/**
+		 * Filters the version that decides about the upgrade to 4.0. Internal: the tests of the versions before 4.0.0 use it.
+		 *
+		 * @param string $version Version of the plugin.
+		 */
+		$version = (string) apply_filters( 'evangtermine_upgrade_version', ET_VERSION );
+		if ( version_compare( $version, '4.0.0', '<' ) || false !== get_option( self::OPTION ) ) {
+			return;
+		}
+		// False if another request was faster.
+		if ( ! add_option( self::OPTION, array( 'mode' => self::SILENT ) ) ) {
+			return;
+		}
+		update_option( self::OPTION, self::run() );
+	}
+
+	/**
+	 * The upgrade.
+	 *
+	 * @return array Keys: `mode` (see the constants), `scope` (alternatives that were taken from the site).
+	 */
+	private static function run() {
+		$result = array(
+			'mode'  => self::SILENT,
+			'scope' => array(),
+		);
+		$stored = Evangtermine_Mode::normalize( get_option( Evangtermine_Mode::OPTION ) );
+		$chosen = Evangtermine_Mode::COMPAT === $stored || ( null === $stored && get_option( Evangtermine_Mode::NOTICE_OPTION ) );
+		if ( $chosen ) {
+			self::store_mode( Evangtermine_Mode::COMPAT );
+			$result['mode'] = self::KEPT;
+			return $result;
+		}
+
+		$scope  = Evangtermine_Scope::from_options();
+		$places = $scope->is_empty() || null === $stored ? Evangtermine_Places::find() : array();
+		if ( null === $stored ) {
+			self::store_mode( Evangtermine_Mode::JSON );
+			// A site of a network that was created after the activation has nothing of 3.x: nothing changes for it.
+			$result['mode'] = empty( $places ) && ! Evangtermine_Mode::has_legacy_options() ? self::SILENT : self::SWITCHED;
+		}
+		if ( $scope->is_empty() ) {
+			$found = self::scope_of( $places );
+			// Nothing usable: the notice of the base page asks for the scope (Evangtermine_Basepage::show_notices()).
+			if ( ! empty( $found ) ) {
+				update_option( Evangtermine_Scope::OPTION, $found );
+				$result['scope'] = $found;
+			}
+		}
+		Evangtermine_Basepage::on_activation();
+		return $result;
+	}
+
+	/**
+	 * Stores the mode. Not with update_option() alone: the settings page does not store the compatibility mode as long as
+	 * none was stored (evangtermine_keep_mode_unset()).
+	 *
+	 * @param string $mode Mode.
+	 * @return void
+	 */
+	private static function store_mode( $mode ) {
+		if ( ! add_option( Evangtermine_Mode::OPTION, $mode ) ) {
+			update_option( Evangtermine_Mode::OPTION, $mode );
+		}
+	}
+
+	/**
+	 * The scope that covers the places of the site: one alternative per place. The whole calendar is never taken over, and
+	 * neither are lists of internal events, which have no pages (D41).
+	 *
+	 * @param array[] $places See Evangtermine_Places::find().
+	 * @return array[] Alternatives, empty if there is nothing usable.
+	 */
+	public static function scope_of( array $places ) {
+		$rows = array();
+		foreach ( $places as $place ) {
+			$params = $place['params'];
+			if ( isset( $params['dest'] ) && ! in_array( $params['dest'], array( '', 'extern' ), true ) ) {
+				continue;
+			}
+			$row = Evangtermine_Scope::normalise( $params );
+			if ( isset( $row['region'] ) && 'all' === $row['region'] ) {
+				unset( $row['region'] );
+			}
+			if ( ! empty( $row ) ) {
+				$rows[] = $row;
+			}
+		}
+		$scope = new Evangtermine_Scope( $rows );
+		return $scope->alternatives();
+	}
+
+	/**
+	 * Prints the notice until it is dismissed.
+	 *
+	 * @return void
+	 */
+	public static function show_notice() {
+		$result = get_option( self::OPTION );
+		if ( ! is_array( $result ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$result = array_merge(
+			array(
+				'mode'  => self::SILENT,
+				'scope' => array(),
+			),
+			$result
+		);
+		$texts  = array();
+		$links  = array();
+		$page   = admin_url( 'options-general.php?page=options.php' );
+		if ( self::KEPT === $result['mode'] ) {
+			$texts[] = __( 'New in version 4.0: every event can have its own page on your website. This needs the JSON mode. Your website keeps the compatibility mode, because you chose it. It will be removed in version 5.0.', 'evangtermine' );
+			$links[] = array( $page . '#et_option_mode', __( 'Open the setting', 'evangtermine' ) );
+		} elseif ( self::SWITCHED === $result['mode'] ) {
+			$texts[] = __( 'New in version 4.0: the lists use the templates of the plugin (JSON mode), and every event has its own page on your website. Please check the pages with your events.', 'evangtermine' );
+		}
+		if ( ! empty( $result['scope'] ) ) {
+			/* translators: %s: list such as "Organizer 952; Deanery 407" */
+			$texts[] = sprintf( __( 'Events with their own page, taken from your shortcodes and widgets: %s. Please check this in the settings.', 'evangtermine' ), self::describe( $result['scope'] ) );
+			$links[] = array( $page . '#et_option_scope', __( 'Check the events with their own page', 'evangtermine' ) );
+		}
+		if ( empty( $texts ) ) {
+			return;
+		}
+		if ( self::SWITCHED === $result['mode'] && Evangtermine_Mode::is_json() ) {
+			$links[] = array( self::action_url( self::ACTION_BACK ), __( 'Back to the compatibility mode', 'evangtermine' ) );
+		}
+		$links[] = array( self::action_url( self::ACTION_DISMISS ), __( 'Dismiss this notice', 'evangtermine' ) );
+
+		echo '<div class="notice notice-info" id="evangtermine_upgrade_notice"><p><strong>Evangelische Termine:</strong> ' . esc_html( implode( ' ', $texts ) ) . '</p><p>';
+		foreach ( $links as $number => $link ) {
+			echo ( $number > 0 ? ' | ' : '' ) . '<a href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] ) . '</a>';
+		}
+		echo '</p></div>';
+	}
+
+	/**
+	 * Names the alternatives of a scope.
+	 *
+	 * @param array[] $rows Alternatives.
+	 * @return string
+	 */
+	private static function describe( array $rows ) {
+		$names = array(
+			/* translators: %s: organizer IDs */
+			'vid'    => __( 'Organizer %s', 'evangtermine' ),
+			/* translators: %s: deanery IDs */
+			'region' => __( 'Deanery %s', 'evangtermine' ),
+			/* translators: %s: number of a church district */
+			'kk'     => __( 'Church district %s', 'evangtermine' ),
+		);
+		$list  = array();
+		foreach ( $rows as $row ) {
+			$parts = array();
+			foreach ( $names as $name => $text ) {
+				if ( isset( $row[ $name ] ) ) {
+					$parts[] = sprintf( $text, str_replace( ',', ', ', $row[ $name ] ) );
+				}
+			}
+			$list[] = implode( ' + ', $parts );
+		}
+		return implode( '; ', $list );
+	}
+
+	/**
+	 * Address of an action with its nonce.
+	 *
+	 * @param string $action Action.
+	 * @return string
+	 */
+	private static function action_url( $action ) {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=' . $action ), $action );
+	}
+
+	/**
+	 * Link "Back to the compatibility mode": the output of 3.x again.
+	 *
+	 * @return void
+	 */
+	public static function go_back() {
+		self::check( self::ACTION_BACK );
+		self::store_mode( Evangtermine_Mode::COMPAT );
+		self::finish();
+	}
+
+	/**
+	 * Link "Dismiss this notice".
+	 *
+	 * @return void
+	 */
+	public static function dismiss() {
+		self::check( self::ACTION_DISMISS );
+		self::finish();
+	}
+
+	/**
+	 * Capability and nonce.
+	 *
+	 * @param string $action Action.
+	 * @return void
+	 */
+	private static function check( $action ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'evangtermine' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( $action );
+	}
+
+	/**
+	 * The notice does not come back; return to the page of the link.
+	 *
+	 * @return void
+	 */
+	private static function finish() {
+		update_option( self::OPTION, array( 'mode' => self::SILENT ) );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
+	}
+}
