@@ -261,6 +261,81 @@ test.describe( 'event page layout', () => {
 		}
 	} );
 
+	test( 'design: decorative icons, text beside the image, iCal and print small at the end (#312)', async ( { page } ) => {
+		await page.setViewportSize( DESKTOP );
+		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
+		const event = page.locator( 'article.et_event' );
+		for ( const selector of [ '.et_event_when', '.et_event_where', '.et_ical', '.et_print' ] ) {
+			await expect( event.locator( selector ), selector ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, { pseudo: 'before' } );
+		}
+		// The words stay for screen readers.
+		await expect( event.locator( '.et_event_when .et_label' ) ).toHaveCSS( 'clip-path', 'inset(50%)' );
+		await expect( event.locator( '.et_event_when .et_label' ) ).not.toBeEmpty();
+		const top = async ( selector ) => ( await event.locator( selector ).first().boundingBox() ).y;
+		expect( await top( '.et_event_actions' ) ).toBeGreaterThan( await top( '.et_event_columns' ) );
+		await expect( event.locator( '.et_ical' ) ).toHaveCSS( 'font-size', '14px' );
+		for ( const selector of [ '.et_ical', '.et_print' ] ) {
+			expect( ( await event.locator( selector ).boundingBox() ).height, selector ).toBeGreaterThanOrEqual( 44 );
+		}
+		// Forced colours replace background colours, the icons keep one that is visible.
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await expect( event.locator( '.et_event_when' ) ).toHaveCSS( 'forced-color-adjust', 'none', { pseudo: 'before' } );
+		await page.emulateMedia( { forcedColors: 'none' } );
+
+		// The layout follows the width of the event, not of the window.
+		const place = () => event.evaluate( ( element ) => {
+			const rect = ( selector ) => element.querySelector( selector ).getBoundingClientRect();
+			return { beside: rect( '.et_event_image' ).left >= rect( '.et_event_body' ).right, above: rect( '.et_event_image' ).bottom <= rect( '.et_event_body' ).top };
+		} );
+		await event.evaluate( ( element ) => {
+			element.parentElement.style.cssText = 'display:block;width:800px;max-width:none';
+			element.style.cssText = 'max-width:none;width:800px';
+		} );
+		expect( await place() ).toEqual( { beside: true, above: false } );
+		await event.evaluate( ( element ) => {
+			element.style.width = '500px';
+		} );
+		expect( await place() ).toEqual( { beside: false, above: true } );
+	} );
+
+	test( 'calendar leaf, further dates and the share menu of a phone (#312)', async ( { page, site } ) => {
+		await page.addInitScript( () => {
+			const query = window.matchMedia.bind( window );
+			window.matchMedia = ( text ) => ( '(pointer: coarse)' === text ? { matches: true } : query( text ) );
+			navigator.share = ( data ) => {
+				window.etShared = data;
+				return Promise.reject( new Error( 'closed' ) );
+			};
+		} );
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' }, series: true } );
+		await site.call( 'event-page' );
+		const path = '/veranstaltung/2026-11-12-offener-kreis-1001/';
+		await page.setViewportSize( NARROW );
+		await page.goto( path );
+		const event = page.locator( 'article.et_event' );
+		await expect( event.locator( '.et_event_leaf .et_leaf_day' ) ).toHaveText( '12' );
+		await expect( event.locator( '.et_event_leaf' ) ).toHaveAttribute( 'aria-hidden', 'true' );
+		// Date and place stay beside the leaf.
+		const leaf = await event.locator( '.et_event_leaf' ).boundingBox();
+		for ( const selector of [ '.et_event_when', '.et_event_where' ] ) {
+			expect( ( await event.locator( selector ).boundingBox() ).x, selector ).toBeGreaterThan( leaf.x + leaf.width );
+		}
+		// Neither the event itself nor the past date 1006.
+		const dates = event.locator( '.et_event_dates a' );
+		await expect( dates ).toHaveCount( 1 );
+		await expect( dates ).toHaveAttribute( 'href', /\/veranstaltung\/2036-12-06-gottesdienst-zum-2-advent-1008\/$/ );
+		expect( ( await dates.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+		expect( await noHorizontalScroll( page, '.et_event, .et_event *' ) ).toBe( true );
+
+		await event.locator( '.et_share' ).click();
+		expect( await page.evaluate( () => window.etShared ) ).toEqual( { title: 'Offener Kreis', url: new URL( path, page.url() ).href } );
+	} );
+
+	test( 'no share button without a share menu', async ( { page } ) => {
+		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
+		await expect( page.locator( '.et_event .et_share' ) ).toBeHidden();
+	} );
+
 	test( 'the print button is hidden below 48em and shown above', async ( { page } ) => {
 		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
 		await page.evaluate( () => {

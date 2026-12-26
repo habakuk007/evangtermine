@@ -692,6 +692,87 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertCount( 1, $layer->rounds, 'The answer is cached.' );
 	}
 
+	/**
+	 * Further dates of a series (#312).
+	 */
+	public function test_series_has_the_coming_dates_of_the_same_event(): void {
+		$layer = $this->make_layer();
+		$items = array();
+		foreach ( array( '1' => '2027-01-11', '2' => '2027-02-08', '3' => '2027-01-25', '4' => '2026-12-14', '5' => '2027-02-22', '6' => '2027-03-08', '7' => '2027-03-22', '8' => '2027-04-12', '9' => '2027-01-12' ) as $id => $day ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One date per entry.
+			$items[] = $this->raw_event(
+				array(
+					'ID'            => (string) $id,
+					'_event_ID'     => 9 === $id ? '78' : '77',
+					'_event_STATUS' => 8 === $id ? 'standby' : 'ok',
+					'_user_ID'      => '3123',
+					'START'         => $day . ' 19:30:00',
+					'START_RFC'     => $day . 'T19:30:00.000+01:00',
+				)
+			);
+		}
+		$layer->answers['vid=3123'] = array( 200, $this->list_body( $items ) );
+		$event                      = array(
+			'id'        => '1',
+			'event_id'  => '77',
+			'organiser' => array( 'id' => '3123' ),
+		);
+		$now                        = strtotime( '2026-12-27T12:00:00+01:00' );
+
+		$this->assertSame( array(), Evangtermine_Series::dates( array( 'id' => '1' ), $layer, $now ) );
+		$this->assertSame( array(), Evangtermine_Series::dates( array_merge( $event, array( 'event_id' => '' ) ), $layer, $now ) );
+		$this->assertCount( 0, $layer->rounds, 'No request without need.' );
+		// In order; not the event itself, no past, locked or other one.
+		$this->assertSame( array( '3', '2', '5', '6', '7' ), array_column( Evangtermine_Series::dates( $event, $layer, $now ), 'id' ) );
+		$this->assertSame( array(), Evangtermine_Series::dates( array_merge( $event, array( 'event_id' => '99' ) ), $layer, $now ) );
+		$this->assertCount( 1, $layer->rounds, 'One request for all events of the organizer.' );
+		$this->assertStringNotContainsString( 'q=', $layer->rounds[0]['dates']['url'] );
+	}
+
+	public function test_series_keeps_the_known_dates_during_an_outage_without_waiting_again(): void {
+		$layer                      = $this->make_layer();
+		$layer->answers['vid=3123'] = array(
+			200,
+			$this->list_body(
+				array(
+					$this->raw_event(
+						array(
+							'ID'        => '2',
+							'_event_ID' => '77',
+							'START'     => '2027-01-25 19:30:00',
+							'START_RFC' => '2027-01-25T19:30:00.000+01:00',
+						)
+					),
+				)
+			),
+		);
+		$event                      = array(
+			'id'        => '1',
+			'event_id'  => '77',
+			'organiser' => array( 'id' => '3123' ),
+		);
+		$now                        = strtotime( '2026-12-27T12:00:00+01:00' );
+		$this->assertCount( 1, Evangtermine_Series::dates( $event, $layer, $now ) );
+		$this->expire_fresh();
+		$layer->answers['vid=3123'] = 'timeout';
+		$this->assertCount( 1, Evangtermine_Series::dates( $event, $layer, $now ) );
+		$this->assertCount( 2, $layer->rounds );
+		$this->assertCount( 1, Evangtermine_Series::dates( $event, $layer, $now ) );
+		$this->assertCount( 2, $layer->rounds, 'The next page view does not wait again.' );
+	}
+
+	public function test_series_is_left_out_if_the_calendar_does_not_answer(): void {
+		$layer                      = $this->make_layer();
+		$layer->answers['vid=3123'] = 'timeout';
+		$event                      = array(
+			'id'        => '1',
+			'event_id'  => '77',
+			'organiser' => array( 'id' => '3123' ),
+		);
+		$this->assertSame( array(), Evangtermine_Series::dates( $event, $layer ) );
+		$this->assertSame( array(), Evangtermine_Series::dates( $event, $layer ) );
+		$this->assertCount( 1, $layer->rounds, 'The next page view does not wait again.' );
+	}
+
 	public function test_second_organiser_is_left_out_if_the_calendar_does_not_answer(): void {
 		$layer                      = $this->make_layer();
 		$layer->answers['vid=3123'] = 'timeout';

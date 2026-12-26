@@ -67,8 +67,8 @@ test.describe( 'et_panels in the JSON mode', () => {
 			expect( new URL( src ).origin ).toBe( new URL( baseURL ).origin );
 			expect( src ).toContain( '/uploads/evangtermine/' );
 		}
-		// The copyright is always shown, the alt text falls back to the title.
-		await expect( page.locator( '.et_panel .et_caption' ).first() ).toHaveText( '© E2E' );
+		// The credits are on the event page and in the popup; the alt text falls back to the title.
+		await expect( page.locator( '.et_panel .et_caption' ) ).toHaveCount( 0 );
 		await expect( images.first() ).toHaveAttribute( 'alt', 'Offener Kreis' );
 		// All events of the mock share one image URL: one download, and the page never needs the calendar host in the browser.
 		expect( await site.requests( page, { module: 'image' } ) ).toHaveLength( 1 );
@@ -81,7 +81,19 @@ test.describe( 'et_panels in the JSON mode', () => {
 		await visit( page, PANELS );
 		await expect( page.locator( '.et_panel .thumbnail' ) ).toHaveCount( 6 );
 		await expect( page.locator( '.et_panel img' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_panel .et_placeholder' ) ).toHaveCount( 6 );
 		await expect( page.locator( '.et_panel .et-datum' ).first() ).toBeVisible();
+	} );
+
+	test( 'without an event image: the image of the place, else a placeholder (#311)', async ( { page } ) => {
+		await visit( page, PANELS );
+		const place = page.locator( '.et_panel .pan1', { hasText: 'Eltern-Kind-Gruppe' } );
+		await expect( place.locator( 'img' ) ).toHaveAttribute( 'alt', 'Gemeindehaus von außen' );
+
+		const none = page.locator( '.et_panel .pan1', { hasText: 'Seniorennachmittag' } );
+		await expect( none.locator( 'img' ) ).toHaveCount( 0 );
+		await expect( none.locator( '.et_placeholder' ) ).toBeVisible();
+		await expect( none.locator( '.et_placeholder' ) ).toHaveAttribute( 'aria-hidden', 'true' );
 	} );
 
 	test( 'a failing calendar host shows a message', async ( { page, site } ) => {
@@ -109,8 +121,8 @@ test.describe( 'et_panels in the JSON mode: tiles', () => {
 				const link = tile.querySelector( '.detailbutton' ).getBoundingClientRect();
 				const above = tile.querySelector( '.et_details' ).previousElementSibling.getBoundingClientRect();
 				const date = tile.querySelector( '.et-datum' ).getBoundingClientRect();
-				const credit = tile.querySelector( '.et_caption' );
-				if ( credit && credit.getBoundingClientRect().top < date.bottom - 0.5 ) {
+				// The date does not cover the image (#312).
+				if ( date.top < tile.querySelector( '.imagecontainer' ).getBoundingClientRect().bottom - 0.5 ) {
 					return true;
 				}
 				return link.bottom > tile.getBoundingClientRect().bottom + 0.5 || above.bottom > link.top + 0.5;
@@ -127,12 +139,9 @@ test.describe( 'et_panels in the JSON mode: tiles', () => {
 			canvas.height = 500;
 			const image = new Image();
 			image.src = canvas.toDataURL();
-			const credit = document.createElement( 'div' );
-			credit.className = 'et_caption';
-			credit.textContent = '© Fotografin Erika Beispiel, Musterstadt, CC BY-SA 4.0';
 			const area = document.querySelector( '.et_panel .imagecontainer' );
-			area.querySelectorAll( 'img, .et_caption' ).forEach( ( old ) => old.remove() );
-			area.append( image, credit );
+			area.querySelectorAll( 'img' ).forEach( ( old ) => old.remove() );
+			area.append( image );
 			await image.decode();
 			document.querySelectorAll( '.et_panel h5' )[ 4 ].textContent = 'Ein sehr langer Titel, der niemals in drei Zeilen passt '.repeat( 6 );
 			document.querySelector( '.et_panel .et_subtitle' ).textContent = 'Ein langer Untertitel '.repeat( 12 );

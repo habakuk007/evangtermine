@@ -737,17 +737,6 @@ class DatalayerTest extends Et_Data_Test_Case {
 	}
 
 	/**
-	 * Expires all fresh entries but keeps the stale copies.
-	 */
-	private function expire_fresh(): void {
-		foreach ( array_keys( $this->transients ) as $key ) {
-			if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) ) {
-				unset( $this->transients[ $key ] );
-			}
-		}
-	}
-
-	/**
 	 * Takes the refresh lock of the entry `list` for vid=1, as another request would.
 	 *
 	 * @param Evangtermine_Datalayer $layer Layer.

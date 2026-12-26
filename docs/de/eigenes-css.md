@@ -113,3 +113,16 @@ Wenn Sie keine eigene CSS-Datei eingebunden haben, tragen Sie die Regel in „De
 
 - Eine geänderte CSS-Datei sehen Besucher erst, wenn ihr Browser sie neu lädt. Der Zwischenspeicher des Plugins (5 Minuten bei Teaser und Widget) betrifft nur die Termine, nicht die CSS-Datei.
 - Ob und von welchem Server der Browser der Besucher ein Stylesheet direkt lädt, steht im Abschnitt „External service“ der `readme.txt`. Mit einer eigenen CSS-Datei oder mit `nocss` in den Einstellungen wird das Standard-Stylesheet von Evangelische Termine nicht mehr eingebunden.
+
+## Platzhalter der Kacheln
+
+`[et_panels]` zeigt im JSON-Modus ein Kalendersymbol, wenn weder der Termin noch der Ort ein Bild hat. So verwenden Sie stattdessen ein eigenes Bild:
+
+```css
+.et_panel .imagecontainer .et_placeholder {
+    background-image: url("/wp-content/uploads/mein-bild.jpg");
+}
+.et_panel .imagecontainer .et_placeholder::before {
+    content: none;
+}
+```

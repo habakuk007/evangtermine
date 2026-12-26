@@ -29,6 +29,7 @@ class Evangtermine_Datalayer {
 	const TIMEOUT_EVENT = 3;
 	const TIMEOUT_DAY   = 3;
 
+	const RETRY_DATES            = 300;
 	const MAX_ITEMS_PER_PAGE     = 3000;
 	const DEFAULT_ITEMS_PER_PAGE = 20;
 	const MAX_EVENT_FILL         = 100;
@@ -406,6 +407,24 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
+	 * Dates of an organizer with the few fields that a link needs: a small cache entry, and no entries for single events.
+	 *
+	 * @param array $params Query parameters.
+	 * @param array $opts   Options as for get_list().
+	 * @return array Result; data is a list of array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date' ).
+	 */
+	public function get_dates( array $params, array $opts = array() ) {
+		$job     = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_list(), $this->stale_ttl( $opts ) );
+		$results = $this->resolve( array( 'dates' => $job ), $opts );
+		$result  = $results['dates'];
+		if ( self::STATUS_OK === $result['status'] && $result['stale'] ) {
+			// The calendar did not answer: the known dates count as fresh for some minutes, so the next page views do not wait for an optional part.
+			Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $result['data'], self::RETRY_DATES, 0 );
+		}
+		return $result;
+	}
+
+	/**
 	 * Builds the job of a single event; null for an invalid ID.
 	 *
 	 * @param string|int $id   Event ID.
@@ -642,6 +661,23 @@ class Evangtermine_Datalayer {
 		if ( 'ok' === $parsed['kind'] ) {
 			foreach ( $parsed['data'] as $index => $event ) {
 				$parsed['data'][ $index ] = array( 'id' => (string) $event['id'] );
+			}
+		}
+		return $parsed;
+	}
+
+	/**
+	 * Parses a list for get_dates().
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_dates( $body ) {
+		$parsed = $this->parse_list( $body );
+		if ( 'ok' === $parsed['kind'] ) {
+			$fields = array_flip( array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date' ) );
+			foreach ( $parsed['data'] as $index => $event ) {
+				$parsed['data'][ $index ] = array_map( 'strval', array_intersect_key( $event, $fields ) );
 			}
 		}
 		return $parsed;

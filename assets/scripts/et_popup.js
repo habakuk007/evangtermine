@@ -32,6 +32,27 @@
 		}
 	} );
 
+	// Share menu of the phone or tablet (#312): no address of a third party, the visitor picks the app. Desktop browsers have
+	// "copy link" and their own menu. The class shows the button, also in events that are loaded later.
+	if ( navigator.share && window.matchMedia && window.matchMedia( '(pointer: coarse)' ).matches ) {
+		document.documentElement.classList.add( 'et_js_share' );
+		document.addEventListener( 'click', function ( event ) {
+			var button = event.target.closest ? event.target.closest( '.et_event [data-et-share]' ) : null;
+			if ( ! button ) {
+				return;
+			}
+			var address = new URL( button.getAttribute( 'data-et-share' ), window.location.href );
+			if ( address.origin !== window.location.origin ) {
+				// The site is open under another name (with and without www): the address bar shows the event as well.
+				address = window.location;
+			}
+			var title = document.getElementById( 'et_popup_title' );
+			title = title && title.parentNode && button.closest( '.et_popup' ) ? title.textContent : button.closest( '.et_event' ).getAttribute( 'aria-label' ) || document.title;
+			// Closing the menu without a choice is an error for the browser, not for the visitor.
+			navigator.share( { title: title, url: address.href } ).catch( function () {} );
+		} );
+	}
+
 	// The event page was reloaded while the popup had set its address: the browser keeps the list as an entry of this same
 	// document, so "back" would only change the address. Load the list instead.
 	var loadedOnEvent = !! ( window.history.state && window.history.state.etEvent );

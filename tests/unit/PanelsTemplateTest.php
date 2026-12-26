@@ -63,6 +63,7 @@ class PanelsTemplateTest extends Et_Test_Case {
 
 	public function test_no_image_and_no_script_without_image_data(): void {
 		$html = $this->render( array( $this->event() ) );
+		$this->assertStringContainsString( '<div class="et_placeholder" aria-hidden="true"></div>', $html );
 		$this->assertStringNotContainsString( '<img', $html );
 		$this->assertStringNotContainsString( '<script', $html );
 		$this->assertStringNotContainsString( 'javascript:', $html );

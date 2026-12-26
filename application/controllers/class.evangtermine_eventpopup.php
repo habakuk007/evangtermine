@@ -134,6 +134,8 @@ class Evangtermine_Eventpopup {
 				'title_level'      => 2,
 				'back'             => false,
 				'show_title'       => false,
+				'url'              => $url,
+				'dates'            => Evangtermine_Series::dates( $result['event'] ),
 				'ical_url'         => $url . 'ical/',
 				'calendar_url'     => Evangtermine_Basepage::calendar_url(),
 				'second_organiser' => Evangtermine_Scope::from_options()->second_organiser( $result['event'] ),

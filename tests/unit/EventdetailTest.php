@@ -188,7 +188,7 @@ class EventdetailTest extends Et_Test_Case {
 			)
 		);
 		$last = -1;
-		foreach ( array( 'et_event_summary', 'et_event_when', 'et_event_where', 'et_event_actions', 'et_event_text', 'et_event_columns', 'et_event_place"', 'et_event_contact"', 'et_event_about', 'et_event_meta', 'et_event_back' ) as $class ) {
+		foreach ( array( 'et_event_summary', 'et_event_when', 'et_event_where', 'et_event_body', 'et_event_text', 'et_event_columns', 'et_event_place"', 'et_event_contact"', 'et_event_about', 'et_event_meta', 'et_event_footer', 'et_event_actions', 'et_event_back' ) as $class ) {
 			$position = strpos( $html, $class );
 			$this->assertIsInt( $position, $class );
 			$this->assertGreaterThan( $last, $position, $class );
@@ -196,6 +196,7 @@ class EventdetailTest extends Et_Test_Case {
 		}
 		$this->assertStringContainsString( '</span> Kirche, Augsburg</p>', $html );
 		$this->assertStringNotContainsString( 'Deutsch', $html );
+		$this->assertStringNotContainsString( 'keine Angabe', Evangtermine_Eventdetail::render( array_merge( $this->event(), array( 'type' => 'keine Angabe' ) ), array( 'now' => 1 ) ) );
 		$this->assertSame( substr_count( $html, '<div' ), substr_count( $html, '</div>' ) );
 	}
 
@@ -464,6 +465,39 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringNotContainsString( 'et_event_place', $html );
 		$this->assertStringContainsString( '<p class="x">extra</p>', $html );
+	}
+
+	/**
+	 * The containers stay balanced, whatever is missing or moved by the filter (#312).
+	 *
+	 * @dataProvider section_orders
+	 */
+	public function test_containers_are_balanced( array $names, string $expected ): void {
+		$sections = array();
+		foreach ( $names as $name ) {
+			$sections[ $name ] = '<i>' . $name . '</i>';
+		}
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) use ( $sections ) {
+				return 'evangtermine_event_fields' === $hook ? $sections : $value;
+			}
+		);
+		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
+		$html = preg_replace( array( '#^<article[^>]*>|</article>$#', '#<div class="et_event_(\\w+)">#', '#</div>#', '#</?i>#' ), array( '', '[$1 ', ']', ' ' ), $html );
+		$this->assertSame( $expected, preg_replace( '/\s+/', ' ', trim( str_replace( ' ]', ']', $html ) ) ) );
+	}
+
+	public static function section_orders(): array {
+		return array(
+			'all'                  => array( array( 'when', 'form', 'image', 'description', 'dates', 'place', 'actions', 'back' ), '[intro [summary when form] image [body description dates]][columns place][footer actions back]' ),
+			'no text'              => array( array( 'when', 'image', 'place' ), '[intro [summary when] image][columns place]' ),
+			'only summary, image'  => array( array( 'when', 'image' ), '[intro [summary when] image]' ),
+			'no image'             => array( array( 'when', 'description', 'place' ), '[summary when][body description][columns place]' ),
+			'no summary'           => array( array( 'image', 'description' ), 'image [body description]' ),
+			'text before image'    => array( array( 'when', 'description', 'image', 'link' ), '[summary when][body description] image [body link]' ),
+			'own section between'  => array( array( 'when', 'image', 'own', 'description' ), '[intro [summary when] image] own [body description]' ),
+			'summary split'        => array( array( 'when', 'image', 'where', 'link' ), '[intro [summary when] image][summary where][body link]' ),
+		);
 	}
 
 	public function test_date_fallback_without_remote_text(): void {

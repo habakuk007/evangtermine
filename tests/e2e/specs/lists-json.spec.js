@@ -395,7 +395,7 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( status ).toHaveText( 'Link copied' );
 		// Looks like the link next to it, also with the button colours of the theme and with focus.
 		await expect( copy ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
-		await expect( copy ).toHaveCSS( 'color', 'rgb(11, 92, 173)' );
+		await expect( copy ).toHaveCSS( 'color', 'rgb(89, 89, 89)' );
 		expect( await clipboard() ).toMatch( /^https:\/\/.+\/veranstaltung_im_detail1001\.html$/ );
 		await page.keyboard.press( 'Escape' );
 

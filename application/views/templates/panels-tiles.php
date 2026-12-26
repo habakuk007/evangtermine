@@ -16,21 +16,25 @@ foreach ( $view['events'] as $et_event ) :
 	$et_date  = Evangtermine_Listview::date_parts( $et_event );
 	$et_label = '' !== $et_date['text'] ? $et_date['text'] : trim( $et_date['day'] . substr( $et_event['start_date'], 0, 4 ) . ' ' . $et_date['time'] );
 	$et_image = Evangtermine_Imageproxy::getImage( $et_event['image'], 'scaled', $et_event['title'] );
+	// The credits are on the event page and in the popup, one click away (#312).
+	// An event without an image: the image of the place, then a placeholder (#311). An image that is not stored yet gets the placeholder until then.
+	if ( '' === $et_image['url'] && '' === $et_event['image']['url'] ) {
+		$et_image = Evangtermine_Imageproxy::getImage( $et_event['place']['image'], 'scaled', $et_event['place']['name'] );
+	}
 	?>
 	<li class="pan1">
 		<div class="thumbnail">
 			<div class="imagecontainer">
-				<?php if ( '' !== $et_label ) : ?>
-					<div class="et-datum"><?php echo esc_html( $et_label ); ?></div>
-				<?php endif; ?>
 				<?php if ( '' !== $et_image['url'] ) : ?>
 					<img class="img-responsive" src="<?php echo esc_url( $et_image['url'] ); ?>" alt="<?php echo esc_attr( $et_image['alt'] ); ?>" loading="lazy" />
-					<?php if ( '' !== $et_image['copyright'] ) : ?>
-						<span class="et_caption">&copy; <?php echo esc_html( $et_image['copyright'] ); ?><?php echo '' !== $et_image['license'] ? ', ' . esc_html( $et_image['license'] ) : ''; ?></span>
-					<?php endif; ?>
+				<?php else : ?>
+					<div class="et_placeholder" aria-hidden="true"></div>
 				<?php endif; ?>
 			</div>
 			<div class="caption">
+				<?php if ( '' !== $et_label ) : ?>
+					<div class="et-datum"><?php echo esc_html( $et_label ); ?></div>
+				<?php endif; ?>
 				<h5><?php echo esc_html( $et_event['title'] ); ?></h5>
 				<?php if ( '' !== $et_event['subtitle'] ) : ?>
 					<div class="et_subtitle"><?php echo esc_html( $et_event['subtitle'] ); ?></div>
