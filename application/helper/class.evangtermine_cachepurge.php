@@ -33,9 +33,8 @@ class Evangtermine_Cachepurge {
 		// Late: after the upgrade to 4.0, whose result the new pages show.
 		add_action( 'init', array( __CLASS__, 'check_version' ), 30 );
 		foreach ( self::OUTPUT_OPTIONS as $name ) {
-			// WordPress fires both only if the value has changed.
 			add_action( 'add_option_' . $name, array( __CLASS__, 'purge_later' ), 10, 0 );
-			add_action( 'update_option_' . $name, array( __CLASS__, 'purge_later' ), 10, 0 );
+			add_action( 'update_option_' . $name, array( __CLASS__, 'on_update' ), 10, 2 );
 		}
 	}
 
@@ -52,6 +51,19 @@ class Evangtermine_Cachepurge {
 		// Stored first and only once: another request at the same time does not clear again.
 		if ( update_option( self::OPTION_VERSION, ET_VERSION ) ) {
 			self::clear_all();
+		}
+	}
+
+	/**
+	 * A setting was stored. A number and the same number as text are no change (the ID of the event page from the form).
+	 *
+	 * @param mixed $old   Old value.
+	 * @param mixed $value New value.
+	 * @return void
+	 */
+	public static function on_update( $old, $value ) {
+		if ( (string) maybe_serialize( $old ) !== (string) maybe_serialize( $value ) ) {
+			self::purge_later();
 		}
 	}
 
