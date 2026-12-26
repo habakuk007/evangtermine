@@ -26,7 +26,7 @@ function evangtermine_uninstall_site() {
 	}
 
 	// Veranstaltungsseiten (#110): Einstellung, Pfade, Merker. Die angelegte Basisseite bleibt stehen (Entscheidung in #123).
-	foreach ( array( 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_old_paths', 'evangtermine_flush_rules', 'evangtermine_pages_version', 'evangtermine_page_notice', 'evangtermine_rules_signature', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed' ) as $option ) {
+	foreach ( array( 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_old_paths', 'evangtermine_flush_rules', 'evangtermine_pages_version', 'evangtermine_page_notice', 'evangtermine_rules_signature', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_option( 'rewrite_rules' );
@@ -49,6 +49,7 @@ function evangtermine_uninstall_site() {
 
 	// Täglicher Aufräum-Job der Bilder (WP-Cron-Ereignisse sind pro Website gespeichert).
 	wp_clear_scheduled_hook( 'evangtermine_image_cleanup' );
+	wp_clear_scheduled_hook( 'evangtermine_build_sitemap' );
 
 	// Lokal gespeicherte Bilder (Evangtermine_Imageproxy) und ihre Fehler-Marker.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

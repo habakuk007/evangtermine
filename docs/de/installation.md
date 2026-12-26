@@ -4,7 +4,7 @@ Das Plugin zeigt die Veranstaltungen des evangelischen Veranstaltungskalenders [
 
 ## Voraussetzungen
 
-- WordPress 5.0 oder neuer
+- WordPress 5.8 oder neuer
 - PHP 7.4 oder neuer
 - Ihr Server muss ausgehende HTTPS-Verbindungen zum Kalender öffnen dürfen (Standard: `www.evangelische-termine.de`). Falls Ihr Hoster das sperrt, hilft die [FAQ](faq.md#die-seite-zeigt-der-veranstaltungskalender-ist-derzeit-nicht-verfügbar).
 - Eine Veranstalter-ID, oder die Nummer eines Dekanats (siehe unten)

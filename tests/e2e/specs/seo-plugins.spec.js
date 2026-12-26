@@ -86,6 +86,26 @@ for ( const [ name, files ] of Object.entries( { core: [], 'Yoast SEO': [ FILES.
 	} );
 }
 
+for ( const [ name, file, index ] of [ [ 'Yoast SEO', FILES.yoast, '/sitemap_index.xml' ], [ 'Rank Math', FILES.rankMath, '/sitemap_index.xml' ] ] ) {
+	test( `${ name }: the sitemap index has the event pages, the page sitemap not the base page`, async ( { request, site } ) => {
+		await activate( site, file );
+		// The rewrite rules of the SEO plugin.
+		await site.call( 'permalinks', { structure: '/%postname%/' } );
+		expect( ( await site.call( 'sitemap', { build: true } ) ).built ).toBe( true );
+
+		const overview = await request.get( index );
+		expect( overview.status() ).toBe( 200 );
+		expect( await overview.text() ).toContain( '/evangtermine-events-sitemap.xml' );
+
+		const events = await ( await request.get( '/evangtermine-events-sitemap.xml' ) ).text();
+		expect( events.match( /-(500\d)\//g ) ).toEqual( [ '-5001/', '-5002/', '-5003/' ] );
+		expect( events ).toContain( '<lastmod>2026-07-16' );
+		const pages = await ( await request.get( '/page-sitemap.xml' ) ).text();
+		expect( pages ).toContain( '/et-veranstalter/' );
+		expect( pages ).not.toContain( '/veranstaltung/<' );
+	} );
+}
+
 test( 'All in One SEO (not supported): no second set of tags, noindex and a notice that can be dismissed', async ( { page, site } ) => {
 	await activate( site, FILES.aioseo );
 	const response = await page.goto( PATH );

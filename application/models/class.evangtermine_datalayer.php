@@ -83,6 +83,40 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
+	 * Event list straight from the calendar, without the cache: for the background job of the sitemap, whose lists are large
+	 * and are not needed again.
+	 *
+	 * @param array $params  Query parameters.
+	 * @param int   $timeout Timeout in seconds.
+	 * @return array|null array( 'events' => normalised events, 'sent' => number of entries in the answer, also unusable ones ),
+	 *                    null on an error.
+	 */
+	public function fetch_list( array $params, $timeout ) {
+		$job = $this->list_job( $params, array() );
+		if ( '' === $job['url'] ) {
+			return null;
+		}
+		$responses = $this->http_get_many(
+			array(
+				'list' => array(
+					'url'     => $job['url'],
+					'timeout' => (int) $timeout,
+				),
+			)
+		);
+		$response  = $responses['list'];
+		$parsed    = 200 === $response['code'] && '' === $response['error'] ? $this->parse_list( $response['body'] ) : array( 'kind' => 'error' );
+		if ( 'ok' !== $parsed['kind'] ) {
+			Evangtermine_Cachestats::error( 'sitemap', (int) $response['code'], $response['error'] );
+			return null;
+		}
+		return array(
+			'events' => $parsed['data'],
+			'sent'   => $parsed['sent'],
+		);
+	}
+
+	/**
 	 * Total number of events and the month list (`xml?<params>&itemsPerPage=1`).
 	 *
 	 * @param array $params Query parameters as for the list.
@@ -521,6 +555,7 @@ class Evangtermine_Datalayer {
 		return array(
 			'kind' => 'ok',
 			'data' => $events,
+			'sent' => count( $json ),
 		);
 	}
 

@@ -376,6 +376,36 @@ function et_e2e_event_json( $id ) {
 }
 
 /**
+ * Events of a sitemap request. Their dates follow the current day, because a sitemap lists upcoming events only: 5001 and
+ * 5002 within the year, and later 5003 (organiser highlight) and 5004 (no highlight, not in the sitemap).
+ *
+ * @param string $start First day of the request (YYYY-MM-DD).
+ * @return string
+ */
+function et_e2e_sitemap_json( $start ) {
+	$near  = strtotime( $start ) < time() + 30 * DAY_IN_SECONDS;
+	$items = array();
+	foreach ( $near ? array( 5001 => 'low', 5002 => 'low' ) : array( 5003 => 'rhigh', 5004 => 'low' ) as $id => $highlight ) {
+		$day     = gmdate( 'Y-m-d', strtotime( $start ) + ( $id - 4990 ) * DAY_IN_SECONDS );
+		$items[] = array(
+			'Veranstaltung' => array_merge(
+				et_e2e_events()[0],
+				array(
+					'ID'               => (string) $id,
+					'_event_TITLE'     => 'Sitemap ' . $id,
+					'START'            => $day . ' 10:00:00',
+					'START_RFC'        => $day . 'T10:00:00.000+01:00',
+					'END_RFC'          => $day . 'T11:00:00.000+01:00',
+					'_event_HIGHLIGHT' => $highlight,
+					'_event_MODIFIED'  => '16.07.2026 15:49',
+				)
+			),
+		);
+	}
+	return wp_json_encode( $items );
+}
+
+/**
  * Answer of a day list (`json?...&date=DD.MM.YYYY&past=2...`): the events of the lists (never the locked or foreign
  * ones, never the extra ones except 4001 and 4002) that cover the day, and only if the scope of the request is the scope
  * of the test site (organiser 952 or region 407). Organiser 777 has only the event 3001. Any other scope gets an empty list, as a calendar would for an
@@ -477,6 +507,10 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	}
 	if ( 'json' === $module && '' !== $get( 'date' ) ) {
 		return et_e2e_day_json( $query );
+	}
+	// Sitemap (data layer): the only requests of the plugin with `end`.
+	if ( 'json' === $module && '' !== $get( 'end' ) && $from_data_layer ) {
+		return et_e2e_sitemap_json( $get( 'start' ) );
 	}
 	// Mini calendar (through the proxy of the plugin, not from the data layer): the events between `start` and `end`.
 	if ( 'json' === $module && '' !== $get( 'start' ) && ! $from_data_layer ) {
@@ -989,7 +1023,7 @@ function et_e2e_control() {
 			}
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
@@ -1297,7 +1331,16 @@ function et_e2e_control() {
 			et_e2e_send( et_e2e_event_page_info() );
 			break;
 
-		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.
+		// Runs the background job of the sitemap now.
+		case 'sitemap':
+			et_e2e_send(
+				array(
+					'planned' => (bool) wp_next_scheduled( Evangtermine_Sitemap::CRON_HOOK ),
+					'built'   => empty( $input['build'] ) ? null : Evangtermine_Sitemap::build(),
+				)
+			);
+			break;
+
 		case 'plugins':
 			// Activates exactly these of the installed SEO plugins (files below wp-content/plugins).
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -1316,6 +1359,13 @@ function et_e2e_control() {
 			et_e2e_send( array( 'active' => array_values( array_filter( $known, 'is_plugin_active' ) ), 'errors' => $errors ) );
 			break;
 
+		// "Clear cache" as on the settings page.
+		case 'clear-all':
+			Evangtermine_Cachepurge::clear_all();
+			et_e2e_send( array( 'cleared' => true ) );
+			break;
+
+		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.
 		case 'permalinks':
 			global $wp_rewrite;
 			$wp_rewrite->set_permalink_structure( ! empty( $input['plain'] ) ? '' : '/%postname%/' );
