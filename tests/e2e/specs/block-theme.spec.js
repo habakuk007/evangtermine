@@ -23,7 +23,7 @@ test( 'event page: heading, title, canonical, content and stylesheet', async ( {
 	await expect( page.locator( 'link[rel="canonical"]' ) ).toHaveCount( 1 );
 	await expect( page.locator( 'link[rel="canonical"]' ) ).toHaveAttribute( 'href', new RegExp( `${ PATH }$` ) );
 	await expect( page.locator( 'main article.et_event' ) ).toHaveCount( 1 );
-	await expect( page.locator( 'link#evangtermine-json-css' ) ).toHaveCount( 1 );
+	await expect( page.locator( 'link#evangtermine-event-css' ) ).toHaveCount( 1 );
 	await expect( page.locator( 'body.error404' ) ).toHaveCount( 0 );
 } );
 
