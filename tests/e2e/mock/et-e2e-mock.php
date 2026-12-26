@@ -989,7 +989,7 @@ function et_e2e_control() {
 			}
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
@@ -1298,6 +1298,22 @@ function et_e2e_control() {
 			break;
 
 		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.
+		case 'plugins':
+			// Activates exactly these of the installed SEO plugins (files below wp-content/plugins).
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			$wanted = isset( $input['active'] ) ? (array) $input['active'] : array();
+			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php' );
+			deactivate_plugins( array_diff( $known, $wanted ), true );
+			$errors = array();
+			foreach ( array_intersect( $known, $wanted ) as $file ) {
+				$result = activate_plugin( $file );
+				if ( is_wp_error( $result ) ) {
+					$errors[] = $file . ': ' . $result->get_error_message();
+				}
+			}
+			et_e2e_send( array( 'active' => array_values( array_filter( $known, 'is_plugin_active' ) ), 'errors' => $errors ) );
+			break;
+
 		case 'permalinks':
 			global $wp_rewrite;
 			$wp_rewrite->set_permalink_structure( ! empty( $input['plain'] ) ? '' : '/%postname%/' );

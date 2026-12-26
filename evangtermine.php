@@ -86,9 +86,8 @@ class evangtermine {
 		// Skripte und Stylesheets des Mini-Kalenders registrieren.
 		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_ShortcodeMinical', 'registerAssets' ) );
 
-		// Filter der Besucher im JSON-Modus: 3.x-Parameter weiterleiten, Seiten mit Filter nicht indexieren.
+		// Filter der Besucher im JSON-Modus: 3.x-Parameter weiterleiten.
 		add_action( 'template_redirect', array( 'Evangtermine_Filters', 'maybe_redirect_legacy' ) );
-		add_filter( 'wp_robots', array( 'Evangtermine_Filters', 'robots' ) );
 
 		// shortcode für den Teaser einbinden.
 		add_shortcode( 'et_teaser', array( 'Evangtermine_ShortcodeTeaser', 'etTeaser' ) );
@@ -111,6 +110,8 @@ class evangtermine {
 		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
 		Evangtermine_Basepage::register();
 		Evangtermine_Eventpage::register();
+		// Meta-Angaben und strukturierte Daten der Veranstaltungsseiten, noindex (#113, #114).
+		Evangtermine_Seo::register();
 
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );

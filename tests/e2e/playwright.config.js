@@ -24,6 +24,12 @@ blueprint.preferredVersions = { php, wp };
 if ( multisiteRun ) {
 	blueprint.steps.push( { step: 'enableMultisite' } );
 }
+// SEO run (npm run test:e2e:seo): the real SEO plugins from WordPress.org, installed but not active.
+if ( '1' === process.env.ET_E2E_SEO ) {
+	for ( const slug of [ 'wordpress-seo', 'seo-by-rank-math', 'all-in-one-seo-pack' ] ) {
+		blueprint.steps.push( { step: 'installPlugin', pluginData: { resource: 'wordpress.org/plugins', slug }, options: { activate: false } } );
+	}
+}
 fs.mkdirSync( tmpDir, { recursive: true } );
 fs.writeFileSync( path.join( tmpDir, 'blueprint.json' ), JSON.stringify( blueprint, null, '	' ) );
 
@@ -54,13 +60,19 @@ module.exports = defineConfig( {
 		{
 			// Default: the calendar host is replaced by the fixtures in tests/e2e/fixtures.
 			name: 'mock',
-			testIgnore: /(live|multisite)\.spec\.js$/,
+			testIgnore: /(live|multisite|seo-plugins)\.spec\.js$/,
 			use: { ...devices[ 'Desktop Chrome' ] },
 		},
 		{
 			// Optional: uninstall in a multisite (npm run test:e2e:multisite starts the site as a network).
 			name: 'multisite',
 			testMatch: /multisite\.spec\.js$/,
+			use: { ...devices[ 'Desktop Chrome' ] },
+		},
+		{
+			// The real SEO plugins (npm run test:e2e:seo).
+			name: 'seo',
+			testMatch: /seo-plugins\.spec\.js$/,
 			use: { ...devices[ 'Desktop Chrome' ] },
 		},
 		{

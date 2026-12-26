@@ -59,6 +59,7 @@ autoloader.php                           ← Evangtermine_Autoloader
 application/
   configs/defaults.php                   ← ET_DEFAULT_HOST, ET_DEFAULT_PROTOCOL, ET_OPTION_* defaults
   controllers/class.evangtermine_shortcode*.php       ← Evangtermine_ShortcodeVeranstalter, Evangtermine_ShortcodeTeaser, Evangtermine_ShortcodePanels, Evangtermine_ShortcodeMinical
+  controllers/class.evangtermine_seo.php              ← Evangtermine_Seo: meta tags, JSON-LD, canonical and noindex with core, Yoast SEO and Rank Math
   controllers/class.etwidget.php         ← EtWidget (WP_Widget)
   models/class.evangtermine_query.php               ← Evangtermine_Query: builds the query string, fetches and post-processes the remote HTML
   views/class.evangtermine_view.php                 ← Evangtermine_View: wraps the content in a <div>
