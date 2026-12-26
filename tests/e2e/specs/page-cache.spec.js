@@ -1,0 +1,73 @@
+// Event pages with a real page cache plugin, Cache Enabler (issue #124). Run with: npm run test:e2e:seo
+//
+// A page cache only serves visitors who are not logged in. A cached event page keeps its content until the cache of that
+// plugin ends or "Clear cache" is used: this is documented behaviour, the plugin does not learn of a change in the calendar.
+const { test, expect } = require( '../helpers' );
+
+const PATH = '/veranstaltung/2026-11-12-offener-kreis-1001/';
+const GONE = '/veranstaltung/2026-12-09-x-3001/';
+const FILE = 'cache-enabler/cache-enabler.php';
+
+test.use( { setup: { options: { evangtermine_mode: 'json', vid: '', region: '407' } } } );
+
+test.afterAll( async ( { request } ) => {
+	await request.post( '/?et_e2e=plugins', { data: { active: [] } } );
+} );
+
+let visitor;
+
+test.beforeEach( async ( { playwright, baseURL, site } ) => {
+	await site.call( 'event-page' );
+	expect( ( await site.call( 'plugins', { active: [ FILE ] } ) ).active ).toEqual( [ FILE ] );
+	// The cookie tells Playground not to log the visitor in; it is not one of WordPress, so the page cache works.
+	visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { Accept: 'text/html', Cookie: 'playground_auto_login_already_happened=1' } } );
+} );
+
+test.afterEach( async () => {
+	await visitor.dispose();
+} );
+
+async function get( path ) {
+	const response = await visitor.get( path, { maxRedirects: 0 } );
+	return { status: response.status(), text: await response.text(), location: response.headers().location || '' };
+}
+
+// The page is in the page cache: the second answer has the signature of Cache Enabler.
+async function store( path ) {
+	expect( ( await get( path ) ).status ).toBe( 200 );
+	const second = await get( path );
+	expect( second.status ).toBe( 200 );
+	expect( second.text ).toContain( 'Cache Enabler' );
+	return second;
+}
+
+test( 'errors are not cached', async ( { site } ) => {
+	// 503 while the calendar is down: the page works again at once.
+	await site.config( { fail: 'http500' } );
+	expect( ( await get( PATH ) ).status ).toBe( 503 );
+	await site.config( { fail: '' } );
+	await site.call( 'clear-all' );
+	expect( ( await get( PATH ) ).status ).toBe( 200 );
+
+	expect( ( await get( GONE ) ).status ).toBe( 404 );
+	const again = await get( GONE );
+	expect( again.status ).toBe( 404 );
+	expect( again.text ).not.toContain( 'Cache Enabler' );
+} );
+
+const CHANGES = [
+	{ name: 'locked', config: { locked: [ '1001' ] }, status: 410 },
+	{ name: 'deleted', config: { deleted: [ '1001' ] }, status: 410 },
+	{ name: 'moved', config: { titles: { 1001: 'Neuer Kreis' } }, status: 301, location: /\/veranstaltung\/2026-11-12-neuer-kreis-1001\/$/ },
+];
+for ( const change of CHANGES ) {
+	test( `a ${ change.name } event: the page cache keeps the old page until "Clear cache"`, async ( { site } ) => {
+		expect( ( await store( PATH ) ).text ).toContain( 'Offener Kreis' );
+		await site.config( change.config );
+		expect( ( await get( PATH ) ).status ).toBe( 200 );
+		await site.call( 'clear-all' );
+		const after = await get( PATH );
+		expect( after.status ).toBe( change.status );
+		expect( after.location ).toMatch( change.location || /^$/ );
+	} );
+}

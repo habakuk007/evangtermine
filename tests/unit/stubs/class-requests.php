@@ -33,3 +33,20 @@ if ( ! class_exists( 'Requests' ) ) {
 		}
 	}
 }
+
+if ( ! class_exists( 'Requests_Hooks' ) ) {
+	// phpcs:ignore Generic.Files.OneObjectStructurePerFile
+	class Requests_Hooks {
+
+		/**
+		 * Registered callbacks by hook.
+		 *
+		 * @var array
+		 */
+		public $hooks = array();
+
+		public function register( $hook, $callback, $priority = 0 ) {
+			$this->hooks[ $hook ][] = $callback;
+		}
+	}
+}

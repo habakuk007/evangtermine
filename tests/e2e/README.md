@@ -47,7 +47,8 @@ npm run test:e2e:report
 # Uninstall in a multisite (starts a separate test site as a network on port 80, see below)
 npm run test:e2e:multisite
 
-# Event pages with Yoast SEO, Rank Math and All in One SEO (own site, installs the plugins from WordPress.org)
+# Event pages with Yoast SEO, Rank Math and All in One SEO, a page cache plugin (Cache Enabler) and a block theme
+# (Twenty Twenty-Five); own site, installs them from WordPress.org
 npm run test:e2e:seo
 ```
 
@@ -112,7 +113,16 @@ Playground CLI 3.1 ignores `--php` and `--wp` when the blueprint is a file; only
 | `playwright.config.js` | Playwright configuration: starts Playground, projects `mock` and `live`. |
 | `global-setup.js` | Waits until the plugin is active and saves the login cookies of the administrator. |
 | `helpers.js` | Shared code of the tests: `site` (control interface), `visit()`, check for PHP messages. |
-| `specs/*.spec.js` | The tests. `live.spec.js` belongs to the project `live`, all other files to `mock`. |
+| `specs/*.spec.js` | The tests. `live.spec.js` belongs to the project `live`; `seo-plugins`, `page-cache` and `block-theme` to `seo`; `multisite` to its own run; all other files to `mock`. |
+
+## What CI runs
+
+| Job | Content |
+|-----|---------|
+| `E2E (PHP …)` | all tests of `mock`, in two parts: PHP 7.4 to 8.5 with the current WordPress |
+| `E2E (PHP 7.4, WP 5.8)` | the same tests on the oldest supported WordPress |
+| `E2E with SEO and cache plugins` | `npm run test:e2e:seo` |
+| multisite step | `npm run test:e2e:multisite`, once, with the current WordPress |
 
 ## How the mock works
 

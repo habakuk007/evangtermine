@@ -8,7 +8,7 @@
 //   ET_E2E_LIVE_ALT_HOST  host of the "other host" check (default termine.ekir.de)
 //
 // The data on the real host changes, so these tests check only the structure of the output.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
 const UNAVAILABLE = 'The event calendar is currently unavailable.';
 
@@ -123,5 +123,49 @@ test.describe( 'live calendar host', () => {
 		const panels = await site.requests( page, { module: 'panels' } );
 		expect( panels ).toHaveLength( 1 );
 		expect( panels[ 0 ].host ).toBe( ALT_HOST );
+	} );
+} );
+
+// JSON mode and event pages (4.0) with the real interface of every known calendar host.
+test.describe( 'live: event pages', () => {
+	test.setTimeout( 180000 );
+
+	const HOSTS = [ 'www.evangelische-termine.de', 'termine.ekir.de', 'ekbo-termine.de', 'termine.ekhn.de', 'kalender.evlks.de', 'veranstaltungen-ekvw.de', 'termine.kirche-oldenburg.de' ];
+	const isCore = ( href ) => isAvatar( href );
+
+	for ( const host of HOSTS ) {
+		test( `${ host }: list, event page and images without the calendar in the browser`, async ( { page, site } ) => {
+			// An organiser with events now: the scope of a site is never the whole calendar.
+			const answer = await page.request.get( `https://${ host }/json?vid=all&itemsPerPage=1` );
+			expect( answer.status(), host ).toBe( 200 );
+			const events = await answer.json();
+			expect( events.length, host ).toBeGreaterThan( 0 );
+			const vid = String( events[ 0 ].Veranstaltung._user_ID );
+			expect( vid ).toMatch( /^\d+$/ );
+			await site.reset( { mode: 'live', options: { ethost: host, evangtermine_mode: 'json', vid, region: '' } } );
+			await site.call( 'event-page' );
+			await site.call( 'page', { slug: 'et-live', content: '[et_veranstalter]' } );
+
+			await visit( page, '/et-live/' );
+			await expect( page.locator( '.et_veranstalter' ) ).not.toContainText( UNAVAILABLE );
+			const href = await page.locator( '.et_content_row a.et_link_title' ).first().getAttribute( 'href' );
+			expect( new URL( href ).pathname ).toMatch( /^\/veranstaltung\/\d{4}-\d{2}-\d{2}-/ );
+			await visit( page, href );
+			await expect( page.locator( 'article.et_event .et_event_when' ) ).toBeVisible();
+			await expect( page.locator( 'script[type="application/ld+json"]' ).first() ).toBeAttached();
+			const images = await page.locator( 'article.et_event img' ).all();
+			test.info().annotations.push( { type: 'images', description: `${ host }: ${ images.length }` } );
+			for ( const image of images ) {
+				await image.scrollIntoViewIfNeeded();
+				await expect.poll( () => image.evaluate( ( element ) => element.naturalWidth ) ).toBeGreaterThan( 0 );
+			}
+			expect( page.externalRequests.filter( ( url ) => ! isCore( url ) ) ).toEqual( [] );
+		} );
+	}
+
+	test( 'parallel requests work with the HTTP library of WordPress', async ( { site } ) => {
+		const urls = HOSTS.slice( 0, 3 ).map( ( host ) => `https://${ host }/json?vid=all&itemsPerPage=1` );
+		const { answers } = await site.call( 'parallel', { urls } );
+		expect( answers ).toEqual( urls.map( () => ( { code: 200, error: '', json: true } ) ) );
 	} );
 } );

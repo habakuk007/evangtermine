@@ -1,6 +1,6 @@
 // JSON mode (issue #120): et_panels renders from the JSON interface with the own template. No remote script, no request of
 // the browser to the calendar host, images from the image proxy, the click target is the one of 3.x (D29).
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
 // Without event pages: the links are those of 3.x. The links to the event pages are tested in scope.spec.js.
 test.use( { setup: { event_pages: false, options: { evangtermine_mode: 'json' } } } );
@@ -73,7 +73,7 @@ test.describe( 'et_panels in the JSON mode', () => {
 		// All events of the mock share one image URL: one download, and the page never needs the calendar host in the browser.
 		expect( await site.requests( page, { module: 'image' } ) ).toHaveLength( 1 );
 		// Only WordPress core's own avatar requests (admin bar of the logged-in test user) are allowed.
-		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
+		expect( page.externalRequests.filter( ( href ) => ! isAvatar( href ) ) ).toEqual( [] );
 	} );
 
 	test( 'tiles without a usable image show the date and no broken image', async ( { page, site } ) => {
@@ -222,7 +222,7 @@ test.describe( 'et_panels in the JSON mode: load more', () => {
 		expect( routeRequests ).toHaveLength( 1 );
 		expect( routeRequests[ 0 ] ).toContain( 'page=2' );
 		// Only the own site: no request of the browser to the calendar host, the page of the browser is the same.
-		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
+		expect( page.externalRequests.filter( ( href ) => ! isAvatar( href ) ) ).toEqual( [] );
 		expect( page.url() ).toMatch( /\/et-panels\/$/ );
 		// The new tiles are the same as the others (class names, links to the event).
 		await expect( page.locator( '.et_panel a.detailbutton' ).nth( 7 ) ).toHaveAttribute( 'href', /veranstaltung_im_detail\d+\.html$/ );

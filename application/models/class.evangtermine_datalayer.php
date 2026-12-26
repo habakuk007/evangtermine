@@ -720,6 +720,14 @@ class Evangtermine_Datalayer {
 			return array();
 		}
 
+		// Requests sets the certificates of WordPress only for single requests. Without a list of the system (some Windows
+		// servers) every parallel request failed and was repeated one after the other.
+		$hooks_class  = 'Requests' === $class ? 'Requests_Hooks' : 'WpOrg\Requests\Hooks';
+		$certificates = static function ( $handle ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- the handle belongs to the Requests library of WordPress, which has no option for it here.
+			curl_setopt( $handle, CURLOPT_CAINFO, ABSPATH . WPINC . '/certificates/ca-bundle.crt' );
+		};
+
 		$batch = array();
 		foreach ( $requests as $name => $request ) {
 			// URL check of the WordPress HTTP API (reject_unsafe_urls), which does not apply to Requests directly.
@@ -727,6 +735,9 @@ class Evangtermine_Datalayer {
 			if ( ! wp_http_validate_url( $request['url'] ) ) {
 				continue;
 			}
+			// One object per request: Requests adds its own callbacks to it.
+			$hooks = new $hooks_class();
+			$hooks->register( 'curl.before_multi_add', $certificates );
 			$batch[ $name ] = array(
 				'url'     => $request['url'],
 				'headers' => array( 'User-Agent' => $this->user_agent() ),
@@ -735,6 +746,7 @@ class Evangtermine_Datalayer {
 					'timeout'         => $request['timeout'],
 					'connect_timeout' => $request['timeout'],
 					'redirects'       => 0,
+					'hooks'           => $hooks,
 				),
 			);
 		}
