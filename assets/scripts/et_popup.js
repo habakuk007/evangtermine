@@ -205,6 +205,10 @@
 			}
 		} );
 		dialog.addEventListener( 'close', function () {
+			// This event comes with the next frame: "forward" may have opened the dialog again by then.
+			if ( dialog.open ) {
+				return;
+			}
 			frame.src = 'about:blank';
 			content.textContent = '';
 			live.textContent = '';

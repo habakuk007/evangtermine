@@ -62,11 +62,18 @@ test( 'click, Esc, back and forward: dialog, address, title, focus and one page 
 	await page.evaluate( () => window.history.forward() );
 	await expect( dialog.locator( 'article.et_event' ) ).toBeVisible();
 	expect( pathOf( page ) ).toBe( secondPath );
+	// Forward directly after back: the "close" event of the dialog comes later and must not close it again.
+	await page.evaluate( () => {
+		window.addEventListener( 'popstate', () => window.history.forward(), { once: true } );
+		window.history.back();
+	} );
+	await expect.poll( () => page.evaluate( () => window.views.length ) ).toBe( 7 );
+	await expect( dialog.locator( 'article.et_event' ) ).toBeVisible();
 	await dialog.locator( '.et_popup_close' ).click();
-	await expect.poll( () => page.evaluate( () => window.views.length ) ).toBe( 6 );
+	await expect.poll( () => page.evaluate( () => window.views.length ) ).toBe( 8 );
 
 	const views = await page.evaluate( () => window.views );
-	expect( views.map( ( view ) => `${ view.type } ${ view.id }` ) ).toEqual( [ 'open 1001', 'close 1001', 'open 1002', 'close 1002', 'open 1002', 'close 1002' ] );
+	expect( views.map( ( view ) => `${ view.type } ${ view.id }` ) ).toEqual( [ 'open 1001', 'close 1001', 'open 1002', 'close 1002', 'open 1002', 'close 1002', 'open 1002', 'close 1002' ] );
 	for ( const view of views ) {
 		expect( view.url ).toBe( view.address );
 		expect( view.title ).not.toBe( '' );
@@ -162,7 +169,7 @@ test( 'print button on the event page and in the popup; printing the popup hides
 	await page.locator( 'dialog.et_popup [data-et-print]' ).click();
 	expect( await page.evaluate( () => window.prints ) ).toBe( 1 );
 	await page.emulateMedia( { media: 'print' } );
-	await expect( page.locator( '#et_container' ) ).toBeHidden();
+	await expect( page.locator( '#et_container' ).first() ).toBeHidden();
 	await expect( page.locator( 'dialog.et_popup article.et_event' ) ).toBeVisible();
 	await expect( page.locator( '.et_popup_close' ) ).toBeHidden();
 } );
