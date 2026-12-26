@@ -85,18 +85,21 @@ Die Parameter `place`, `person`, `ipm`, `cha`, `until` und `dest` kommen nicht a
 Im JSON-Modus gilt für `[et_veranstalter]` etwas anderes: **Besucher können den Umfang nie ändern.** `vid`, `region`, `kk`, `own`, `dest`, `auswahl`, die Vorfilter (`ipm`, `cha`, `tags`, `itemsPerPage` und weitere) und alle übrigen Parameter aus der Adresse werden ignoriert. Nur die Filter, die der Shortcode im Attribut `filters` freigibt, werden aus der Adresse gelesen, geprüft (ein ungültiger Wert wird verworfen) und an den Kalender gesendet. Ihre Namen beginnen mit `et_`, weil `date`, `year`, `month` und `q` von WordPress selbst verwendet werden.
 
 ```text
-[et_veranstalter vid="952" filters="month,q,eventtype,people,highlight,place"]
+[et_veranstalter vid="952,953" filters="organiser,month,type,q"]
 ```
 
-Ohne das Attribut gelten die ersten fünf Filter, ausgenommen die, die der Shortcode selbst festlegt (mit `eventtype="5"` im Shortcode gibt es keinen Kategorie-Filter, Besucher können die Vorgabe nicht aufweiten); `filters="none"` blendet das Formular aus. Wer ein Attribut als Vorgabe setzen und den Filter trotzdem anbieten will, nennt ihn in `filters`. Die Reihenfolge im Formular ist fest.
+`filters` legt fest, welche Felder das Formular zeigt und in welcher Reihenfolge. Unbekannte Namen werden ignoriert. Ohne das Attribut gelten die ersten sechs Filter der Tabelle, ausgenommen die, die der Shortcode selbst festlegt (mit `eventtype="5"` im Shortcode gibt es keinen Kategorie-Filter, Besucher können die Vorgabe nicht aufweiten); `filters="none"` blendet das Formular aus. Wer ein Attribut als Vorgabe setzen und den Filter trotzdem anbieten will, nennt ihn in `filters`.
+
+Felder ohne Auswahl erscheinen nicht: Kategorie, Zielgruppe und Ort brauchen mindestens zwei verschiedene Werte in den Terminen des Shortcodes, „Highlights“ mindestens ein Highlight, „Veranstalter“ mindestens zwei Veranstalter. Ein Filter, der gerade verwendet wird, behält sein Feld. Bleibt kein Feld übrig, entfällt das Formular. Das Plugin prüft das nur bei höchstens 300 Terminen; bei mehr Terminen zeigt es alle Felder. Das Feld „Veranstalter“ gibt es dann nur, wenn `vid` mehrere Nummern nennt (`vid="952,953"`), und es enthält die Veranstalter der nächsten 300 Termine. Ein Link mit einem Veranstalter, der nicht (mehr) zum Umfang gehört, zeigt die Liste ohne diesen Filter.
 
 | Filter (`filters=`) | Parameter in der Adresse | Wert |
 |---------------------|--------------------------|------|
 | `month` (Standard) | `et_month` | Monat der Liste des Kalenders, `M.JJ` (`11.26`) |
 | `q` (Standard) | `et_q` | Suchbegriff, höchstens 100 Zeichen |
-| `eventtype` (Standard) | `et_type` | Nummer der Kategorie |
+| `eventtype` oder `type` (Standard) | `et_type` | Nummer der Kategorie |
 | `people` (Standard) | `et_people` | Nummer der Zielgruppe |
 | `highlight` (Standard) | `et_highlight` | `high`: regionale Highlights, `rhigh`: Highlights des Veranstalters (einschließlich der regionalen) |
+| `organiser` (Standard) | `et_organiser` | Nummer eines Veranstalters aus dem Umfang des Shortcodes; jeder andere Wert wird verworfen |
 | `place` | `et_place` | ID des Ortes (die Orte stammen aus den Terminen des Umfangs) |
 | `bf` | `et_bf[]` | Barrierefreiheit: `p1` bis `p4`, `v1` bis `v9` |
 | `lang` | `et_lang` | `deu`, `eng`, `fra`, `ita`, `spa`, `pol`, `zxx` |

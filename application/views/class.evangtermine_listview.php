@@ -36,6 +36,14 @@ class Evangtermine_Listview {
 	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'compact', 'additionalParameters' );
 
 	/**
+	 * Largest scope (number of events) whose events decide which filter fields are useful (#234). Above it every enabled
+	 * field is shown.
+	 *
+	 * @var int
+	 */
+	const MAX_SCOPE_EVENTS = 300;
+
+	/**
 	 * Fields of a list entry that can be switched off (#230) with their allowed values, the default first.
 	 *
 	 * @var array
@@ -147,6 +155,7 @@ class Evangtermine_Listview {
 	 * @param array              $context Optional: `link_args` (array, request values that links keep, e.g. the search term),
 	 *                                    `visitor_input` (bool), `page` (int, current page), `base_url` (string, page of the shortcode),
 	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values),
+	 *                                    `scope` (array, parameters without the visitor values, see Evangtermine_Filters::scope_params()),
 	 *                                    `display` (array, see display_options()), `compact` (bool, see is_compact()).
 	 * @return string HTML (without the wrapper of Evangtermine_View).
 	 */
@@ -160,6 +169,7 @@ class Evangtermine_Listview {
 				'base_url'      => '',
 				'filters'       => array(),
 				'filter_values' => array(),
+				'scope'         => null,
 				'display'       => array(),
 				'compact'       => false,
 			)
@@ -303,7 +313,7 @@ class Evangtermine_Listview {
 	 * @return string HTML
 	 */
 	private static function filter_form( array $context, array $params, Evangtermine_Datalayer $layer, $count ) {
-		$fields = self::filter_fields( $context['filters'], $context['filter_values'], $params, $layer, $count );
+		$fields = self::filter_fields( $context['filters'], $context['filter_values'], $params, $layer, $count, $context['scope'] );
 		if ( empty( $fields ) ) {
 			return '';
 		}
@@ -333,18 +343,26 @@ class Evangtermine_Listview {
 	 * Fields of the filter form: type, label, options and the current value. Options come from the calendar's lookup
 	 * lists (cached for a day) and are only fetched for the filters that are enabled.
 	 *
+	 * A field without a choice is left out (#234): category, target group and place with less than two values in the scope,
+	 * highlights without a highlight, organiser with less than two organisers. A filter in use always keeps its field.
+	 *
 	 * @param string[]               $enabled Enabled filters.
 	 * @param array                  $values  Validated visitor values (URL name => value).
 	 * @param array                  $params  Query parameters of the list.
 	 * @param Evangtermine_Datalayer $layer   Data layer.
 	 * @param array|null             $count   Result of the count request.
+	 * @param array|null             $scope   Parameters of the scope, null: derived from $params.
 	 * @return array[]
 	 */
-	public static function filter_fields( array $enabled, array $values, array $params, Evangtermine_Datalayer $layer, $count ) {
-		$val    = static function ( $name ) use ( $values ) {
+	public static function filter_fields( array $enabled, array $values, array $params, Evangtermine_Datalayer $layer, $count, $scope = null ) {
+		if ( ! is_array( $scope ) ) {
+			$scope = Evangtermine_Filters::scope_params( $params, $enabled );
+		}
+		$enabled = self::useful_filters( $enabled, $values, $scope, $layer );
+		$val     = static function ( $name ) use ( $values ) {
 			return isset( $values[ $name ] ) ? $values[ $name ] : '';
 		};
-		$fields = array();
+		$fields  = array();
 		foreach ( $enabled as $name ) {
 			switch ( $name ) {
 				case 'month':
@@ -389,7 +407,17 @@ class Evangtermine_Listview {
 					);
 					break;
 				case 'place':
-					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $params, $values ), (string) $val( 'et_place' ) );
+					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $scope ), (string) $val( 'et_place' ) );
+					break;
+				case 'organiser':
+					$organisers = self::organisers( $layer, $scope );
+					$current    = (string) $val( 'et_organiser' );
+					if ( '' !== $current && ! isset( $organisers[ $current ] ) ) {
+						$organisers[ $current ] = $current;
+					}
+					if ( count( $organisers ) > 1 || '' !== $current ) {
+						$fields[] = self::select_field( 'et_organiser', __( 'Organizer', 'evangtermine' ), array( '' => __( 'All organizers', 'evangtermine' ) ) + $organisers, $current );
+					}
 					break;
 				case 'bf':
 					$fields[] = array(
@@ -452,8 +480,8 @@ class Evangtermine_Listview {
 					break;
 				case 'channel':
 					// The channels belong to one organiser; with several organisers there is no list.
-					if ( isset( $params['vid'] ) && preg_match( '/^[0-9]+$/', $params['vid'] ) ) {
-						$fields[] = self::lookup_field( $layer, 'channels', $params['vid'], 'et_channel', __( 'Channel', 'evangtermine' ), __( 'All channels', 'evangtermine' ), (string) $val( 'et_channel' ) );
+					if ( isset( $scope['vid'] ) && preg_match( '/^[0-9]+$/', $scope['vid'] ) ) {
+						$fields[] = self::lookup_field( $layer, 'channels', $scope['vid'], 'et_channel', __( 'Channel', 'evangtermine' ), __( 'All channels', 'evangtermine' ), (string) $val( 'et_channel' ) );
 					}
 					break;
 			}
@@ -524,18 +552,112 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Events of the scope, if there are not more than MAX_SCOPE_EVENTS. Both requests are cached; without a visitor
+	 * filter the count is the one of the pager.
+	 *
+	 * @param Evangtermine_Datalayer $layer Data layer.
+	 * @param array                  $scope Parameters of the scope.
+	 * @return array[]|null Null if the scope is larger or the calendar does not answer.
+	 */
+	private static function scope_events( Evangtermine_Datalayer $layer, array $scope ) {
+		$count = $layer->get_count( $scope );
+		if ( Evangtermine_Datalayer::STATUS_OK !== $count['status'] || ! isset( $count['data']['total'] ) || (int) $count['data']['total'] > self::MAX_SCOPE_EVENTS ) {
+			return null;
+		}
+		$list = $layer->get_list( $scope );
+		return Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
+	}
+
+	/**
+	 * Leaves out the filters that offer no choice in the scope (#234), see filter_fields().
+	 *
+	 * @param string[]               $enabled Enabled filters.
+	 * @param array                  $values  Validated visitor values.
+	 * @param array                  $scope   Parameters of the scope.
+	 * @param Evangtermine_Datalayer $layer   Data layer.
+	 * @return string[]
+	 */
+	private static function useful_filters( array $enabled, array $values, array $scope, Evangtermine_Datalayer $layer ) {
+		$checked = array_intersect( $enabled, array( 'eventtype', 'people', 'highlight', 'place' ) );
+		// The scope holds the upcoming events; with other dates in use it says nothing about the list.
+		if ( empty( $checked ) || array_intersect_key( $values, array_flip( array( 'et_past', 'et_start', 'et_end' ) ) ) ) {
+			return $enabled;
+		}
+		$events = self::scope_events( $layer, $scope );
+		if ( null === $events ) {
+			return $enabled;
+		}
+		$found = array_fill_keys( $checked, array() );
+		foreach ( $events as $event ) {
+			$found['eventtype'][ $event['type'] ] = true;
+			// "Alle" and "Alle Zielgruppen" are the same choice.
+			$people                     = 0 === strpos( $event['people'], 'Alle' ) ? 'Alle' : $event['people'];
+			$place                      = '' === $event['place']['name'] ? '' : $event['place']['id'];
+			$found['people'][ $people ] = true;
+			$found['place'][ $place ]   = true;
+			if ( in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) {
+				$found['highlight'] = array(
+					'low'  => true,
+					'high' => true,
+				);
+			}
+		}
+		$useful = array();
+		foreach ( $enabled as $name ) {
+			if ( in_array( $name, $checked, true ) && ! isset( $values[ Evangtermine_Filters::FIELDS[ $name ][0] ] ) ) {
+				unset( $found[ $name ][''] );
+				if ( count( $found[ $name ] ) < 2 ) {
+					continue;
+				}
+			}
+			$useful[] = $name;
+		}
+		return $useful;
+	}
+
+	/**
+	 * Organisers a visitor can choose from: those of the events in the scope. With a list of IDs in the shortcode only
+	 * these (an event can come from another organiser); in a large scope those of the next MAX_SCOPE_EVENTS events. With
+	 * `vid=all` only if the scope is small enough to be loaded.
+	 *
+	 * @param Evangtermine_Datalayer $layer Data layer.
+	 * @param array                  $scope Parameters of the scope.
+	 * @return array ID => name; empty for a single organiser.
+	 */
+	public static function organisers( Evangtermine_Datalayer $layer, array $scope ) {
+		$ids = Evangtermine_Filters::organiser_ids( $scope );
+		if ( empty( $ids ) && ( ! isset( $scope['vid'] ) || 'all' !== $scope['vid'] ) ) {
+			return array();
+		}
+		$events = self::scope_events( $layer, $scope );
+		if ( null === $events && ! empty( $ids ) ) {
+			// Large scope: the next events are enough for the names and the request stays small.
+			$scope['itemsPerPage'] = (string) self::MAX_SCOPE_EVENTS;
+			$list                  = $layer->get_list( $scope );
+			$events                = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
+		}
+		$organisers = array();
+		foreach ( (array) $events as $event ) {
+			$id = $event['organiser']['id'];
+			if ( preg_match( '/^[0-9]+$/', $id ) && '' !== $event['organiser']['name'] && ( empty( $ids ) || in_array( $id, $ids, true ) ) ) {
+				$organisers[ $id ] = $event['organiser']['name'];
+			}
+		}
+		asort( $organisers, SORT_NATURAL | SORT_FLAG_CASE );
+		return $organisers;
+	}
+
+	/**
 	 * Places of the scope as options: derived from the (cached) list of the scope without visitor filters, fetched only
 	 * when the place filter is enabled.
 	 *
-	 * @param Evangtermine_Datalayer $layer  Data layer.
-	 * @param array                  $params Query parameters of the list.
+	 * @param Evangtermine_Datalayer $layer Data layer.
+	 * @param array                  $scope Parameters of the scope.
 	 * @return array value => label
 	 */
-	private static function place_options( Evangtermine_Datalayer $layer, array $params ) {
-		$scope                 = array_diff_key( $params, array_flip( Evangtermine_Filters::REMOTE_KEYS ), array( 'pageID' => 1 ) );
-		$scope['itemsPerPage'] = (string) Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE;
-		$list                  = $layer->get_list( $scope );
-		$options               = array( '' => __( 'All places', 'evangtermine' ) );
+	private static function place_options( Evangtermine_Datalayer $layer, array $scope ) {
+		$list    = $layer->get_list( $scope );
+		$options = array( '' => __( 'All places', 'evangtermine' ) );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return $options;
 		}
