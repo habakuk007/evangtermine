@@ -60,7 +60,9 @@
 }
 
 /* Some themes set all margins to 0: without these the blocks stick together. */
-.et_event > * + * {
+.et_event > * + *,
+.et_event_summary > * + *,
+.et_event_about > * + * {
 	margin-block-start: var(--et-gap);
 }
 
@@ -70,12 +72,24 @@
 }
 
 /* Lines of one part (place, contact) belong together: less space. */
-.et_event > section > * + * {
+.et_event section > * + * {
 	margin-block-start: 0.25rem;
 }
 
-.et_event > section {
+.et_event > .et_event_columns,
+.et_event > .et_event_about {
 	margin-block-start: 1.5rem;
+}
+
+.et_event_columns > * + * {
+	margin-block-start: 1.5rem;
+}
+
+/* Organiser and categories: for those who look for them. */
+.et_event_about {
+	padding-block-start: 1rem;
+	border-block-start: 1px solid var(--et-border);
+	font-size: 0.875em;
 }
 
 .et_event img {
@@ -89,12 +103,17 @@
 	margin: var(--et-gap) 0 var(--et-gap);
 }
 
-/* The proxy gives no image size, so a fixed ratio reserves the space (no layout shift). "contain" shows portrait flyers whole. */
+/* The size attributes reserve the space (no layout shift). Portrait flyers stay whole, but not higher than the screen. */
 .et_event .et_event_image img {
-	inline-size: 100%;
-	aspect-ratio: 3 / 2;
-	object-fit: contain;
-	background: var(--et-surface);
+	inline-size: auto;
+	max-block-size: 80vh;
+}
+
+/* Themes style h2 for the whole page, often as large as the title. */
+.et_event .et_event_heading {
+	margin-block: 0 0.5rem;
+	font-size: 1.25em;
+	line-height: 1.3;
 }
 
 .et_event figcaption,
@@ -122,7 +141,8 @@
 }
 
 .et_event dl {
-	margin: 0 0 var(--et-gap);
+	margin-inline: 0;
+	margin-block-end: var(--et-gap);
 }
 
 .et_event dt {
@@ -136,6 +156,7 @@
 /* Links in the text (e-mail, web address, map) are touch targets. */
 .et_event .et_contact_email a,
 .et_event .et_event_link a,
+.et_event .et_event_back a,
 .et_event .et_place_map a {
 	display: inline-flex;
 	align-items: center;
@@ -200,10 +221,38 @@
 }
 
 @media (min-width: 48rem) {
-	.et_event .et_event_image {
-		float: inline-end;
-		inline-size: min(40%, 22rem);
-		margin-inline-start: 1.5rem;
+	/* The image beside the summary, place beside contact. A part that is alone uses the full width. */
+	.et_event_intro,
+	.et_event_columns {
+		display: flex;
+		gap: 2rem;
+		align-items: flex-start;
+	}
+
+	.et_event_summary,
+	.et_event_columns > * {
+		flex: 1 1 0;
+		min-inline-size: 0;
+	}
+
+	.et_event_intro > .et_event_image {
+		flex: 0 1 auto;
+		max-inline-size: min(45%, 22rem);
+		margin: 0;
+	}
+
+	.et_event_columns > * + * {
+		margin-block-start: 0;
+	}
+
+	.et_event .et_event_meta {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 0.25rem 1rem;
+	}
+
+	.et_event .et_event_meta dd {
+		margin: 0;
 	}
 }
 

@@ -91,6 +91,8 @@ Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank
 | `evangtermine_event_page` | action | A 200 event page, before the template is loaded |
 | `evangtermine_cache_cleared` | action | "Clear cache" has finished |
 
+The sections of `evangtermine_event_fields` in their order: `header`, `when`, `where`, `past`, `actions`, `image`, `description`, `link`, `details`, `place`, `contact`, `organiser`, `meta`, `back`. Neighbours get a common container: the first five `et_event_summary`, `place` and `contact` `et_event_columns`, `organiser` and `meta` `et_event_about`. A section that you insert between them splits the container.
+
 ```php
 // The contact person is not shown.
 add_filter(

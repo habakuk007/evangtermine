@@ -184,4 +184,32 @@ class Evangtermine_Eventmodel {
 	private static function str( array $raw, $name ) {
 		return ( isset( $raw[ $name ] ) && is_scalar( $raw[ $name ] ) ) ? trim( (string) $raw[ $name ] ) : '';
 	}
+
+	/**
+	 * Date text of the calendar (`DATUM`, "Montag, 11.1. 19:30-21:30 Uhr") with the year, which it leaves out.
+	 *
+	 * @param array $event Normalised event.
+	 * @return string Empty if there is no text.
+	 */
+	public static function date_with_year( array $event ) {
+		$text  = isset( $event['date_text'] ) && is_scalar( $event['date_text'] ) ? trim( (string) $event['date_text'] ) : '';
+		$year  = static function ( $key ) use ( $event ) {
+			return isset( $event[ $key ] ) && is_string( $event[ $key ] ) && preg_match( '/^([1-9]\d{3})-/', $event[ $key ], $found ) ? $found[1] : '';
+		};
+		$start = $year( 'start_rfc' );
+		$end   = '' !== $year( 'end_rfc' ) ? $year( 'end_rfc' ) : $start;
+		if ( '' === $text || '' === $start ) {
+			return $text;
+		}
+		$count = 0;
+		// "11.1." but not "11.1.2027" and not the time "19.30".
+		return (string) preg_replace_callback(
+			'/\b\d{1,2}\.\d{1,2}\.(?!\d)( (?=\d))?/',
+			static function ( $found ) use ( &$count, $start, $end ) {
+				++$count;
+				return rtrim( $found[0] ) . ( 1 === $count ? $start : $end ) . ( isset( $found[1] ) ? ', ' : '' );
+			},
+			$text
+		);
+	}
 }

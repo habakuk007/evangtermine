@@ -135,7 +135,7 @@ class Evangtermine_Eventhead {
 	 */
 	public static function description( array $event ) {
 		$parts = array();
-		$date  = self::val( $event, 'date_text' );
+		$date  = Evangtermine_Eventmodel::date_with_year( $event );
 		if ( '' === $date ) {
 			$date = self::val( $event, 'start_date' );
 		}
