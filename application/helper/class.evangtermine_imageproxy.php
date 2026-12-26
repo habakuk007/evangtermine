@@ -187,6 +187,22 @@ class Evangtermine_Imageproxy {
 	}
 
 	/**
+	 * Size of a stored image.
+	 *
+	 * @param string $url URL from getUrl().
+	 * @return int[]|null Width and height.
+	 */
+	public static function getSize( $url ) {
+		$dir  = self::getDirectory();
+		$name = basename( (string) $url );
+		if ( null === $dir || $dir['url'] . '/' . $name !== $url || ! is_readable( $dir['path'] . '/' . $name ) ) {
+			return null;
+		}
+		$size = wp_getimagesize( $dir['path'] . '/' . $name );
+		return is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ? array( (int) $size[0], (int) $size[1] ) : null;
+	}
+
+	/**
 	 * Whether the URL may be downloaded: https, no credentials, no port, host in the allowlist and safe.
 	 *
 	 * @param string $url Remote image URL.

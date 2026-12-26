@@ -104,7 +104,7 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringContainsString( '<h1 class="et_event_title" id="et_event_title_8160643">Konzert &lt;b&gt;live&lt;/b&gt;</h1>', $html );
 		$this->assertStringContainsString( 'Mit &quot;Chor&quot;', $html );
-		$this->assertStringContainsString( '<time datetime="2026-12-02T18:00:00.000+01:00">Mittwoch, 2.12. 18 Uhr</time>', $html );
+		$this->assertStringContainsString( '<time datetime="2026-12-02T18:00:00.000+01:00">Mittwoch, 2.12.2026, 18 Uhr</time>', $html );
 		$this->assertStringContainsString( 'Erste Zeile<br />', $html );
 		$this->assertStringContainsString( '<p>Neuer Absatz &lt;script&gt;</p>', $html );
 		$this->assertStringContainsString( 'Bus 2<br />', $html );
@@ -113,6 +113,125 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( '<dt>Accessibility</dt><dd>Induktive Höranlage</dd>', $html );
 		$this->assertStringContainsString( '<dt>Channels</dt><dd>A, B</dd>', $html );
 		$this->assertStringContainsString( 'data-et-print', $html );
+	}
+
+	/**
+	 * Issue #294: the `detail` block repeats texts with labels that differ per input mask.
+	 */
+	public function test_detail_values_that_are_already_shown_are_skipped(): void {
+		$event = $this->event(
+			array(
+				'description_short' => "Tee & Kaffee\r\nim Garten",
+				'detail'            => array(
+					'Kurzbeschreibung / Untertitel' => 'Tee &amp; Kaffee<br />im Garten',
+					'Internetadresse'               => 'https://example.org/x/',
+					'Anmeldung'                     => 'Unter https://example.org/a?b=1&amp;c=2.',
+					'Mehr'                          => '<a href="https://example.org/m">https://example.org/m</a>',
+				),
+			)
+		);
+		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );
+
+		$this->assertStringNotContainsString( 'Kurzbeschreibung', $html );
+		$this->assertStringNotContainsString( 'Internetadresse', $html );
+		$this->assertStringContainsString( 'Unter <a class="et_url" href="https://example.org/a?b=1&amp;c=2" rel="noopener noreferrer">https://example.org/a?b=1&amp;c=2</a>.', $html );
+		$this->assertSame( 2, substr_count( $html, 'https://example.org/m' ) );
+	}
+
+	public function test_web_addresses_in_texts_are_links(): void {
+		$event = $this->event(
+			array(
+				'description' => 'Siehe "https://example.org/?q=<b>" und (http://example.org/y), javascript://x',
+				'place'       => array( 'info' => "https://example.org/ort/\r\nBus 2" ),
+			)
+		);
+		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );
+
+		$this->assertStringContainsString( '<a class="et_url" href="https://example.org/?q=" rel="noopener noreferrer">https://example.org/?q=</a>&lt;b&gt;&quot;', $html );
+		$this->assertStringContainsString( '(<a class="et_url" href="http://example.org/y" rel="noopener noreferrer">http://example.org/y</a>), javascript://x', $html );
+		$this->assertStringContainsString( '<a class="et_url" href="https://example.org/ort/" rel="noopener noreferrer">https://example.org/ort/</a><br />', $html );
+	}
+
+	public function test_a_repeated_text_with_another_link_stays(): void {
+		$event = $this->event(
+			array(
+				'place'  => array( 'equip' => 'Beamer' ),
+				'detail' => array(
+					'Karten'   => '<a href="https://tickets.example/42">Konzert &lt;b&gt;live&lt;/b&gt;</a>',
+					'Technik'  => 'Beamer',
+					'Sprache'  => 'Deutsch',
+					'Lexikon'  => 'https://example.org/Kirche_(Ort)',
+				),
+			)
+		);
+		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );
+
+		$this->assertStringContainsString( 'https://tickets.example/42', $html );
+		$this->assertStringNotContainsString( 'Technik', $html );
+		$this->assertStringNotContainsString( 'Sprache', $html );
+		$this->assertStringContainsString( '>https://example.org/Kirche_(Ort)</a>', $html );
+	}
+
+	public function test_long_description_from_the_detail_block_is_linked(): void {
+		$event = $this->event( array( 'detail' => array( 'Ausführliche Beschreibung' => 'Mehr: https://example.org/lang' ) ) );
+		$event['description'] = '';
+		$this->assertStringContainsString( 'Mehr: <a class="et_url" href="https://example.org/lang"', Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) ) );
+	}
+
+	public function test_order_and_groups(): void {
+		$html = Evangtermine_Eventdetail::render(
+			$this->event(),
+			array(
+				'now'          => 1,
+				'ical_url'     => 'https://example.org/ical/',
+				'calendar_url' => 'https://example.org/termine/',
+			)
+		);
+		$last = -1;
+		foreach ( array( 'et_event_summary', 'et_event_when', 'et_event_where', 'et_event_actions', 'et_event_text', 'et_event_columns', 'et_event_place"', 'et_event_contact"', 'et_event_about', 'et_event_meta', 'et_event_back' ) as $class ) {
+			$position = strpos( $html, $class );
+			$this->assertIsInt( $position, $class );
+			$this->assertGreaterThan( $last, $position, $class );
+			$last = $position;
+		}
+		$this->assertStringContainsString( '</span> Kirche, Augsburg</p>', $html );
+		$this->assertStringNotContainsString( 'Deutsch', $html );
+		$this->assertSame( substr_count( $html, '<div' ), substr_count( $html, '</div>' ) );
+	}
+
+	/**
+	 * Date texts as the calendar delivers them.
+	 *
+	 * @dataProvider date_texts
+	 * @param string $text     Text.
+	 * @param string $start    Start.
+	 * @param string $end      End.
+	 * @param string $expected Text with the year.
+	 */
+	public function test_date_with_year( $text, $start, $end, $expected ): void {
+		$this->assertSame(
+			$expected,
+			Evangtermine_Eventmodel::date_with_year(
+				array(
+					'date_text' => $text,
+					'start_rfc' => $start,
+					'end_rfc'   => $end,
+				)
+			)
+		);
+	}
+
+	public static function date_texts(): array {
+		return array(
+			array( 'Montag, 11.1. 19:30-21:30 Uhr', '2027-01-11T19:30:00.000+01:00', '2027-01-11T21:30:00.000+01:00', 'Montag, 11.1.2027, 19:30-21:30 Uhr' ),
+			array( 'Mittwoch, 23.12. - Freitag, 1.1.', '2026-12-23T00:00:00.000+01:00', '2027-01-01T23:50:00.000+01:00', 'Mittwoch, 23.12.2026 - Freitag, 1.1.2027' ),
+			array( 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr', '2026-11-15T10:00:00.000+01:00', '', 'Sonntag, 15.11.2026, 10 Uhr - Dienstag, 17.11.2026, 12 Uhr' ),
+			array( 'Mo, 11.1.2027 19.30 Uhr', '2027-01-11T19:30:00.000+01:00', '', 'Mo, 11.1.2027 19.30 Uhr' ),
+			array( 'Do, 31.12. - Fr, 1.1.', '2026-12-31T19:30:00.000+01:00', '', 'Do, 31.12.2026 - Fr, 1.1.2027' ),
+			array( 'Mo, 11.1. 2027 bis 19.30.', '2027-01-11T19:30:00.000+01:00', '', 'Mo, 11.1. 2027 bis 19.30.' ),
+			array( 'Montag, 11.1.', '', '', 'Montag, 11.1.' ),
+			array( 'Do, 12.11. - Fr, 13.11.', '2026-11-12T19:30:00.000+01:00', '0000-00-00T21:30:00.000+01:00', 'Do, 12.11.2026 - Fr, 13.11.2026' ),
+		);
 	}
 
 	public function test_the_title_can_be_left_to_the_page_heading(): void {
@@ -195,7 +314,7 @@ class EventdetailTest extends Et_Test_Case {
 			)
 		);
 
-		$this->assertStringContainsString( '<section class="et_event_organiser" aria-labelledby="et_organiser_h_8160643"><h2 id="et_organiser_h_8160643">Published by:</h2>', $html );
+		$this->assertStringContainsString( '<section class="et_event_organiser" aria-labelledby="et_organiser_h_8160643"><h2 class="et_event_heading" id="et_organiser_h_8160643">Published by:</h2>', $html );
 		$this->assertStringContainsString( '<p class="et_organiser_name"><strong>Lichtzeit Fürth</strong></p>', $html );
 		$this->assertStringContainsString( '<p class="et_organiser_description">Community für Glaubende und Zweifelnde</p>', $html );
 		$this->assertStringContainsString( '<p class="et_organiser_contact"><a href="https://lichtzeit-fuerth.de/" rel="noopener noreferrer">https://lichtzeit-fuerth.de</a></p>', $html );
@@ -277,7 +396,7 @@ class EventdetailTest extends Et_Test_Case {
 		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'title_level' => 2, 'now' => 1 ) );
 
 		$this->assertStringContainsString( '<h2 class="et_event_title"', $html );
-		$this->assertStringContainsString( '<h3 id="et_place_h_8160643">Place</h3>', $html );
+		$this->assertStringContainsString( '<h3 class="et_event_heading" id="et_place_h_8160643">Place</h3>', $html );
 	}
 
 	public function test_past_note(): void {
