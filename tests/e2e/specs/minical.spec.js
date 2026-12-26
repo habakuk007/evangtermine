@@ -101,14 +101,19 @@ test.describe( 'et_minical in the browser', () => {
 			await expect( link ).toContainText( 'Mock-Event 1001' );
 			await link.click();
 
-			const iframe = page.locator( '#colorbox iframe' );
+			const dialog = page.locator( 'dialog.et_popup' );
+			await expect( dialog ).toBeVisible();
+			await expect( dialog.locator( '.et_popup_title' ) ).toHaveText( 'Mock-Event 1001' );
+			await expect( dialog.locator( '.et_popup_external' ) ).toHaveAttribute( 'href', `https://${ HOST }/veranstaltung_im_detail1001.html` );
+			const iframe = dialog.locator( 'iframe' );
+			await expect( iframe ).toHaveAttribute( 'sandbox', 'allow-popups allow-popups-to-escape-sandbox' );
 			await expect( iframe ).toHaveCount( 1 );
 			const src = new URL( await iframe.getAttribute( 'src' ), own );
 			expect( src.origin ).toBe( own );
 			expect( src.href ).toContain( 'minical/detail' );
 			expect( src.searchParams.get( 'ID' ) ).toBe( '1001' );
 			expect( src.searchParams.get( 'sig' ) ).toBe( await signId( site, 1001 ) );
-			const popup = page.frameLocator( '#colorbox iframe' );
+			const popup = page.frameLocator( 'dialog.et_popup iframe' );
 			await expect( popup.locator( '#et_detail_bt' ) ).toContainText( 'Mock-Detail' );
 			// The place has no street: the host sends ",  Musterstadt", the popup shows no stray comma (#243).
 			await expect( popup.locator( '[data-cy="place_name"] + p' ) ).toHaveText( 'Musterstadt' );
@@ -128,6 +133,32 @@ test.describe( 'et_minical in the browser', () => {
 			expect( page.externalRequests.filter( ( href ) => ! isCore( href ) ) ).toEqual( [] );
 			expect( proxyStatus.filter( ( status ) => 200 !== status ) ).toEqual( [] );
 			expect( errors ).toEqual( [] );
+		} );
+	}
+
+	for ( const mode of [ 'json', 'compat' ] ) {
+		test( `keyboard and phone: the popup of the lists, focus in and back to the day (${ mode }, #255)`, async ( { page, site } ) => {
+			await site.reset( { options: { evangtermine_mode: mode } } );
+			await page.setViewportSize( { width: 375, height: 667 } );
+			await visit( page, '/et-minical/' );
+			const day = page.locator( '#et_minicalendar .ui-datepicker-calendar td a' ).first();
+			await day.focus();
+			const link = page.locator( '.ui-tooltip .et_minical_link' ).first();
+			await expect( link ).toBeVisible();
+			await link.focus();
+			await page.keyboard.press( 'Enter' );
+			const close = page.locator( 'dialog.et_popup .et_popup_close' );
+			await expect( close ).toBeFocused();
+			const box = await close.boundingBox();
+			expect( box.x + box.width ).toBeLessThanOrEqual( 375 );
+			expect( box.y ).toBeGreaterThanOrEqual( 0 );
+			expect( box.y + box.height ).toBeLessThanOrEqual( 667 );
+			await page.keyboard.press( 'Escape' );
+			await expect( page.locator( 'dialog.et_popup' ) ).toBeHidden();
+			// The list of the day may fade out; the focus is on the day and stays there.
+			await expect( day ).toBeFocused();
+			await page.waitForTimeout( 1000 );
+			await expect( day ).toBeFocused();
 		} );
 	}
 } );

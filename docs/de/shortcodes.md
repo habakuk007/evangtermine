@@ -59,7 +59,7 @@ Alle Kacheln sind gleich groß: Jedes Bild steht vollständig in einem Quadrat, 
 
 ## `[et_minical]`
 
-Der Mini-Kalender von Evangelische Termine: ein Monatskalender. Fährt man mit der Maus über einen Tag mit Terminen, erscheinen die Termine dieses Tages; ein Klick auf einen Termin öffnet die Detailansicht in einem Überlagerungsfenster.
+Der Mini-Kalender von Evangelische Termine: ein Monatskalender. Fährt man mit der Maus über einen Tag mit Terminen, erscheinen die Termine dieses Tages; ein Klick auf einen Termin öffnet die Detailansicht in demselben Pop-up-Fenster wie bei den Listen, in beiden Ausgabemodi.
 
 ```text
 [et_minical vid="952"]

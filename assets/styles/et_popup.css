@@ -1,5 +1,5 @@
 /*
- * Popup of the event detail (assets/scripts/et_popup.js): [et_teaser], widget and [et_panels] in the JSON mode.
+ * Popup of the event detail (assets/scripts/et_popup.js): [et_teaser], widget and [et_panels] in the JSON mode, [et_minical] in both modes.
  * Theme-neutral: fonts are inherited, colours use the custom properties of et_json.css with fallbacks.
  */
 
@@ -65,7 +65,8 @@
 	box-sizing: border-box;
 	min-height: 24px;
 	padding: 0.25rem 0;
-	color: var(--et-accent, #0a5a9c);
+	/* Not the primary colour of the theme: the popup has its own white background. */
+	color: var(--et-accent, #0b5cad);
 	text-decoration: underline;
 }
 
@@ -110,7 +111,7 @@
 
 .et_popup_external:focus-visible,
 .et_popup_close:focus-visible {
-	outline: 2px solid var(--et-accent, #0a5a9c);
+	outline: 2px solid var(--et-accent, #0b5cad);
 	outline-offset: 2px;
 }
 

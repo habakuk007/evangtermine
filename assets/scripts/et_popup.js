@@ -1,5 +1,5 @@
 /*
- * Popup of the event detail for [et_teaser], the widget and [et_panels] in the JSON mode.
+ * Popup of the event detail for [et_teaser], the widget and [et_panels] in the JSON mode and for [et_minical] in both modes.
  *
  * The links stay real links to the calendar's page in a new window: right click, middle click, modifier keys and
  * visitors without JavaScript (or without <dialog>) get that. A plain left click opens a native modal <dialog> instead,
@@ -7,7 +7,9 @@
  * The iframe address is built from the route of the plugin (etPopupL10n.detailUrl) plus the numeric ID and the hex
  * signature read from `data-et-popup`; the attribute itself is never used as an address. Post content may contain
  * `data-*` attributes that WordPress does not filter, so a `javascript:` value there must not reach the iframe.
- * Esc and the close button close it; the focus returns to the link. One listener on the document, so tiles that
+ * Esc and the close button close it; the focus returns to the link. A script can take over
+ * the focus: it cancels the event `et_popup_closed` on the document (`detail.opener`), as the mini calendar does, whose link
+ * is gone with the list of the day. One listener on the document, so tiles that
  * "load more" appends later work as well.
  */
 ( function () {
@@ -79,7 +81,7 @@
 		} );
 		dialog.addEventListener( 'close', function () {
 			frame.src = 'about:blank';
-			if ( opener && document.contains( opener ) ) {
+			if ( opener && document.dispatchEvent( new CustomEvent( 'et_popup_closed', { cancelable: true, detail: { opener: opener } } ) ) && document.contains( opener ) ) {
 				opener.focus();
 			}
 			opener = null;
@@ -88,7 +90,11 @@
 		document.body.appendChild( dialog );
 	}
 
+	// Title for the bar: `data-et-popup-title`, else the text of the link. Only used as text.
 	function titleOf( link ) {
+		if ( link.getAttribute( 'data-et-popup-title' ) ) {
+			return link.getAttribute( 'data-et-popup-title' );
+		}
 		var clone = link.cloneNode( true );
 		Array.prototype.forEach.call( clone.querySelectorAll( '.et_newwindow' ), function ( hint ) {
 			hint.parentNode.removeChild( hint );

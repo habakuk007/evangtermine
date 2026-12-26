@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * der eigenen Website. Der Server ruft die Evangelischen Termine ab, mit dem Host und Protokoll aus den Einstellungen.
  *
  * - GET /wp-json/evangtermine/v1/minical/events: Veranstaltungen eines Monats (JSON)
- * - GET /wp-json/evangtermine/v1/minical/detail: Detailansicht einer Veranstaltung (HTML für den Colorbox-Iframe)
+ * - GET /wp-json/evangtermine/v1/minical/detail: Detailansicht einer Veranstaltung (HTML für den Iframe des Popups)
  *
  * Nur die Parameter aus der Positivliste werden weitergegeben, alle Werte werden bereinigt und URL-kodiert.
  *

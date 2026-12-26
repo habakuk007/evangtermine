@@ -5,7 +5,7 @@
  * - Lists load it after publicintegration.css (the 3.x look) and only override what has to become responsive or accessible.
  * - Theme-neutral: fonts and colours are inherited, every colour is a custom property with a fallback.
  * - Class names are those of 3.x (`.et_`). Do not rename them: sites have custom CSS for them.
- * - The interim popup of teaser, widget and panels has its own stylesheet (et_popup.css); the popup of 4.0 (#118) can reuse the custom properties and the `.et_button` / `.et_hide_mobile` classes.
+ * - The interim popup of teaser, widget, panels and mini calendar has its own stylesheet (et_popup.css); the popup of 4.0 (#118) can reuse the custom properties and the `.et_button` / `.et_hide_mobile` classes.
  *
  * Custom properties (set them on `#et_container`, on event pages on `.et_event`, to restyle; docs/de/eigenes-css.md lists them):
  *   --et-accent       links, focus ring, highlight bar, current page: the primary colour of a block theme, else blue

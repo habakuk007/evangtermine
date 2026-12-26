@@ -17,22 +17,20 @@ class Evangtermine_ShortcodeMinical {
 
 	/**
 	 * Registriert die Skripte und Stylesheets des Mini-Kalenders (Hook wp_enqueue_scripts).
-	 * jQuery, jQuery UI und moment kommen aus WordPress; mitgeliefert werden nur Colorbox, das Stylesheet von jQuery UI
-	 * (WordPress liefert für das Frontend keines aus) und das eigene Skript.
+	 * jQuery, jQuery UI und moment kommen aus WordPress; mitgeliefert werden nur das Stylesheet von jQuery UI
+	 * (WordPress liefert für das Frontend keines aus) und das eigene Skript. Das Popup ist das der Listen (et_popup.js, #255).
 	 * Enthält der aufgerufene Beitrag den Shortcode, werden die Stylesheets gleich im Kopf der Seite eingebunden.
 	 */
 	public static function registerAssets() {
 		$baseUrl = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
 
 		wp_register_style( 'evangtermine-jquery-ui', $baseUrl . 'ui/1.12.1/themes/base/jquery-ui.css', array(), '1.12.1' );
-		wp_register_style( 'evangtermine-colorbox', $baseUrl . 'styles/colorbox.css', array(), '1.6.4' );
-		wp_register_style( 'evangtermine-minical', $baseUrl . 'styles/et_minical.css', array( 'evangtermine-jquery-ui', 'evangtermine-colorbox' ), ET_VERSION );
+		wp_register_style( 'evangtermine-minical', $baseUrl . 'styles/et_minical.css', array( 'evangtermine-jquery-ui' ), ET_VERSION );
 
-		wp_register_script( 'evangtermine-colorbox', $baseUrl . 'scripts/jquery.colorbox-min.js', array( 'jquery' ), '1.6.4', true );
 		wp_register_script(
 			'evangtermine-minical',
 			$baseUrl . 'scripts/et_minical.js',
-			array( 'jquery', 'jquery-ui-datepicker', 'jquery-ui-tooltip', 'moment', 'evangtermine-colorbox' ),
+			array( 'jquery', 'jquery-ui-datepicker', 'jquery-ui-tooltip', 'moment' ),
 			ET_VERSION,
 			true
 		);
@@ -68,6 +66,9 @@ class Evangtermine_ShortcodeMinical {
 		// gibt WordPress die Stylesheets im Fuß der Seite aus.
 		wp_enqueue_style( 'evangtermine-minical' );
 		wp_enqueue_script( 'evangtermine-minical' );
+		$urls     = Evangtermine_MinicalProxy::getUrls();
+		$settings = new Evangtermine_Query(); // Der Proxy fragt immer den Host aus den Einstellungen ab.
+		Evangtermine_Listview::maybe_enqueue_popup( $urls['detailUrl'] );
 
 		// Parameter und Adressen des Proxys (REST-Routen der eigenen Website) an das Skript übergeben (nur einmal je Seite).
 		if ( ! wp_script_is( 'evangtermine-minical', 'done' ) && ! wp_scripts()->get_data( 'evangtermine-minical', 'before' ) ) {
@@ -80,8 +81,10 @@ class Evangtermine_ShortcodeMinical {
 					// Monate, die der Proxy beantwortet (vor und nach dem aktuellen Monat).
 					'monthsBack'  => Evangtermine_MinicalProxy::MONTH_WINDOW_PAST,
 					'monthsAhead' => Evangtermine_MinicalProxy::MONTH_WINDOW_FUTURE,
+					// Kalender-Host für die Links der Termine (neues Fenster, ohne Popup).
+					'remote'      => $settings->getRemoteBaseUrl(),
 				),
-				Evangtermine_MinicalProxy::getUrls()
+				$urls
 			);
 			wp_add_inline_script(
 				'evangtermine-minical',
