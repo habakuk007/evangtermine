@@ -36,7 +36,7 @@ if ( '5.8' === wp ) {
 }
 // SEO run (npm run test:e2e:seo): the real SEO and page cache plugins and a block theme from WordPress.org, not active.
 if ( '1' === process.env.ET_E2E_SEO ) {
-	for ( const slug of [ 'wordpress-seo', 'seo-by-rank-math', 'all-in-one-seo-pack', 'cache-enabler' ] ) {
+	for ( const slug of [ 'wordpress-seo', 'seo-by-rank-math', 'all-in-one-seo-pack', 'schema-and-structured-data-for-wp', 'cache-enabler' ] ) {
 		blueprint.steps.push( { step: 'installPlugin', pluginData: { resource: 'wordpress.org/plugins', slug }, options: { activate: false } } );
 	}
 	blueprint.steps.push( { step: 'installTheme', themeData: { resource: 'wordpress.org/themes', slug: 'twentytwentyfive' }, options: { activate: false } } );

@@ -7,6 +7,7 @@ const PATH = '/veranstaltung/2026-11-12-offener-kreis-1001/';
 const FILES = {
 	yoast: 'wordpress-seo/wp-seo.php',
 	rankMath: 'seo-by-rank-math/rank-math.php',
+	schema: 'schema-and-structured-data-for-wp/structured-data-for-wp.php',
 	aioseo: 'all-in-one-seo-pack/all_in_one_seo_pack.php',
 };
 
@@ -40,7 +41,7 @@ test.afterAll( async ( { request } ) => {
 	await request.post( '/?et_e2e=plugins', { data: { active: [] } } );
 } );
 
-for ( const [ name, files ] of Object.entries( { core: [], 'Yoast SEO': [ FILES.yoast ], 'Rank Math': [ FILES.rankMath ], 'Rank Math without setup': [ FILES.rankMath, NO_SETUP ] } ) ) {
+for ( const [ name, files ] of Object.entries( { core: [], 'Yoast SEO': [ FILES.yoast ], 'Rank Math': [ FILES.rankMath ], 'Rank Math without setup': [ FILES.rankMath, NO_SETUP ], 'Schema & Structured Data for WP': [ FILES.schema ], 'Yoast SEO with Schema & Structured Data for WP (#303)': [ FILES.yoast, FILES.schema ], 'Rank Math with Schema & Structured Data for WP (#303)': [ FILES.rankMath, FILES.schema ] } ) ) {
 	test( `${ name }: every tag exists once and belongs to the event`, async ( { page, site } ) => {
 		await activate( site, ...files );
 		const response = await page.goto( PATH );
@@ -105,6 +106,15 @@ for ( const [ name, file, index ] of [ [ 'Yoast SEO', FILES.yoast, '/sitemap_ind
 		expect( pages ).not.toContain( '/veranstaltung/<' );
 	} );
 }
+
+test( 'Schema & Structured Data for WP: its output on other pages stays (#303)', async ( { page, site } ) => {
+	await activate( site, FILES.yoast, FILES.schema );
+	await page.goto( '/et-veranstalter/' );
+	await expect( page.locator( 'script.saswp-schema-markup-output' ) ).toHaveCount( 1 );
+	const graph = await nodes( page );
+	expect( ofType( graph, 'BreadcrumbList' ) ).toHaveLength( 1 );
+	expect( ofType( graph, 'Event' ) ).toHaveLength( 0 );
+} );
 
 test( 'All in One SEO (not supported): no second set of tags, noindex and a notice that can be dismissed', async ( { page, site } ) => {
 	await activate( site, FILES.aioseo );

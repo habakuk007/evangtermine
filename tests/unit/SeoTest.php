@@ -87,6 +87,7 @@ class SeoTest extends Et_Test_Case {
 	protected function tearDown(): void {
 		$this->set( Evangtermine_Eventpage::class, 'context', null );
 		$this->set( Evangtermine_Seo::class, 'head', null );
+		$this->set( Evangtermine_Seo::class, 'has_graph', false );
 		parent::tearDown();
 	}
 
@@ -257,6 +258,44 @@ class SeoTest extends Et_Test_Case {
 		$rank_math = Evangtermine_Seo::rank_math_breadcrumb( array( array( 'Start', 'https://example.test/' ), array( 'Veranstaltung', self::BASE ) ) );
 		$this->assertSame( array( 'Konzert', self::URL ), $rank_math[1] );
 		$this->assertCount( 2, $rank_math );
+	}
+
+	/**
+	 * Schema & Structured Data for WP switches off the graph of Yoast SEO (#303): the event must not get lost.
+	 */
+	public function test_the_event_is_printed_if_the_seo_plugin_prints_no_graph() {
+		$this->head(
+			array(
+				'jsonld' => array(
+					'event'      => array(
+						'@type' => 'Event',
+						'name'  => 'Konzert',
+					),
+					'breadcrumb' => array(),
+				),
+			)
+		);
+		$print = static function () {
+			ob_start();
+			Evangtermine_Seo::print_missing_schema();
+			return ob_get_clean();
+		};
+		Functions\when( 'doing_filter' )->justReturn( false );
+		$in_head = false;
+		Functions\when( 'doing_action' )->alias(
+			static function () use ( &$in_head ) {
+				return $in_head;
+			}
+		);
+		$this->assertSame( 1, substr_count( $print(), '<script type="application/ld+json"' ) );
+
+		// The graph was asked for outside the head, for example by a REST request: it is not on the page.
+		Evangtermine_Seo::schema_graph( array() );
+		$this->assertStringContainsString( 'Konzert', $print() );
+
+		$in_head = true;
+		Evangtermine_Seo::schema_graph( array() );
+		$this->assertSame( '', $print() );
 	}
 
 	public function test_an_event_without_title_is_not_indexed() {
