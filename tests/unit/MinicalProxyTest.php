@@ -105,6 +105,8 @@ class MinicalProxyTest extends Et_Data_Test_Case {
 		// A page from a cache still sends the old number with its valid signature.
 		$this->assertSame( 200, $this->events( array( 'itemsPerPage' => '99999' ) )->get_status() );
 		$this->assertStringContainsString( 'itemsPerPage=3000', $this->requests[0][0] );
+		$this->events( array( 'itemsPerPage' => 'many' ) );
+		$this->assertStringContainsString( 'itemsPerPage=1000', $this->requests[1][0], 'not a number' );
 		$this->assertSame( Evangtermine_Datalayer::MAX_RESPONSE_BYTES, $this->requests[0][1]['limit_response_size'] );
 	}
 

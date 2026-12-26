@@ -335,7 +335,8 @@ test.describe( 'minical proxy', () => {
 			evil: '1',
 			url: 'https://evil.example/x',
 			ID: '5',
-			itemsPerPage: 'y'.repeat( 500 ),
+			itemsPerPage: 'many',
+			people: 'y'.repeat( 500 ),
 		};
 		const params = new URLSearchParams( { ...parameters, sig: await sign( site, parameters ), month: MONTH, d: '0' } );
 		params.append( 'region[]', '1' );
@@ -351,7 +352,8 @@ test.describe( 'minical proxy', () => {
 		const [ sent ] = await remoteRequests( site, 'json' );
 		expect( sent.host ).toBe( HOST );
 		expect( sent.query ).toEqual( {
-			itemsPerPage: 'y'.repeat( 200 ),
+			itemsPerPage: '1000',
+			people: 'y'.repeat( 200 ),
 			place: "St. Mary's",
 			q: 'Konzert abend',
 			vid: '952',

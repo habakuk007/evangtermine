@@ -227,7 +227,8 @@ class Evangtermine_MinicalProxy {
 		$first                 = gmmktime( 0, 0, 0, $number, 1, 2000 + $year );
 		// Seiten aus einem Cache von vor 4.0 senden die Zahl des Shortcodes ohne Obergrenze (#270).
 		if ( isset( $query['itemsPerPage'] ) ) {
-			$query['itemsPerPage'] = (string) min( Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE, max( 1, (int) $query['itemsPerPage'] ) );
+			$number                = (int) $query['itemsPerPage'];
+			$query['itemsPerPage'] = (string) min( Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE, $number > 0 ? $number : self::MAX_EVENTS );
 		}
 		$query['start'] = gmdate( 'Y-m-d', $first );
 		$query['end']   = gmdate( 'Y-m-t', $first );
