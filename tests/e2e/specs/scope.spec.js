@@ -36,7 +36,7 @@ test.describe( 'alternatives', () => {
 test.describe( 'links of the lists', () => {
 	const pages = { '/et-veranstalter/': '.et_link_title', '/et-teaser/': '.et_link_title', '/et-panels/': '.detailbutton' };
 
-	test( 'inside the scope they go to the event pages, in the same window and without a popup', async ( { page, site } ) => {
+	test( 'inside the scope they go to the event pages, in the same window', async ( { page, site } ) => {
 		await start( site, { evangtermine_scope: [ { vid: '777' }, { region: '407' } ] } );
 		for ( const [ url, selector ] of Object.entries( pages ) ) {
 			await visit( page, url );
@@ -44,6 +44,7 @@ test.describe( 'links of the lists', () => {
 			expect( new URL( await link.getAttribute( 'href' ) ).pathname, url ).toBe( E1001 );
 			await expect( link ).not.toHaveAttribute( 'target', '_blank' );
 			await expect( link ).not.toHaveAttribute( 'data-et-popup', /.*/ );
+			await expect( link ).toHaveAttribute( 'data-et-event', '1001:2026-11-12' );
 		}
 		// The widget in the footer shows region 407 too.
 		await expect( page.locator( '.widget a.et_link_title' ).first() ).toHaveAttribute( 'href', new RegExp( `${ E1001 }$` ) );

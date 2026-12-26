@@ -147,6 +147,19 @@
 	margin: 0.0625rem 0 0;
 }
 
+/* The subtitle stands out from the text below it, but stays weaker than the title (#276). Lists, event page and popup. */
+:where(#et_container) .et_content_subtitle,
+:where(.et_event) .et_event_subtitle {
+	margin: 0.125rem 0 0.375rem;
+	font-size: 1.0625em;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+:where(.et_event) .et_event_subtitle {
+	font-size: 1.125em;
+}
+
 #et_container .et_litname,
 #et_container .et_caption {
 	color: var(--et-muted);

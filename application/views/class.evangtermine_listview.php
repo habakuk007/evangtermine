@@ -187,7 +187,7 @@ class Evangtermine_Listview {
 				return $result;
 			}
 			self::maybe_enqueue_style( $kind, $query );
-			self::maybe_enqueue_popup( $result['popup_url'] );
+			self::maybe_enqueue_popup( $result['popup_url'], $result['link_target'] );
 			if ( $result['has_next'] ) {
 				Evangtermine_Panelsmore::enqueue_script();
 			}
@@ -246,7 +246,7 @@ class Evangtermine_Listview {
 		$context['remote']      = $query->getRemoteBaseUrl();
 		$context['link_target'] = Evangtermine_Eventpage::link_target( $params, $context['remote'] );
 		$context['popup_url']   = 'page' === $context['link_target'] || ( '' === $context['link_target'] && self::KIND_VERANSTALTER === $kind ) ? '' : self::popup_base( $context['remote'] );
-		self::maybe_enqueue_popup( $context['popup_url'] );
+		self::maybe_enqueue_popup( $context['popup_url'], $context['link_target'] );
 		$context['events']   = $list['data'];
 		$context['per_page'] = $per_page;
 		$context['total']    = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
@@ -785,7 +785,8 @@ class Evangtermine_Listview {
 	 * @param array $event   Normalised event.
 	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`, optional `popup_url` and `link_target`,
 	 *                       see Evangtermine_Eventpage::link_target()).
-	 * @return array array( 'url' => string, 'new_window' => bool, 'popup' => string )
+	 * @return array array( 'url' => string, 'new_window' => bool, 'popup' => string, 'event' => string ), `event`: value of
+	 *               `data-et-event`, see Evangtermine_Eventpopup.
 	 */
 	public static function event_url( array $event, array $context ) {
 		$target = isset( $context['link_target'] ) ? $context['link_target'] : '';
@@ -796,6 +797,7 @@ class Evangtermine_Listview {
 					'url'        => $url,
 					'new_window' => false,
 					'popup'      => '',
+					'event'      => Evangtermine_Eventpopup::attribute( $event ),
 				);
 			}
 		}
@@ -809,6 +811,7 @@ class Evangtermine_Listview {
 				'url'        => Evangtermine_Query::add_args( self::base_url( $context ), $args, Evangtermine_Query::ANCHOR ),
 				'new_window' => false,
 				'popup'      => '',
+				'event'      => '',
 			);
 		}
 		$url   = '' === $context['remote'] ? '' : $context['remote'] . '/veranstaltung_im_detail' . $event['id'] . '.html';
@@ -826,6 +829,7 @@ class Evangtermine_Listview {
 			'url'        => $url,
 			'new_window' => true,
 			'popup'      => $popup,
+			'event'      => '',
 		);
 	}
 
@@ -839,7 +843,7 @@ class Evangtermine_Listview {
 	 */
 	private static function popup_base( $remote ) {
 		$settings = new Evangtermine_Query();
-		if ( '' === $remote || $settings->getRemoteBaseUrl() !== $remote ) {
+		if ( '' === $remote || $settings->getRemoteBaseUrl() !== $remote || Evangtermine_Eventpopup::NEVER === Evangtermine_Eventpopup::mode() ) {
 			return '';
 		}
 		$urls = Evangtermine_MinicalProxy::getUrls();
@@ -850,16 +854,27 @@ class Evangtermine_Listview {
 	 * Script and stylesheet of the popup, once per page. Only the shortcodes (also `et_minical`) and the widget call this, not the REST route of
 	 * "load more" (its tiles land on a page that has them already).
 	 *
-	 * @param string $popup_url Address of the detail route (empty: no popup on this list).
+	 * @param string $popup_url   Address of the detail route (empty: no popup with the remote detail view on this list).
+	 * @param string $link_target Target of the links, see Evangtermine_Eventpage::link_target().
 	 * @return void
 	 */
-	public static function maybe_enqueue_popup( $popup_url ) {
-		if ( '' === $popup_url ) {
+	public static function maybe_enqueue_popup( $popup_url, $link_target = '' ) {
+		if ( '' === $popup_url && ( 'page' !== $link_target || Evangtermine_Eventpopup::NEVER === Evangtermine_Eventpopup::mode() ) ) {
 			return;
 		}
+		self::enqueue_popup_script();
+	}
+
+	/**
+	 * Script, stylesheet and texts of the popup and the print button.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_popup_script() {
 		$base = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
 		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_VERSION );
 		if ( ! wp_script_is( 'evangtermine-popup', 'enqueued' ) ) {
+			$proxy = Evangtermine_MinicalProxy::getUrls();
 			wp_enqueue_script( 'evangtermine-popup', $base . 'scripts/et_popup.js', array(), ET_VERSION, true );
 			wp_localize_script(
 				'evangtermine-popup',
@@ -870,8 +885,13 @@ class Evangtermine_Listview {
 					'copy'       => __( 'Copy link', 'evangtermine' ),
 					'copied'     => __( 'Link copied', 'evangtermine' ),
 					'copyFailed' => __( 'The link could not be copied.', 'evangtermine' ),
-					// The script builds the iframe address from this route, never from the markup.
-					'detailUrl'  => $popup_url,
+					'ownPage'    => __( 'Open as its own page', 'evangtermine' ),
+					'loading'    => __( 'Loading …', 'evangtermine' ),
+					'failed'     => __( 'The event could not be loaded.', 'evangtermine' ),
+					// The script builds the addresses it loads from these routes, never from the markup.
+					'detailUrl'  => $proxy['detailUrl'],
+					'eventUrl'   => Evangtermine_Eventpage::is_enabled() ? Evangtermine_Eventpopup::route_url() : '',
+					'wideOnly'   => Evangtermine_Eventpopup::AUTO === Evangtermine_Eventpopup::mode() ? '1' : '',
 				)
 			);
 		}

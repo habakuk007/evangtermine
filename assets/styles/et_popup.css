@@ -177,6 +177,52 @@
 	border: 0;
 }
 
+/* Event of this site from the REST route (#118), styled by et_json.css. */
+.et_popup_content {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 1rem;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.et_popup_content:focus-visible {
+	outline: 2px solid var(--et-accent, #0b5cad);
+	outline-offset: -2px;
+}
+
+.et_popup_content[hidden],
+.et_popup_frame[hidden] {
+	display: none;
+}
+
+/* Printing with an open event prints the event, not the list behind it. */
+@media print {
+	.et_popup_event body > *:not(.et_popup) {
+		display: none !important;
+	}
+
+	.et_popup_event .et_popup {
+		position: static;
+		width: auto;
+		height: auto;
+		border: 0;
+		box-shadow: none;
+		overflow: visible;
+	}
+
+	.et_popup_event .et_popup_content {
+		overflow: visible;
+	}
+
+	.et_popup_event .et_popup_close,
+	.et_popup_event .et_popup_external,
+	.et_popup_event .et_popup_copy,
+	.et_popup_event .et_popup_status {
+		display: none !important;
+	}
+}
+
 /* With the script the links open the popup: the hint "(opens in a new window)" would be wrong. */
 .et_js_popup a[data-et-popup] .et_newwindow {
 	display: none;

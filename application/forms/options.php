@@ -265,6 +265,31 @@ function evangtermine_sanitize_mode( $value ) {
 }
 
 /**
+ * Auswahl: Wann ein Klick auf eine Veranstaltung das Popup öffnet (#118).
+ *
+ * @return void
+ */
+function evangtermine_show_popup() {
+	$choices = array(
+		Evangtermine_Eventpopup::AUTO   => __( 'On wide screens only (default)', 'evangtermine' ),
+		Evangtermine_Eventpopup::ALWAYS => __( 'Always', 'evangtermine' ),
+		Evangtermine_Eventpopup::NEVER  => __( 'Never', 'evangtermine' ),
+	);
+	evangtermine_show_select( 'et_option_popup', Evangtermine_Eventpopup::OPTION, $choices, Evangtermine_Eventpopup::mode() );
+	evangtermine_show_description( 'et_option_popup', __( 'A click on an event opens it in a popup above the list. Otherwise the page of the event opens. The links always lead to the page, for example in a new tab or from a search engine.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_popup.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_popup( $value ) {
+	return evangtermine_sanitize_choice( $value, array( Evangtermine_Eventpopup::AUTO, Evangtermine_Eventpopup::ALWAYS, Evangtermine_Eventpopup::NEVER ), Evangtermine_Eventpopup::AUTO );
+}
+
+/**
  * Legt evangtermine_mode nicht an, wenn die Einstellungen nur gespeichert werden und der Modus der bisherige
  * Standard bleibt. Ein fehlender Wert heißt "nicht gewählt": Der Hinweis nach dem Update bleibt, und der
  * Wechsel des Standards beim Upgrade auf 4.0 (#123) erreicht auch Sites, die nur andere Felder gespeichert haben.
@@ -346,6 +371,8 @@ function evangtermine_admin_init() {
 		add_settings_field( Evangtermine_Basepage::OPTION_PAGE, __( 'Event page', 'evangtermine' ), 'evangtermine_show_page', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_page' ) );
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_PAGE, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_setting' ) ) );
 		add_settings_field( Evangtermine_Scope::OPTION, __( 'Events with their own page', 'evangtermine' ), 'evangtermine_show_scope', 'et_menu_slug', 'et_section' );
+		add_settings_field( Evangtermine_Eventpopup::OPTION, __( 'Popup', 'evangtermine' ), 'evangtermine_show_popup', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_popup' ) );
+		register_setting( 'et_group', Evangtermine_Eventpopup::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_popup' ) );
 		register_setting( 'et_group', Evangtermine_Scope::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_scope' ) );
 	}
 	register_setting( 'et_group', Evangtermine_Mode::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_mode' ) );

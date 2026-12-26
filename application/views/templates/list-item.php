@@ -36,7 +36,7 @@ $et_user   = $view['show']['organiser'] ? $et_event['organiser']['name'] : '';
 	</div>
 	<div class="et_content_title">
 		<?php if ( '' !== $et_link['url'] ) : ?>
-			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo '' !== $et_link['popup'] ? ' data-et-popup="' . esc_url( $et_link['popup'] ) . '"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?>
+			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo '' !== $et_link['event'] ? ' data-et-event="' . esc_attr( $et_link['event'] ) . '"' : ''; ?><?php echo '' !== $et_link['popup'] ? ' data-et-popup="' . esc_url( $et_link['popup'] ) . '"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?>
 			<?php
 			if ( $et_link['new_window'] ) :
 				?>
