@@ -107,6 +107,9 @@ class evangtermine {
 		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
 		Evangtermine_Imageproxy::registerHooks();
 
+		// Einmaliges Upgrade auf 4.0: Modus, Basisseite, Auswahl der Veranstaltungen mit eigener Seite (#123).
+		Evangtermine_Upgrade::register();
+
 		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
 		Evangtermine_Basepage::register();
 		Evangtermine_Eventpage::register();
