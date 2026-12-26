@@ -35,11 +35,13 @@ class ScopeTest extends Et_Data_Test_Case {
 		);
 		$this->assertSame(
 			array(
-				'vid'    => '562,573',
-				'region' => 'all',
-				'kk'     => '1,3',
+				array(
+					'vid'    => '562,573',
+					'region' => 'all',
+					'kk'     => '1,3',
+				),
 			),
-			$scope->to_params()
+			$scope->alternatives()
 		);
 		$this->assertTrue(
 			( new Evangtermine_Scope(
@@ -56,10 +58,12 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->options['region'] = '201';
 		$this->assertSame(
 			array(
-				'vid'    => '3123',
-				'region' => '201',
+				array(
+					'vid'    => '3123',
+					'region' => '201',
+				),
 			),
-			Evangtermine_Scope::from_options()->to_params()
+			Evangtermine_Scope::from_options()->alternatives()
 		);
 		$this->options = array();
 		$this->assertTrue( Evangtermine_Scope::from_options()->is_empty() );
@@ -71,7 +75,9 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertFalse( $scope->covers( array( 'vid' => '2,9' ) ) );
 		$this->assertFalse( $scope->covers( array( 'region' => '201' ) ) );
 		$this->assertFalse( $scope->covers( array() ) );
-		$this->assertFalse(
+		$this->assertFalse( $scope->covers( array( 'vid' => 'all' ) ) );
+		// A list may restrict more than the scope: the calendar combines the values with "and".
+		$this->assertTrue(
 			$scope->covers(
 				array(
 					'vid'    => '1',
@@ -79,6 +85,9 @@ class ScopeTest extends Et_Data_Test_Case {
 				)
 			)
 		);
+		// A value that is not understood is never covered.
+		$this->assertFalse( $scope->covers( array( 'vid' => '1,x' ) ) );
+		$this->assertFalse( $scope->covers( array( 'vid' => '1,all' ) ) );
 
 		$wide = new Evangtermine_Scope( array( 'region' => 'all' ) );
 		$this->assertTrue( $wide->covers( array( 'region' => '201' ) ) );
@@ -96,8 +105,8 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertTrue( $result['date_matches'] );
 		$this->assertSame( '8160643', $result['event']['id'] );
 		$this->assertCount( 1, $layer->rounds, 'event and day list in one parallel round' );
-		$this->assertStringContainsString( 'vid=3123', $layer->rounds[0]['day']['url'] );
-		$this->assertStringContainsString( 'own=all', $layer->rounds[0]['day']['url'] );
+		$this->assertStringContainsString( 'vid=3123', $layer->rounds[0]['day0']['url'] );
+		$this->assertStringContainsString( 'own=all', $layer->rounds[0]['day0']['url'] );
 	}
 
 	public function test_event_of_another_organiser_is_out_of_scope_and_remembered(): void {
@@ -255,13 +264,13 @@ class ScopeTest extends Et_Data_Test_Case {
 				'kk'     => '2',
 			)
 		) )->check_event( '8160643', '2026-11-23', $layer );
-		$url = $layer->rounds[0]['day']['url'];
+		$url = $layer->rounds[0]['day0']['url'];
 		$this->assertStringContainsString( 'kk=2', $url );
 		$this->assertStringContainsString( 'region=201', $url );
 		$this->assertStringContainsString( 'vid=3123', $url );
 	}
 
-	public function test_covers_needs_the_same_dimensions_as_the_scope(): void {
+	public function test_covers_needs_every_dimension_of_the_scope(): void {
 		$scope = new Evangtermine_Scope(
 			array(
 				'vid'    => '3123',
@@ -329,5 +338,124 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertSame( Evangtermine_Scope::NOT_FOUND, $this->scope()->check_event( '8160643', 'bad', $layer )['decision'] );
 		$this->assertSame( 0, $layer->count_requests( 'date=' ) );
 		$this->assertSame( array(), array_filter( array_keys( $this->transients ), fn( $k ) => false !== strpos( $k, 'scope' ) ) );
+	}
+
+	/**
+	 * Two alternatives: organiser 3 or region 201.
+	 */
+	private function two(): Evangtermine_Scope {
+		return new Evangtermine_Scope( array( array( 'vid' => '3' ), array( 'region' => '201' ) ) );
+	}
+
+	public function test_alternatives_are_merged_and_capped(): void {
+		$scope = new Evangtermine_Scope(
+			array(
+				array( 'vid' => '3' ),
+				array( 'region' => '201' ),
+				array( 'vid' => '5,3' ),
+				array( 'region' => '202' ),
+				array(
+					'vid'    => '3',
+					'region' => '407',
+				),
+				array(
+					'vid'    => '3',
+					'region' => '407',
+				),
+				array( 'vid' => 'x' ),
+			)
+		);
+		$this->assertSame(
+			array(
+				array( 'vid' => '3,5' ),
+				array( 'region' => '201,202' ),
+				array(
+					'vid'    => '3',
+					'region' => '407',
+				),
+			),
+			$scope->alternatives()
+		);
+		$this->assertFalse( $scope->is_truncated() );
+
+		$rows = array();
+		for ( $i = 1; $i <= 12; $i++ ) {
+			$rows[] = array(
+				'vid'    => (string) $i,
+				'region' => '201',
+			);
+		}
+		$many = new Evangtermine_Scope( $rows );
+		$this->assertCount( Evangtermine_Scope::MAX_ALTERNATIVES, $many->alternatives() );
+		$this->assertTrue( $many->is_truncated() );
+	}
+
+	public function test_key_does_not_depend_on_the_order(): void {
+		$other = new Evangtermine_Scope( array( array( 'region' => '201' ), array( 'vid' => '3' ) ) );
+		$this->assertSame( $this->two()->key(), $other->key() );
+		$this->assertNotSame( $this->two()->key(), $this->scope()->key() );
+	}
+
+	public function test_the_setting_wins_over_the_global_values_and_an_empty_one_does_not(): void {
+		$this->options['vid']                = '3123';
+		$this->options['evangtermine_scope'] = array( array( 'region' => '201' ) );
+		$this->assertSame( array( array( 'region' => '201' ) ), Evangtermine_Scope::from_options()->alternatives() );
+		foreach ( array( array(), 'x', array( array( 'vid' => 'abc' ) ), array( 'vid' ) ) as $unusable ) {
+			$this->options['evangtermine_scope'] = $unusable;
+			$this->assertSame( array( array( 'vid' => '3123' ) ), Evangtermine_Scope::from_options()->alternatives() );
+		}
+	}
+
+	public function test_one_alternative_covers_a_list(): void {
+		$scope = $this->two();
+		$this->assertTrue( $scope->covers( array( 'vid' => '3' ) ) );
+		$this->assertTrue( $scope->covers( array( 'vid' => 'all', 'region' => '201' ) ) );
+		$this->assertTrue( $scope->covers( array( 'vid' => '9', 'region' => '201' ) ) );
+		$this->assertFalse( $scope->covers( array( 'vid' => '9' ) ) );
+		$this->assertFalse( $scope->covers( array( 'region' => '202' ) ) );
+	}
+
+	public function test_an_event_of_any_alternative_is_allowed_with_one_parallel_round(): void {
+		$layer = $this->make_layer();
+		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
+		$layer->answers['region=201']      = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+		$layer->answers['vid=3']           = array( 200, $this->list_body( array() ) );
+		$this->assertSame( Evangtermine_Scope::ALLOW, $this->two()->check_event( '8160643', '2026-11-23', $layer )['decision'] );
+		$this->assertCount( 1, $layer->rounds );
+		$this->assertSame( array( 'event', 'day0', 'day1' ), array_keys( $layer->rounds[0] ) );
+		$this->assertStringNotContainsString( 'region', $layer->rounds[0]['day0']['url'] );
+	}
+
+	public function test_an_event_of_no_alternative_is_not_found(): void {
+		$layer = $this->make_layer();
+		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
+		$layer->answers['date=']           = array( 200, $this->list_body( array() ) );
+		$this->assertSame( Evangtermine_Scope::NOT_FOUND, $this->two()->check_event( '8160643', '2026-11-23', $layer )['decision'] );
+		$requests = $layer->count_requests();
+		$this->two()->check_event( '8160643', '2026-11-23', $layer );
+		$this->assertSame( $requests, $layer->count_requests(), 'negative cache' );
+	}
+
+	public function test_a_day_list_that_fails_only_matters_if_no_other_has_the_event(): void {
+		$layer = $this->make_layer();
+		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
+		$layer->answers['vid=3']           = 'timeout';
+		$layer->answers['region=201']      = array( 200, $this->list_body( array() ) );
+		$this->assertSame( Evangtermine_Scope::UNAVAILABLE, $this->two()->check_event( '8160643', '2026-11-23', $layer )['decision'] );
+		$this->assertSame( array(), array_filter( array_keys( $this->transients ), fn( $k ) => false !== strpos( $k, '_scope_' ) ), 'no negative entry' );
+
+		$this->transients             = array();
+		$layer->answers['region=201'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+		$this->assertSame( Evangtermine_Scope::ALLOW, $this->two()->check_event( '8160643', '2026-11-23', $layer )['decision'] );
+	}
+
+	public function test_a_long_list_is_never_cut_inside_an_id(): void {
+		$ids    = array_map( fn( $i ) => (string) ( 1000000000 + $i ), range( 1, 250 ) );
+		$params = $this->make_layer()->normalise_params( array( 'vid' => implode( ',', $ids ) ) );
+		$this->assertLessThanOrEqual( Evangtermine_Datalayer::MAX_LIST_LENGTH, strlen( $params['vid'] ) );
+		$this->assertSame( array(), array_diff( explode( ',', $params['vid'] ), $ids ) );
+		$scope = new Evangtermine_Scope( array( 'vid' => implode( ',', array_slice( $ids, 0, 200 ) ) ) );
+		$day   = Evangtermine_Datalayer::build_day_params( $scope->alternatives()[0], '2026-11-23' );
+		$this->assertCount( 200, explode( ',', $this->make_layer()->normalise_params( $day )['vid'] ), 'the whole scope fits' );
 	}
 }

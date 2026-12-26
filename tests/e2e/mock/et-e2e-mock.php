@@ -376,7 +376,7 @@ function et_e2e_event_json( $id ) {
 /**
  * Answer of a day list (`json?...&date=DD.MM.YYYY&past=2...`): the events of the lists (never the locked or foreign
  * ones, never the extra ones except 4001 and 4002) that cover the day, and only if the scope of the request is the scope
- * of the test site (organiser 952 or region 407). Any other scope gets an empty list, as a calendar would for an
+ * of the test site (organiser 952 or region 407). Organiser 777 has only the event 3001. Any other scope gets an empty list, as a calendar would for an
  * organiser without events.
  *
  * @param array $query Query parameters.
@@ -385,13 +385,18 @@ function et_e2e_event_json( $id ) {
 function et_e2e_day_json( $query ) {
 	$vid    = isset( $query['vid'] ) && is_scalar( $query['vid'] ) ? (string) $query['vid'] : '';
 	$region = isset( $query['region'] ) && is_scalar( $query['region'] ) ? (string) $query['region'] : '';
-	if ( '952' !== $vid && '407' !== $region ) {
+	$vids  = explode( ',', $vid );
+	$own   = in_array( '952', $vids, true ) || in_array( '407', explode( ',', $region ), true );
+	$other = in_array( '777', $vids, true );
+	if ( ! $own && ! $other ) {
 		return '[]';
 	}
+	$extra  = et_e2e_extra_events();
+	$events = array_merge( $own ? array_merge( et_e2e_events(), array_slice( $extra, 2 ) ) : array(), $other ? array( $extra[1] ) : array() );
 	$parts = explode( '.', isset( $query['date'] ) && is_scalar( $query['date'] ) ? (string) $query['date'] : '' );
 	$day   = 3 === count( $parts ) ? $parts[2] . '-' . $parts[1] . '-' . $parts[0] : '';
 	$items = array();
-	foreach ( array_merge( et_e2e_events(), array_slice( et_e2e_extra_events(), 2 ) ) as $fields ) {
+	foreach ( $events as $fields ) {
 		$first = substr( $fields['START'], 0, 10 );
 		$last  = isset( $fields['END_RFC'] ) && preg_match( '/^(\d{4}-\d{2}-\d{2})T/', $fields['END_RFC'], $m ) ? max( $first, $m[1] ) : $first;
 		if ( $day >= $first && $day <= $last ) {
@@ -734,8 +739,8 @@ function et_e2e_clear_cache() {
  */
 function et_e2e_set_options( $options ) {
 	foreach ( $options as $name => $value ) {
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ), true ) ) {
-			update_option( $name, (string) $value );
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope' ), true ) ) {
+			update_option( $name, is_array( $value ) ? $value : (string) $value );
 		}
 	}
 }
@@ -747,7 +752,7 @@ function et_e2e_set_options( $options ) {
  */
 function et_e2e_uninstall_state() {
 	global $wpdb;
-	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'widget_etwidget', 'et_e2e_unrelated');
+	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'widget_etwidget', 'et_e2e_unrelated');
 	$found = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name IN ('" . implode( "','", $names ) . "') ORDER BY option_name" );
 	$cache = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_stream_%' ORDER BY option_name" );
 	$other = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_e2e_unrelated'" );
@@ -981,7 +986,7 @@ function et_e2e_control() {
 			}
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );

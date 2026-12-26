@@ -2,7 +2,7 @@
 /**
  * Scope check of 4.0 (issue #111): only events of the allowed organisers / regions get a page.
  *
- * Not used by any hook, shortcode or setting yet; the event pages (#110) call it in 4.0.0.
+ * Used by the event pages (#110), the links of the lists (Evangtermine_Listview) and the settings page.
  *
  * @package evangtermine
  */
@@ -12,7 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The scope of a site (vid list, region list, kk list) and the decision whether an event belongs to it.
+ * The scope of a site and the decision whether an event belongs to it.
+ *
+ * The scope is a list of alternatives (D39): an event belongs to it if at least one alternative allows it. The values inside
+ * one alternative (`vid`, `region`, `kk`) restrict each other, as in a request to the calendar.
  *
  * `json?ID=` ignores `vid` and returns any event of the whole calendar, so the decision comes from a day-limited
  * list query with the scope (see Evangtermine_Datalayer::build_day_params()). Every uncertain case fails closed:
@@ -34,43 +37,104 @@ class Evangtermine_Scope {
 
 	const MAX_TOKENS = 200;
 
-	/**
-	 * Normalised scope parameters (only keys that have values): vid, region, kk.
-	 *
-	 * @var array
-	 */
-	private $params = array();
+	// Option with the alternatives of the setting. Missing or empty: the global settings `vid` and `region` apply.
+	const OPTION = 'evangtermine_scope';
+
+	// Highest number of alternatives (one day list each per event page), counted after merging.
+	const MAX_ALTERNATIVES = 10;
 
 	/**
-	 * Creates a scope. Invalid list entries are dropped; a dimension without valid entries is left out.
+	 * Normalised alternatives, each with only the keys that have values: vid, region, kk.
 	 *
-	 * @param array $raw Keys `vid` (organiser IDs), `region` (three-digit Dekanat numbers or `all`), `kk` (one digit,
-	 *                   1 to 6); each a comma separated string.
+	 * @var array[]
+	 */
+	private $alternatives = array();
+
+	/**
+	 * Whether alternatives were left out because of MAX_ALTERNATIVES.
+	 *
+	 * @var bool
+	 */
+	private $truncated = false;
+
+	/**
+	 * Creates a scope. Invalid list entries are dropped; a dimension without valid entries is left out, and so is an
+	 * alternative without dimensions.
+	 *
+	 * @param array $raw One alternative or a list of alternatives. Keys of an alternative: `vid` (organiser IDs), `region`
+	 *                   (three-digit Dekanat numbers or `all`), `kk` (one digit, 1 to 6); each a comma separated string.
 	 */
 	public function __construct( array $raw = array() ) {
-		foreach ( self::dimensions() as $name => $pattern ) {
-			$tokens = isset( $raw[ $name ] ) ? self::tokens( $raw[ $name ], $pattern ) : array();
-			if ( 'region' === $name && in_array( 'all', $tokens, true ) ) {
-				$tokens = array( 'all' );
-			}
-			if ( ! empty( $tokens ) ) {
-				$this->params[ $name ] = implode( ',', $tokens );
-			}
+		$list = array_filter( $raw, 'is_array' );
+		// A single alternative has string keys and no array values that count.
+		if ( empty( $list ) || array_intersect_key( $raw, self::dimensions() ) ) {
+			$list = array( $raw );
 		}
+		$alternatives       = self::merge( array_filter( array_map( array( __CLASS__, 'normalise' ), array_values( $list ) ) ) );
+		$this->truncated    = count( $alternatives ) > self::MAX_ALTERNATIVES;
+		$this->alternatives = array_slice( $alternatives, 0, self::MAX_ALTERNATIVES );
 	}
 
 	/**
-	 * The scope pre-filled from the global settings `vid` and `region` (read only).
+	 * The scope of the site: the alternatives of the setting, or the global settings `vid` and `region` if it is empty.
 	 *
 	 * @return self
 	 */
 	public static function from_options() {
+		$rows = get_option( self::OPTION );
+		if ( is_array( $rows ) ) {
+			$scope = new self( array_filter( $rows, 'is_array' ) );
+			if ( ! $scope->is_empty() ) {
+				return $scope;
+			}
+		}
 		return new self(
 			array(
 				'vid'    => get_option( 'vid' ),
 				'region' => get_option( 'region' ),
 			)
 		);
+	}
+
+	/**
+	 * Valid values of one alternative.
+	 *
+	 * @param array $raw Raw values.
+	 * @return array Only keys that have values.
+	 */
+	public static function normalise( array $raw ) {
+		$params = array();
+		foreach ( self::dimensions() as $name => $pattern ) {
+			$tokens = isset( $raw[ $name ] ) ? self::tokens( $raw[ $name ], $pattern ) : array();
+			if ( 'region' === $name && in_array( 'all', $tokens, true ) ) {
+				$tokens = array( 'all' );
+			}
+			if ( ! empty( $tokens ) ) {
+				$params[ $name ] = implode( ',', $tokens );
+			}
+		}
+		return $params;
+	}
+
+	/**
+	 * Merges alternatives that only name organisers into one and those that only name regions too (one day list instead of
+	 * several), and drops duplicates.
+	 *
+	 * @param array[] $alternatives Normalised alternatives.
+	 * @return array[]
+	 */
+	private static function merge( array $alternatives ) {
+		$merged = array();
+		foreach ( $alternatives as $params ) {
+			$names = array_keys( $params );
+			$key   = in_array( $names, array( array( 'vid' ), array( 'region' ) ), true ) ? $names[0] : http_build_query( $params );
+			if ( isset( $merged[ $key ] ) && 1 === count( $names ) ) {
+				$name   = $names[0];
+				$params = self::normalise( array( $name => $merged[ $key ][ $name ] . ',' . $params[ $name ] ) );
+			}
+			$merged[ $key ] = $params;
+		}
+		return array_values( $merged );
 	}
 
 	/**
@@ -98,7 +162,8 @@ class Evangtermine_Scope {
 			return array();
 		}
 		$result = array();
-		foreach ( explode( ',', substr( (string) $value, 0, 2000 ) ) as $token ) {
+		// The limit counts entries: cutting the text could cut an ID and turn it into another one.
+		foreach ( array_slice( explode( ',', (string) $value, 1001 ), 0, 1000 ) as $token ) {
 			$token = trim( $token );
 			if ( preg_match( $pattern, $token ) ) {
 				$result[ $token ] = $token;
@@ -116,50 +181,86 @@ class Evangtermine_Scope {
 	 * @return bool
 	 */
 	public function is_empty() {
-		return empty( $this->params );
+		return empty( $this->alternatives );
 	}
 
 	/**
-	 * Scope parameters for the day list query.
+	 * Whether alternatives were left out because there are more than MAX_ALTERNATIVES.
 	 *
-	 * @return array
+	 * @return bool
 	 */
-	public function to_params() {
-		return $this->params;
+	public function is_truncated() {
+		return $this->truncated;
 	}
 
 	/**
-	 * Stable key of the scope, for cache keys.
+	 * The alternatives, each with the parameters of a query to the calendar.
+	 *
+	 * @return array[]
+	 */
+	public function alternatives() {
+		return $this->alternatives;
+	}
+
+	/**
+	 * Stable key of the scope, for cache keys. The order of the alternatives does not matter.
 	 *
 	 * @return string
 	 */
 	public function key() {
-		return md5( http_build_query( $this->params ) );
+		$parts = array_map( 'http_build_query', $this->alternatives );
+		sort( $parts, SORT_STRING );
+		return md5( implode( '|', $parts ) );
 	}
 
 	/**
 	 * Whether a list with these (effective) parameters stays inside the scope, e.g. a shortcode: its links may go to
-	 * the event pages only then. The parameters must name exactly the dimensions the scope restricts, each with
-	 * entries from the scope (region `all` allows any region). Anything else is not covered, because the calendar
-	 * cannot tell here which organisers belong to a region; such a list links to the remote detail page.
+	 * the event pages only then. One alternative must cover the list: every dimension that it restricts is restricted by the
+	 * list too, to entries of the alternative (region `all` allows any region). A list may restrict more, because the
+	 * calendar combines `vid`, `region` and `kk` with "and" (checked 2026-12-26). A value that is not understood is not covered.
 	 *
 	 * @param array $params Parameters with the keys `vid`, `region`, `kk`.
 	 * @return bool
 	 */
 	public function covers( array $params ) {
-		if ( $this->is_empty() ) {
-			return false;
-		}
-		$other = new self( $params );
-		if ( array_keys( $other->params ) !== array_keys( $this->params ) ) {
-			return false;
-		}
-		foreach ( $other->params as $name => $value ) {
-			$allowed = explode( ',', $this->params[ $name ] );
-			if ( 'region' === $name && array( 'all' ) === $allowed ) {
+		$list = array();
+		foreach ( self::dimensions() as $name => $pattern ) {
+			$value = isset( $params[ $name ] ) && is_scalar( $params[ $name ] ) ? trim( (string) $params[ $name ] ) : '';
+			if ( '' === $value || ( 'vid' === $name && 'all' === $value ) ) {
 				continue;
 			}
-			if ( array_diff( explode( ',', $value ), $allowed ) ) {
+			$entries = array_map( 'trim', explode( ',', $value ) );
+			foreach ( $entries as $entry ) {
+				if ( ! preg_match( $pattern, $entry ) ) {
+					return false;
+				}
+			}
+			$list[ $name ] = $entries;
+		}
+		foreach ( $this->alternatives as $alternative ) {
+			if ( self::alternative_covers( $alternative, $list ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether one alternative covers a list.
+	 *
+	 * @param array $alternative Normalised alternative.
+	 * @param array $entries     Dimension => entries of the list.
+	 * @return bool
+	 */
+	private static function alternative_covers( array $alternative, array $entries ) {
+		foreach ( $alternative as $name => $value ) {
+			if ( empty( $entries[ $name ] ) ) {
+				return false;
+			}
+			if ( 'region' === $name && 'all' === $value ) {
+				continue;
+			}
+			if ( array_diff( $entries[ $name ], explode( ',', $value ) ) ) {
 				return false;
 			}
 		}
@@ -169,8 +270,8 @@ class Evangtermine_Scope {
 	/**
 	 * Decides whether the event with this ID gets a page.
 	 *
-	 * Order (`docs/specs/4.0-event-pages.md`, section 6): status of `json?ID=` first (locked answers GONE without a day list), then the day list
-	 * of the date in the URL; if that misses the event, the day list of its real start date; only then NOT_FOUND.
+	 * Order (`docs/specs/4.0-event-pages.md`, section 6): status of `json?ID=` first (locked answers GONE without a day list), then the day lists
+	 * of the date in the URL, one per alternative (one match is enough); if they miss the event, the day lists of its real start date; only then NOT_FOUND.
 	 *
 	 * Data may come from a stale copy when the remote host is down (spec section 4): an event that has just left the
 	 * scope or been locked can still be allowed until the copy is refreshed. That trade-off is accepted for availability;
@@ -202,15 +303,15 @@ class Evangtermine_Scope {
 			$layer = new Evangtermine_Datalayer();
 		}
 
-		$day_params = Evangtermine_Datalayer::build_day_params( $this->params, (string) $url_date );
+		$day_params = $this->day_params( (string) $url_date );
 		if ( empty( $day_params ) ) {
-			// No usable date in the URL: the single event gives the real date; the day list follows below.
+			// No usable date in the URL: the single event gives the real date; the day lists follow below.
 			$event_result = $layer->get_event( $id, $opts );
-			$day_result   = null;
+			$day_results  = null;
 		} else {
-			$results      = $layer->get_event_and_day( $id, $day_params, $opts );
+			$results      = $layer->get_event_and_days( $id, $day_params, $opts );
 			$event_result = $results['event'];
-			$day_result   = $results['day'];
+			$day_results  = $results['days'];
 		}
 
 		$failure = $this->event_failure( $event_result );
@@ -231,31 +332,31 @@ class Evangtermine_Scope {
 		$stale        = false;
 		$checked      = false;
 
-		if ( null !== $day_result ) {
-			$verdict = $this->in_day_list( $day_result, $id );
+		if ( null !== $day_results ) {
+			$verdict = $this->in_day_lists( $day_results, $id );
 			if ( true === $verdict ) {
 				return $this->decision( self::ALLOW, $event, $date_matches );
 			}
 			if ( null === $verdict ) {
-				return $this->decision( $this->day_failure( $day_result ) );
+				return $this->decision( $this->day_failure( $day_results ) );
 			}
 			$checked = true;
-			$stale   = $this->is_stale( $day_result );
+			$stale   = $this->is_stale( $day_results );
 		}
 
-		// Not in the list of the URL date: the URL date may be wrong, so ask for the real start date.
-		$real_params = Evangtermine_Datalayer::build_day_params( $this->params, $real_date );
-		if ( ! empty( $real_params ) && ( empty( $day_params ) || $real_params !== $day_params ) ) {
-			$results = $layer->get_event_and_day( $id, $real_params, $opts );
-			$verdict = $this->in_day_list( $results['day'], $id );
+		// Not in the lists of the URL date: the URL date may be wrong, so ask for the real start date.
+		$real_params = $this->day_params( $real_date );
+		if ( ! empty( $real_params ) && $real_params !== $day_params ) {
+			$results = $layer->get_event_and_days( $id, $real_params, $opts );
+			$verdict = $this->in_day_lists( $results['days'], $id );
 			if ( true === $verdict ) {
 				return $this->decision( self::ALLOW, $event, false );
 			}
 			if ( null === $verdict ) {
-				return $this->decision( $this->day_failure( $results['day'] ) );
+				return $this->decision( $this->day_failure( $results['days'] ) );
 			}
 			$checked = true;
-			$stale   = $stale || $this->is_stale( $results['day'] );
+			$stale   = $stale || $this->is_stale( $results['days'] );
 		}
 
 		// A decision from a stale copy is not remembered, the next request checks again.
@@ -264,6 +365,20 @@ class Evangtermine_Scope {
 			Evangtermine_Datacache::store_negative( self::NEGATIVE_TYPE, $neg_id, self::NEGATIVE_OUT_OF_SCOPE );
 		}
 		return $this->decision( self::NOT_FOUND );
+	}
+
+	/**
+	 * Parameters of the day lists, one per alternative.
+	 *
+	 * @param string $date Date as YYYY-MM-DD.
+	 * @return array[] Empty if the date is invalid.
+	 */
+	private function day_params( $date ) {
+		$list = array();
+		foreach ( $this->alternatives as $alternative ) {
+			$list[] = Evangtermine_Datalayer::build_day_params( $alternative, $date );
+		}
+		return array_values( array_filter( $list ) );
 	}
 
 	/**
@@ -304,41 +419,45 @@ class Evangtermine_Scope {
 	}
 
 	/**
-	 * Decision for a day list that could not be read.
+	 * Decision when no day list has the event and at least one could not be read.
 	 *
-	 * @param array $result Data layer result.
+	 * @param array[] $results Data layer results.
 	 * @return string
 	 */
-	private function day_failure( array $result ) {
-		return Evangtermine_Datalayer::STATUS_RATE_LIMITED === $result['status'] ? self::RATE_LIMITED : self::UNAVAILABLE;
+	private function day_failure( array $results ) {
+		return in_array( Evangtermine_Datalayer::STATUS_RATE_LIMITED, array_column( $results, 'status' ), true ) ? self::RATE_LIMITED : self::UNAVAILABLE;
 	}
 
 	/**
-	 * Whether the day list holds the event.
+	 * Whether one of the day lists holds the event.
 	 *
-	 * @param array  $result Data layer result of the day list.
-	 * @param string $id     Event ID.
-	 * @return bool|null True/false, null if the list is not available (never decides).
+	 * @param array[] $results Data layer results of the day lists.
+	 * @param string  $id      Event ID.
+	 * @return bool|null True/false, null if no list has it but one is not available (never decides).
 	 */
-	private function in_day_list( array $result, $id ) {
-		if ( Evangtermine_Datalayer::STATUS_OK !== $result['status'] || ! is_array( $result['data'] ) ) {
-			return null;
-		}
-		foreach ( $result['data'] as $item ) {
-			if ( is_array( $item ) && isset( $item['id'] ) && (string) $item['id'] === $id ) {
-				return true;
+	private function in_day_lists( array $results, $id ) {
+		$complete = true;
+		foreach ( $results as $result ) {
+			if ( Evangtermine_Datalayer::STATUS_OK !== $result['status'] || ! is_array( $result['data'] ) ) {
+				$complete = false;
+				continue;
+			}
+			foreach ( $result['data'] as $item ) {
+				if ( is_array( $item ) && isset( $item['id'] ) && (string) $item['id'] === $id ) {
+					return true;
+				}
 			}
 		}
-		return false;
+		return $complete ? false : null;
 	}
 
 	/**
-	 * Whether a result comes from a stale copy.
+	 * Whether one of the results comes from a stale copy.
 	 *
-	 * @param array $result Data layer result.
+	 * @param array[] $results Data layer results.
 	 * @return bool
 	 */
-	private function is_stale( array $result ) {
-		return ! empty( $result['stale'] );
+	private function is_stale( array $results ) {
+		return ! empty( array_filter( array_column( $results, 'stale' ) ) );
 	}
 }

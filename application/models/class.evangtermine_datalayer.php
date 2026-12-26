@@ -32,6 +32,7 @@ class Evangtermine_Datalayer {
 	const MAX_ITEMS_PER_PAGE     = 3000;
 	const DEFAULT_ITEMS_PER_PAGE = 20;
 	const MAX_EVENT_FILL         = 100;
+	const MAX_LIST_LENGTH        = 2200;
 	const MAX_RESPONSE_BYTES     = 16777216;
 
 	// Protocol marker of the calendar host (HTTP 200, plain text). If the host ever changes the wording, deleted
@@ -131,28 +132,31 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Single event and the day list of the scope check, requested in parallel.
+	 * Single event and the day lists of the scope check (one per alternative of the scope), requested in parallel.
 	 *
 	 * @param string|int $id         Event ID.
-	 * @param array      $day_params Parameters of the day list, see build_day_params().
+	 * @param array[]    $day_params Parameters of the day lists, see build_day_params().
 	 * @param array      $opts       Options as for get_event().
-	 * @return array array( 'event' => result, 'day' => result ); the day list data is a list of normalised events.
+	 * @return array array( 'event' => result, 'days' => result[] ); the data of a day list is a list of normalised events.
 	 */
-	public function get_event_and_day( $id, array $day_params, array $opts = array() ) {
+	public function get_event_and_days( $id, array $day_params, array $opts = array() ) {
 		$job = $this->event_job( $id, $opts );
 		if ( null === $job ) {
 			return array(
 				'event' => $this->result( self::STATUS_INVALID ),
-				'day'   => $this->result( self::STATUS_INVALID ),
+				'days'  => array_fill( 0, count( $day_params ), $this->result( self::STATUS_INVALID ) ),
 			);
 		}
-		$params = $this->normalise_params( $day_params );
-		return $this->resolve(
-			array(
-				'event' => $job,
-				'day'   => $this->make_job( 'day', 'json', $params, 'parse_list', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_event(), Evangtermine_Datacache::STALE_TTL ),
-			),
-			$opts
+		$jobs = array( 'event' => $job );
+		foreach ( array_values( $day_params ) as $index => $params ) {
+			$jobs[ 'day' . $index ] = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_event(), Evangtermine_Datacache::STALE_TTL );
+		}
+		$results = $this->resolve( $jobs, $opts );
+		$event   = $results['event'];
+		unset( $results['event'] );
+		return array(
+			'event' => $event,
+			'days'  => array_values( $results ),
 		);
 	}
 
@@ -185,7 +189,7 @@ class Evangtermine_Datalayer {
 	 *
 	 * @param array  $scope Scope parameters (vid, region, kk).
 	 * @param string $date  Date as YYYY-MM-DD.
-	 * @return array Parameters for get_event_and_day(), empty if the date is invalid.
+	 * @return array Parameters for get_event_and_days(), empty if the date is invalid.
 	 */
 	public static function build_day_params( array $scope, $date ) {
 		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $date, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
@@ -221,7 +225,16 @@ class Evangtermine_Datalayer {
 			if ( '' === $value ) {
 				continue;
 			}
-			$clean[ $key ] = substr( $value, 0, 200 );
+			// Lists of organisers and regions can be long. They are only cut between two entries: a cut number would be another one.
+			$is_list = in_array( $key, array( 'vid', 'region' ), true );
+			$max     = $is_list ? self::MAX_LIST_LENGTH : 200;
+			if ( strlen( $value ) > $max ) {
+				$value = substr( $value, 0, $max + ( $is_list ? 1 : 0 ) );
+				$value = $is_list ? (string) substr( $value, 0, (int) strrpos( $value, ',' ) ) : $value;
+			}
+			if ( '' !== $value ) {
+				$clean[ $key ] = $value;
+			}
 		}
 		if ( ! isset( $clean['highlight'] ) ) {
 			$clean['highlight'] = 'all';

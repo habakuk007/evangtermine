@@ -11,7 +11,10 @@ const wp = process.env.ET_E2E_WP || 'latest';
 const baseURL = '80' === port ? 'http://127.0.0.1' : `http://127.0.0.1:${ port }`;
 
 // Folder for files that the tests create (not in Git).
-const tmpDir = path.join( __dirname, '.tmp' );
+// A run with its own port in ET_E2E_RUN (see run-parallel.js) gets its own folders, so several runs do not disturb each other.
+const run = ( process.env.ET_E2E_RUN || '' ).replace( /[^a-z0-9-]/gi, '' );
+const tmpName = run ? `.tmp/${ run }` : '.tmp';
+const tmpDir = path.join( __dirname, tmpName );
 
 // Playground CLI 3.1 ignores --php and --wp when the blueprint is a file: only "preferredVersions" in the
 // blueprint counts. So the tests start Playground with a copy of blueprint.json that has the wanted versions.
@@ -27,7 +30,7 @@ fs.writeFileSync( path.join( tmpDir, 'blueprint.json' ), JSON.stringify( bluepri
 module.exports = defineConfig( {
 	testDir: path.join( __dirname, 'specs' ),
 	globalSetup: path.join( __dirname, 'global-setup.js' ),
-	outputDir: path.join( __dirname, 'test-results' ),
+	outputDir: path.join( __dirname, 'test-results', run ),
 	// All tests use the same WordPress site and change its settings, so they must run one after another.
 	workers: 1,
 	fullyParallel: false,
@@ -38,7 +41,7 @@ module.exports = defineConfig( {
 	expect: { timeout: 20000 },
 	reporter: [
 		[ 'list' ],
-		[ 'html', { outputFolder: path.join( __dirname, 'playwright-report' ), open: 'never' } ],
+		[ 'html', { outputFolder: path.join( __dirname, 'playwright-report', run ), open: 'never' } ],
 	],
 	use: {
 		baseURL,
@@ -68,7 +71,7 @@ module.exports = defineConfig( {
 		},
 	],
 	webServer: {
-		command: `npx wp-playground-cli server --auto-mount --login --port=${ port }${ multisiteRun ? " --site-url=http://127.0.0.1" : "" } --php=${ php } --wp=${ wp } --blueprint=tests/e2e/.tmp/blueprint.json`,
+		command: `npx wp-playground-cli server --auto-mount --login --port=${ port }${ multisiteRun ? " --site-url=http://127.0.0.1" : "" } --php=${ php } --wp=${ wp } --blueprint=tests/e2e/${ tmpName }/blueprint.json`,
 		cwd: path.join( __dirname, '..', '..' ),
 		// A static file: pages of WordPress redirect to the automatic login, which the check of Playwright cannot follow.
 		url: `${ baseURL }/wp-includes/images/blank.gif`,
