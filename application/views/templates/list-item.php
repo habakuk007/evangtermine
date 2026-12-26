@@ -1,7 +1,7 @@
 <?php
 /**
  * Template of one list entry. The class names are those of the 3.x markup (`.et_content_row`, `.et_link_title`, ...).
- * Variables: $view (list context plus `event` and `parity`).
+ * Variables: $view (list context plus `event` and `parity`; `show` says which of organiser, city and person are printed).
  *
  * @package evangtermine
  */
@@ -19,8 +19,9 @@ $et_date   = Evangtermine_Listview::date_parts( $et_event );
 $et_class  = 'et_content_row ' . $view['parity'] . ( $et_teaser ? ' teaserrow' : '' ) . ( in_array( $et_event['highlight'], array( 'high', 'rhigh' ), true ) ? ' et_highlight' : '' );
 $et_desc   = $et_event['description_short'];
 $et_place  = $et_event['place'];
-$et_person = $et_event['person']['name'];
-$et_user   = $et_event['organiser']['name'];
+$et_city   = $view['show']['city'] ? $et_place['city'] : '';
+$et_person = $view['show']['person'] ? $et_event['person']['name'] : '';
+$et_user   = $view['show']['organiser'] ? $et_event['organiser']['name'] : '';
 ?>
 <div class="<?php echo esc_attr( $et_class ); ?>">
 	<div class="et_content_date<?php echo $et_teaser ? ' teaserdate' : ''; ?>">
@@ -49,10 +50,10 @@ $et_user   = $et_event['organiser']['name'];
 		<?php if ( '' !== $et_desc ) : ?>
 			<div class="et_description"><?php echo Evangtermine_Listview::text_to_html( $et_desc ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in text_to_html(). ?></div>
 		<?php endif; ?>
-		<?php if ( '' !== $et_place['city'] || '' !== $et_place['name'] ) : ?>
+		<?php if ( '' !== $et_city || '' !== $et_place['name'] ) : ?>
 			<div class="et_placeline">
-				<?php if ( '' !== $et_place['city'] ) : ?>
-					<span class="et_city"><?php echo esc_html( $et_place['city'] ); ?><?php echo '' !== $et_place['name'] ? ': ' : ''; ?></span>
+				<?php if ( '' !== $et_city ) : ?>
+					<span class="et_city"><?php echo esc_html( $et_city ); ?><?php echo '' !== $et_place['name'] ? ': ' : ''; ?></span>
 				<?php endif; ?>
 				<?php if ( '' !== $et_place['name'] ) : ?>
 					<span class="et_placename<?php echo $et_teaser ? ' teaserplace' : ''; ?>"><?php echo esc_html( $et_place['name'] ); ?></span>

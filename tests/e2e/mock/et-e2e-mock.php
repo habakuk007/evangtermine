@@ -202,6 +202,12 @@ function et_e2e_events() {
 	foreach ( $events as $fields ) {
 		$result[] = array_merge( $base, $fields );
 	}
+	// Setting "organisers": the event 1002 belongs to a second organiser in another city (issue #230).
+	$config = et_e2e_config();
+	if ( ! empty( $config['organisers'] ) ) {
+		$result[1]['_user_REALNAME'] = 'Dekanat Nebenstadt';
+		$result[1]['_place_CITY']    = 'Nebenstadt';
+	}
 	return $result;
 }
 
@@ -905,6 +911,22 @@ function et_e2e_control() {
 				file_put_contents( WP_CONTENT_DIR . '/debug.log', '' );
 			}
 			et_e2e_send( et_e2e_config() );
+			break;
+
+		// Creates or changes a page with this content, for shortcodes that have no page in the blueprint.
+		case 'page':
+			$et_e2e_page = get_page_by_path( $input['slug'] );
+			wp_insert_post(
+				array(
+					'ID'           => $et_e2e_page ? $et_e2e_page->ID : 0,
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_name'    => $input['slug'],
+					'post_title'   => $input['slug'],
+					'post_content' => '<!-- wp:shortcode -->' . $input['content'] . '<!-- /wp:shortcode -->',
+				)
+			);
+			et_e2e_send( array( 'ok' => true ) );
 			break;
 
 		// Writes a language pack for the next requests (issue #227).

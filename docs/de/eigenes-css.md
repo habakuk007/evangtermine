@@ -43,7 +43,7 @@ Beispiel: die Zeilen der Liste hervorheben.
 }
 ```
 
-Das Standard-Stylesheet des Teasers blendet einige Angaben aus, zum Beispiel den Ort (`.et_city`). Einblenden können Sie sie in Ihrem CSS:
+Das Standard-Stylesheet des Teasers blendet einige Angaben aus, zum Beispiel den Ort (`.et_city`). Im Kompatibilitätsmodus blenden Sie sie in Ihrem CSS ein (im JSON-Modus mit dem Attribut [`show_city`](parameter.md#felder-anzeigen-oder-ausblenden)):
 
 ```css
 .et_teaser .et_city {

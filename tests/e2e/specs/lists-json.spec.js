@@ -5,6 +5,48 @@ const { test, expect, visit } = require( '../helpers' );
 test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
 
 const LIST = '/et-veranstalter/';
+const SCOPE = 'vid="all" region="407" itemsperpage="5"';
+
+// Organiser, city and contact person (issue #230).
+test.describe( 'optional fields of an entry', () => {
+	const FIELDS = '.et_content_user, .et_city, .et_personname';
+
+	test( 'auto leaves organiser and city out if they are the same on the whole page', async ( { page } ) => {
+		await visit( page, '/et-all/' );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+		await expect( page.locator( '.et_teaser .et_content_row' ) ).toHaveCount( 5 );
+		await expect( page.locator( '.et_sidebar .et_content_row' ) ).toHaveCount( 3 );
+		await expect( page.locator( FIELDS ) ).toHaveCount( 0 );
+	} );
+
+	test( 'auto shows them on every entry if there are two organisers or cities', async ( { page, site } ) => {
+		await site.config( { organisers: true } );
+		await visit( page, '/et-all/' );
+		for ( const [ list, count ] of [ [ '.et_veranstalter', 5 ], [ '.et_teaser', 5 ], [ '.et_sidebar', 3 ] ] ) {
+			await expect( page.locator( `${ list } .et_content_user` ) ).toHaveCount( count );
+			await expect( page.locator( `${ list } .et_city` ) ).toHaveCount( count );
+			await expect( page.locator( `${ list } .et_city` ).first() ).toBeVisible();
+			await expect( page.locator( `${ list } .et_content_user` ).nth( 1 ) ).toHaveText( 'Dekanat Nebenstadt' );
+			await expect( page.locator( `${ list } .et_placeline` ).nth( 1 ) ).toHaveText( /^\s*Nebenstadt:\s+Friedenskirche\s*$/ );
+		}
+		await expect( page.locator( '.et_personname' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'show and hide override auto, and nothing of it reaches the calendar', async ( { page, site } ) => {
+		await site.config( { organisers: true } );
+		await visit( page, await site.page( 'et-show', `[et_teaser ${ SCOPE } show_organiser="hide" show_city="hide" show_person="show"]` ) );
+		await expect( page.locator( '.et_teaser .et_content_user, .et_teaser .et_city' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_teaser .et_personname' ) ).toHaveText( 'Erika Beispiel' );
+
+		await site.config( { organisers: false } );
+		await visit( page, await site.page( 'et-show-all', `[et_veranstalter ${ SCOPE } show_organiser="show" show_city="show"]` ) );
+		await expect( page.locator( '.et_veranstalter .et_content_user' ) ).toHaveCount( 5 );
+		await expect( page.locator( '.et_veranstalter .et_city' ).first() ).toBeVisible();
+		for ( const request of await site.requests( page, {} ) ) {
+			expect( Object.keys( request.query ).filter( ( key ) => key.startsWith( 'show_' ) ) ).toEqual( [] );
+		}
+	} );
+} );
 
 test.describe( 'et_veranstalter', () => {
 	test( 'renders the list from JSON, not from the remote HTML', async ( { page, site } ) => {
@@ -23,14 +65,12 @@ test.describe( 'et_veranstalter', () => {
 		}
 	} );
 
-	test( 'shows date, time, month bars, place and organiser in the notation of the calendar', async ( { page } ) => {
+	test( 'shows date, time, month bars and place in the notation of the calendar', async ( { page } ) => {
 		await visit( page, LIST );
 		const rows = page.locator( '.et_veranstalter .et_content_row' );
 		await expect( rows.nth( 0 ).locator( '.et_tag' ) ).toHaveText( 'Do, 12.11.' );
 		await expect( rows.nth( 0 ).locator( '.et_uhrzeit' ) ).toHaveText( '14:30-16:30 Uhr' );
-		await expect( rows.nth( 0 ).locator( '.et_personname' ) ).toHaveText( 'Erika Beispiel' );
-		await expect( rows.nth( 0 ).locator( '.et_city' ) ).toHaveText( 'Musterstadt: ' );
-		await expect( rows.nth( 0 ).locator( '.et_content_user' ) ).toHaveText( 'Evang.-Luth. Kirchengemeinde Musterstadt' );
+		await expect( rows.nth( 0 ).locator( '.et_placeline' ) ).toHaveText( 'Gemeindehaus Musterstadt' );
 		// A raw END of 0000-00-00 is no end.
 		await expect( rows.nth( 1 ).locator( '.et_uhrzeit' ) ).toHaveText( '19:30 Uhr' );
 		await expect( rows.nth( 2 ).locator( '.et_uhrzeit' ) ).toHaveText( '18 Uhr' );
@@ -51,7 +91,7 @@ test.describe( 'et_veranstalter', () => {
 		await expect( row.locator( '.et_description b' ) ).toHaveCount( 0 );
 	} );
 
-	test( 'one line per field, without blank lines and without anything for empty fields', async ( { page } ) => {
+	test( 'one line per field, without blank lines and without anything for empty fields', async ( { page, site } ) => {
 		await visit( page, LIST );
 		const list = page.locator( '.et_veranstalter' );
 		await expect( list.locator( '.et_content_title br' ) ).toHaveCount( 1 ); // Only the line break inside one description.
@@ -65,7 +105,7 @@ test.describe( 'et_veranstalter', () => {
 		expect( gap ).toBeLessThan( 5 );
 
 		// Event 1007 has neither description nor place.
-		await visit( page, `${ LIST }?et_page=2` );
+		await visit( page, `${ await site.page( 'et-show-organiser', `[et_veranstalter ${ SCOPE } show_organiser="show"]` ) }?et_page=2` );
 		const bare = list.locator( '.et_content_row' ).filter( { hasText: 'Taizé-Andacht' } );
 		await expect( bare.locator( '.et_description, .et_placeline, .et_city, .et_placename, br:not(.et_content_date br)' ) ).toHaveCount( 0 );
 		const title = await bare.locator( '.et_link_title' ).boundingBox();
@@ -73,10 +113,14 @@ test.describe( 'et_veranstalter', () => {
 		expect( organiser.y - ( title.y + title.height ) ).toBeLessThan( 5 );
 	} );
 
-	test( 'site CSS can still hide single fields', async ( { page } ) => {
-		await visit( page, LIST );
+	test( 'site CSS can still hide single fields', async ( { page, site } ) => {
+		await visit( page, await site.page( 'et-show', `[et_veranstalter ${ SCOPE } show_organiser="show" show_city="show" show_person="show"]` ) );
 		const fields = page.locator( '.et_veranstalter' ).locator( '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user' );
 		expect( await fields.filter( { visible: true } ).count() ).toBeGreaterThan( 0 );
+		await expect( page.locator( '.et_veranstalter .et_city' ).first() ).toBeVisible();
+		await page.addStyleTag( { content: '.et_veranstalter .et_city { display: none; }' } );
+		await expect( page.locator( '.et_veranstalter .et_city' ).filter( { visible: true } ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_veranstalter .et_placename' ).first() ).toBeVisible();
 		await page.addStyleTag( { content: '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user { display: none; }' } );
 		await expect( fields.filter( { visible: true } ) ).toHaveCount( 0 );
 	} );

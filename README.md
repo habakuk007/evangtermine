@@ -63,7 +63,8 @@ Examples:
 ### Attributes
 
 All four shortcodes accept the same attributes. An attribute overrides the value from the settings page
-for this one shortcode. The plugin passes the attributes on to the calendar as query parameters.
+for this one shortcode. The plugin passes the attributes on to the calendar as query parameters,
+except the `show_` attributes: they only change the lists of the JSON mode.
 
 | Attribute | Meaning | Default |
 |-----------|---------|---------|
@@ -80,6 +81,8 @@ for this one shortcode. The plugin passes the attributes on to the calendar as q
 | `dest` | `extern` (public events), `intern` (internal events) or `all` | `extern` |
 | `until` | Show an event until its end date: `yes` or `no` | `yes` |
 | `q` | Search terms, separated by spaces | empty |
+| `show_organiser`, `show_city` | Organiser and city of each event: `auto` (only if they differ on the page), `show` or `hide` | `auto` |
+| `show_person` | Contact person of each event: `show` or `hide` | `hide` |
 | `auswahl` | Predefined selection, for example `eb` (adult education in Bavaria) | not set |
 
 A `vid` is needed, in the settings or in the shortcode. Without it `[et_veranstalter]`, `[et_teaser]`
