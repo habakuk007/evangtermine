@@ -193,6 +193,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: `[et_minical]` links to the event pages. It fetches at most 3000 events, and a failed request is not repeated for 45 seconds.
 * Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
 * Changed: searches and filters that need new data are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
+* Fixed: on servers without their own list of certificates, parallel requests to the calendar failed and were repeated one after the other.
 * Changed: requires WordPress 5.8.
 * Removed: the setting "Character encoding" in the JSON mode, which always uses UTF-8.
 
