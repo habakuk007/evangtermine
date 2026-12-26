@@ -341,6 +341,12 @@ html:not(.et_js_share) .et_event .et_share {
 	font-size: 0.75rem;
 }
 
+.et_event .et_event_leaf ~ .et_event_when,
+.et_event .et_event_leaf ~ .et_event_where {
+	/* Width and margin of the leaf: the place stays in line, also if a long date is higher than the leaf. */
+	margin-inline-start: 5.25rem;
+}
+
 .et_event .et_event_leaf ~ .et_event_past,
 .et_event .et_event_leaf ~ .et_event_form {
 	clear: both;
@@ -532,6 +538,11 @@ html:not(.et_js_share) .et_event .et_share {
 @media print {
 	.et_event .et_event_leaf {
 		display: none;
+	}
+
+	.et_event .et_event_leaf ~ .et_event_when,
+	.et_event .et_event_leaf ~ .et_event_where {
+		margin-inline-start: 0;
 	}
 
 	/* Browsers do not print the colour of the icons: no empty space instead. */

@@ -34,7 +34,7 @@
 	display: flex;
 	align-items: center;
 	gap: 1rem;
-	padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+	padding: 0.25rem 0.375rem 0.25rem 1.25rem;
 	/* The colour of the theme as a stripe, never as text colour: the popup has its own white background. */
 	border-top: 4px solid var(--et-accent, var(--wp--preset--color--primary, #0b5cad));
 	border-bottom: 1px solid #ddd;
