@@ -108,6 +108,7 @@ class evangtermine {
 		Evangtermine_Imageproxy::registerHooks();
 
 		// Einmaliges Upgrade auf 4.0: Modus, Basisseite, Auswahl der Veranstaltungen mit eigener Seite (#123).
+		Evangtermine_Cachepurge::register();
 		Evangtermine_Upgrade::register();
 
 		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].

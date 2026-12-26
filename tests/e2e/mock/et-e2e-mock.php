@@ -792,7 +792,7 @@ function et_e2e_clear_cache() {
  */
 function et_e2e_set_options( $options ) {
 	foreach ( $options as $name => $value ) {
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup' ), true ) ) {
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_version' ), true ) ) {
 			update_option( $name, is_array( $value ) ? $value : (string) $value );
 		}
 	}

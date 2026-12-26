@@ -41,6 +41,31 @@ async function store( path ) {
 	return second;
 }
 
+// Issue #292: without this, visitors keep the old links after a change.
+test( 'a changed setting empties the page cache, saving without a change does not', async ( { page } ) => {
+	await store( PATH );
+	await page.goto( '/wp-admin/options-general.php?page=options.php' );
+	await page.locator( '#submit' ).click();
+	await expect( page.locator( '#setting-error-settings_updated' ) ).toBeVisible();
+	expect( ( await get( PATH ) ).text ).toContain( 'Cache Enabler' );
+
+	await page.locator( '#et_option_popup' ).selectOption( 'never' );
+	await page.locator( '#submit' ).click();
+	await expect( page.locator( '#setting-error-settings_updated' ) ).toBeVisible();
+	expect( ( await get( PATH ) ).text ).not.toContain( 'Cache Enabler' );
+} );
+
+test( 'the first request after an update of the plugin empties the page cache', async ( { page, site } ) => {
+	await store( PATH );
+	await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '407', evangtermine_version: '3.8.0' } } );
+	await page.goto( '/wp-admin/' );
+	expect( ( await get( PATH ) ).text ).not.toContain( 'Cache Enabler' );
+	// Only once.
+	await store( PATH );
+	await page.goto( '/wp-admin/' );
+	expect( ( await get( PATH ) ).text ).toContain( 'Cache Enabler' );
+} );
+
 test( 'errors are not cached', async ( { site } ) => {
 	// 503 while the calendar is down: the page works again at once.
 	await site.config( { fail: 'http500' } );

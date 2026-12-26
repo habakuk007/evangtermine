@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-26T05:01:57+00:00\n"
+"PO-Revision-Date: 2026-12-26T12:27:16+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -83,21 +83,22 @@ msgid "Home"
 msgstr "Startseite"
 
 #. translators: 1: name of the SEO plugin(s), 2: list of the supported SEO plugins
-#: application/controllers/class.evangtermine_seo.php:540
+#: application/controllers/class.evangtermine_seo.php:563
 #, php-format
 msgid "The event pages do not support the SEO plugin %1$s yet. It would tell search engines that all events are copies of one page. That is why the event pages are not offered to search engines (noindex). Supported are: %2$s, or no SEO plugin."
 msgstr "Die Terminseiten unterstützen das SEO-Plugin %1$s noch nicht. Es würde Suchmaschinen mitteilen, dass alle Termine Kopien einer einzigen Seite sind. Deshalb werden die Terminseiten Suchmaschinen nicht angeboten (noindex). Unterstützt werden: %2$s oder kein SEO-Plugin."
 
-#: application/controllers/class.evangtermine_seo.php:546
+#: application/controllers/class.evangtermine_seo.php:569
 #: application/helper/class.evangtermine_basepage.php:338
 #: application/helper/class.evangtermine_modenotice.php:57
 #: application/helper/class.evangtermine_upgrade.php:254
 msgid "Dismiss this notice"
 msgstr "Diesen Hinweis ausblenden"
 
-#: application/controllers/class.evangtermine_seo.php:556
+#: application/controllers/class.evangtermine_seo.php:579
 #: application/forms/cache-settings.php:268
 #: application/forms/options.php:181
+#: application/forms/scope-settings.php:142
 #: application/helper/class.evangtermine_basepage.php:349
 #: application/helper/class.evangtermine_modenotice.php:70
 #: application/helper/class.evangtermine_upgrade.php:330
@@ -358,15 +359,15 @@ msgstr "Cache leeren"
 msgid "Deletes the data the plugin has stored and empties the page cache of a detected caching plugin, so the next visit shows current events."
 msgstr "Löscht die vom Plugin gespeicherten Daten und leert den Seitencache eines erkannten Caching-Plugins, damit der nächste Besuch aktuelle Veranstaltungen zeigt."
 
-#: application/forms/cache-settings.php:295
+#: application/forms/cache-settings.php:296
 msgid "Cache"
 msgstr "Cache"
 
-#: application/forms/cache-settings.php:296
+#: application/forms/cache-settings.php:297
 msgid "Cache duration of event lists"
 msgstr "Cache-Dauer der Veranstaltungslisten"
 
-#: application/forms/cache-settings.php:297
+#: application/forms/cache-settings.php:298
 msgid "Cache duration of single events"
 msgstr "Cache-Dauer einzelner Veranstaltungen"
 
@@ -578,137 +579,179 @@ msgstr "Der Server, von dem die Termine abgerufen werden: nur der Hostname, ohne
 msgid "The cache was cleared."
 msgstr "Der Cache wurde geleert."
 
-#: application/forms/options.php:274
+#: application/forms/options.php:191
+msgid "The events were included. They now have their own page on this site."
+msgstr "Die Termine wurden aufgenommen. Sie haben jetzt eine eigene Seite auf dieser Website."
+
+#: application/forms/options.php:278
 msgid "On wide screens only (default)"
 msgstr "Nur auf breiten Bildschirmen (Standard)"
 
-#: application/forms/options.php:275
+#: application/forms/options.php:279
 msgid "Always"
 msgstr "Immer"
 
-#: application/forms/options.php:276
+#: application/forms/options.php:280
 msgid "Never"
 msgstr "Nie"
 
-#: application/forms/options.php:279
+#: application/forms/options.php:283
 msgid "A click on an event opens it in a popup above the list. Otherwise the page of the event opens. The links always lead to the page, for example in a new tab or from a search engine."
 msgstr "Ein Klick auf einen Termin öffnet ihn in einem Popup über der Liste. Sonst öffnet sich die Seite des Termins. Die Links führen immer zur Seite, zum Beispiel in einem neuen Tab oder aus einer Suchmaschine."
 
-#: application/forms/options.php:321
+#: application/forms/options.php:325
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr "Warnung: Bei http:// ist die Verbindung zum Kalenderbetreiber unverschlüsselt. Ein Dritter im Netzwerk könnte die Termine verändern, die auf Ihrer Website angezeigt werden. Verwenden Sie https://, wenn der Kalenderbetreiber es anbietet."
 
-#: application/forms/options.php:343
+#: application/forms/options.php:347
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr "Der Host darf nur aus einem Domainnamen bestehen (ohne http://, ohne Pfad). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:347
+#: application/forms/options.php:351
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr "Dieser Host ist nicht erlaubt (lokale oder private Adresse bzw. nicht erreichbarer Port). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:357
+#: application/forms/options.php:361
 msgid "Basic settings"
 msgstr "Grundeinstellungen"
 
-#: application/forms/options.php:359
+#: application/forms/options.php:363
 msgid "Output mode"
 msgstr "Ausgabemodus"
 
-#: application/forms/options.php:360
+#: application/forms/options.php:364
 msgid "Organizer ID"
 msgstr "Veranstalter-ID"
 
-#: application/forms/options.php:361
+#: application/forms/options.php:365
 msgid "Deanery ID"
 msgstr "Dekanats-ID"
 
-#: application/forms/options.php:362
+#: application/forms/options.php:366
 msgid "Show events until they end"
 msgstr "Termine bis zu ihrem Ende anzeigen"
 
-#: application/forms/options.php:363
+#: application/forms/options.php:367
 msgid "CSS file"
 msgstr "CSS-Datei"
 
-#: application/forms/options.php:367
+#: application/forms/options.php:371
 msgid "Character encoding"
 msgstr "Zeichenkodierung"
 
-#: application/forms/options.php:370
+#: application/forms/options.php:374
 msgid "Protocol"
 msgstr "Protokoll"
 
-#: application/forms/options.php:371
+#: application/forms/options.php:375
 msgid "Calendar operator host"
 msgstr "Host des Kalenderbetreibers"
 
-#: application/forms/options.php:374
+#: application/forms/options.php:378
 msgid "Event page"
 msgstr "Veranstaltungsseite"
 
-#: application/forms/options.php:376
+#: application/forms/options.php:380
 msgid "Events with their own page"
 msgstr "Termine mit eigener Seite"
 
-#: application/forms/options.php:377
+#: application/forms/options.php:381
 msgid "Popup"
 msgstr "Popup"
 
-#: application/forms/scope-settings.php:24
-msgid "Organizer IDs"
-msgstr "Veranstalter-IDs"
+#: application/forms/scope-settings.php:23
+msgid "No event has its own page yet. Please enter the organizer ID or the deanery ID above."
+msgstr "Noch hat kein Termin eine eigene Seite. Bitte geben Sie oben die Veranstalter-ID oder die Dekanats-ID ein."
 
-#: application/forms/scope-settings.php:25
-msgid "Deanery IDs"
-msgstr "Dekanats-IDs"
-
+#. translators: %s: list such as "Organizer 952; Deanery 407"
 #: application/forms/scope-settings.php:26
-msgid "Church districts (1 to 6)"
-msgstr "Kirchenkreise (1 bis 6)"
-
-#. translators: 1: column, e.g. "Organizer IDs", 2: number of the row
-#: application/forms/scope-settings.php:39
 #, php-format
-msgid "%1$s, row %2$d"
-msgstr "%1$s, Zeile %2$d"
+msgid "These events have their own page: %s"
+msgstr "Diese Termine haben eine eigene Seite: %s"
 
-#: application/forms/scope-settings.php:46
-msgid "Only these events get their own page on this site. An event is included if at least one row matches it; the values inside a row restrict each other. Example: organizer 952 in the first row and deanery 407 in the second row include all events of both. Separate several IDs with commas. If the table is empty, the organizer ID and the deanery ID above apply. Events that were entered as internal never get a page. Save to get another empty row (10 rows at most)."
-msgstr "Nur diese Termine erhalten eine eigene Seite auf dieser Website. Ein Termin gehört dazu, wenn mindestens eine Zeile auf ihn zutrifft; die Werte innerhalb einer Zeile schränken sich gegenseitig ein. Beispiel: Veranstalter 952 in der ersten und Dekanat 407 in der zweiten Zeile ergeben alle Termine von beiden. Trennen Sie mehrere IDs mit Kommas. Ist die Tabelle leer, gelten die Veranstalter-ID und die Dekanats-ID von oben. Intern erfasste Termine erhalten nie eine Seite. Speichern Sie, um eine weitere leere Zeile zu erhalten (höchstens 10 Zeilen)."
+#: application/forms/scope-settings.php:28
+msgid "A click on such an event opens a page of this website instead of the calendar of Evangelische Termine. Usually you do not have to enter anything here: the organizer ID and the deanery ID above apply."
+msgstr "Ein Klick auf einen solchen Termin öffnet eine Seite dieser Website statt des Kalenders von Evangelische Termine. Meist müssen Sie hier nichts eintragen: Es gelten die Veranstalter-ID und die Dekanats-ID von oben."
 
 #. translators: %d: highest number of rows
 #. translators: %d: number of rows
-#: application/forms/scope-settings.php:51
+#: application/forms/scope-settings.php:31
 #: application/helper/class.evangtermine_upgrade.php:244
 #, php-format
 msgid "Only the first %d rows are used."
 msgstr "Nur die ersten %d Zeilen werden verwendet."
 
-#: application/forms/scope-settings.php:60
-msgid "These places show events that are not included above. Their links lead to the calendar of Evangelische Termine instead of a page on this site:"
-msgstr "Diese Stellen zeigen Termine, die oben nicht enthalten sind. Ihre Links führen zum Kalender von Evangelische Termine statt zu einer Seite auf dieser Website:"
+#: application/forms/scope-settings.php:51
+msgid "Organizer IDs"
+msgstr "Veranstalter-IDs"
 
-#: application/forms/scope-settings.php:62
-#: application/helper/class.evangtermine_places.php:160
-#: application/helper/class.evangtermine_places.php:166
+#: application/forms/scope-settings.php:52
+msgid "Deanery IDs"
+msgstr "Dekanats-IDs"
+
+#: application/forms/scope-settings.php:53
+msgid "Church districts (1 to 6)"
+msgstr "Kirchenkreise (1 bis 6)"
+
+#: application/forms/scope-settings.php:58
+msgid "Choose organizers and deaneries yourself (for experts)"
+msgstr "Veranstalter und Dekanate selbst festlegen (für Experten)"
+
+#: application/forms/scope-settings.php:59
+msgid "If you fill in this table, it replaces the organizer ID and the deanery ID above. So enter those here too. Each row adds events; the values inside a row restrict each other. Separate several IDs with commas. Internal events never get a page. Save to get another empty row (10 rows at most)."
+msgstr "Wenn Sie diese Tabelle ausfüllen, ersetzt sie die Veranstalter-ID und die Dekanats-ID von oben. Tragen Sie diese deshalb auch hier ein. Jede Zeile fügt Termine hinzu; die Werte innerhalb einer Zeile schränken sich gegenseitig ein. Trennen Sie mehrere IDs mit Kommas. Interne Termine erhalten nie eine Seite. Speichern Sie, um eine weitere leere Zeile zu erhalten (höchstens 10 Zeilen)."
+
+#. translators: 1: column, e.g. "Organizer IDs", 2: number of the row
+#: application/forms/scope-settings.php:70
+#, php-format
+msgid "%1$s, row %2$d"
+msgstr "%1$s, Zeile %2$d"
+
+#: application/forms/scope-settings.php:89
+msgid "These places also show other events. Their links lead to the calendar of Evangelische Termine:"
+msgstr "Diese Stellen zeigen auch andere Termine. Deren Links führen zum Kalender von Evangelische Termine:"
+
+#: application/forms/scope-settings.php:91
+#: application/helper/class.evangtermine_places.php:190
+#: application/helper/class.evangtermine_places.php:196
 msgid "Widget"
 msgstr "Widget"
 
 #. translators: %d: number of pages
-#: application/forms/scope-settings.php:74
+#: application/forms/scope-settings.php:103
 #: application/helper/class.evangtermine_upgrade.php:240
 #, php-format
 msgid "Only the first %d pages with a shortcode were checked."
 msgstr "Nur die ersten %d Seiten mit einem Shortcode wurden geprüft."
 
+#. translators: %s: list such as "Organizer 952; Deanery 407"
+#: application/forms/scope-settings.php:108
+#, php-format
+msgid "You can give these events their own page too: %s. The existing ones keep theirs."
+msgstr "Sie können auch diesen Terminen eine eigene Seite geben: %s. Die bisherigen behalten ihre."
+
+#: application/forms/scope-settings.php:110
+msgid "Include these events"
+msgstr "Diese Termine auch aufnehmen"
+
+#: application/forms/scope-settings.php:110
+msgid "Please save other changes on this page first."
+msgstr "Bitte speichern Sie andere Änderungen auf dieser Seite vorher."
+
+#. translators: %s: names of pages and widgets
+#: application/forms/scope-settings.php:115
+#, php-format
+msgid "Cannot be included: %s. The place shows internal events or the whole calendar, or the table is full."
+msgstr "Nicht aufnehmbar: %s. Die Stelle zeigt interne Termine oder den ganzen Kalender, oder die Tabelle ist voll."
+
 #. translators: %s: list of the values
-#: application/forms/scope-settings.php:120
+#: application/forms/scope-settings.php:200
 #, php-format
 msgid "Events with their own page: these values are not valid IDs and were left out: %s"
 msgstr "Termine mit eigener Seite: Diese Werte sind keine gültigen IDs und wurden weggelassen: %s"
 
 #. translators: %d: highest number of IDs in a field
-#: application/forms/scope-settings.php:129
+#: application/forms/scope-settings.php:209
 #, php-format
 msgid "Events with their own page: a field can hold %d IDs, the others were left out. Please use another row for them."
 msgstr "Termine mit eigener Seite: Ein Feld kann %d IDs enthalten, die übrigen wurden weggelassen. Bitte verwenden Sie für sie eine weitere Zeile."
@@ -1106,6 +1149,10 @@ msgstr "Dekanat %s"
 #, php-format
 msgid "Church district %s"
 msgstr "Kirchenkreis %s"
+
+#: application/helper/class.evangtermine_upgrade.php:283
+msgid "All deaneries"
+msgstr "Alle Dekanate"
 
 #: application/models/class.evangtermine_query.php:365
 #: application/models/class.evangtermine_query.php:402

@@ -15,6 +15,58 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Cachepurge {
 
 	/**
+	 * Settings that change the output of the lists and pages.
+	 */
+	const OUTPUT_OPTIONS = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_page_id', 'evangtermine_popup', 'evangtermine_scope' );
+
+	/**
+	 * Version of the plugin at the last request.
+	 */
+	const OPTION_VERSION = 'evangtermine_version';
+
+	/**
+	 * Registers the hooks: a changed setting empties the page caches, otherwise visitors keep the old output.
+	 *
+	 * @return void
+	 */
+	public static function register() {
+		// Late: after the upgrade to 4.0, whose result the new pages show.
+		add_action( 'init', array( __CLASS__, 'check_version' ), 30 );
+		foreach ( self::OUTPUT_OPTIONS as $name ) {
+			// WordPress fires both only if the value has changed.
+			add_action( 'add_option_' . $name, array( __CLASS__, 'purge_later' ), 10, 0 );
+			add_action( 'update_option_' . $name, array( __CLASS__, 'purge_later' ), 10, 0 );
+		}
+	}
+
+	/**
+	 * First request after an update of the plugin: clears everything, like the button. The request that installs the update
+	 * still runs the old code, and WordPress does not call the activation hook for an update.
+	 *
+	 * @return void
+	 */
+	public static function check_version() {
+		if ( ET_VERSION === get_option( self::OPTION_VERSION ) ) {
+			return;
+		}
+		// Stored first and only once: another request at the same time does not clear again.
+		if ( update_option( self::OPTION_VERSION, ET_VERSION ) ) {
+			self::clear_all();
+		}
+	}
+
+	/**
+	 * Empties the page caches at the end of the request, once for all changes.
+	 *
+	 * @return void
+	 */
+	public static function purge_later() {
+		if ( ! has_action( 'shutdown', array( __CLASS__, 'purge_page_caches' ) ) ) {
+			add_action( 'shutdown', array( __CLASS__, 'purge_page_caches' ), 5, 0 );
+		}
+	}
+
+	/**
 	 * Keeps a temporary message ("too many requests") out of the page caches. A shortcode runs after the headers were sent,
 	 * so the constant is the part that works there: the common page cache plugins read it at the end of the request.
 	 *

@@ -24,7 +24,13 @@ Eine andere Seite wählen Sie in den Einstellungen unter „Veranstaltungsseite�
 
 Nur Termine, die zu Ihrer Website gehören. Sonst könnte jemand beliebige fremde Termine unter Ihrer Adresse anzeigen lassen. Ohne weitere Angaben gelten Veranstalter-ID und Dekanats-ID aus den Einstellungen.
 
-Brauchen Sie mehr, füllen Sie die Tabelle „Termine mit eigener Seite“ aus (höchstens zehn Zeilen):
+Meist müssen Sie nichts weiter einstellen. Welche Termine gerade eine eigene Seite haben, steht in den Einstellungen unter „Termine mit eigener Seite“.
+
+Zeigt eine Seite oder ein Widget auch andere Termine, nennt das Plugin dort die Stelle. Die Links dieser Termine führen wie bisher zum Kalender. Mit **Diese Termine auch aufnehmen** erhalten auch sie eine eigene Seite; die bisherigen behalten ihre. Interne Termine und der ganze Kalender lassen sich nicht aufnehmen.
+
+### Selbst festlegen (für Experten)
+
+Klappen Sie „Veranstalter und Dekanate selbst festlegen“ auf und füllen Sie die Tabelle aus (höchstens zehn Zeilen). Sie **ersetzt** die Veranstalter-ID und die Dekanats-ID von oben; tragen Sie diese deshalb auch in die Tabelle ein. Das gilt auch, wenn der Button die Tabelle ausgefüllt hat: Ändern Sie später die IDs oben, passen Sie auch die Tabelle an.
 
 - Ein Termin erhält eine Seite, wenn **mindestens eine Zeile** auf ihn zutrifft.
 - Die Werte **innerhalb einer Zeile** schränken sich gegenseitig ein.
@@ -36,7 +42,7 @@ Brauchen Sie mehr, füllen Sie die Tabelle „Termine mit eigener Seite“ aus (
 
 „Kirchenkreise“ (1 bis 6) entspricht dem Parameter `kk` der Shortcodes. Die meisten Websites brauchen das Feld nicht.
 
-Termine, die intern erfasst sind, erhalten nie eine Seite. Unter der Tabelle nennt das Plugin Seiten und Widgets, die andere Termine zeigen. Deren Links führen wie bisher zum Kalender.
+Termine, die intern erfasst sind, erhalten nie eine Seite.
 
 ## Popup
 

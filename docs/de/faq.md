@@ -126,7 +126,7 @@ Verwenden Sie `[et_teaser]` statt `[et_veranstalter]`. `[et_veranstalter]` zeigt
 
 ## Ein Termin hat keine eigene Seite, der Link führt zum Kalender
 
-Der Termin gehört nicht zu den „Terminen mit eigener Seite“, oder er ist intern erfasst. Prüfen Sie die Einstellung; darunter nennt das Plugin die betroffenen Seiten und Widgets. Mehr dazu: [Welche Termine eine Seite erhalten](veranstaltungsseiten.md#welche-termine-eine-seite-erhalten).
+Der Termin gehört nicht zu den „Terminen mit eigener Seite“, oder er ist intern erfasst. Die Einstellung nennt die betroffenen Seiten und Widgets und nimmt deren Termine auf Knopfdruck auf. Mehr dazu: [Welche Termine eine Seite erhalten](veranstaltungsseiten.md#welche-termine-eine-seite-erhalten).
 
 ## Die Veranstaltungsseiten melden „Seite nicht gefunden“
 

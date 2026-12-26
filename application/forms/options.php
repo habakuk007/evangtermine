@@ -187,16 +187,20 @@ function evangtermine_options() {
 	<?php if ( isset( $_GET['et_cache_cleared'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message. ?>
 	<div class="notice notice-success is-dismissible" role="status"><p><?php esc_html_e( 'The cache was cleared.', 'evangtermine' ); ?></p></div>
 	<?php endif; ?>
+	<?php if ( isset( $_GET['et_scope_added'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message. ?>
+	<div class="notice notice-success is-dismissible" role="status"><p><?php esc_html_e( 'The events were included. They now have their own page on this site.', 'evangtermine' ); ?></p></div>
+	<?php endif; ?>
 	<?php
 	// Das Formular merkt sich die Adresse für den Rücksprung (_wp_http_referer): ohne den Parameter der Meldung,
 	// sonst erscheint sie nach "Änderungen speichern" erneut.
-	$_SERVER['REQUEST_URI'] = remove_query_arg( 'et_cache_cleared' );
+	$_SERVER['REQUEST_URI'] = remove_query_arg( array( 'et_cache_cleared', 'et_scope_added' ) );
 	?>
 	<form method="post" action="options.php">
 		<?php settings_fields( 'et_group' ); ?>
 		<?php do_settings_sections( 'et_menu_slug' ); ?>
 		<?php submit_button(); ?>
 	</form>
+	<?php evangtermine_show_scope_form(); ?>
 	<?php evangtermine_show_diagnostics(); ?>
 </div>
 	<?php

@@ -88,6 +88,9 @@ test.describe( 'administration', () => {
 		await start( site, { region: '407' } );
 		await page.goto( OPTIONS_PAGE );
 		await expect( page.locator( '#et_option_scope tbody tr' ) ).toHaveCount( 3 );
+		await expect( page.locator( '#et_scope_current' ) ).toContainText( 'Deanery 407' );
+		await expect( page.locator( '#et_option_scope' ) ).toBeHidden();
+		await page.locator( '#et_scope_details summary' ).click();
 		await page.getByLabel( 'Organizer IDs, row 1' ).fill( '777, 952' );
 		await page.getByLabel( 'Deanery IDs, row 2' ).fill( '407,<b>x' );
 		await page.getByLabel( 'Church districts (1 to 6), row 3' ).fill( '9' );
@@ -96,6 +99,30 @@ test.describe( 'administration', () => {
 		await expect( page.getByLabel( 'Organizer IDs, row 1' ) ).toHaveValue( '777,952' );
 		await expect( page.getByLabel( 'Deanery IDs, row 2' ) ).toHaveValue( '407' );
 		await expect( page.getByLabel( 'Church districts (1 to 6), row 3' ) ).toHaveValue( '' );
+		// Open, because a value was left out.
+		await expect( page.locator( '#et_option_scope' ) ).toBeVisible();
+	} );
+
+	test( 'the button includes the events of the other places and keeps the existing ones', async ( { page, request, site } ) => {
+		await start( site, { vid: '952' } );
+		expect( await status( request, E3001 ) ).toBe( 404 );
+		await page.goto( OPTIONS_PAGE );
+		await expect( page.locator( '#et_scope_add_values' ) ).toContainText( 'Organizer 777' );
+		await page.locator( '#et_scope_add' ).click();
+		await expect( page.locator( '.notice-success', { hasText: 'The events were included' } ) ).toHaveCount( 1 );
+		await expect( page.locator( '#et_scope_current' ) ).toContainText( 'Organizer 777, 952' );
+		await expect( page.locator( '#et_scope_outside li', { hasText: 'et-teaser-other' } ) ).toHaveCount( 0 );
+		await expect( page.locator( '#et_scope_add' ) ).toHaveCount( 0 );
+		expect( await status( request, E1001 ) ).toBe( 200 );
+		expect( await status( request, E3001 ) ).toBe( 200 );
+	} );
+
+	test( 'the button needs the nonce', async ( { page, request, site } ) => {
+		await start( site, { vid: '952' } );
+		await page.goto( OPTIONS_PAGE );
+		const response = await page.request.post( '/wp-admin/admin-post.php', { form: { action: 'evangtermine_scope_add' } } );
+		expect( response.status() ).toBe( 403 );
+		expect( await status( request, E3001 ) ).toBe( 404 );
 	} );
 
 	test( 'places outside the scope are named with a link', async ( { page, site } ) => {

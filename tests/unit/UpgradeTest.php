@@ -205,4 +205,60 @@ class UpgradeTest extends Et_Data_Test_Case {
 		);
 		$this->assertSame( array(), Evangtermine_Upgrade::scope_of( array( $place( array( 'vid' => 'all' ) ) ) ) );
 	}
+
+	/**
+	 * Settings: the button "Include these events" (issue #291).
+	 */
+	public function test_extend_keeps_the_scope_and_names_what_cannot_be_added(): void {
+		$place  = static function ( $label, array $params ) {
+			return array(
+				'label'  => $label,
+				'params' => $params,
+			);
+		};
+		$result = Evangtermine_Places::extend(
+			new Evangtermine_Scope( array( 'vid' => '952' ) ),
+			array(
+				$place( 'other', array( 'vid' => '777' ) ),
+				$place(
+					'both',
+					array(
+						'vid'    => '555',
+						'region' => '407',
+					)
+				),
+				$place( 'whole', array( 'vid' => 'all' ) ),
+				$place(
+					'internal',
+					array(
+						'vid'  => '777',
+						'dest' => 'all',
+					)
+				),
+				$place( 'broken', array( 'vid' => '777,x' ) ),
+			)
+		);
+		$both   = array(
+			'vid'    => '555',
+			'region' => '407',
+		);
+		$this->assertSame( array( array( 'vid' => '777,952' ), $both ), $result['scope']->alternatives() );
+		$this->assertSame( array( array( 'vid' => '777' ), $both ), $result['added'] );
+		$this->assertSame( array( 'whole', 'internal', 'broken' ), array_column( $result['left'], 'label' ) );
+	}
+
+	public function test_extend_does_not_drop_a_row_of_a_full_table(): void {
+		$rows = array();
+		for ( $i = 1; $i <= Evangtermine_Scope::MAX_ALTERNATIVES; $i++ ) {
+			$rows[] = array(
+				'vid'    => (string) $i,
+				'region' => '407',
+			);
+		}
+		$scope  = new Evangtermine_Scope( $rows );
+		$result = Evangtermine_Places::extend( $scope, array( array( 'params' => array( 'vid' => '777' ) ) ) );
+		$this->assertSame( $scope->alternatives(), $result['scope']->alternatives() );
+		$this->assertSame( array(), $result['added'] );
+		$this->assertCount( 1, $result['left'] );
+	}
 }

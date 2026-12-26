@@ -105,6 +105,8 @@ Fällt der Kalenderserver aus, zeigt das Plugin die zuletzt gespeicherten Daten 
 
 Erkennt das Plugin ein Cache-Plugin für ganze Seiten (WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, Cache Enabler, SiteGround Speed Optimizer, Breeze), weist die Einstellungsseite darauf hin: Wie alt die Daten auf einer Seite höchstens sein können, ergibt sich aus der Cache-Dauer des Plugins plus der Lebensdauer des Seiten-Caches.
 
+Nach jedem Update des Plugins leert es seinen eigenen Cache und den Seiten-Cache dieser Cache-Plugins, sobald WordPress das erste Mal wieder geladen wird, zum Beispiel beim nächsten Klick in der Verwaltung. Den Seiten-Cache leert es auch, wenn Sie eine Einstellung ändern, die die Ausgabe betrifft. Einen Cache Ihres Hosters oder eines CDN kann es nicht leeren; das erledigen Sie dort selbst.
+
 ### Cache-Diagnose und „Cache leeren“
 
 Unter den Einstellungen zeigt die Seite:
