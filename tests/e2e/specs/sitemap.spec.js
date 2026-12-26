@@ -1,5 +1,5 @@
 // Sitemap of the event pages in WordPress core (issue #115). Yoast SEO and Rank Math: seo-plugins.spec.js.
-const { test, expect } = require( '../helpers' );
+const { test, expect, wpBefore } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } } );
 
@@ -38,6 +38,9 @@ test( 'the background job fills the sitemap; the request itself never asks the c
 
 test( 'without event pages there is no event sitemap', async ( { request, site } ) => {
 	await site.reset( { options: { evangtermine_mode: 'compat', vid: '952' } } );
-	expect( ( await request.get( FILE ) ).status() ).toBe( 404 );
+	const response = await request.get( FILE );
+	// WordPress 5.8 answers an unknown sitemap with the start page.
+	expect( response.status() ).toBe( wpBefore( 5, 9 ) ? 200 : 404 );
+	expect( await response.text() ).not.toContain( '<urlset' );
 	expect( await ( await request.get( '/wp-sitemap.xml' ) ).text() ).not.toContain( 'evangtermine' );
 } );

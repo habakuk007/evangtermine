@@ -8,7 +8,7 @@
 //   ET_E2E_LIVE_ALT_HOST  host of the "other host" check (default termine.ekir.de)
 //
 // The data on the real host changes, so these tests check only the structure of the output.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
 const UNAVAILABLE = 'The event calendar is currently unavailable.';
 
@@ -131,7 +131,7 @@ test.describe( 'live: event pages', () => {
 	test.setTimeout( 180000 );
 
 	const HOSTS = [ 'www.evangelische-termine.de', 'termine.ekir.de', 'ekbo-termine.de', 'termine.ekhn.de', 'kalender.evlks.de', 'veranstaltungen-ekvw.de', 'termine.kirche-oldenburg.de' ];
-	const isCore = ( href ) => 'secure.gravatar.com' === new URL( href ).hostname;
+	const isCore = ( href ) => isAvatar( href );
 
 	for ( const host of HOSTS ) {
 		test( `${ host }: list, event page and images without the calendar in the browser`, async ( { page, site } ) => {

@@ -1,6 +1,6 @@
 // Mobile-first stylesheet of the JSON mode (issue #122): only loaded in the right mode, and the key computed styles at a
 // phone and a desktop viewport. The event page and the popup have their own stylesheet (et_event.css, #118).
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, wpBefore } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
 
@@ -154,7 +154,8 @@ test.describe( 'accent colour, button and month headings', () => {
 		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
 	} );
 
-	for ( const theme of [ 'twentytwentyone', 'twentytwentyfive' ] ) {
+	// Block themes need WordPress 5.9, Twenty Twenty-Five needs 6.7.
+	for ( const theme of [ 'twentytwentyone', ...( wpBefore( 6, 7 ) ? [] : [ 'twentytwentyfive' ] ) ] ) {
 		test( `only highlights have the accent bar, and the button looks like a button of the theme (${ theme })`, async ( { page, site } ) => {
 			await site.config( { theme } );
 			await page.setViewportSize( DESKTOP );
