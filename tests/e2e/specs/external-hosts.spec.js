@@ -14,6 +14,10 @@ const ALLOWLIST = [
 	// Not the plugin: WordPress core. Playground logs the administrator in on every new browser session, and the admin
 	// bar shows the Gravatar of that user. It is never removed, but it only matters for the logged-in test site.
 	'secure.gravatar.com',
+	// The same avatar in older WordPress versions.
+	'0.gravatar.com',
+	'1.gravatar.com',
+	'2.gravatar.com',
 ];
 
 // Every page of the test site that shows calendar output.
