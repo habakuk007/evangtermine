@@ -1,0 +1,94 @@
+# Veranstaltungsseiten
+
+Seit Version 4.0 hat jeder Ihrer Termine eine eigene Seite auf Ihrer Website, zum Beispiel:
+
+```text
+https://www.example.org/veranstaltung/2026-11-23-orgelkonzert-8160643/
+```
+
+Suchmaschinen können den Termin damit auf Ihrer Website finden, und Besucher können den Link weitergeben.
+
+Diese Seiten gibt es nur im [JSON-Modus](einstellungen.md#ausgabemodus). Außerdem braucht WordPress „sprechende“ Permalinks: Unter „Einstellungen“ > „Permalinks“ darf nicht „Einfach“ ausgewählt sein.
+
+## Was das Plugin anlegt
+
+Das Plugin legt **eine** Seite an: „Veranstaltung“. Sie enthält den Platzhalter `[et_detail]`, an dessen Stelle der Termin erscheint.
+
+- **Diese Seite können Sie bearbeiten.** Text vor oder nach dem Platzhalter erscheint auf jeder Veranstaltungsseite. Sie können die Seite umbenennen oder verschieben; alte Adressen werden weitergeleitet.
+- **Die Seiten der einzelnen Termine können Sie nicht bearbeiten.** Sie stehen nicht in der Seitenübersicht von WordPress. Das Plugin erzeugt sie beim Aufruf aus den Daten der Evangelischen Termine. Änderungen nehmen Sie dort vor.
+
+Eine andere Seite wählen Sie in den Einstellungen unter „Veranstaltungsseite“. Liegt die Seite im Papierkorb, sind die Adressen der Termine nicht erreichbar, bis Sie sie wiederherstellen. Beim Löschen des Plugins bleibt die Seite erhalten, weil sie eigenen Text enthalten kann; löschen Sie sie bei Bedarf von Hand.
+
+## Welche Termine eine Seite erhalten
+
+Nur Termine, die zu Ihrer Website gehören. Sonst könnte jemand beliebige fremde Termine unter Ihrer Adresse anzeigen lassen. Ohne weitere Angaben gelten Veranstalter-ID und Dekanats-ID aus den Einstellungen.
+
+Brauchen Sie mehr, füllen Sie die Tabelle „Termine mit eigener Seite“ aus (höchstens zehn Zeilen):
+
+- Ein Termin erhält eine Seite, wenn **mindestens eine Zeile** auf ihn zutrifft.
+- Die Werte **innerhalb einer Zeile** schränken sich gegenseitig ein.
+
+| Zeile | Veranstalter-IDs | Dekanats-IDs | Ergebnis |
+|-------|------------------|--------------|----------|
+| 1 | `952` | | alle Termine des Veranstalters 952 |
+| 2 | | `407` | zusätzlich alle Termine des Dekanats 407 |
+
+Termine, die intern erfasst sind, erhalten nie eine Seite. Unter der Tabelle nennt das Plugin Seiten und Widgets, die andere Termine zeigen. Deren Links führen wie bisher zum Kalender.
+
+## Popup
+
+Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup über der Liste. Auf dem Smartphone öffnet sich die Seite des Termins. Das ändern Sie mit der Einstellung „Popup“:
+
+| Wert | Wirkung |
+|------|---------|
+| Nur auf breiten Bildschirmen (Standard) | Popup ab etwa 768 Pixel Breite, sonst die Seite |
+| Immer | Popup auf jedem Gerät |
+| Nie | immer die Seite |
+
+Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup, außer bei „Nie“.
+
+## Vergangene, verschobene und gelöschte Termine
+
+| Fall | Was Besucher sehen |
+|------|--------------------|
+| Der Termin ist vorbei | die Seite mit einem Hinweis |
+| Titel oder Datum wurde geändert | Weiterleitung auf die neue Adresse |
+| Der Termin wurde gelöscht oder gesperrt | einen Hinweis und einen Link zum Kalender |
+| Der Termin gehört nicht zu Ihrer Website | „Seite nicht gefunden“ |
+| Der Kalenderserver ist nicht erreichbar | die zuletzt gespeicherte Fassung, sonst einen Hinweis |
+
+## Suchmaschinen
+
+Jede Veranstaltungsseite hat einen eigenen Titel, eine Beschreibung, Angaben für die Vorschau in sozialen Netzwerken und strukturierte Daten für Veranstaltungen (schema.org). Die Kontaktperson steht nicht in den strukturierten Daten. Die kommenden Termine stehen in der Sitemap Ihrer Website; das Plugin erneuert sie im Hintergrund etwa alle sechs Stunden.
+
+| SEO-Plugin | Verhalten |
+|------------|-----------|
+| keines | Das Plugin gibt alle Angaben selbst aus. |
+| Yoast SEO, Rank Math | Die Angaben und die Sitemap laufen über das SEO-Plugin. |
+| ein anderes, zum Beispiel All in One SEO | Die Veranstaltungsseiten funktionieren, werden Suchmaschinen aber nicht angeboten (`noindex`). Ein Hinweis in der Verwaltung nennt das Plugin. |
+
+Der Grund für die letzte Zeile: Ein nicht unterstütztes SEO-Plugin würde jeden Termin als Kopie derselben Seite ausweisen.
+
+**Doppelte Inhalte:** Dieselben Termine stehen auch im Kalender der Evangelischen Termine und oft auf regionalen Portalen. Suchmaschinen entscheiden selbst, welche Fassung sie zeigen. Das Plugin kann das nicht erzwingen. Ob Ihre Seiten aufgenommen werden, sehen Sie in der Google Search Console: Anteil der indexierten Adressen unter `/veranstaltung/`, Klicks und die Meldung „Duplikat – Google hat eine andere Seite als der Nutzer als kanonische Seite bestimmt“. Eigener Text auf der Seite „Veranstaltung“ hilft, die Fassungen zu unterscheiden.
+
+## Statistik mit Matomo und anderen Diensten
+
+Veranstaltungsseiten sind normale Seiten Ihres Themes; Ihre Statistik zählt sie ohne weiteres Zutun. Das Popup lädt keine neue Seite. Es löst stattdessen das Ereignis `evangtermine:pageview` aus, das Sie an Ihre Statistik weitergeben können. Beispiel für Matomo:
+
+```js
+document.addEventListener( 'evangtermine:pageview', function ( event ) {
+    if ( 'open' !== event.detail.type ) {
+        return; // Beim Schließen wird die Liste noch einmal gemeldet.
+    }
+    window._paq = window._paq || [];
+    window._paq.push( [ 'setCustomUrl', event.detail.url ] );
+    window._paq.push( [ 'setDocumentTitle', event.detail.title ] );
+    window._paq.push( [ 'trackPageView' ] );
+} );
+```
+
+`event.detail` enthält `url`, `title` (ohne den Namen der Website), `id` und `type` (`open` oder `close`). Manche Dienste erkennen den Wechsel der Adresse selbst; prüfen Sie, dass kein Aufruf doppelt gezählt wird. Suchbegriffe der Besucher stehen im Parameter `et_q` der Adresse; tragen Sie ihn in Matomo als Suchparameter ein, wenn Sie die Suche auswerten möchten.
+
+## Zurück zur bisherigen Ausgabe
+
+Stellen Sie den [Ausgabemodus](einstellungen.md#ausgabemodus) auf „Kompatibilitätsmodus“. Die Listen sehen dann aus wie in 3.x, und die Adressen der Veranstaltungsseiten sind nicht mehr erreichbar. Der Kompatibilitätsmodus entfällt mit Version 5.0.

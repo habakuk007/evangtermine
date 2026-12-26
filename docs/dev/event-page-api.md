@@ -63,4 +63,41 @@ add_action(
 
 `$context['event']` has the keys of `Evangtermine_Eventmodel::normalise()` (`id`, `title`, `start_rfc`, `start_date`, `place`, `organiser`, `image`, …). Hook `wp_head` and read `get_current()` for structured data; every filter must return its input unchanged when `get_current()` is `null`.
 
-Other filters: `evangtermine_event_pages_enabled`, `evangtermine_event_notice_html` (note of the placeholder), `evangtermine_event_fields` (sections of the detail template, #112).
+## Popup and REST route
+
+`GET /wp-json/evangtermine/v1/event/<ID>?date=YYYY-MM-DD` answers with `{ "title", "url", "html" }`. It is public and read only, and it takes the same decision as the event page (scope, negative cache, limits). `date` only helps to find the event faster; another value is ignored. Errors have the status of the event page (404, 410, 429, 503), a `message` and `Cache-Control: no-store`.
+
+`assets/scripts/et_popup.js` dispatches `evangtermine:pageview` on `document` whenever the address changes: `detail: { url, title, id, type }`. `type` is `open` for the event and `close` for the list that is visible again, so a listener that counts both reports the list twice. `title` has no site name. The plugin has no bridge to a tracking service (D37).
+
+## Limits
+
+Requests that need uncached data from the calendar are counted per site and minute: 120 for data a visitor asked for (`evangtermine_cold_miss_limit`), 600 for events that a list or the sitemap already contained (`evangtermine_known_event_limit`). Above the limit the page answers 429 with `Retry-After`; cached data is always served.
+
+## SEO
+
+Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank Math the values go through their filters. With another SEO plugin the pages are `noindex` (robots tag and `X-Robots-Tag`) and there is no event sitemap. The sitemap set is built by WP-Cron every six hours and stored in the option `evangtermine_sitemap_set`.
+
+## Filters and actions
+
+| Name | Type | Meaning |
+|------|------|---------|
+| `evangtermine_event_fields` | filter | Sections of the detail template: name => escaped HTML; also `$event`, `$args` |
+| `evangtermine_event_head` | filter | `title`, `description`, `meta`, `jsonld`; also `$event`, `$context` |
+| `evangtermine_event_notice_html` | filter | Note shown instead of an event |
+| `evangtermine_event_pages_enabled` | filter | Switches the event pages on or off |
+| `evangtermine_seo_plugins` | filter | Detected SEO plugins; a key other than `yoast` and `rankmath` counts as not supported |
+| `evangtermine_page_cache_purgers` | filter | Page-cache plugins that "Clear cache" also empties |
+| `evangtermine_kses_allowed_html`, `evangtermine_kses_allowed_protocols` | filter | Allowlist for HTML in the calendar data |
+| `evangtermine_event_page` | action | A 200 event page, before the template is loaded |
+| `evangtermine_cache_cleared` | action | "Clear cache" has finished |
+
+```php
+// The contact person is not shown.
+add_filter(
+    'evangtermine_event_fields',
+    function ( $sections ) {
+        unset( $sections['contact'] );
+        return $sections;
+    }
+);
+```

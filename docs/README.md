@@ -35,7 +35,8 @@ Die Liste ist nicht vollständig und kann sich ändern. Für Westfalen ist nur `
 | Seite | Inhalt |
 |-------|--------|
 | [Installation](de/installation.md) | Plugin installieren, aktivieren und die erste Einrichtung |
-| [Einstellungen](de/einstellungen.md) | Die sieben Einstellungen mit Standardwerten und Einschränkungen |
+| [Einstellungen](de/einstellungen.md) | Alle Einstellungen mit Standardwerten und Einschränkungen |
+| [Veranstaltungsseiten](de/veranstaltungsseiten.md) | Eigene Seite je Termin, Popup, Suchmaschinen, Statistik |
 | [Shortcodes](de/shortcodes.md) | `et_veranstalter`, `et_teaser`, `et_panels`, `et_minical` mit je einem Beispiel |
 | [Widget](de/widget.md) | Die Felder des Widgets „Evangelische Termine“ |
 | [Parameter](de/parameter.md) | Alle Parameter je Shortcode und Widget, mit Standardwert und Beispiel |
@@ -50,6 +51,7 @@ Die [Datenschutzerklärung](de/datenschutz.md) beschreibt die Reichweitenmessung
 | Page | Content |
 |------|---------|
 | [Architecture](dev/architecture.md) | Classes, autoloader, data flow, filter state, filters and constants, bundled libraries |
+| [Event pages API](dev/event-page-api.md) | Addresses, status codes, REST route, filters and actions of the event pages |
 | [Security model](dev/security-model.md) | Trust boundaries and guarantees |
 | [Release process](dev/release.md) | Branches, release and deploy to WordPress.org |
 | [Platform background](dev/et-platform.md) | Concepts, roles, interfaces, import fields and privacy facts of the Evangelische Termine platform (from the handbook) |

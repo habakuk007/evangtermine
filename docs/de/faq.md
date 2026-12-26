@@ -49,7 +49,7 @@ add_filter( 'evangtermine_cache_ttl', '__return_zero' );
 
 Wenn Sie zusätzlich ein Cache-Plugin oder einen Cache Ihres Hosters verwenden, wird die ganze Seite oft noch länger zwischengespeichert. Leeren Sie dann auch diesen Cache.
 
-`[et_veranstalter]` und `[et_panels]` werden vom Plugin nicht zwischengespeichert.
+Das gilt für den Kompatibilitätsmodus; `[et_veranstalter]` und `[et_panels]` werden dort nicht zwischengespeichert. Im JSON-Modus gelten die Zeiten aus den [Einstellungen](einstellungen.md#cache) (Listen 15 Minuten, einzelne Termine 60 Minuten).
 
 ## Zwischenspeicher leeren, zum Beispiel nach einem Update
 
@@ -123,6 +123,16 @@ Ja, wenn die Landeskirche einen eigenen Kalender-Server mit derselben Schnittste
 ## Wie kann ich eine Liste ohne Suchformular anzeigen?
 
 Verwenden Sie `[et_teaser]` statt `[et_veranstalter]`. `[et_veranstalter]` zeigt immer das Filterformular.
+
+## Ein Termin hat keine eigene Seite, der Link führt zum Kalender
+
+Der Termin gehört nicht zu den „Terminen mit eigener Seite“, oder er ist intern erfasst. Prüfen Sie die Einstellung; darunter nennt das Plugin die betroffenen Seiten und Widgets. Mehr dazu: [Welche Termine eine Seite erhalten](veranstaltungsseiten.md#welche-termine-eine-seite-erhalten).
+
+## Die Veranstaltungsseiten melden „Seite nicht gefunden“
+
+- Stehen die Permalinks auf „Einfach“? Wählen Sie unter „Einstellungen“ > „Permalinks“ eine andere Struktur.
+- Liegt die Seite „Veranstaltung“ im Papierkorb? Stellen Sie sie wieder her.
+- Speichern Sie die Permalinks einmal neu. Das hilft, wenn ein anderes Plugin die Adressregeln verändert hat.
 
 ## Datenschutz: Was wird an den Kalender gesendet?
 

@@ -344,7 +344,7 @@ class Evangtermine_Eventdetail {
 		if ( '' !== self::val( $event, 'description' ) ) {
 			$html .= '<div class="et_event_text">' . self::paragraphs( $event['description'] ) . '</div>';
 		} elseif ( isset( $event['detail']['Ausführliche Beschreibung'] ) ) {
-			$filtered = Evangtermine_Kses::filter( $event['detail']['Ausführliche Beschreibung'] );
+			$filtered = self::remote_html( $event['detail']['Ausführliche Beschreibung'] );
 			if ( '' !== trim( $filtered ) ) {
 				$html .= '<div class="et_event_text">' . $filtered . '</div>';
 			}
@@ -434,13 +434,31 @@ class Evangtermine_Eventdetail {
 			if ( '' === $label || in_array( strtolower( rtrim( $label, ': ' ) ), array_map( 'strtolower', self::COVERED_DETAIL_LABELS ), true ) ) {
 				continue;
 			}
-			$filtered = Evangtermine_Kses::filter( $value );
+			$filtered = self::remote_html( $value );
 			if ( '' === trim( $filtered ) ) {
 				continue;
 			}
 			$items .= '<dt>' . esc_html( $label ) . '</dt><dd>' . $filtered . '</dd>';
 		}
 		return '' === $items ? '' : '<dl class="et_event_details">' . $items . '</dl>';
+	}
+
+	/**
+	 * HTML of the calendar: filtered, and images replaced by their alternative text. Their address is on the calendar
+	 * server, which would get the IP address of the visitor. The images of the event and of the place come from the image
+	 * proxy, so what is left here are pictograms such as "Rollstuhlgeeignet".
+	 *
+	 * @param mixed $value HTML.
+	 * @return string
+	 */
+	private static function remote_html( $value ) {
+		return (string) preg_replace_callback(
+			'/<img\b[^>]*>/i',
+			static function ( $tag ) {
+				return preg_match( '/\salt=(["\'])(.*?)\1/is', $tag[0], $alt ) ? $alt[2] : '';
+			},
+			Evangtermine_Kses::filter( $value )
+		);
 	}
 
 	/**

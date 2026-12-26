@@ -74,6 +74,18 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 
 Achten Sie auf den Kontrast: Die Akzentfarbe braucht zum Hintergrund mindestens 3:1, als Schriftfarbe und mit der Schrift darauf 4,5:1 (WCAG AA). Das Blau des Plugins erfüllt das auf hellem Grund; für die Farbe Ihres Themes und eigene Werte sind Sie verantwortlich. Hat Ihr Theme eine helle Farbe `primary`, setzen Sie `--et-accent` oder `--et-accent-text`. Prüfen Sie beide Werte immer zusammen. Für Besucher, die im Betriebssystem mehr Kontrast eingestellt haben, verwendet das Plugin eigene Farben (Dunkelblau mit weißer Schrift).
 
+## Veranstaltungsseite und Popup
+
+Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Popup gilt. Er verwendet dieselben Variablen, Sie ändern sie am Container `.et_event`:
+
+```css
+.et_event {
+    --et-accent: #6a1b7a;
+}
+```
+
+Teile blenden Sie über ihre Klasse aus, zum Beispiel die Kontaktperson mit `.et_event_contact { display: none; }`. Den Untertitel gestalten Sie mit `.et_event_subtitle`.
+
 ## Farben des Mini-Kalenders
 
 `[et_minical]` verwendet in beiden Ausgabemodi dieselben Variablen `--et-accent` und `--et-accent-text` am Container `.et_minical`, dazu `--et-past` für vergangene Tage (Standard: die Akzentfarbe, stark aufgehellt):
