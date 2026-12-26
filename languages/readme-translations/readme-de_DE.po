@@ -472,8 +472,8 @@ msgstr "<code>evangtermine_cache_ttl</code>: Lebensdauer des Caches von <code>[e
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, \"Veranstaltung\", that you can edit; the pages of the events are generated. Links with <code>etID</code> lead to the new pages. Requires the JSON mode and pretty permalinks."
-msgstr "Hinzugefügt: Jede Veranstaltung hat eine eigene Seite auf deiner Website, mit strukturierten Daten, Meta-Tags und Sitemap-Einträgen für Suchmaschinen. Das Plugin legt eine Seite „Veranstaltung“ an, die du bearbeiten kannst; die Seiten der Veranstaltungen werden erzeugt. Links mit <code>etID</code> führen zu den neuen Seiten. Erfordert den JSON-Modus und sprechende Permalinks."
+msgid "Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, \"Veranstaltung\", that you can edit; the pages of the events are generated. Links with <code>etID</code> to these events lead to the new pages. Requires the JSON mode and pretty permalinks."
+msgstr "Hinzugefügt: Jede Veranstaltung hat eine eigene Seite auf deiner Website, mit strukturierten Daten, Meta-Tags und Sitemap-Einträgen für Suchmaschinen. Das Plugin legt eine Seite „Veranstaltung“ an, die du bearbeiten kannst; die Seiten der Veranstaltungen werden erzeugt. Links mit <code>etID</code> zu diesen Veranstaltungen führen zu den neuen Seiten. Erfordert den JSON-Modus und sprechende Permalinks."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -492,13 +492,13 @@ msgstr "Hinzugefügt: Unterstützung für Yoast SEO und Rank Math. Mit einem and
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Changed: an update from 3.x switches your site to the JSON mode, unless you chose the compatibility mode or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0."
-msgstr "Geändert: Ein Update von 3.x schaltet deine Website auf den JSON-Modus um, außer du hast den Kompatibilitätsmodus gewählt oder den Hinweis auf den neuen Modus ausgeblendet. Ein Hinweis nennt das Ergebnis und enthält einen Link zurück. Der Kompatibilitätsmodus wird in Version 5.0 entfernt."
+msgid "Changed: an update from 3.x switches most sites to the JSON mode. Your site keeps the compatibility mode if you switched back to it or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0."
+msgstr "Geändert: Ein Update von 3.x schaltet die meisten Websites auf den JSON-Modus um. Deine Website behält den Kompatibilitätsmodus, wenn du zu ihm zurückgewechselt bist oder den Hinweis auf den neuen Modus ausgeblendet hast. Ein Hinweis nennt das Ergebnis und enthält einen Link zurück. Der Kompatibilitätsmodus wird in Version 5.0 entfernt."
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Changed: <code>[et_minical]</code> links to the event pages. It fetches at most 3000 events, and a failed request is not repeated for 45 seconds."
-msgstr "Geändert: <code>[et_minical]</code> verlinkt auf die Seiten der Veranstaltungen. Es werden höchstens 3000 Veranstaltungen abgerufen, und eine fehlgeschlagene Anfrage wird 45 Sekunden lang nicht wiederholt."
+msgid "Changed: <code>[et_minical]</code> links to the event pages. It fetches up to 1000 events per month (with <code>itemsperpage</code> up to 3000), and a failed request is not repeated for 45 seconds."
+msgstr "Geändert: <code>[et_minical]</code> verlinkt auf die Seiten der Veranstaltungen. Es werden bis zu 1000 Veranstaltungen pro Monat abgerufen (mit <code>itemsperpage</code> bis zu 3000), und eine fehlgeschlagene Anfrage wird 45 Sekunden lang nicht wiederholt."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -507,8 +507,13 @@ msgstr "Geändert: Im JSON-Modus ist der Untertitel einer Veranstaltung leichter
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Changed: searches and filters that need new data are limited to 120 per minute for the whole site (filter <code>evangtermine_cold_miss_limit</code>)."
-msgstr "Geändert: Suchen und Filter, die neue Daten brauchen, sind für die ganze Website auf 120 pro Minute begrenzt (Filter <code>evangtermine_cold_miss_limit</code>)."
+msgid "Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter <code>evangtermine_cold_miss_limit</code>)."
+msgstr "Geändert: Seitenaufrufe, die neue Daten aus dem Kalender brauchen (Suchen, Filter, unbekannte Veranstaltungen), sind für die ganze Website auf 120 pro Minute begrenzt (Filter <code>evangtermine_cold_miss_limit</code>)."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Changed: the suggested privacy text describes the event pages. Please update your privacy policy."
+msgstr "Geändert: Der Textvorschlag für die Datenschutzerklärung beschreibt die Seiten der Veranstaltungen. Bitte aktualisiere deine Datenschutzerklärung."
 
 #. Found in changelog list item.
 #, gp-priority: low

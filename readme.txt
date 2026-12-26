@@ -185,14 +185,15 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 == Changelog ==
 
 = 4.0.0 =
-* Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` lead to the new pages. Requires the JSON mode and pretty permalinks.
+* Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.
 * Added: the setting "Events with their own page" for sites with several organisers or deaneries. Other events keep the link to the calendar.
 * Added: on wide screens events open in a popup above the list, on phones their page opens (setting "Popup"). The address bar shows the address of the event, and the event `evangtermine:pageview` lets your statistics count it.
 * Added: support for Yoast SEO and Rank Math. With another SEO plugin the event pages are `noindex`, and a notice says so.
-* Changed: an update from 3.x switches your site to the JSON mode, unless you chose the compatibility mode or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0.
-* Changed: `[et_minical]` links to the event pages. It fetches at most 3000 events, and a failed request is not repeated for 45 seconds.
+* Changed: an update from 3.x switches most sites to the JSON mode. Your site keeps the compatibility mode if you switched back to it or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0.
+* Changed: `[et_minical]` links to the event pages. It fetches up to 1000 events per month (with `itemsperpage` up to 3000), and a failed request is not repeated for 45 seconds.
 * Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
-* Changed: searches and filters that need new data are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
+* Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
+* Changed: the suggested privacy text describes the event pages. Please update your privacy policy.
 * Fixed: on servers without their own list of certificates, parallel requests to the calendar failed and were repeated one after the other.
 * Changed: requires WordPress 5.8.
 * Removed: the setting "Character encoding" in the JSON mode, which always uses UTF-8.
@@ -214,7 +215,7 @@ See changelog.txt for older entries.
 == Upgrade Notice ==
 
 = 4.0.0 =
-Every event gets its own page on your site. Your site switches to the JSON mode unless you chose the compatibility mode; a notice has a link back. Check the pages with your events, above all if you use your own CSS. Requires WordPress 5.8.
+Every event gets its own page on your site. Most sites switch to the JSON mode; a notice then has a link back. Check the pages with your events, above all if you use your own CSS, and update your privacy policy. Requires WordPress 5.8.
 
 = 3.8.0 =
 JSON mode: lists no longer show the contact person, and organiser and city only if they differ. In your own CSS for [et_panels] use .et_subtitle instead of h5 .et_subtitle. The mini calendar shows past events (past="no" hides them); CSS for #colorbox and .ui-tooltip has no effect any more.

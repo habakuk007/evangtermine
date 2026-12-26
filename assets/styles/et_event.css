@@ -64,6 +64,12 @@
 	margin-block-start: var(--et-gap);
 }
 
+/* The paragraphs of a long description. */
+.et_event .et_event_text > * + * {
+	margin-block-start: var(--et-gap);
+}
+
+/* Lines of one part (place, contact) belong together: less space. */
 .et_event > section > * + * {
 	margin-block-start: 0.25rem;
 }
