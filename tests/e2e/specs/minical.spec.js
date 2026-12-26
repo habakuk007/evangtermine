@@ -261,9 +261,12 @@ test.describe( 'et_minical in the browser', () => {
 		await page.locator( '#et_minicalendar .ui-datepicker-prev' ).click();
 		await expect( spinner ).toBeHidden();
 		await expect( calendar ).toHaveAttribute( 'aria-busy', 'false' );
+		// Forward again: the request of that month is still running, its answer is enough.
+		await page.locator( '#et_minicalendar .ui-datepicker-next' ).click();
+		await expect( spinner ).toBeVisible();
 		release();
-		await page.waitForTimeout( 300 );
 		await expect( spinner ).toBeHidden();
+		await expect( status ).toHaveText( '' );
 		expect( requests ).toBe( 2 );
 	} );
 

@@ -310,6 +310,11 @@
 }
 
 @media (forced-colors: active) {
+	/* Otherwise all sides of the ring have the same colour, and its rotation is not visible. */
+	.et_minical_spinner::before {
+		border-block-start-color: Highlight;
+	}
+
 	#et_minicalendar .ui-datepicker-calendar td.et_day a {
 		border: 1px solid LinkText;
 	}

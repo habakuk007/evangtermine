@@ -33,6 +33,7 @@ class Evangtermine_Scope {
 	const UNAVAILABLE  = 'unavailable';
 
 	const NEGATIVE_TYPE         = 'scope';
+	const NEGATIVE_ORGANISER    = 'organiser';
 	const NEGATIVE_OUT_OF_SCOPE = 'out_of_scope';
 
 	const MAX_TOKENS = 200;
@@ -206,12 +207,18 @@ class Evangtermine_Scope {
 		if ( '' === $owner || '' === $own || false !== strpos( $own, ',' ) || $owner === $own ) {
 			return array();
 		}
+		// Not available a moment ago: one optional line is not worth waiting for on every page view.
+		$failed = Evangtermine_Datacache::get_fresh( self::NEGATIVE_ORGANISER, $own );
+		if ( null !== $failed && null !== $failed['neg'] ) {
+			return array();
+		}
 		$layer = null === $layer ? new Evangtermine_Datalayer() : $layer;
 		// Every own event names the organizer, also a past one.
-		$list  = $layer->get_list(
+		$list = $layer->get_list(
 			array(
 				'vid'          => $own,
 				'own'          => 'own',
+				'dest'         => 'all',
 				'past'         => 2,
 				'highlight'    => 'all',
 				'itemsPerPage' => 1,
@@ -221,6 +228,9 @@ class Evangtermine_Scope {
 				'limit_cold' => true,
 			)
 		);
+		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+			Evangtermine_Datacache::store_negative( self::NEGATIVE_ORGANISER, $own );
+		}
 		$found = Evangtermine_Datalayer::STATUS_OK === $list['status'] && ! empty( $list['data'][0]['organiser'] ) ? $list['data'][0]['organiser'] : array();
 		return isset( $found['id'], $found['name'] ) && $own === (string) $found['id'] && '' !== $found['name'] ? $found : array();
 	}

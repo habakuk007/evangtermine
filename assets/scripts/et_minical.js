@@ -42,12 +42,14 @@
 	var calendar, list, message, spinner;
 	// Antworten der schon geladenen Monate ("M.YY").
 	var loaded = {};
+	// Monate, deren Abfrage noch läuft, und der angezeigte Monat.
+	var pending = {};
+	var shownMonth = '';
 	var busyTimer = null;
 	// Geöffnete Terminliste: Tag, und ob sie geöffnet bleibt (Klick) oder nur beim Überfahren erscheint.
 	var openDay = '';
 	var pinned = false;
 	var timer = null;
-	var request = 0;
 
 	function text( name, value ) {
 		return String( texts[ name ] || '' ).replace( '%s', value === undefined ? '' : value );
@@ -226,12 +228,10 @@
 		var first = window.moment( [ year, month - 1, 1 ] );
 		var name = month + '.' + String( year ).substring( 2, 4 );
 		var url = withQuery( settings.eventsUrl, $.param( $.extend( {}, parameters, { sig: signature, d: 0, month: name } ) ) );
-		var current = ++request;
-
+		shownMonth = name;
 		days = {};
 		closeList( false );
 		setBusy( false );
-		message.text( '' );
 		if ( Object.prototype.hasOwnProperty.call( loaded, name ) ) {
 			// Der Datepicker baut sich nach diesem Aufruf mit diesen Tagen auf.
 			fillDays( loaded[ name ], first );
@@ -241,11 +241,18 @@
 		busyTimer = setTimeout( function () {
 			setBusy( true );
 		}, 150 );
+		// Zurück zu einem Monat, dessen Abfrage noch läuft: Ihre Antwort genügt.
+		if ( pending[ name ] ) {
+			return;
+		}
+		pending[ name ] = true;
 		// Ohne Zeitlimit bliebe der Ladekreis bei einer hängenden Verbindung stehen.
-		$.ajax( { url: url, dataType: 'json', timeout: 30000 } ).done( function ( data ) {
+		$.ajax( { url: url, dataType: 'json', timeout: 30000 } ).always( function () {
+			delete pending[ name ];
+		} ).done( function ( data ) {
 			loaded[ name ] = data;
 			// Antwort eines Monats, der nicht mehr angezeigt wird.
-			if ( current !== request ) {
+			if ( name !== shownMonth ) {
 				return;
 			}
 			setBusy( false );
@@ -254,7 +261,7 @@
 			calendar.datepicker( 'refresh' );
 			restore();
 		} ).fail( function () {
-			if ( current === request ) {
+			if ( name === shownMonth ) {
 				setBusy( false );
 				message.text( text( 'failed' ) );
 			}

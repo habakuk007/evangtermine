@@ -298,6 +298,25 @@ class SeoTest extends Et_Test_Case {
 		$this->assertSame( '', $print() );
 	}
 
+	public function test_other_plugins_do_not_describe_the_base_page() {
+		$removed = array();
+		Functions\when( 'remove_action' )->alias(
+			static function ( $hook, $callback ) use ( &$removed ) {
+				$removed[] = $hook . ':' . $callback;
+				return true;
+			}
+		);
+		$method = new ReflectionMethod( Evangtermine_Seo::class, 'quiet_other_plugins' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$method->setAccessible( true );
+		}
+		$this->assertFalse( has_filter( 'jetpack_enable_open_graph' ) );
+		$method->invoke( null );
+		$this->assertNotFalse( has_filter( 'jetpack_enable_open_graph', '__return_false' ) );
+		$this->assertNotFalse( has_filter( 'saswp_modify_breadcrumb_output', '__return_empty_array' ) );
+		$this->assertSame( array( 'wp_head:jetpack_og_tags' ), $removed );
+	}
+
 	public function test_an_event_without_title_is_not_indexed() {
 		Functions\when( 'is_singular' )->justReturn( false );
 		$this->plugins( array( 'yoast' => 'Yoast SEO' ) );

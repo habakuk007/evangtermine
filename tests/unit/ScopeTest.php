@@ -695,6 +695,10 @@ class ScopeTest extends Et_Data_Test_Case {
 	public function test_second_organiser_is_left_out_if_the_calendar_does_not_answer(): void {
 		$layer                      = $this->make_layer();
 		$layer->answers['vid=3123'] = 'timeout';
-		$this->assertSame( array(), $this->scope()->second_organiser( array( 'organiser' => array( 'id' => '1982' ) ), $layer ) );
+		$taken                      = array( 'organiser' => array( 'id' => '1982' ) );
+		$this->assertSame( array(), $this->scope()->second_organiser( $taken, $layer ) );
+		$this->assertCount( 1, $layer->rounds );
+		$this->assertSame( array(), $this->scope()->second_organiser( $taken, $layer ) );
+		$this->assertCount( 1, $layer->rounds, 'The next page view does not wait again.' );
 	}
 }

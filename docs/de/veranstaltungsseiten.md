@@ -88,6 +88,7 @@ Jede Veranstaltungsseite hat einen eigenen Titel, eine Beschreibung, Angaben fü
 |------------|-----------|
 | keines | Das Plugin gibt alle Angaben selbst aus. |
 | Yoast SEO, Rank Math | Die Angaben und die Sitemap laufen über das SEO-Plugin. |
+| Yoast SEO oder Rank Math ohne deren strukturierte Daten, zum Beispiel mit „Schema & Structured Data for WP“ | Wie oben; die strukturierten Daten der Veranstaltung gibt das Plugin selbst aus. |
 | ein anderes, zum Beispiel All in One SEO | Die Veranstaltungsseiten funktionieren, werden Suchmaschinen aber nicht angeboten (`noindex`). Ein Hinweis in der Verwaltung nennt das Plugin. |
 
 Der Grund für die letzte Zeile: Ein nicht unterstütztes SEO-Plugin würde jeden Termin als Kopie derselben Seite ausweisen.

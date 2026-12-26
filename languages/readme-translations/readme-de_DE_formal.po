@@ -522,6 +522,11 @@ msgstr "Hinzugefügt: Die Seite eines übernommenen Termins nennt beide Veransta
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Added: event pages also have their structured data if another plugin replaces those of Yoast SEO or Rank Math, for example Schema &amp; Structured Data for WP."
+msgstr "Hinzugefügt: Veranstaltungsseiten haben ihre strukturierten Daten auch, wenn ein anderes Plugin die von Yoast SEO oder Rank Math ersetzt, zum Beispiel Schema &amp; Structured Data for WP."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Added: <code>[et_minical]</code> shows a loading ring while the events of a month are fetched."
 msgstr "Hinzugefügt: <code>[et_minical]</code> zeigt einen Ladekreis, während die Termine eines Monats abgerufen werden."
 

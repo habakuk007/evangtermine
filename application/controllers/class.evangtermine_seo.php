@@ -51,7 +51,8 @@ class Evangtermine_Seo {
 	private static $head = null;
 
 	/**
-	 * Whether the SEO plugin has taken the structured data of the event into the head of the page.
+	 * Whether the SEO plugin has taken the structured data of the event into the head of the page. Yoast SEO and Rank Math
+	 * build their graph only to print it at once; a plugin that removes the printed script afterwards would not be noticed.
 	 *
 	 * @var bool
 	 */
