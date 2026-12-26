@@ -33,6 +33,12 @@ npm run test:e2e
 ```
 
 ```bash
+# The same tests in several test sites at the same time (faster; logs in tests/e2e/.tmp/partN.log)
+# ET_E2E_PARTS sets the number of sites (default 3), ET_E2E_PORT the first port (default 8881)
+npm run test:e2e:parallel
+```
+
+```bash
 # Open the HTML report of the last run
 npm run test:e2e:report
 ```

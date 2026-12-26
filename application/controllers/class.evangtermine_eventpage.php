@@ -187,6 +187,23 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
+	 * Where the events of a list link to.
+	 *
+	 * @param array  $params Effective query parameters of the list (`vid`, `region`, `kk`).
+	 * @param string $remote Base URL of the calendar host of the list.
+	 * @return string `page` (event pages of this site), `remote` (the event pages are active, but the list is outside the
+	 *                scope or there is no usable base page) or empty (the event pages are inactive: target of 3.x).
+	 */
+	public static function link_target( array $params, $remote ) {
+		if ( ! self::is_enabled() ) {
+			return '';
+		}
+		$settings = new Evangtermine_Query();
+		$own      = '' !== $remote && $settings->getRemoteBaseUrl() === $remote;
+		return $own && 'ok' === Evangtermine_Basepage::state() && Evangtermine_Scope::from_options()->covers( $params ) ? 'page' : 'remote';
+	}
+
+	/**
 	 * Context of the current request when it is an event page that answers 200, else null.
 	 *
 	 * @return array|null Keys: `status` (200), `event` (normalised event, see Evangtermine_Eventmodel), `url` (canonical

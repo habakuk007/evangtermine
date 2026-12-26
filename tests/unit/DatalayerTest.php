@@ -197,20 +197,20 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
 		$layer->answers['date=23.11.2026'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
 		$day                               = Evangtermine_Datalayer::build_day_params( array( 'vid' => '3123' ), '2026-11-23' );
-		$results                           = $layer->get_event_and_day( '8160643', $day );
+		$results                           = $layer->get_event_and_days( '8160643', array( $day ) );
 
 		$this->assertCount( 1, $layer->rounds );
 		$this->assertSame( 'ok', $results['event']['status'] );
-		$this->assertSame( 'ok', $results['day']['status'] );
+		$this->assertSame( 'ok', $results['days'][0]['status'] );
 		$this->assertSame(
-			'https://calendar.example.test/json?date=23.11.2026&highlight=all&itemsPerPage=3000&own=all&past=2&vid=3123',
-			$layer->rounds[0]['day']['url']
+			'https://calendar.example.test/json?date=23.11.2026&dest=extern&highlight=all&itemsPerPage=3000&own=all&past=2&vid=3123',
+			$layer->rounds[0]['day0']['url']
 		);
-		$this->assertSame( 3, $layer->rounds[0]['day']['timeout'] );
+		$this->assertSame( 3, $layer->rounds[0]['day0']['timeout'] );
 
 		// A second event of the same day only needs its own json?ID=.
 		$layer->answers['json?ID=8160644'] = array( 200, $this->event_body( $this->raw_event( array( 'ID' => '8160644' ) ) ) );
-		$layer->get_event_and_day( '8160644', $day );
+		$layer->get_event_and_days( '8160644', array( $day ) );
 		$this->assertSame( 1, $layer->count_requests( 'date=23.11.2026' ) );
 		$this->assertSame( 2, $layer->count_requests( 'json?ID=' ) );
 	}
@@ -544,6 +544,45 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$this->assertSame( array( 'https://calendar.example.test/xml?b=1' ), $calls );
 		$this->assertSame( 'A', $responses['a']['body'] );
 		$this->assertSame( 'timeout', $responses['b']['error'] );
+		Requests::$answer = array();
+	}
+	public function test_a_timeout_in_the_parallel_round_is_not_repeated(): void {
+		Functions\when( 'wp_http_validate_url' )->justReturn( true );
+		Functions\when( 'is_wp_error' )->alias(
+			function ( $thing ) {
+				return $thing instanceof WP_Error;
+			}
+		);
+		$calls = array();
+		Functions\when( 'wp_remote_get' )->alias(
+			function ( $url ) use ( &$calls ) {
+				$calls[] = $url;
+				return new WP_Error( 'http_request_failed', 'timeout' );
+			}
+		);
+		Requests::$answer = array(
+			'a' => (object) array(
+				'status_code' => 200,
+				'body'        => 'A',
+			),
+			'b' => new RuntimeException( 'cURL error 28: Operation timed out' ),
+		);
+		$layer            = $this->make_layer();
+		$responses        = $layer->real_http_get_many(
+			array(
+				'a' => array(
+					'url'     => 'https://calendar.example.test/json?a=1',
+					'timeout' => 5,
+				),
+				'b' => array(
+					'url'     => 'https://calendar.example.test/xml?b=1',
+					'timeout' => 3,
+				),
+			)
+		);
+		$this->assertSame( array(), $calls );
+		$this->assertSame( 'A', $responses['a']['body'] );
+		$this->assertStringContainsString( 'timed out', $responses['b']['error'] );
 		Requests::$answer = array();
 	}
 

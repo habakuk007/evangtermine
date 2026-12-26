@@ -2,7 +2,8 @@
 // the browser to the calendar host, images from the image proxy, the click target is the one of 3.x (D29).
 const { test, expect, visit } = require( '../helpers' );
 
-test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
+// Without event pages: the links are those of 3.x. The links to the event pages are tested in scope.spec.js.
+test.use( { setup: { event_pages: false, options: { evangtermine_mode: 'json' } } } );
 
 const PANELS = '/et-panels/';
 const HOST = 'www.evangelische-termine.de';

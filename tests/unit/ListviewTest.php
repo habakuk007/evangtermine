@@ -269,6 +269,30 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertSame( '', $link['url'] );
 	}
 
+	public function test_event_pages_change_the_click_target(): void {
+		$this->options['evangtermine_page_id'] = 7;
+		Functions\when( 'absint' )->alias( 'intval' );
+		Functions\when( 'sanitize_title' )->alias( fn( $t ) => strtolower( str_replace( ' ', '-', $t ) ) );
+		Functions\when( 'remove_accents' )->returnArg();
+		Functions\when( 'trailingslashit' )->alias( fn( $u ) => rtrim( $u, '/' ) . '/' );
+		$context = array(
+			'remote'    => 'https://www.evangelische-termine.de',
+			'link_args' => array(),
+			'base_url'  => 'https://example.test/termine/',
+		);
+		$event   = array_merge( $this->event(), array( 'start_date' => '2026-11-23' ) );
+		foreach ( array( Evangtermine_Listview::KIND_VERANSTALTER, Evangtermine_Listview::KIND_TEASER, Evangtermine_Listview::KIND_PANELS ) as $kind ) {
+			$link = Evangtermine_Listview::event_url( $event, array_merge( $context, array( 'kind' => $kind, 'link_target' => 'page' ) ) );
+			$this->assertStringStartsWith( 'https://example.test/termine/2026-11-23-', $link['url'], $kind );
+			$this->assertFalse( $link['new_window'], $kind );
+
+			// Outside the scope: the remote page, also for et_veranstalter.
+			$link = Evangtermine_Listview::event_url( $event, array_merge( $context, array( 'kind' => $kind, 'link_target' => 'remote' ) ) );
+			$this->assertSame( 'https://www.evangelische-termine.de/veranstaltung_im_detail8160643.html', $link['url'], $kind );
+			$this->assertTrue( $link['new_window'], $kind );
+		}
+	}
+
 	public function test_teaser_link_carries_the_signed_popup_url(): void {
 		Functions\when( 'wp_salt' )->justReturn( 'test-salt' );
 		$context = array(

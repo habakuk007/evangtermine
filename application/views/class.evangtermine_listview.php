@@ -231,9 +231,10 @@ class Evangtermine_Listview {
 			wp_enqueue_script( 'evangtermine-count', plugins_url( 'assets/scripts/et_count.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION, true );
 		}
 
-		$context['kind']      = $kind;
-		$context['remote']    = $query->getRemoteBaseUrl();
-		$context['popup_url'] = self::KIND_VERANSTALTER === $kind ? '' : self::popup_base( $context['remote'] );
+		$context['kind']        = $kind;
+		$context['remote']      = $query->getRemoteBaseUrl();
+		$context['link_target'] = Evangtermine_Eventpage::link_target( $params, $context['remote'] );
+		$context['popup_url']   = 'page' === $context['link_target'] || ( '' === $context['link_target'] && self::KIND_VERANSTALTER === $kind ) ? '' : self::popup_base( $context['remote'] );
 		self::maybe_enqueue_popup( $context['popup_url'] );
 		$context['events']   = $list['data'];
 		$context['per_page'] = $per_page;
@@ -284,22 +285,23 @@ class Evangtermine_Listview {
 		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
 		$total    = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
 
-		$context              = wp_parse_args(
+		$context                = wp_parse_args(
 			$context,
 			array(
 				'link_args' => array(),
 				'base_url'  => '',
 			)
 		);
-		$context['kind']      = self::KIND_PANELS;
-		$context['remote']    = $remote;
-		$context['popup_url'] = self::popup_base( $remote );
-		$context['events']    = $list['data'];
-		$context['per_page']  = $per_page;
-		$context['total']     = $total;
-		$context['page']      = $page;
-		$context['has_next']  = $per_page > 0 && $total > $page * $per_page;
-		$context['more']      = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
+		$context['kind']        = self::KIND_PANELS;
+		$context['remote']      = $remote;
+		$context['link_target'] = Evangtermine_Eventpage::link_target( $params, $remote );
+		$context['popup_url']   = 'page' === $context['link_target'] ? '' : self::popup_base( $remote );
+		$context['events']      = $list['data'];
+		$context['per_page']    = $per_page;
+		$context['total']       = $total;
+		$context['page']        = $page;
+		$context['has_next']    = $per_page > 0 && $total > $page * $per_page;
+		$context['more']        = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
 		return $context;
 	}
 
@@ -731,18 +733,30 @@ class Evangtermine_Listview {
 	 *
 	 * 3.7.0, as in 3.x: in `et_veranstalter` the detail view on the same page (`?etID=<ID>`, plus the request values
 	 * that the list keeps), in the teaser and the widget the remote detail page of the calendar.
-	 * 4.0.0 switches this function: event page for events in scope, remote page otherwise.
+	 * With active event pages (4.0.0): the event page for lists inside the scope, the remote page otherwise.
 	 *
 	 * Teaser, widget and panels also carry `popup`: the detail view on the own site (route of the mini calendar, signed ID)
 	 * that the script assets/scripts/et_popup.js shows in a dialog on a plain left click. The link itself stays the remote
 	 * page in a new window, for right click, modifier keys and visitors without JavaScript.
 	 *
 	 * @param array $event   Normalised event.
-	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`, optional `popup_url`).
+	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`, optional `popup_url` and `link_target`,
+	 *                       see Evangtermine_Eventpage::link_target()).
 	 * @return array array( 'url' => string, 'new_window' => bool, 'popup' => string )
 	 */
 	public static function event_url( array $event, array $context ) {
-		if ( self::KIND_VERANSTALTER === $context['kind'] ) {
+		$target = isset( $context['link_target'] ) ? $context['link_target'] : '';
+		if ( 'page' === $target ) {
+			$url = Evangtermine_Eventpage::url_for( $event );
+			if ( '' !== $url ) {
+				return array(
+					'url'        => $url,
+					'new_window' => false,
+					'popup'      => '',
+				);
+			}
+		}
+		if ( '' === $target && self::KIND_VERANSTALTER === $context['kind'] ) {
 			$args = $context['link_args'];
 			if ( isset( $context['page'] ) && $context['page'] > 1 ) {
 				$args['et_page'] = $context['page'];
