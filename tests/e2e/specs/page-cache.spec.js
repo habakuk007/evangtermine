@@ -5,10 +5,10 @@
 const { test, expect } = require( '../helpers' );
 
 const PATH = '/veranstaltung/2026-11-12-offener-kreis-1001/';
-const GONE = '/veranstaltung/2026-11-13-gibt-es-nicht-99999/';
+const GONE = '/veranstaltung/2026-12-09-x-3001/';
 const FILE = 'cache-enabler/cache-enabler.php';
 
-test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } } );
+test.use( { setup: { options: { evangtermine_mode: 'json', vid: '', region: '407' } } } );
 
 test.afterAll( async ( { request } ) => {
 	await request.post( '/?et_e2e=plugins', { data: { active: [] } } );
@@ -18,7 +18,7 @@ test( 'a locked event disappears after "Clear cache"; errors are not cached', as
 	await site.call( 'event-page' );
 	expect( ( await site.call( 'plugins', { active: [ FILE ] } ) ).active ).toEqual( [ FILE ] );
 	// The cookie tells Playground not to log the visitor in; it is not one of WordPress, so the page cache works.
-	const visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { Cookie: 'playground_auto_login_already_happened=1' } } );
+	const visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { Accept: 'text/html', Cookie: 'playground_auto_login_already_happened=1' } } );
 	const cached = async ( path ) => {
 		const response = await visitor.get( path, { maxRedirects: 0 } );
 		return { status: response.status(), text: await response.text() };

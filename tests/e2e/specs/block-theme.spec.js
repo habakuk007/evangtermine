@@ -3,7 +3,7 @@ const { test, expect, visit } = require( '../helpers' );
 
 const PATH = '/veranstaltung/2026-11-12-offener-kreis-1001/';
 
-test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } } );
+test.use( { setup: { options: { evangtermine_mode: 'json', vid: '', region: '407' } } } );
 
 test.beforeEach( async ( { site } ) => {
 	expect( ( await site.call( 'theme', { slug: 'twentytwentyfive' } ) ).block ).toBe( true );
@@ -27,11 +27,16 @@ test( 'event page: heading, title, canonical, content and stylesheet', async ( {
 	await expect( page.locator( 'body.error404' ) ).toHaveCount( 0 );
 } );
 
-test( 'status codes: unknown event 404 with the 404 template, locked event 410 with a note', async ( { page } ) => {
-	const missing = await visit( page, '/veranstaltung/2026-11-12-gibt-es-nicht-99999/' );
+test( 'status codes: event outside the scope 404 with the 404 template, locked event 410 with a note', async ( { page } ) => {
+	const missing = await page.goto( '/veranstaltung/2026-12-09-x-3001/' );
 	expect( missing.status() ).toBe( 404 );
 	await expect( page.locator( 'body.error404' ) ).toHaveCount( 1 );
 	await expect( page.locator( 'article.et_event' ) ).toHaveCount( 0 );
+
+	const gone = await page.goto( '/veranstaltung/2026-12-08-x-2001/' );
+	expect( gone.status() ).toBe( 410 );
+	await expect( page.locator( 'body.error404' ) ).toHaveCount( 0 );
+	await expect( page.locator( 'main .et_event_notice' ) ).toBeVisible();
 } );
 
 test( 'list and popup', async ( { page } ) => {
