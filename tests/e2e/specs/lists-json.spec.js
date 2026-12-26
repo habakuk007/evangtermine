@@ -2,7 +2,8 @@
 // templates. The click target is the one of 3.x (D29), the images are never downloaded while a list is rendered.
 const { test, expect, visit } = require( '../helpers' );
 
-test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
+// Without event pages: the links are those of 3.x. The links to the event pages are tested in scope.spec.js.
+test.use( { setup: { event_pages: false, options: { evangtermine_mode: 'json' } } } );
 
 const LIST = '/et-veranstalter/';
 const SCOPE = 'vid="all" region="407" itemsperpage="5"';

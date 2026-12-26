@@ -47,6 +47,8 @@ function et_e2e_config() {
 			'locale'  => '',
 			'session' => false,
 			'cold_limit' => null,
+			// false: the event pages stay off in the JSON mode too (links and popup of 3.x).
+			'event_pages' => true,
 		),
 		is_array( $config ) ? $config : array()
 	);
@@ -797,7 +799,8 @@ add_action( 'admin_footer', 'et_e2e_print_state', 9999 );
  * @return bool
  */
 function et_e2e_event_pages_enabled() {
-	return class_exists( 'Evangtermine_Mode' ) && Evangtermine_Mode::is_json();
+	$config = et_e2e_config();
+	return $config['event_pages'] && class_exists( 'Evangtermine_Mode' ) && Evangtermine_Mode::is_json();
 }
 add_filter( 'evangtermine_event_pages_enabled', 'et_e2e_event_pages_enabled' );
 
