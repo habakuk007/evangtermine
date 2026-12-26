@@ -276,6 +276,29 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertSame( '', Evangtermine_Eventdetail::map_link( array( 'lat' => '91', 'lng' => '1' ) ) );
 	}
 
+	public function test_button_to_the_web_form(): void {
+		$raw    = array(
+			'ID'                => '8380867',
+			'_event_TITLE'      => 'Test',
+			'_poll_ID'          => '0c296637-8d83-4cc6-81a2-d43208855002',
+			'_webform_LINKNAME' => 'Zur <b>Rückmeldung</b>',
+		);
+		$render = static function ( array $values ) use ( $raw ) {
+			return Evangtermine_Eventdetail::render( Evangtermine_Eventmodel::normalise( array_merge( $raw, $values ) ), array( 'now' => 1 ) );
+		};
+		Functions\when( 'get_option' )->justReturn( false );
+
+		$html = $render( array() );
+		$this->assertStringContainsString( 'href="https://www.evangelische-termine.de/webformular/input/liste/0c296637-8d83-4cc6-81a2-d43208855002"', $html );
+		$this->assertStringContainsString( '>Zur &lt;b&gt;Rückmeldung&lt;/b&gt;</a>', $html );
+		$this->assertLessThan( strpos( $html, 'et_event_actions' ), strpos( $html, 'et_event_form' ) );
+		$this->assertStringContainsString( '>Open the web form</a>', $render( array( '_webform_LINKNAME' => '' ) ) );
+		foreach ( array( '', '../../x', 'a/b', "abc\n", 'x"y', str_repeat( 'a', 65 ) ) as $id ) {
+			// str() trims the line break, so that value is a valid ID.
+			$this->assertSame( "abc\n" === $id, false !== strpos( $render( array( '_poll_ID' => $id ) ), 'et_event_form' ), $id );
+		}
+	}
+
 	public function test_empty_fields_produce_no_markup(): void {
 		$html = Evangtermine_Eventdetail::render(
 			Evangtermine_Eventmodel::normalise( array( 'ID' => '5', '_event_TITLE' => 'Nur Titel' ) ),

@@ -50,7 +50,7 @@ This plugin fetches the events live from an external service: Evangelische Termi
 * **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (`?etID=`) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
 * **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (`?etID=`) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
 * **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
-* **Links:** an event page can link to the place on OpenStreetMap. Nothing is loaded from there before a visitor clicks the link.
+* **Links:** an event page can link to the place on OpenStreetMap and to the web form of the event on the calendar. Nothing is loaded from there before a visitor clicks the link.
 * **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
 * **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
@@ -197,6 +197,8 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: the page of an event taken over from another organizer names both organizers.
 * Added: event pages also have their structured data if another plugin replaces those of Yoast SEO or Rank Math, for example Schema & Structured Data for WP.
 * Added: `[et_minical]` shows a loading ring while the events of a month are fetched.
+* Added: a button to the web form of an event, for example the registration, on its page and in the popup.
+* Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
 * Changed: the suggested privacy text describes the event pages. Please update your privacy policy.

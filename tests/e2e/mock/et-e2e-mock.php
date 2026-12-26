@@ -199,6 +199,8 @@ function et_e2e_events() {
 			'DATUM'                    => 'Donnerstag, 12.11. 14:30-16:30 Uhr',
 			'_event_TITLE'             => 'Offener Kreis',
 			'_event_SHORT_DESCRIPTION' => 'Nachmittag mit Kaffee, Tee und Gespräch',
+			'_poll_ID'                 => '0c296637-8d83-4cc6-81a2-d43208855002',
+			'_webform_LINKNAME'        => 'Zur Rückmeldung',
 			'_person_NAME'             => 'Erika Beispiel',
 			'_person_SURNAME'          => 'Beispiel',
 		),

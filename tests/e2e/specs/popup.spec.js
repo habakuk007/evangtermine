@@ -37,6 +37,8 @@ test( 'click, Esc, back and forward: dialog, address, title, focus and one page 
 	await expect( dialog ).toHaveAccessibleName( 'Offener Kreis' );
 	await expect( dialog.locator( 'article.et_event' ) ).toBeVisible();
 	await expect( dialog.locator( '.et_ical' ) ).toHaveAttribute( 'href', new RegExp( `${ E1001 }ical/$` ) );
+	// The web form of the event (#308).
+	await expect( dialog.getByRole( 'link', { name: 'Zur Rückmeldung' } ) ).toHaveAttribute( 'href', 'https://www.evangelische-termine.de/webformular/input/liste/0c296637-8d83-4cc6-81a2-d43208855002' );
 	await expect( dialog.locator( '.et_popup_external' ) ).toHaveAttribute( 'href', new RegExp( `${ E1001 }$` ) );
 	await expect( dialog.locator( '.et_popup_external' ) ).not.toHaveAttribute( 'target', /.*/ );
 	await expect( dialog.locator( 'iframe' ) ).toBeHidden();
@@ -135,6 +137,8 @@ test( 'the route answers like the event page', async ( { request, page, site } )
 	const ok = await request.get( `${ ROUTE }1001?date=2026-11-12` );
 	expect( ok.status() ).toBe( 200 );
 	expect( ok.headers()[ 'cache-control' ] ).toMatch( /^public, max-age=\d+$/ );
+	// Without it mod_expires adds 30 days (#309).
+	expect( Date.parse( ok.headers().expires ) ).toBeGreaterThan( Date.now() );
 	const data = await ok.json();
 	expect( data.url ).toMatch( new RegExp( `${ E1001 }$` ) );
 	expect( data.html ).toContain( 'class="et_event"' );

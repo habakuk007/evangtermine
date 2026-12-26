@@ -251,7 +251,7 @@ test.describe( 'event page layout', () => {
 		// Only the event: the sidebar widget has no stylesheet by design, and a long title of the fixtures is 4 px too wide there with the fonts of Windows.
 		expect( await page.locator( '.et_event' ).count() ).toBe( 1 );
 		expect( await noHorizontalScroll( page, '.et_event, .et_event *' ) ).toBe( true );
-		for ( const selector of [ '.et_ical', '.et_place_map a', '.et_contact_email a', '.et_event_link a' ] ) {
+		for ( const selector of [ '.et_form_link', '.et_ical', '.et_place_map a', '.et_contact_email a', '.et_event_link a' ] ) {
 			const items = page.locator( `.et_event ${ selector }` );
 			for ( let index = 0; index < await items.count(); index++ ) {
 				const box = await items.nth( index ).boundingBox();

@@ -25,7 +25,7 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'where', 'past', 'actions', 'image', 'description', 'link', 'details', 'place', 'contact', 'organiser', 'meta', 'back' );
+	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'actions', 'image', 'description', 'link', 'details', 'place', 'contact', 'organiser', 'meta', 'back' );
 
 	/**
 	 * Neighbouring sections that share a container (class `et_event_<group>`), so that the stylesheet can place them side by side.
@@ -35,6 +35,7 @@ class Evangtermine_Eventdetail {
 		'when'      => 'summary',
 		'where'     => 'summary',
 		'past'      => 'summary',
+		'form'      => 'summary',
 		'actions'   => 'summary',
 		'place'     => 'columns',
 		'contact'   => 'columns',
@@ -184,6 +185,8 @@ class Evangtermine_Eventdetail {
 				return self::link( $event );
 			case 'meta':
 				return self::meta( $event );
+			case 'form':
+				return self::form( $event );
 			case 'actions':
 				return self::actions( $event, $args );
 			case 'back':
@@ -724,6 +727,29 @@ class Evangtermine_Eventdetail {
 		$host = wp_parse_url( $url, PHP_URL_HOST );
 		$text = is_string( $host ) && '' !== $host ? $host : $url;
 		return '<p class="et_event_link"><span class="et_label">' . esc_html__( 'Web:', 'evangtermine' ) . '</span> <a href="' . $url . '" rel="noopener noreferrer">' . esc_html( $text ) . '</a></p>';
+	}
+
+	/**
+	 * Button to the web form of the event (registration, feedback, poll) on the calendar host, with the label of the
+	 * organizer. Also for past events: the form may ask for feedback, and the calendar itself closes it.
+	 *
+	 * @param array $event Event.
+	 * @return string
+	 */
+	private static function form( array $event ) {
+		$form = isset( $event['form'] ) && is_array( $event['form'] ) ? $event['form'] : array();
+		$id   = self::val( $form, 'id' );
+		if ( ! preg_match( '/^[A-Za-z0-9-]{1,64}$/D', $id ) ) {
+			return '';
+		}
+		$settings = new Evangtermine_Query();
+		$base     = $settings->getRemoteBaseUrl();
+		if ( '' === $base ) {
+			return '';
+		}
+		$label = self::val( $form, 'label' );
+		return '<p class="et_event_form"><a class="et_form_link" href="' . esc_url( $base . '/webformular/input/liste/' . $id, array( 'http', 'https' ) ) . '" rel="noopener noreferrer">'
+			. esc_html( '' !== $label ? $label : __( 'Open the web form', 'evangtermine' ) ) . '</a></p>';
 	}
 
 	/**

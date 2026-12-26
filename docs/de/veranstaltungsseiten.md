@@ -58,6 +58,10 @@ Die Seiten sind **nicht geschützt**: Wer die Adresse kennt, kann sie öffnen, s
 
 Termine, die Sie im Kalender von einem anderen Veranstalter [übernommen](https://handbuch.evangelische-termine.de/veranstaltungen/veranstaltungen-uebernehmen) haben, behandelt das Plugin wie Ihre eigenen: Sie haben eine eigene Seite. Unter „Veröffentlicht von“ steht zuerst der Veranstalter, der den Termin erfasst hat, danach Ihrer. Ihr Veranstalter fehlt dort, wenn die Website Termine mehrerer Veranstalter oder eines Dekanats zeigt, denn der Kalender teilt nicht mit, wer den Termin übernommen hat.
 
+## Webformular
+
+Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zeigen seine Seite und das Popup einen Button dazu. Die Beschriftung legen Sie im Kalender fest. Das Formular selbst öffnet sich bei den Evangelischen Terminen.
+
 ## Popup
 
 Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup über der Liste. Auf dem Smartphone öffnet sich die Seite des Termins. Das ändern Sie mit der Einstellung „Popup“:

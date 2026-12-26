@@ -427,8 +427,8 @@ msgid "<strong>Images:</strong> in the JSON mode your server downloads the image
 msgstr "<strong>Bilder:</strong> Im JSON-Modus lädt dein Server die Bilder einmal herunter und speichert sie in <code>wp-content/uploads/evangtermine/</code>, sodass Besucher sie von deiner Website laden. Im Kompatibilitätsmodus sowie im Popup und in der Detailansicht einer Veranstaltung ohne eigene Seite lädt der Browser des Besuchers die Bilder direkt von einem Server des Kalender-Hosts, der dabei die IP-Adresse und den User-Agent des Besuchers erhält."
 
 #. Found in description list item.
-msgid "<strong>Links:</strong> an event page can link to the place on OpenStreetMap. Nothing is loaded from there before a visitor clicks the link."
-msgstr "<strong>Links:</strong> Die Seite einer Veranstaltung kann auf den Ort bei OpenStreetMap verlinken. Von dort wird nichts geladen, bevor ein Besucher den Link anklickt."
+msgid "<strong>Links:</strong> an event page can link to the place on OpenStreetMap and to the web form of the event on the calendar. Nothing is loaded from there before a visitor clicks the link."
+msgstr "<strong>Links:</strong> Die Seite einer Veranstaltung kann auf den Ort bei OpenStreetMap und auf das Webformular der Veranstaltung im Kalender verlinken. Von dort wird nichts geladen, bevor ein Besucher den Link anklickt."
 
 #. Found in faq paragraph.
 msgid "In the JSON mode, lists are cached for the duration set in the \"Cache\" section of \"Settings\" &gt; \"Evangelische Termine\" (default 15 minutes). <code>[et_minical]</code>, and in the compatibility mode also <code>[et_teaser]</code> and the widget, are cached for 5 minutes; the filter <code>evangtermine_cache_ttl</code> changes that lifetime in seconds, 0 switches it off. \"Clear cache\" empties both."
@@ -529,6 +529,16 @@ msgstr "Hinzugefügt: Veranstaltungsseiten haben ihre strukturierten Daten auch,
 #, gp-priority: low
 msgid "Added: <code>[et_minical]</code> shows a loading ring while the events of a month are fetched."
 msgstr "Hinzugefügt: <code>[et_minical]</code> zeigt einen Ladekreis, während die Termine eines Monats abgerufen werden."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: a button to the web form of an event, for example the registration, on its page and in the popup."
+msgstr "Hinzugefügt: Die Seite und das Popup einer Veranstaltung haben einen Button zu ihrem Webformular, zum Beispiel für die Anmeldung."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: on some servers browsers kept the events of <code>[et_minical]</code> and the popup for up to 30 days."
+msgstr "Behoben: Auf manchen Servern behielten Browser die Termine von <code>[et_minical]</code> und des Popups bis zu 30 Tage."
 
 #. Found in changelog list item.
 #, gp-priority: low

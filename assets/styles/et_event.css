@@ -173,6 +173,7 @@
 	margin: var(--et-gap) 0;
 }
 
+.et_event .et_form_link,
 .et_event .et_ical,
 .et_event .et_print {
 	display: inline-flex;
@@ -189,6 +190,7 @@
 	cursor: pointer;
 }
 
+.et_event .et_form_link,
 .et_event .et_ical {
 	color: var(--et-accent-text);
 	background-color: var(--et-accent);
@@ -211,6 +213,10 @@
 @media (max-width: 35.99rem) {
 	.et_event .et_event_actions > * {
 		flex: 1 1 100%;
+	}
+
+	.et_event .et_form_link {
+		inline-size: 100%;
 	}
 }
 
@@ -292,6 +298,7 @@
 }
 
 @media (forced-colors: active) {
+	.et_event .et_form_link,
 	.et_event .et_ical {
 		border-color: ButtonText;
 	}
