@@ -246,7 +246,7 @@ class Evangtermine_Eventdetail {
 		$place = isset( $event['place'] ) && is_array( $event['place'] ) ? $event['place'] : array();
 		$name  = self::val( $place, 'name' );
 		$city  = self::val( $place, 'city' );
-		if ( '' !== $name && '' !== $city && false !== stripos( $name, $city ) ) {
+		if ( '' !== $name && '' !== $city && 1 === preg_match( '/\b' . preg_quote( $city, '/' ) . '\b/iu', $name ) ) {
 			$city = '';
 		}
 		$text = implode( ', ', array_filter( array( $name, $city ), 'strlen' ) );
@@ -401,10 +401,10 @@ class Evangtermine_Eventdetail {
 		if ( '' !== trim( $data['license'] ) ) {
 			$credit[] = trim( $data['license'] );
 		}
-		// With its size the browser reserves the space before the image is loaded.
+		// The event image is at the top of the page, so it is not lazy. With its size the browser reserves the space before the image is loaded.
 		$size = Evangtermine_Imageproxy::getSize( $data['url'] );
 		$html = '<figure class="' . esc_attr( $class ) . '"><img src="' . esc_url( $data['url'] ) . '" alt="' . esc_attr( $data['alt'] ) . '"'
-			. ( $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '' ) . ' loading="lazy">';
+			. ( $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '' ) . ( 'et_event_image' === $class ? '' : ' loading="lazy"' ) . '>';
 		if ( $credit ) {
 			$html .= '<figcaption class="et_caption">' . esc_html( implode( ' · ', $credit ) ) . '</figcaption>';
 		}
@@ -426,7 +426,7 @@ class Evangtermine_Eventdetail {
 		if ( '' !== self::val( $event, 'description' ) ) {
 			$html .= '<div class="et_event_text">' . self::link_urls( self::paragraphs( $event['description'] ) ) . '</div>';
 		} elseif ( isset( $event['detail']['Ausführliche Beschreibung'] ) ) {
-			$filtered = self::remote_html( $event['detail']['Ausführliche Beschreibung'] );
+			$filtered = self::link_remote( self::remote_html( $event['detail']['Ausführliche Beschreibung'] ) );
 			if ( '' !== trim( $filtered ) ) {
 				$html .= '<div class="et_event_text">' . $filtered . '</div>';
 			}
@@ -511,11 +511,15 @@ class Evangtermine_Eventdetail {
 			return '';
 		}
 		// The labels differ per input mask, so repeated texts are found by their value.
-		$shown = array();
-		foreach ( array( 'title', 'subtitle', 'description_short', 'description', 'link' ) as $key ) {
+		$shown = array( 'Deutsch' ); // The language is not shown if it is German.
+		foreach ( array( 'title', 'subtitle', 'description_short', 'description', 'link', 'type', 'people', 'access', 'language' ) as $key ) {
 			$shown[] = self::comparable( esc_html( self::val( $event, $key ) ) );
 		}
-		$items = '';
+		foreach ( array( 'info', 'open', 'equip' ) as $key ) {
+			$shown[] = isset( $event['place'] ) && is_array( $event['place'] ) ? self::comparable( esc_html( self::val( $event['place'], $key ) ) ) : '';
+		}
+		$shown[] = isset( $event['person'] ) && is_array( $event['person'] ) ? self::comparable( esc_html( self::val( $event['person'], 'contact' ) ) ) : '';
+		$items   = '';
 		foreach ( $event['detail'] as $label => $value ) {
 			$label = trim( (string) $label );
 			if ( '' === $label || in_array( strtolower( rtrim( $label, ': ' ) ), array_map( 'strtolower', self::COVERED_DETAIL_LABELS ), true ) ) {
@@ -523,13 +527,10 @@ class Evangtermine_Eventdetail {
 			}
 			$filtered = self::remote_html( $value );
 			$plain    = self::comparable( $filtered );
-			if ( '' === $plain || in_array( $plain, $shown, true ) ) {
+			if ( '' === $plain || ( in_array( $plain, $shown, true ) && ! self::has_other_link( $filtered, $shown ) ) ) {
 				continue;
 			}
-			if ( false === stripos( $filtered, '<a' ) ) {
-				$filtered = self::link_urls( $filtered );
-			}
-			$items .= '<dt>' . esc_html( $label ) . '</dt><dd>' . $filtered . '</dd>';
+			$items .= '<dt>' . esc_html( $label ) . '</dt><dd>' . self::link_remote( $filtered ) . '</dd>';
 		}
 		return '' === $items ? '' : '<dl class="et_event_details">' . $items . '</dl>';
 	}
@@ -541,8 +542,31 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function comparable( $html ) {
-		$text = html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', (string) $html ), ENT_QUOTES, 'UTF-8' );
-		return rtrim( (string) preg_replace( '/[\s\x{00A0}]+/u', '', $text ), '/' );
+		$text  = html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', (string) $html ), ENT_QUOTES, 'UTF-8' );
+		$short = preg_replace( '/[\s\x{00A0}]+/u', '', $text );
+		return rtrim( null === $short ? $text : $short, '/' );
+	}
+
+	/**
+	 * Whether a piece of HTML has a link to an address that the page does not show yet.
+	 *
+	 * @param string   $html  Filtered HTML.
+	 * @param string[] $shown Texts that are shown, see comparable().
+	 * @return bool
+	 */
+	private static function has_other_link( $html, array $shown ) {
+		preg_match_all( '/<a\s[^>]*href=(["\'])(.*?)\1/is', $html, $found );
+		return array() !== array_diff( array_map( array( __CLASS__, 'comparable' ), $found[2] ), $shown );
+	}
+
+	/**
+	 * Links the web addresses in filtered HTML that has no links yet.
+	 *
+	 * @param string $html Filtered HTML.
+	 * @return string
+	 */
+	private static function link_remote( $html ) {
+		return 1 === preg_match( '/<a\s/i', $html ) ? $html : self::link_urls( $html );
 	}
 
 	/**
@@ -557,15 +581,21 @@ class Evangtermine_Eventdetail {
 			if ( 0 !== $index % 2 ) {
 				continue; // A tag.
 			}
-			$parts[ $index ] = (string) preg_replace_callback(
+			$linked = preg_replace_callback(
 				'~\bhttps?://(?:(?!&(?:quot|lt|gt|nbsp|#0?39);)[^\s<>"\'])+~iu',
 				static function ( $found ) {
-					$text = rtrim( $found[0], '.,:!?)' );
-					$url  = esc_url( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ), array( 'http', 'https' ) );
-					return '' === $url ? $found[0] : '<a href="' . $url . '" rel="noopener noreferrer">' . $text . '</a>' . substr( $found[0], strlen( $text ) );
+					$text = rtrim( $found[0], '.,:!?' );
+					// "(https://example.org)", but not "https://example.org/Kirche_(Ort)".
+					if ( ')' === substr( $text, -1 ) && substr_count( $text, ')' ) > substr_count( $text, '(' ) ) {
+						$text = rtrim( $text, '.,:!?)' );
+					}
+					$url = esc_url( html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ), array( 'http', 'https' ) );
+					return '' === $url ? $found[0] : '<a class="et_url" href="' . $url . '" rel="noopener noreferrer">' . $text . '</a>' . substr( $found[0], strlen( $text ) );
 				},
 				$part
 			);
+			// Null: the text is not valid UTF-8. It stays as it is.
+			$parts[ $index ] = null === $linked ? $part : $linked;
 		}
 		return implode( '', (array) $parts );
 	}

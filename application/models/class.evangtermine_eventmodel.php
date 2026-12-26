@@ -197,17 +197,25 @@ class Evangtermine_Eventmodel {
 			return isset( $event[ $key ] ) && is_string( $event[ $key ] ) && preg_match( '/^([1-9]\d{3})-/', $event[ $key ], $found ) ? $found[1] : '';
 		};
 		$start = $year( 'start_rfc' );
-		$end   = '' !== $year( 'end_rfc' ) ? $year( 'end_rfc' ) : $start;
+		$end   = $year( 'end_rfc' );
 		if ( '' === $text || '' === $start ) {
 			return $text;
 		}
-		$count = 0;
-		// "11.1." but not "11.1.2027" and not the time "19.30".
+		$first = 0;
+		// "11.1." but not "11.1.2027", "11.1. 2027" or a time like "19.30.".
 		return (string) preg_replace_callback(
-			'/\b\d{1,2}\.\d{1,2}\.(?!\d)( (?=\d))?/',
-			static function ( $found ) use ( &$count, $start, $end ) {
-				++$count;
-				return rtrim( $found[0] ) . ( 1 === $count ? $start : $end ) . ( isset( $found[1] ) ? ', ' : '' );
+			'/\b\d{1,2}\.(0?[1-9]|1[0-2])\.(?!\s?\d{4}\b)(?!\d)( (?=\d))?/',
+			static function ( $found ) use ( &$first, $start, $end ) {
+				$month = (int) $found[1];
+				$value = $start;
+				if ( 0 === $first ) {
+					$first = $month;
+				} elseif ( '' !== $end ) {
+					$value = $end;
+				} elseif ( $month < $first ) {
+					$value = (string) ( (int) $start + 1 ); // Over New Year, and the calendar gives no usable end.
+				}
+				return rtrim( $found[0] ) . $value . ( isset( $found[2] ) ? ', ' : '' );
 			},
 			$text
 		);

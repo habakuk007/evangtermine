@@ -134,7 +134,7 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringNotContainsString( 'Kurzbeschreibung', $html );
 		$this->assertStringNotContainsString( 'Internetadresse', $html );
-		$this->assertStringContainsString( 'Unter <a href="https://example.org/a?b=1&amp;c=2" rel="noopener noreferrer">https://example.org/a?b=1&amp;c=2</a>.', $html );
+		$this->assertStringContainsString( 'Unter <a class="et_url" href="https://example.org/a?b=1&amp;c=2" rel="noopener noreferrer">https://example.org/a?b=1&amp;c=2</a>.', $html );
 		$this->assertSame( 2, substr_count( $html, 'https://example.org/m' ) );
 	}
 
@@ -147,9 +147,35 @@ class EventdetailTest extends Et_Test_Case {
 		);
 		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );
 
-		$this->assertStringContainsString( '<a href="https://example.org/?q=" rel="noopener noreferrer">https://example.org/?q=</a>&lt;b&gt;&quot;', $html );
-		$this->assertStringContainsString( '(<a href="http://example.org/y" rel="noopener noreferrer">http://example.org/y</a>), javascript://x', $html );
-		$this->assertStringContainsString( '<a href="https://example.org/ort/" rel="noopener noreferrer">https://example.org/ort/</a><br />', $html );
+		$this->assertStringContainsString( '<a class="et_url" href="https://example.org/?q=" rel="noopener noreferrer">https://example.org/?q=</a>&lt;b&gt;&quot;', $html );
+		$this->assertStringContainsString( '(<a class="et_url" href="http://example.org/y" rel="noopener noreferrer">http://example.org/y</a>), javascript://x', $html );
+		$this->assertStringContainsString( '<a class="et_url" href="https://example.org/ort/" rel="noopener noreferrer">https://example.org/ort/</a><br />', $html );
+	}
+
+	public function test_a_repeated_text_with_another_link_stays(): void {
+		$event = $this->event(
+			array(
+				'place'  => array( 'equip' => 'Beamer' ),
+				'detail' => array(
+					'Karten'   => '<a href="https://tickets.example/42">Konzert &lt;b&gt;live&lt;/b&gt;</a>',
+					'Technik'  => 'Beamer',
+					'Sprache'  => 'Deutsch',
+					'Lexikon'  => 'https://example.org/Kirche_(Ort)',
+				),
+			)
+		);
+		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );
+
+		$this->assertStringContainsString( 'https://tickets.example/42', $html );
+		$this->assertStringNotContainsString( 'Technik', $html );
+		$this->assertStringNotContainsString( 'Sprache', $html );
+		$this->assertStringContainsString( '>https://example.org/Kirche_(Ort)</a>', $html );
+	}
+
+	public function test_long_description_from_the_detail_block_is_linked(): void {
+		$event = $this->event( array( 'detail' => array( 'Ausführliche Beschreibung' => 'Mehr: https://example.org/lang' ) ) );
+		$event['description'] = '';
+		$this->assertStringContainsString( 'Mehr: <a class="et_url" href="https://example.org/lang"', Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) ) );
 	}
 
 	public function test_order_and_groups(): void {
@@ -201,6 +227,8 @@ class EventdetailTest extends Et_Test_Case {
 			array( 'Mittwoch, 23.12. - Freitag, 1.1.', '2026-12-23T00:00:00.000+01:00', '2027-01-01T23:50:00.000+01:00', 'Mittwoch, 23.12.2026 - Freitag, 1.1.2027' ),
 			array( 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr', '2026-11-15T10:00:00.000+01:00', '', 'Sonntag, 15.11.2026, 10 Uhr - Dienstag, 17.11.2026, 12 Uhr' ),
 			array( 'Mo, 11.1.2027 19.30 Uhr', '2027-01-11T19:30:00.000+01:00', '', 'Mo, 11.1.2027 19.30 Uhr' ),
+			array( 'Do, 31.12. - Fr, 1.1.', '2026-12-31T19:30:00.000+01:00', '', 'Do, 31.12.2026 - Fr, 1.1.2027' ),
+			array( 'Mo, 11.1. 2027 bis 19.30.', '2027-01-11T19:30:00.000+01:00', '', 'Mo, 11.1. 2027 bis 19.30.' ),
 			array( 'Montag, 11.1.', '', '', 'Montag, 11.1.' ),
 			array( 'Do, 12.11. - Fr, 13.11.', '2026-11-12T19:30:00.000+01:00', '0000-00-00T21:30:00.000+01:00', 'Do, 12.11.2026 - Fr, 13.11.2026' ),
 		);

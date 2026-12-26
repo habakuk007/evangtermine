@@ -105,8 +105,9 @@
 
 /* The size attributes reserve the space (no layout shift). Portrait flyers stay whole, but not higher than the screen. */
 .et_event .et_event_image img {
-	inline-size: auto;
 	max-block-size: 80vh;
+	object-fit: contain;
+	object-position: left top;
 }
 
 /* Themes style h2 for the whole page, often as large as the title. */
@@ -225,19 +226,21 @@
 	.et_event_intro,
 	.et_event_columns {
 		display: flex;
-		gap: 2rem;
+		flex-wrap: wrap;
+		gap: 1.5rem 2rem;
 		align-items: flex-start;
 	}
 
+	/* In a narrow column of the theme they stand below each other. */
 	.et_event_summary,
 	.et_event_columns > * {
-		flex: 1 1 0;
+		flex: 1 1 16rem;
 		min-inline-size: 0;
 	}
 
 	.et_event_intro > .et_event_image {
 		flex: 0 1 auto;
-		max-inline-size: min(45%, 22rem);
+		max-inline-size: min(100%, 22rem);
 		margin: 0;
 	}
 
@@ -262,7 +265,7 @@
 		display: none !important;
 	}
 
-	.et_event a[href^="http"]:after {
+	.et_event a[href^="http"]:not(.et_url):after {
 		content: " (" attr(href) ")";
 		font-size: 0.85em;
 	}
