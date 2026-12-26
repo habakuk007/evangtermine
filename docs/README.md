@@ -10,7 +10,7 @@ Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007
 
 ## Was ist Evangelische Termine?
 
-[www.evangelische-termine.de](https://www.evangelische-termine.de) ist der evangelische Veranstaltungskalender der Evangelisch-Lutherischen Kirche in Bayern, betrieben von der „Vernetzten Kirche“. Kirchengemeinden und Einrichtungen tragen ihre Veranstaltungen dort ein; der Kalender zeigt sie auf seiner Website und stellt sie über Schnittstellen und Widgets für andere Websites bereit. Das Plugin holt die Termine live von dort und zeigt sie auf Ihrer WordPress-Website an. Es speichert keine Termine.
+[www.evangelische-termine.de](https://www.evangelische-termine.de) ist der evangelische Veranstaltungskalender der Evangelisch-Lutherischen Kirche in Bayern, betrieben von der „Vernetzten Kirche“. Kirchengemeinden und Einrichtungen tragen ihre Veranstaltungen dort ein; der Kalender zeigt sie auf seiner Website und stellt sie über Schnittstellen und Widgets für andere Websites bereit. Das Plugin ruft die Termine von dort ab, [speichert sie für kurze Zeit zwischen](de/einstellungen.md#cache) und zeigt sie auf Ihrer WordPress-Website an.
 
 ## Was Sie für den Zugang brauchen
 
