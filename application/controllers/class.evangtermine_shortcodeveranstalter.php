@@ -155,6 +155,7 @@ class Evangtermine_ShortcodeVeranstalter {
 				'filters'       => $enabled,
 				'filter_values' => $request['values'],
 				'display'       => Evangtermine_Listview::display_options( $attr ),
+				'compact'       => Evangtermine_Listview::is_compact( $attr ),
 			)
 		);
 		return $view->buildView( $content );

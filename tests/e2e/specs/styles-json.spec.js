@@ -132,6 +132,62 @@ test.describe( 'list layout', () => {
 	} );
 } );
 
+// Density and the compact list (issue #236).
+test.describe( 'dense and compact lists', () => {
+	const SCOPE = 'vid="all" region="407" itemsperpage="5"';
+
+	test( 'default rows keep the font size of the theme and have little padding', async ( { page } ) => {
+		await page.setViewportSize( DESKTOP );
+		await visit( page, '/et-teaser/' );
+		const style = await page.locator( '.et_teaser .et_content_row' ).first().evaluate( ( el ) => ( {
+			size: getComputedStyle( el ).fontSize,
+			theme: getComputedStyle( el.closest( '.et_teaser' ).parentElement ).fontSize,
+			padding: getComputedStyle( el ).paddingTop,
+		} ) );
+		expect( style.size ).toBe( style.theme );
+		expect( style.padding ).toBe( '4px' );
+		await expect( page.locator( '.et_teaser .et_description' ) ).toHaveCount( 2 );
+		await expect( page.locator( '.et_compact' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'compact: one line per event, no description, at least 0.875rem, readable at 320 px and 200 %', async ( { page, site } ) => {
+		await page.setViewportSize( DESKTOP );
+		await visit( page, await site.page( 'et-compact', `[et_teaser ${ SCOPE } compact="1"]` ) );
+		const list = page.locator( '.et_teaser .et_compact' );
+		await expect( list.locator( '.et_content_row' ) ).toHaveCount( 5 );
+		await expect( list.locator( '.et_description' ) ).toHaveCount( 0 );
+		const row = list.locator( '.et_content_row' ).first();
+		await expect( row ).toContainText( /Do, 12\.11\.\s*14:30-16:30 Uhr\s*Offener Kreis[\s\S]*Gemeindehaus Musterstadt/ );
+		expect( ( await row.boundingBox() ).height ).toBeLessThan( 36 );
+		const sizes = () => list.locator( '.et_content_row, .et_content_row *' ).evaluateAll( ( els ) => Math.min( ...els.map( ( el ) => parseFloat( getComputedStyle( el ).fontSize ) ) ) );
+		expect( await sizes() ).toBeGreaterThanOrEqual( 14 );
+		expect( ( await row.locator( 'a.et_link_title' ).boundingBox() ).height ).toBeGreaterThanOrEqual( 24 );
+
+		await page.setViewportSize( NARROW );
+		expect( await noHorizontalScroll( page ) ).toBe( true );
+		await page.evaluate( () => {
+			document.documentElement.style.fontSize = '200%';
+		} );
+		expect( await noHorizontalScroll( page ) ).toBe( true );
+		expect( await sizes() ).toBeGreaterThanOrEqual( 28 );
+		for ( const request of await site.requests( page, {} ) ) {
+			expect( Object.keys( request.query ) ).not.toContain( 'compact' );
+		}
+	} );
+} );
+
+test( 'compact widget on a page without another list: it brings its own stylesheet', async ( { page, site } ) => {
+	await site.call( 'widget-field', { name: 'compact', value: '1' } );
+	await page.setViewportSize( DESKTOP );
+	await visit( page, '/et-minical/' );
+	await expect( page.locator( SHEET ) ).toHaveCount( 0 );
+	const row = page.locator( '.et_sidebar .et_compact .et_content_row' ).first();
+	await expect( row ).toHaveCSS( 'font-size', '14px' );
+	await expect( row ).toHaveCSS( 'display', 'flex' );
+	await expect( page.locator( '.et_sidebar .et_description' ) ).toHaveCount( 0 );
+	expect( ( await row.locator( 'a.et_link_title' ).boundingBox() ).height ).toBeGreaterThanOrEqual( 24 );
+} );
+
 test.describe( 'event page layout', () => {
 	test.beforeEach( async ( { site } ) => {
 		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } );

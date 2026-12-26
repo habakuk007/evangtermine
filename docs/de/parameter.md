@@ -27,6 +27,7 @@ Diese Attribute gelten, wo nichts anderes steht, für alle vier Shortcodes: `[et
 | `show_organiser` | Veranstalter an jedem Termin: `auto` (nur wenn sich die Veranstalter auf der angezeigten Seite unterscheiden), `show` oder `hide`. Nur Listen im JSON-Modus, siehe [Felder anzeigen oder ausblenden](#felder-anzeigen-oder-ausblenden) | `auto` | `show_organiser="show"` |
 | `show_city` | Ort (Stadt) an jedem Termin: `auto`, `show` oder `hide`. Nur Listen im JSON-Modus | `auto` | `show_city="hide"` |
 | `show_person` | Ansprechpartner an jedem Termin: `show` oder `hide`. Nur Listen im JSON-Modus | `hide` | `show_person="show"` |
+| `compact` | `1`: kompakte Liste mit kleinerer Schrift, ohne Beschreibung und, wo der Platz reicht, mit einer Zeile je Termin. Nur Listen im JSON-Modus, siehe [Felder anzeigen oder ausblenden](#felder-anzeigen-oder-ausblenden) | aus | `compact="1"` |
 | `auswahl` | Vordefinierte Auswahl; `eb` zeigt die Termine der Erwachsenenbildung in Bayern (Veranstaltungstyp oder Kanal „Erwachsenenbildung“) | nicht gesetzt | `auswahl="eb"` |
 
 Beispiel mit mehreren Attributen:
@@ -43,6 +44,12 @@ Beispiel mit mehreren Attributen:
 [et_teaser vid="952,988" show_organiser="show" show_city="hide"]
 ```
 
+`compact="1"` (seit Version 3.8.0) macht die Listen des JSON-Modus kompakt, gedacht für Seitenleisten und kurze Listen „Nächste Termine“. Datum, Uhrzeit, Titel, Untertitel und Ort bleiben, die Beschreibung fehlt. Der Container der Liste hat dann die Klasse `et_compact`. Mit einer eigenen CSS-Datei (oder `nocss` in den Einstellungen) fehlt nur die Beschreibung; die Gestaltung bestimmt dann Ihr CSS.
+
+```text
+[et_teaser vid="952" itemsperpage="5" compact="1"]
+```
+
 ### Weitere Parameter des Kalenders
 
 Das Plugin gibt **jedes andere** Attribut eines Shortcodes unverändert an den Kalender weiter. Sie können deshalb auch Parameter verwenden, die die Tabelle nicht aufführt, zum Beispiel `kk`, `bf`, `tags`, `lang`, `prof`, `topic`, `ctype`, `d`, `month`, `year` oder `date`. Sie sind im Handbuch beschrieben. Das Plugin prüft sie nicht; ob ein Modul (Liste, Teaser, Panels, Mini-Kalender) sie berücksichtigt, bestimmt der Kalender. Schreiben Sie die Namen klein, weil WordPress Attributnamen in Kleinbuchstaben umwandelt (`itemsPerPage` wird vom Plugin erkannt, `pageID` nicht).
@@ -53,7 +60,7 @@ Das Plugin gibt **jedes andere** Attribut eines Shortcodes unverändert an den K
 
 ## Widget
 
-Das Widget hat ein Formular mit festen Feldern. Welche Felder es gibt, steht in [Widget](widget.md). Sie entsprechen den Attributen `vid`, `region`, `eventtype`, `highlight`, `place`, `ipm`, `auswahl`, `cha`, `itemsperpage` (im Formular `itemsPerPage`), `dest`, `until`, `q`, `mode`, `show_organiser`, `show_city` und `show_person`. `people` und `person` gibt es im Widget nur über das Feld „Weitere Parameter“ (`additionalParameters`), das eine Zeichenkette der Form `param1=wert1&param2=wert2` annimmt.
+Das Widget hat ein Formular mit festen Feldern. Welche Felder es gibt, steht in [Widget](widget.md). Sie entsprechen den Attributen `vid`, `region`, `eventtype`, `highlight`, `place`, `ipm`, `auswahl`, `cha`, `itemsperpage` (im Formular `itemsPerPage`), `dest`, `until`, `q`, `mode`, `show_organiser`, `show_city`, `show_person` und `compact`. `people` und `person` gibt es im Widget nur über das Feld „Weitere Parameter“ (`additionalParameters`), das eine Zeichenkette der Form `param1=wert1&param2=wert2` annimmt.
 
 ## Parameter in der Adresse der Seite (`[et_veranstalter]`)
 

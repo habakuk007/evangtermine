@@ -26,7 +26,7 @@ class Evangtermine_Query {
 	 *
 	 * @var string[]
 	 */
-	const LOCAL_ATTRIBUTES = array( 'mode', 'filters', 'show_organiser', 'show_city', 'show_person' );
+	const LOCAL_ATTRIBUTES = array( 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'compact' );
 
 	/**
 	 * Parameter der Liste im Kompatibilitätsmodus, die in den Links zur Detailansicht und zurück erhalten bleiben.

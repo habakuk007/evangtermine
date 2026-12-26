@@ -128,6 +128,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</select>
 	</p>
 	<?php endforeach; ?>
+	<p><input id="<?php echo esc_attr( $this->get_field_id( 'compact' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'compact' ) ); ?>" type="checkbox" value="1"<?php checked( $instance['compact'] ); ?> />
+		<label for="<?php echo esc_attr( $this->get_field_id( 'compact' ) ); ?>"><?php esc_html_e( 'Compact list: smaller text, no description (JSON mode)', 'evangtermine' ); ?></label>
+	</p>
 	<input name="<?php echo esc_attr( $this->get_field_name( 'tpl' ) ); ?>" type="hidden" value="2" />
 	<p><?php esc_html_e( 'Additional parameters (format param1=value1&param2=value2[&..]):', 'evangtermine' ); ?>
 		<input name="<?php echo esc_attr( $this->get_field_name( 'additionalParameters' ) ); ?>" type="text" value="<?php echo esc_attr( $instance['additionalParameters'] ); ?>" />

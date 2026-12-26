@@ -64,7 +64,7 @@ Examples:
 
 All four shortcodes accept the same attributes. An attribute overrides the value from the settings page
 for this one shortcode. The plugin passes the attributes on to the calendar as query parameters,
-except the `show_` attributes: they only change the lists of the JSON mode.
+except the `show_` attributes and `compact`: they only change the lists of the JSON mode (not `[et_panels]` and `[et_minical]`).
 
 | Attribute | Meaning | Default |
 |-----------|---------|---------|
@@ -83,6 +83,7 @@ except the `show_` attributes: they only change the lists of the JSON mode.
 | `q` | Search terms, separated by spaces | empty |
 | `show_organiser`, `show_city` | Organiser and city of each event: `auto` (only if they differ on the page), `show` or `hide` | `auto` |
 | `show_person` | Contact person of each event: `show` or `hide` | `hide` |
+| `compact` | `1` = compact list: smaller text, no description, one line per event where it fits | off |
 | `auswahl` | Predefined selection, for example `eb` (adult education in Bavaria) | not set |
 
 A `vid` is needed, in the settings or in the shortcode. Without it `[et_veranstalter]`, `[et_teaser]`

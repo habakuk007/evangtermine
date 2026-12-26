@@ -73,6 +73,16 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertSame( 'show', Evangtermine_Listview::display_options( array( 'show_person' => ' Show ' ) )['show_person'] );
 	}
 
+	public function test_compact_is_only_on_for_a_yes(): void {
+		foreach ( array( '1', 'true', 'YES', 1 ) as $value ) {
+			$this->assertTrue( Evangtermine_Listview::is_compact( array( 'compact' => $value ) ) );
+		}
+		foreach ( array( '0', '', 'no', 'false', array( '1' ) ) as $value ) {
+			$this->assertFalse( Evangtermine_Listview::is_compact( array( 'compact' => $value ) ) );
+		}
+		$this->assertFalse( Evangtermine_Listview::is_compact( '' ) );
+	}
+
 	public function test_auto_shows_a_field_only_if_it_differs(): void {
 		$event = function ( $organiser, $city ) {
 			return $this->event( array( 'organiser' => array( 'id' => '', 'name' => $organiser ), 'place' => array( 'id' => '', 'name' => '', 'city' => $city ) ) );
@@ -93,9 +103,9 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertSame( array(), array_diff( array_keys( Evangtermine_Listview::SHOW_FIELDS ), Evangtermine_Query::LOCAL_ATTRIBUTES ) );
 		$this->assertSame( array(), array_diff( Evangtermine_Query::LOCAL_ATTRIBUTES, Evangtermine_Listview::LOCAL_PARAMETERS ) );
 		$query = new Evangtermine_Query();
-		$query->setEtParameters( array( 'vid' => '952', 'show_city' => 'show', 'show_person' => 'show', 'show_organiser' => 'show', 'person' => '7', 'additionalParameters' => 'show_city=show&people=5' ) );
+		$query->setEtParameters( array( 'vid' => '952', 'show_city' => 'show', 'show_person' => 'show', 'show_organiser' => 'show', 'compact' => '1', 'person' => '7', 'additionalParameters' => 'show_city=show&people=5' ) );
 		$params = Evangtermine_Listview::build_params( $query );
-		$this->assertSame( array(), preg_grep( '/^show_/', array_keys( $params ) ) );
+		$this->assertSame( array(), preg_grep( '/^(show_|compact)/', array_keys( $params ) ) );
 		$this->assertSame( '7', $params['person'] );
 		$this->assertStringNotContainsString( 'show_person', $query->getQuerystring() );
 	}

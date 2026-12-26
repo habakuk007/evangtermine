@@ -86,7 +86,8 @@
 /* Small screens: date, title and place stacked. The row keeps its padding for the tap area. */
 #et_container:where(:not(.et_remote_detail)) .et_content_row {
 	display: block;
-	padding: 0.5rem 0.5rem;
+	padding: 0.25rem 0.5rem;
+	line-height: 1.4;
 	border-block-end: 1px solid var(--et-surface);
 }
 
@@ -103,7 +104,7 @@
 }
 
 #et_container:where(:not(.et_remote_detail)) .et_content_date {
-	margin-block-end: 0.125rem;
+	margin-block-end: 0.0625rem;
 }
 
 #et_container:where(:not(.et_remote_detail)) .odd {
@@ -118,7 +119,7 @@
 #et_container .et_content_title a.et_link_title {
 	display: inline-block;
 	min-block-size: 1.5rem;
-	padding-block: 0.125rem;
+	padding-block: 0.0625rem;
 	color: inherit;
 	font-weight: bold;
 	text-decoration: underline;
@@ -139,7 +140,7 @@
 :where(#et_container) .et_placeline,
 :where(#et_container) .et_personname,
 :where(#et_container) .et_content_user {
-	margin: 0.125rem 0 0;
+	margin: 0.0625rem 0 0;
 }
 
 #et_container .et_litname,

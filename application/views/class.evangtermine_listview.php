@@ -33,7 +33,7 @@ class Evangtermine_Listview {
 	 *
 	 * @var string[]
 	 */
-	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'additionalParameters' );
+	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'compact', 'additionalParameters' );
 
 	/**
 	 * Fields of a list entry that can be switched off (#230) with their allowed values, the default first.
@@ -102,6 +102,17 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Is the compact list switched on (shortcode attribute or widget field `compact`, #236)?
+	 *
+	 * @param mixed $attributes Shortcode attributes or widget instance.
+	 * @return bool
+	 */
+	public static function is_compact( $attributes ) {
+		return is_array( $attributes ) && isset( $attributes['compact'] ) && is_scalar( $attributes['compact'] )
+			&& in_array( strtolower( trim( (string) $attributes['compact'] ) ), array( '1', 'true', 'yes' ), true );
+	}
+
+	/**
 	 * Which of the optional fields the entries of this page show. `auto` leaves a field out if it says the same on every
 	 * entry; entries without a value (an online event has no city) do not count.
 	 *
@@ -136,7 +147,7 @@ class Evangtermine_Listview {
 	 * @param array              $context Optional: `link_args` (array, request values that links keep, e.g. the search term),
 	 *                                    `visitor_input` (bool), `page` (int, current page), `base_url` (string, page of the shortcode),
 	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values),
-	 *                                    `display` (array, see display_options()).
+	 *                                    `display` (array, see display_options()), `compact` (bool, see is_compact()).
 	 * @return string HTML (without the wrapper of Evangtermine_View).
 	 */
 	public static function render( $kind, Evangtermine_Query $query, array $context = array() ) {
@@ -150,6 +161,7 @@ class Evangtermine_Listview {
 				'filters'       => array(),
 				'filter_values' => array(),
 				'display'       => array(),
+				'compact'       => false,
 			)
 		);
 
@@ -201,7 +213,7 @@ class Evangtermine_Listview {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
 
-		self::maybe_enqueue_style( $kind, $query );
+		self::maybe_enqueue_style( $kind, $query, (bool) $context['compact'] );
 
 		$context['filter_form'] = '';
 		if ( $pager && ! empty( $context['filters'] ) ) {
@@ -544,9 +556,10 @@ class Evangtermine_Listview {
 	 *
 	 * @param string             $kind  List kind.
 	 * @param Evangtermine_Query $query Query object.
+	 * @param bool               $compact Compact list (see is_compact()).
 	 * @return void
 	 */
-	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query ) {
+	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query, $compact = false ) {
 		// The panels need their own layout (grid of tiles) whatever the option says: it replaces the Bootstrap grid of the remote module (#120).
 		if ( self::KIND_PANELS === $kind ) {
 			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
@@ -554,6 +567,10 @@ class Evangtermine_Listview {
 		}
 		if ( '' !== (string) get_option( 'css' ) ) {
 			return;
+		}
+		// The widget has no list stylesheet (as in 3.x), the compact list needs its own.
+		if ( $compact && ( self::KIND_TEASER !== $kind || 'nocss' !== $query->getEtParameter( 'css' ) ) ) {
+			wp_enqueue_style( 'evangtermine-compact', plugins_url( 'assets/styles/et_compact.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
 		}
 		if ( self::KIND_VERANSTALTER !== $kind && 'nocss' === $query->getEtParameter( 'css' ) ) {
 			return;

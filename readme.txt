@@ -135,6 +135,8 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 
 **show_person**: `show` or `hide` (default) the contact person of each event in the lists of the JSON mode.
 
+**compact**: `1` for a compact list in the JSON mode: smaller text, no description, one line per event where it fits.
+
 = Widget =
 
 The widget form offers these parameters except `people` and `person`, plus a field for additional parameters in the form `param1=value1&param2=value2`.
