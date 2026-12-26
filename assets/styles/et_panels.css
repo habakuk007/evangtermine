@@ -26,7 +26,8 @@
 	min-width: 0;
 	background-color: #f5f5f5;
 	border: 1px solid #ddd;
-	border-radius: 4px;
+	border-radius: 6px;
+	overflow: hidden;
 	box-sizing: border-box;
 }
 .et_panel .thumbnail p {
@@ -66,7 +67,8 @@
 	width: 100%;
 	height: 100%;
 	max-width: none;
-	margin: 0;
+	/* In the middle, also if the theme overrides the height. */
+	margin: auto;
 	object-fit: contain;
 }
 /* No image of the event or the place (#311): a calendar in the colour of the theme. To use an own image see docs/de/eigenes-css.md. */
@@ -82,46 +84,42 @@
 	content: "";
 	width: 45%;
 	aspect-ratio: 1 / 1;
-	margin-block-start: 1.5rem;
 	background-color: var(--et-accent, var(--wp--preset--color--primary, #0b5cad));
 	opacity: 0.6;
 	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .et_panel .et-datum {
-	position: absolute;
-	top: 0;
-	left: 0;
-	z-index: 1;
-	width: 100%;
-	box-sizing: border-box;
-	padding: 5px;
-	font-size: 0.875rem;
+	display: flex;
+	gap: 0.4em;
+	margin: 0 0 6px;
+	font-size: 0.8125rem;
 	font-weight: bold;
-	color: #fff;
-	background-color: rgba(0, 0, 0, 0.7);
+	line-height: 1.35;
+	overflow-wrap: anywhere;
 }
-/* With the ID too: et_json.css (popup) sets a dark colour with `#et_container .et_caption`. */
-.et_panel #et_container .et_caption {
-	color: #fff;
+/* The same decorative icon as on the event page. */
+.et_panel .et-datum::before {
+	content: "";
+	flex: none;
+	width: 1.2em;
+	height: 1.2em;
+	background-color: var(--et-accent, var(--wp--preset--color--primary, #0b5cad));
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.et_panel .et_caption {
-	position: absolute;
-	right: 0;
-	bottom: 0;
-	z-index: 1;
-	max-width: 100%;
-	box-sizing: border-box;
-	padding: 1px 4px;
-	font-size: 0.7em;
-	color: #fff;
-	background-color: rgba(0, 0, 0, 0.8);
+@media (forced-colors: active) {
+	.et_panel .et-datum::before,
+	.et_panel .et_placeholder::before {
+		forced-color-adjust: none;
+		background-color: CanvasText;
+	}
 }
 .et_panel .caption {
 	display: flex;
 	flex: 1 1 auto;
 	flex-direction: column;
-	padding: 8px;
+	padding: 10px;
 }
 .et_panel .caption .et_details {
 	margin: auto 0 0;

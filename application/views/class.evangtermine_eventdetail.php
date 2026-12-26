@@ -25,7 +25,7 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'image', 'description', 'link', 'details', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
+	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'image', 'description', 'link', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
 
 	/**
 	 * Neighbouring sections that share a container (class `et_event_<group>`), so that the stylesheet can place them side by side.
@@ -39,6 +39,7 @@ class Evangtermine_Eventdetail {
 		'description' => 'body',
 		'link'        => 'body',
 		'details'     => 'body',
+		'dates'       => 'body',
 		'place'       => 'columns',
 		'contact'     => 'columns',
 		'organiser'   => 'about',
@@ -67,6 +68,7 @@ class Evangtermine_Eventdetail {
 	 * Arguments: `title_level` (heading level of the title, default 1: the event page has the h1; the popup passes 2),
 	 * `show_title` (default true; false when the page heading already shows the title, as on the event page: the article
 	 * is then labelled with the title and the subtitle stays),
+	 * `url` (address of the event page for the share button, empty = no button), `dates` (further dates of the series, see Evangtermine_Series::dates()),
 	 * `ical_url` (URL that serves the local .ics, empty = no link), `calendar_url` (page with
 	 * the upcoming events, linked in the note for past events, empty = no link), `print` (show the print
 	 * button, default true), `back` (show the link to `calendar_url` at the end, default true), `now` (time stamp used for the past-event note, default now).
@@ -83,6 +85,8 @@ class Evangtermine_Eventdetail {
 			array(
 				'title_level'  => 1,
 				'show_title'   => true,
+				'url'          => '',
+				'dates'        => array(),
 				'ical_url'     => '',
 				'calendar_url' => '',
 				'print'        => true,
@@ -184,6 +188,8 @@ class Evangtermine_Eventdetail {
 				return self::place( $event, $args );
 			case 'details':
 				return self::details( $event );
+			case 'dates':
+				return self::dates( $event, $args );
 			case 'contact':
 				return self::contact( $event, $args );
 			case 'organiser':
@@ -243,7 +249,49 @@ class Evangtermine_Eventdetail {
 		$start = self::val( $event, 'start_rfc' );
 		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . esc_html( $text ) . '</time>' : esc_html( $text );
 
-		return '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>';
+		return self::leaf( $start ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>';
+	}
+
+	/**
+	 * The first day as a leaf of a calendar. Only for the eye: the line after it has the whole date.
+	 *
+	 * @param string $start_rfc Start.
+	 * @return string
+	 */
+	private static function leaf( $start_rfc ) {
+		$start = self::parse_date( $start_rfc );
+		if ( null === $start ) {
+			return '';
+		}
+		return '<div class="et_event_leaf" aria-hidden="true"><span class="et_leaf_month">' . esc_html( rtrim( self::format_berlin( $start, 'M' ), '.' ) ) . '</span><span class="et_leaf_day">' . esc_html( self::format_berlin( $start, 'j' ) )
+			. '</span><span class="et_leaf_weekday">' . esc_html( rtrim( self::format_berlin( $start, 'D' ), '.' ) ) . '</span></div>';
+	}
+
+	/**
+	 * Further dates of the same event as links to their pages. The time is only shown where it differs.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function dates( array $event, array $args ) {
+		$own   = self::parse_date( self::val( $event, 'start_rfc' ) );
+		$items = '';
+		foreach ( (array) $args['dates'] as $date ) {
+			$start = self::parse_date( self::val( $date, 'start_rfc' ) );
+			$url   = Evangtermine_Eventpage::url_for( $date );
+			if ( null === $start || '' === $url ) {
+				continue;
+			}
+			$text = self::format_berlin( $start, 'D, j.n.Y' );
+			$time = self::format_berlin( $start, 'H:i' );
+			if ( empty( $event['all_day'] ) && ( null === $own || self::format_berlin( $own, 'H:i' ) !== $time ) ) {
+				/* translators: %s: time of day, for example 18:00 */
+				$text .= ', ' . sprintf( __( '%s o\'clock', 'evangtermine' ), $time );
+			}
+			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( $date['start_rfc'] ) . '">' . esc_html( $text ) . '</time></a></li>';
+		}
+		return '' === $items ? '' : self::section_wrap( 'et_event_dates', 'et_dates_h_', __( 'More dates', 'evangtermine' ), '<ul>' . $items . '</ul>', $event, $args );
 	}
 
 	/**
@@ -797,6 +845,10 @@ class Evangtermine_Eventdetail {
 		$html = '';
 		if ( '' !== (string) $args['ical_url'] ) {
 			$html .= '<a class="et_ical" href="' . esc_url( $args['ical_url'] ) . '">' . esc_html__( 'Add to calendar (iCal)', 'evangtermine' ) . '<span class="screen-reader-text"> (' . esc_html( self::val( $event, 'title' ) ) . ')</span></a>';
+		}
+		if ( '' !== (string) $args['url'] ) {
+			// Hidden until the script finds the share menu of a phone or tablet.
+			$html .= '<button type="button" class="et_share" data-et-share="' . esc_url( $args['url'] ) . '">' . esc_html__( 'Share', 'evangtermine' ) . '</button>';
 		}
 		if ( ! empty( $args['print'] ) ) {
 			$html .= '<button type="button" class="et_print et_hide_mobile" data-et-print>' . esc_html__( 'Print', 'evangtermine' ) . '</button>';

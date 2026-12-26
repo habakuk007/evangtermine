@@ -406,6 +406,19 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
+	 * Dates of an organizer with the few fields that a link needs: a small cache entry, and no entries for single events.
+	 *
+	 * @param array $params Query parameters.
+	 * @param array $opts   Options as for get_list().
+	 * @return array Result; data is a list of array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date' ).
+	 */
+	public function get_dates( array $params, array $opts = array() ) {
+		$job     = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_list(), $this->stale_ttl( $opts ) );
+		$results = $this->resolve( array( 'dates' => $job ), $opts );
+		return $results['dates'];
+	}
+
+	/**
 	 * Builds the job of a single event; null for an invalid ID.
 	 *
 	 * @param string|int $id   Event ID.
@@ -642,6 +655,23 @@ class Evangtermine_Datalayer {
 		if ( 'ok' === $parsed['kind'] ) {
 			foreach ( $parsed['data'] as $index => $event ) {
 				$parsed['data'][ $index ] = array( 'id' => (string) $event['id'] );
+			}
+		}
+		return $parsed;
+	}
+
+	/**
+	 * Parses a list for get_dates().
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_dates( $body ) {
+		$parsed = $this->parse_list( $body );
+		if ( 'ok' === $parsed['kind'] ) {
+			$fields = array_flip( array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date' ) );
+			foreach ( $parsed['data'] as $index => $event ) {
+				$parsed['data'][ $index ] = array_map( 'strval', array_intersect_key( $event, $fields ) );
 			}
 		}
 		return $parsed;

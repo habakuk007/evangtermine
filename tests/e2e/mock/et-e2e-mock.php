@@ -54,6 +54,8 @@ function et_e2e_config() {
 			// IDs of events that were deleted, and new titles by ID, since the start of the test.
 			'deleted' => array(),
 			'titles'  => array(),
+			// true: 1001, 1006 and 1008 are dates of one series; 1008 is in the future (#312).
+			'series'  => false,
 			// true: the site is updated to 4.0.0 (issue #123).
 			'upgrade' => false,
 		),
@@ -277,7 +279,15 @@ function et_e2e_events() {
 		),
 	);
 	$result = array();
+	$config = et_e2e_config();
 	foreach ( $events as $fields ) {
+		if ( $config['series'] && in_array( $fields['ID'], array( '1001', '1006', '1008' ), true ) ) {
+			$fields['_event_ID'] = '2001';
+			if ( '1008' === $fields['ID'] ) {
+				$fields['START']     = '2036-12-06 14:30:00';
+				$fields['START_RFC'] = '2036-12-06T14:30:00.000+01:00';
+			}
+		}
 		$result[] = array_merge( $base, $fields );
 	}
 	// Setting "organisers": the event 1002 belongs to a second organiser in another city (issue #230).
@@ -1093,6 +1103,9 @@ function et_e2e_control() {
 					wp_delete_file( $et_e2e_file );
 				}
 			}
+			// And the memory of failed downloads.
+			$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%\\_transient\\_%et\\_img\\_f\\_%'" );
+			wp_cache_flush();
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
 			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
