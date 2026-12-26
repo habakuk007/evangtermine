@@ -15,6 +15,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Cachepurge {
 
 	/**
+	 * Keeps a temporary message ("too many requests") out of the page caches. A shortcode runs after the headers were sent,
+	 * so the constant is the part that works there: the common page cache plugins read it at the end of the request.
+	 *
+	 * @return void
+	 */
+	public static function prevent_page_cache() {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Constant of the page cache plugins.
+		}
+		do_action( 'litespeed_control_set_nocache', 'evangtermine' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of the LiteSpeed Cache plugin.
+		if ( ! headers_sent() ) {
+			nocache_headers();
+		}
+	}
+
+	/**
 	 * Page-cache plugins: label => array( detection, purge ). Both are callables.
 	 *
 	 * The hook names of other plugins cannot carry our prefix.

@@ -112,6 +112,7 @@ abstract class Et_Data_Test_Case extends Et_Test_Case {
 		parent::setUp();
 		$this->transients = array();
 		$this->expiry     = array();
+		Evangtermine_Datacache::reset_cold_miss();
 
 		Functions\when( 'get_transient' )->alias(
 			function ( $key ) {

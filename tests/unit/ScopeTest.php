@@ -109,6 +109,33 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertStringContainsString( 'own=all', $layer->rounds[0]['day0']['url'] );
 	}
 
+	public function test_only_a_known_event_with_its_own_date_has_the_higher_limit(): void {
+		$layer = $this->make_layer();
+		$this->script( $layer, $this->raw_event(), array( '23.11.2026' => array( $this->raw_event() ) ) );
+		// A list names the event; after that the strict limit is used up.
+		$layer->answers['q=Chor'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+		$layer->get_list(
+			array(
+				'vid' => '3123',
+				'q'   => 'Chor',
+			)
+		);
+		$this->assertSame( '2026-11-23', $layer->known_event_date( '8160643' ) );
+		Brain\Monkey\Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) {
+				return 'evangtermine_cold_miss_limit' === $hook ? 0 : $value;
+			}
+		);
+		$decision = function ( $id, $date ) use ( $layer ) {
+			Evangtermine_Datacache::reset_cold_miss();
+			return $this->scope()->check_event( $id, $date, $layer )['decision'];
+		};
+		$this->assertSame( Evangtermine_Scope::RATE_LIMITED, $decision( '999', '2026-11-23' ), 'unknown event' );
+		$this->assertSame( Evangtermine_Scope::RATE_LIMITED, $decision( '8160643', '2026-11-24' ), 'wrong date' );
+		$this->assertSame( Evangtermine_Scope::ALLOW, $decision( '8160643', '' ), '3.x link without a date' );
+		$this->assertSame( Evangtermine_Scope::ALLOW, $decision( '8160643', '2026-11-23' ), 'known event' );
+	}
+
 	public function test_event_of_another_organiser_is_out_of_scope_and_remembered(): void {
 		$layer = $this->make_layer();
 		$other = $this->raw_event(
@@ -409,14 +436,28 @@ class ScopeTest extends Et_Data_Test_Case {
 	public function test_one_alternative_covers_a_list(): void {
 		$scope = $this->two();
 		$this->assertTrue( $scope->covers( array( 'vid' => '3' ) ) );
-		$this->assertTrue( $scope->covers( array( 'vid' => 'all', 'region' => '201' ) ) );
-		$this->assertTrue( $scope->covers( array( 'vid' => '9', 'region' => '201' ) ) );
+		$this->assertTrue(
+			$scope->covers(
+				array(
+					'vid'    => 'all',
+					'region' => '201',
+				)
+			)
+		);
+		$this->assertTrue(
+			$scope->covers(
+				array(
+					'vid'    => '9',
+					'region' => '201',
+				)
+			)
+		);
 		$this->assertFalse( $scope->covers( array( 'vid' => '9' ) ) );
 		$this->assertFalse( $scope->covers( array( 'region' => '202' ) ) );
 	}
 
 	public function test_an_event_of_any_alternative_is_allowed_with_one_parallel_round(): void {
-		$layer = $this->make_layer();
+		$layer                             = $this->make_layer();
 		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
 		$layer->answers['region=201']      = array( 200, $this->list_body( array( $this->raw_event() ) ) );
 		$layer->answers['vid=3']           = array( 200, $this->list_body( array() ) );
@@ -427,7 +468,7 @@ class ScopeTest extends Et_Data_Test_Case {
 	}
 
 	public function test_an_event_of_no_alternative_is_not_found(): void {
-		$layer = $this->make_layer();
+		$layer                             = $this->make_layer();
 		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
 		$layer->answers['date=']           = array( 200, $this->list_body( array() ) );
 		$this->assertSame( Evangtermine_Scope::NOT_FOUND, $this->two()->check_event( '8160643', '2026-11-23', $layer )['decision'] );
@@ -437,7 +478,7 @@ class ScopeTest extends Et_Data_Test_Case {
 	}
 
 	public function test_a_day_list_that_fails_only_matters_if_no_other_has_the_event(): void {
-		$layer = $this->make_layer();
+		$layer                             = $this->make_layer();
 		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
 		$layer->answers['vid=3']           = 'timeout';
 		$layer->answers['region=201']      = array( 200, $this->list_body( array() ) );

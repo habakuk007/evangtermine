@@ -413,7 +413,7 @@ class Evangtermine_Eventpage {
 		}
 		status_header( $status );
 		if ( 429 === $status || 503 === $status ) {
-			nocache_headers();
+			Evangtermine_Cachepurge::prevent_page_cache();
 			header( 'Retry-After: ' . ( 429 === $status ? '60' : '120' ) );
 		}
 	}

@@ -18,8 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Images: the 3.x lists show no event images, so the list templates do not use the image proxy. Rendering a list
  * therefore never downloads an image (see "Images in lists" in docs/specs/4.0-event-pages.md, section 13).
  *
- * Click target in 3.7.0 (D29): every event keeps the target of 3.x. It is built in event_url() and nowhere else, so
- * 4.0.0 switches it there (event page for events in scope, remote page otherwise).
+ * The click target of an event is built in event_url() and nowhere else.
  */
 class Evangtermine_Listview {
 
@@ -195,7 +194,11 @@ class Evangtermine_Listview {
 			return self::template( 'panels', $result );
 		}
 
-		$opts  = array( 'visitor_input' => (bool) $context['visitor_input'] );
+		$opts  = array(
+			'visitor_input' => (bool) $context['visitor_input'],
+			// A visitor can think up any number of searches; the list of the page itself is never limited.
+			'limit_cold'    => (bool) $context['visitor_input'],
+		);
 		$layer = new Evangtermine_Datalayer();
 		$pager = self::KIND_VERANSTALTER === $kind;
 
@@ -211,7 +214,7 @@ class Evangtermine_Listview {
 		}
 
 		if ( $pager ) {
-			$results = $layer->get_list_and_count( $params, $opts );
+			$results = self::list_and_count( $layer, $params, $organizer_highlights ? 1 : (int) $context['page'], $per_page, $opts );
 			$list    = $results['list'];
 			$count   = $results['count'];
 		} else {
@@ -219,7 +222,15 @@ class Evangtermine_Listview {
 			$count = null;
 		}
 
-		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+		$context['limited'] = Evangtermine_Datalayer::STATUS_RATE_LIMITED === $list['status'];
+		if ( $context['limited'] || ( null !== $count && Evangtermine_Datalayer::STATUS_RATE_LIMITED === $count['status'] ) ) {
+			// Temporary output: the message, or a cached list without its number of results and pager.
+			Evangtermine_Cachepurge::prevent_page_cache();
+		}
+		if ( $context['limited'] ) {
+			// The page keeps its status 200 (the headers are sent already) and the form its entries.
+			$list['data'] = array();
+		} elseif ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
 
@@ -258,6 +269,38 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * List and total of one page. A visitor can put any page number into the address, so for a page above 1 the total is read
+	 * first (one cached entry for all pages), and a page behind the last one is empty without a request for the list.
+	 *
+	 * @param Evangtermine_Datalayer $layer    Data layer.
+	 * @param array                  $params   Query parameters.
+	 * @param int                    $page     Page number.
+	 * @param int                    $per_page Events per page.
+	 * @param array                  $opts     Options of the data layer.
+	 * @return array array( 'list' => result, 'count' => result ).
+	 */
+	private static function list_and_count( Evangtermine_Datalayer $layer, array $params, $page, $per_page, array $opts ) {
+		if ( $page <= 1 ) {
+			return $layer->get_list_and_count( $params, $opts );
+		}
+		$count = $layer->get_count( $params, $opts );
+		if ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) && ( $page - 1 ) * $per_page >= (int) $count['data']['total'] ) {
+			$list         = $count;
+			$list['data'] = array();
+		} else {
+			if ( Evangtermine_Datalayer::STATUS_OK !== $count['status'] ) {
+				// Without the total every page number would cause a request, so these requests count towards the limit.
+				$opts['limit_cold'] = true;
+			}
+			$list = $layer->get_list( $params, $opts );
+		}
+		return array(
+			'list'  => $list,
+			'count' => $count,
+		);
+	}
+
+	/**
 	 * Data of one page of tiles for the panels template (#206): the shortcode renders page 1 (or the page of `et_page`) with it,
 	 * the REST route of "load more" renders the next ones. The count request (cached, like the one of the pager) tells whether
 	 * there is a next page.
@@ -274,16 +317,16 @@ class Evangtermine_Listview {
 		if ( $page > 1 ) {
 			$params['pageID'] = (string) $page;
 		}
-		$layer   = new Evangtermine_Datalayer();
-		$results = $layer->get_list_and_count( $params, array( 'visitor_input' => false ) );
-		$list    = $results['list'];
-		$count   = $results['count'];
+		$layer    = new Evangtermine_Datalayer();
+		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		$results  = self::list_and_count( $layer, $params, $page, $per_page, array( 'visitor_input' => false ) );
+		$list     = $results['list'];
+		$count    = $results['count'];
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
 
-		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
-		$total    = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
+		$total = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
 
 		$context                = wp_parse_args(
 			$context,

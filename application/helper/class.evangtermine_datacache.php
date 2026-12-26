@@ -1,7 +1,7 @@
 <?php
 /**
  * Cache of the data layer (issue #108): transients with a fresh and a stale copy, TTL jitter, negative cache,
- * refresh lock and a per-client limit for cold misses.
+ * refresh lock and a limit per site for cold misses.
  *
  * @package evangtermine
  */
@@ -26,10 +26,12 @@ class Evangtermine_Datacache {
 	const TTL_LOOKUP         = 86400;
 	const TTL_NEGATIVE       = 600;
 	const STALE_TTL          = 604800;
+	const STALE_TTL_VISITOR  = 3600;
 	const STALE_TTL_LOOKUP   = 2592000;
 	const LOCK_TTL           = 30;
 	const JITTER_PERCENT     = 10;
-	const COLD_MISS_LIMIT    = 30;
+	const COLD_MISS_LIMIT    = 120;
+	const KNOWN_EVENT_LIMIT  = 600;
 	const COLD_MISS_WINDOW   = 60;
 	const TRANSIENT_PREFIX   = 'evangtermine_dl_';
 	const TRANSIENT_STALE    = 'evangtermine_ds_';
@@ -260,17 +262,32 @@ class Evangtermine_Datacache {
 	}
 
 	/**
-	 * Counts a remote fetch caused by a cold miss (an ID that is not cached, triggered by an event URL or the REST
-	 * endpoint) and tells whether the client is still below the limit (30 per minute).
+	 * Decisions of cold_miss_allowed() in this request.
 	 *
-	 * The counter is best-effort as well (not atomic). The transient holds a hash of the address for one minute.
-	 *
-	 * @param string $client Client identifier, normally the IP address.
-	 * @return boolean False above the limit: the caller answers 429 without contacting the remote host.
+	 * @var bool[]
 	 */
-	public static function cold_miss_allowed( $client ) {
-		$key   = self::TRANSIENT_COLD . md5( (string) $client );
-		$limit = (int) apply_filters( 'evangtermine_cold_miss_limit', self::COLD_MISS_LIMIT );
+	private static $cold_miss = array();
+
+	/**
+	 * Counts a page view that needs a remote fetch which visitors can trigger at will (a search or filter, an event URL, the
+	 * REST endpoint) and tells whether the site is still below its limit per minute.
+	 *
+	 * There is one limit for the whole site: an IP address says nothing about the visitor behind a proxy or CDN. Events the
+	 * plugin knows have their own, higher limit, so that a search engine can read the sitemap. A page view counts once,
+	 * whatever it fetches. The counter is best-effort (not atomic).
+	 *
+	 * @param bool $known Whether the request is for a known event, see Evangtermine_Datalayer::known_event_date().
+	 * @return boolean False above the limit: the remote host must not be contacted.
+	 */
+	public static function cold_miss_allowed( $known = false ) {
+		$name = $known ? 'known' : 'site';
+		if ( isset( self::$cold_miss[ $name ] ) ) {
+			return self::$cold_miss[ $name ];
+		}
+		$limit = $known
+			? (int) apply_filters( 'evangtermine_known_event_limit', self::KNOWN_EVENT_LIMIT )
+			: (int) apply_filters( 'evangtermine_cold_miss_limit', self::COLD_MISS_LIMIT );
+		$key   = self::TRANSIENT_COLD . $name;
 		$entry = get_transient( $key );
 		$now   = time();
 
@@ -280,26 +297,20 @@ class Evangtermine_Datacache {
 				'start' => $now,
 			);
 		}
-		if ( $entry['count'] >= $limit ) {
-			return false;
+		$allowed = $entry['count'] < $limit;
+		if ( $allowed ) {
+			++$entry['count'];
+			set_transient( $key, $entry, self::COLD_MISS_WINDOW );
 		}
-		++$entry['count'];
-		set_transient( $key, $entry, self::COLD_MISS_WINDOW );
-		return true;
+		self::$cold_miss[ $name ] = $allowed;
+		return $allowed;
 	}
 
 	/**
-	 * Client identifier for the cold-miss limit: the IP address of the connection. Forwarding headers are not trusted;
-	 * sites behind a proxy set the address with the filter.
-	 *
-	 * @return string
+	 * Forgets the decisions of this request (tests).
 	 */
-	public static function client_id() {
-		$ip = '';
-		if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
-		}
-		return (string) apply_filters( 'evangtermine_client_ip', $ip );
+	public static function reset_cold_miss() {
+		self::$cold_miss = array();
 	}
 
 	/**
