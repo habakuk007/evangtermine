@@ -22,6 +22,10 @@ test( 'the background job fills the sitemap; the request itself never asks the c
 	expect( xml ).toContain( '<lastmod>2026-07-16' );
 	expect( await ( await request.get( '/wp-sitemap.xml' ) ).text() ).toContain( FILE );
 
+	// "Clear cache" keeps the set.
+	await site.call( 'clear-all' );
+	expect( ( await request.get( FILE ) ).status() ).toBe( 200 );
+
 	// The base page alone is noindex, so the page sitemap leaves it out.
 	const pages = await ( await request.get( '/wp-sitemap-posts-page-1.xml' ) ).text();
 	expect( pages ).toContain( '/et-veranstalter/' );

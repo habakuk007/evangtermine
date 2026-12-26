@@ -12,7 +12,7 @@
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
  * Version: 3.8.0
- * Requires at least: 5.0
+ * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
  * License: GPLv2 or later

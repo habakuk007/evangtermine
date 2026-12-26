@@ -1023,7 +1023,7 @@ function et_e2e_control() {
 			}
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
@@ -1331,7 +1331,6 @@ function et_e2e_control() {
 			et_e2e_send( et_e2e_event_page_info() );
 			break;
 
-		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.
 		// Runs the background job of the sitemap now.
 		case 'sitemap':
 			et_e2e_send(
@@ -1360,6 +1359,13 @@ function et_e2e_control() {
 			et_e2e_send( array( 'active' => array_values( array_filter( $known, 'is_plugin_active' ) ), 'errors' => $errors ) );
 			break;
 
+		// "Clear cache" as on the settings page.
+		case 'clear-all':
+			Evangtermine_Cachepurge::clear_all();
+			et_e2e_send( array( 'cleared' => true ) );
+			break;
+
+		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.
 		case 'permalinks':
 			global $wp_rewrite;
 			$wp_rewrite->set_permalink_structure( ! empty( $input['plain'] ) ? '' : '/%postname%/' );

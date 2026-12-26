@@ -21,6 +21,7 @@ class Evangtermine_Sitemap {
 
 	const CRON_HOOK    = 'evangtermine_build_sitemap';
 	const STATE_OPTION = 'evangtermine_sitemap_state';
+	const SET_OPTION   = 'evangtermine_sitemap_set';
 
 	const HORIZON_DAYS = 365;
 	// Last day of the request for later highlights (the calendar ignores `start` without `end`).
@@ -31,7 +32,6 @@ class Evangtermine_Sitemap {
 	const TIMEOUT      = 20;
 	const REFRESH      = 21600;
 	const RETRY        = 900;
-	const KEEP         = 604800;
 
 	/**
 	 * Entries of the stored set, read once per request.
@@ -57,6 +57,9 @@ class Evangtermine_Sitemap {
 		if ( is_admin() ) {
 			add_action( 'admin_init', array( __CLASS__, 'ensure_fresh' ), 20 );
 		}
+		// Without event pages no job runs that clears the sitemaps stored by an SEO plugin.
+		add_action( 'update_option_evangtermine_mode', array( __CLASS__, 'clear_plugin_caches' ) );
+		add_action( 'evangtermine_cache_cleared', array( __CLASS__, 'expire' ) );
 	}
 
 	/**
@@ -79,16 +82,8 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Name of the transient with the set.
-	 *
-	 * @return string
-	 */
-	private static function transient() {
-		return Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_STALE, 'sitemap', self::key() );
-	}
-
-	/**
-	 * Plans the background job if the set is missing or older than six hours. A failed attempt is repeated after 15 minutes.
+	 * Plans the background job at once if there was none for this scope yet, or if its next run is overdue. Normally every job
+	 * plans the next one (see save_state()): an SEO plugin serves its stored sitemap without asking for the events.
 	 *
 	 * @return void
 	 */
@@ -97,22 +92,45 @@ class Evangtermine_Sitemap {
 			return;
 		}
 		$state = get_option( self::STATE_OPTION );
-		$name  = self::transient();
+		$name  = self::key();
 		if ( is_array( $state ) && isset( $state['name'], $state['next'] ) && $name === $state['name'] && time() < (int) $state['next'] ) {
 			return;
 		}
-		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
-			wp_schedule_single_event( time(), self::CRON_HOOK );
+		$planned = wp_next_scheduled( self::CRON_HOOK );
+		if ( ! $planned || $planned > time() ) {
+			self::plan( 0 );
 		}
 	}
 
 	/**
-	 * Removes the background job (deactivation).
+	 * Plans the next background job in place of the one that is planned.
+	 *
+	 * @param int $delay Seconds from now.
+	 * @return void
+	 */
+	private static function plan( $delay ) {
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		wp_schedule_single_event( time() + $delay, self::CRON_HOOK );
+	}
+
+	/**
+	 * After "Clear cache": the set is built again soon. The old one is served until then.
+	 *
+	 * @return void
+	 */
+	public static function expire() {
+		delete_option( self::STATE_OPTION );
+		self::ensure_fresh();
+	}
+
+	/**
+	 * Removes the background job and the sitemaps stored by an SEO plugin (deactivation).
 	 *
 	 * @return void
 	 */
 	public static function unschedule() {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
+		self::clear_plugin_caches();
 	}
 
 	/**
@@ -125,8 +143,8 @@ class Evangtermine_Sitemap {
 		if ( ! self::is_available() ) {
 			return false;
 		}
-		$name = self::transient();
-		// Set before the requests: a second job at the same time, or after a crash, does not start over at once.
+		$name = self::key();
+		// Before the requests: a second job at the same time, or after a crash, does not start over at once.
 		self::save_state( $name, self::RETRY );
 		$layer   = $layer instanceof Evangtermine_Datalayer ? $layer : new Evangtermine_Datalayer();
 		$today   = new DateTimeImmutable( 'today', new DateTimeZone( 'Europe/Berlin' ) );
@@ -152,7 +170,15 @@ class Evangtermine_Sitemap {
 			}
 		);
 		$entries = array_slice( $entries, 0, self::MAX_URLS, true );
-		set_transient( $name, $entries, self::KEEP );
+		// An option, not a transient: an object cache can drop a transient at any time, or refuse one of this size.
+		update_option(
+			self::SET_OPTION,
+			array(
+				'name'    => $name,
+				'entries' => $entries,
+			),
+			false
+		);
 		self::$entries = null;
 		self::save_state( $name, self::REFRESH );
 		self::clear_plugin_caches();
@@ -160,9 +186,9 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Remembers which set is stored and when the next job is due.
+	 * Remembers for what the last job ran, and plans the next one.
 	 *
-	 * @param string $name  Name of the transient.
+	 * @param string $name  Key of the set, see key().
 	 * @param int    $delay Seconds until the next job.
 	 * @return void
 	 */
@@ -175,6 +201,7 @@ class Evangtermine_Sitemap {
 			),
 			false
 		);
+		self::plan( $delay );
 	}
 
 	/**
@@ -190,7 +217,7 @@ class Evangtermine_Sitemap {
 	private static function read( Evangtermine_Datalayer $layer, array $alternative, DateTimeImmutable $start, DateTimeImmutable $end, $only_highlights ) {
 		$entries = array();
 		for ( $page = 1; $page <= self::MAX_URLS / self::PAGE_SIZE; $page++ ) {
-			$events = $layer->fetch_list(
+			$list = $layer->fetch_list(
 				array_merge(
 					$alternative,
 					array(
@@ -205,16 +232,17 @@ class Evangtermine_Sitemap {
 				),
 				self::TIMEOUT
 			);
-			if ( null === $events ) {
+			if ( null === $list ) {
 				return null;
 			}
-			foreach ( $events as $event ) {
+			foreach ( $list['events'] as $event ) {
 				$segment = Evangtermine_Eventpage::segment( $event );
-				if ( '' !== $segment && 'ok' === $event['status'] && ( ! $only_highlights || in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) ) {
+				// Without a title the page is `noindex` (Evangtermine_Seo::is_noindex()).
+				if ( '' !== $segment && '' !== (string) $event['title'] && 'ok' === $event['status'] && ( ! $only_highlights || in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) ) {
 					$entries[ $event['id'] ] = array( $segment, self::timestamp( $event['modified'] ), self::end_time( $event ) );
 				}
 			}
-			if ( count( $events ) < self::PAGE_SIZE ) {
+			if ( $list['sent'] < self::PAGE_SIZE ) {
 				break;
 			}
 		}
@@ -259,8 +287,8 @@ class Evangtermine_Sitemap {
 	 */
 	private static function entries() {
 		if ( null === self::$entries ) {
-			$stored        = get_transient( self::transient() );
-			self::$entries = is_array( $stored ) ? $stored : array();
+			$stored        = get_option( self::SET_OPTION );
+			self::$entries = is_array( $stored ) && isset( $stored['name'], $stored['entries'] ) && self::key() === $stored['name'] ? (array) $stored['entries'] : array();
 		}
 		return self::$entries;
 	}
@@ -351,7 +379,7 @@ class Evangtermine_Sitemap {
 	 *
 	 * @return void
 	 */
-	private static function clear_plugin_caches() {
+	public static function clear_plugin_caches() {
 		if ( is_callable( array( 'WPSEO_Sitemaps_Cache', 'clear' ) ) ) {
 			WPSEO_Sitemaps_Cache::clear( array( self::TYPE ) );
 		}

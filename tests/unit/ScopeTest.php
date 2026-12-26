@@ -134,6 +134,17 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertSame( Evangtermine_Scope::RATE_LIMITED, $decision( '8160643', '2026-11-24' ), 'wrong date' );
 		$this->assertSame( Evangtermine_Scope::ALLOW, $decision( '8160643', '' ), '3.x link without a date' );
 		$this->assertSame( Evangtermine_Scope::ALLOW, $decision( '8160643', '2026-11-23' ), 'known event' );
+
+		// Known only from the sitemap.
+		$this->options[ Evangtermine_Sitemap::SET_OPTION ] = array(
+			'name'    => md5( Evangtermine_Scope::from_options()->key() . '|' ),
+			'entries' => array( 555 => array( '2026-11-25-fest-555', 0, PHP_INT_MAX ) ),
+		);
+		Evangtermine_Sitemap::reset();
+		$this->script( $layer, $this->raw_event( array( 'ID' => '555' ) ), array( '25.11.2026' => array( $this->raw_event( array( 'ID' => '555' ) ) ) ) );
+		$this->assertSame( Evangtermine_Scope::RATE_LIMITED, $decision( '555', '2026-11-26' ), 'sitemap, wrong date' );
+		$this->assertSame( Evangtermine_Scope::ALLOW, $decision( '555', '2026-11-25' ), 'sitemap' );
+		Evangtermine_Sitemap::reset();
 	}
 
 	public function test_event_of_another_organiser_is_out_of_scope_and_remembered(): void {

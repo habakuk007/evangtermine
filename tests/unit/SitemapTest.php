@@ -26,7 +26,7 @@ if ( ! class_exists( 'WP_Post' ) ) {
 class SitemapTest extends Et_Data_Test_Case {
 
 	/**
-	 * Planned cron jobs.
+	 * Time of the planned cron job, 0 without one.
 	 *
 	 * @var int
 	 */
@@ -65,16 +65,33 @@ class SitemapTest extends Et_Data_Test_Case {
 		Functions\when( 'is_admin' )->justReturn( false );
 		Functions\when( 'wp_next_scheduled' )->alias(
 			function () {
-				return $this->scheduled > 0;
+				return $this->scheduled > 0 ? $this->scheduled : false;
 			}
 		);
 		Functions\when( 'wp_schedule_single_event' )->alias(
-			function () {
-				++$this->scheduled;
+			function ( $time ) {
+				$this->scheduled = $time;
 				return true;
 			}
 		);
+		Functions\when( 'delete_option' )->alias(
+			function ( $name ) {
+				unset( $this->options[ $name ] );
+			}
+		);
+		Functions\when( 'wp_clear_scheduled_hook' )->alias(
+			function () {
+				$this->scheduled = 0;
+			}
+		);
 		Evangtermine_Sitemap::reset();
+	}
+
+	/**
+	 * Whether the job runs with the next cron call.
+	 */
+	private function job_is_due(): bool {
+		return $this->scheduled > 0 && $this->scheduled <= time();
 	}
 
 	/**
@@ -145,22 +162,23 @@ class SitemapTest extends Et_Data_Test_Case {
 
 	public function test_a_failed_request_keeps_the_old_set(): void {
 		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) ) );
+		$this->assertEqualsWithDelta( time() + Evangtermine_Sitemap::REFRESH, $this->scheduled, 5, 'Every job plans the next one.' );
 		$this->assertFalse( Evangtermine_Sitemap::build( $this->make_layer() ) );
+		$this->assertEqualsWithDelta( time() + Evangtermine_Sitemap::RETRY, $this->scheduled, 5 );
 		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
 	}
 
 	public function test_a_sitemap_request_only_plans_the_job(): void {
 		$this->assertSame( array(), Evangtermine_Sitemap::urls() );
-		$this->assertSame( 1, $this->scheduled );
+		$this->assertTrue( $this->job_is_due() );
 
-		$this->scheduled = 0;
 		Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) );
 		Evangtermine_Sitemap::urls();
-		$this->assertSame( 0, $this->scheduled, 'The set is fresh.' );
+		$this->assertFalse( $this->job_is_due(), 'The set is fresh.' );
 
 		$this->options[ Evangtermine_Sitemap::STATE_OPTION ]['next'] = time() - 1;
 		$this->assertCount( 1, Evangtermine_Sitemap::urls(), 'The old set is served.' );
-		$this->assertSame( 1, $this->scheduled );
+		$this->assertTrue( $this->job_is_due() );
 	}
 
 	public function test_another_scope_makes_the_set_invalid(): void {
@@ -168,7 +186,34 @@ class SitemapTest extends Et_Data_Test_Case {
 		$this->options['vid'] = '777';
 		Evangtermine_Sitemap::reset();
 		$this->assertSame( array(), Evangtermine_Sitemap::urls() );
-		$this->assertSame( 1, $this->scheduled );
+		$this->assertTrue( $this->job_is_due() );
+	}
+
+	public function test_clear_cache_keeps_the_set_until_the_next_job(): void {
+		Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) );
+		$this->transients = array();
+		Evangtermine_Sitemap::expire();
+		Evangtermine_Sitemap::reset();
+		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
+		$this->assertTrue( $this->job_is_due() );
+	}
+
+	public function test_an_event_without_title_is_left_out(): void {
+		Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ), $this->event_in( 5, '12', array( '_event_TITLE' => '' ) ) ) ) );
+		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
+	}
+
+	public function test_an_unusable_entry_does_not_end_the_paging(): void {
+		$first = array( $this->event_in( 5, '' ) );
+		for ( $i = 1; $i < Evangtermine_Sitemap::PAGE_SIZE; $i++ ) {
+			$first[] = $this->event_in( 5, (string) $i );
+		}
+		$layer = $this->make_layer();
+		// The answers are matched in this order.
+		$layer->answers['pageID=2'] = array( 200, $this->list_body( array( $this->event_in( 6, '5000' ) ) ) );
+		$layer->answers['/json?']   = array( 200, $this->list_body( $first ) );
+		Evangtermine_Sitemap::build( $layer );
+		$this->assertNotSame( '', Evangtermine_Sitemap::known_event_date( '5000' ) );
 	}
 
 	public function test_events_of_the_set_are_known(): void {

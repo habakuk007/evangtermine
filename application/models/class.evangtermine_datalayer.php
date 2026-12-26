@@ -88,7 +88,8 @@ class Evangtermine_Datalayer {
 	 *
 	 * @param array $params  Query parameters.
 	 * @param int   $timeout Timeout in seconds.
-	 * @return array[]|null Normalised events, null on an error.
+	 * @return array|null array( 'events' => normalised events, 'sent' => number of entries in the answer, also unusable ones ),
+	 *                    null on an error.
 	 */
 	public function fetch_list( array $params, $timeout ) {
 		$job = $this->list_job( $params, array() );
@@ -109,7 +110,10 @@ class Evangtermine_Datalayer {
 			Evangtermine_Cachestats::error( 'sitemap', (int) $response['code'], $response['error'] );
 			return null;
 		}
-		return $parsed['data'];
+		return array(
+			'events' => $parsed['data'],
+			'sent'   => $parsed['sent'],
+		);
 	}
 
 	/**
@@ -551,6 +555,7 @@ class Evangtermine_Datalayer {
 		return array(
 			'kind' => 'ok',
 			'data' => $events,
+			'sent' => count( $json ),
 		);
 	}
 
