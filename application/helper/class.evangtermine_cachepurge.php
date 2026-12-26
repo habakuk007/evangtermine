@@ -20,7 +20,7 @@ class Evangtermine_Cachepurge {
 	const OUTPUT_OPTIONS = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_popup', 'evangtermine_scope', 'evangtermine_calendar_page', 'evangtermine_internal_robots' );
 
 	/**
-	 * Version of the plugin at the last request.
+	 * Version and build of the plugin at the last request.
 	 */
 	const OPTION_VERSION = 'evangtermine_version';
 
@@ -42,14 +42,18 @@ class Evangtermine_Cachepurge {
 	 * First request after an update of the plugin: clears everything, like the button. The request that installs the update
 	 * still runs the old code, and WordPress does not call the activation hook for an update.
 	 *
+	 * The build tells two ZIPs with the same version number apart (#305). It is part of the code, so this works however the
+	 * files got there, also on a site of a network whose main site does not use the plugin.
+	 *
 	 * @return void
 	 */
 	public static function check_version() {
-		if ( ET_VERSION === get_option( self::OPTION_VERSION ) ) {
+		$installed = ET_VERSION . '|' . ET_BUILD;
+		if ( get_option( self::OPTION_VERSION ) === $installed ) {
 			return;
 		}
 		// Stored first and only once: another request at the same time does not clear again.
-		if ( update_option( self::OPTION_VERSION, ET_VERSION ) ) {
+		if ( update_option( self::OPTION_VERSION, $installed ) ) {
 			self::clear_all();
 		}
 	}

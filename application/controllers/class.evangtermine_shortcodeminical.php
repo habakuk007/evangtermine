@@ -25,13 +25,13 @@ class Evangtermine_ShortcodeMinical {
 		$baseUrl = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
 
 		wp_register_style( 'evangtermine-jquery-ui', $baseUrl . 'ui/1.12.1/themes/base/jquery-ui.css', array(), '1.12.1' );
-		wp_register_style( 'evangtermine-minical', $baseUrl . 'styles/et_minical.css', array( 'evangtermine-jquery-ui' ), ET_VERSION );
+		wp_register_style( 'evangtermine-minical', $baseUrl . 'styles/et_minical.css', array( 'evangtermine-jquery-ui' ), ET_ASSET_VERSION );
 
 		wp_register_script(
 			'evangtermine-minical',
 			$baseUrl . 'scripts/et_minical.js',
 			array( 'jquery', 'jquery-ui-datepicker', 'moment' ),
-			ET_VERSION,
+			ET_ASSET_VERSION,
 			true
 		);
 

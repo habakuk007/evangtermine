@@ -31,7 +31,7 @@ A manual start of `deploy.yml` is a dry run: it does everything except the commi
 
 ## What is shipped
 
-The package contains the plugin code, `application/`, `assets/`, `languages/` (`.po` and `.mo`), `readme.txt`, `changelog.txt`, `LICENSE` and `composer.json`. Everything in `.distignore` is excluded: tests, tooling, AI and editor files, `.github`, `docs/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, the readme translations and the `.pot` template. CI checks the file set on every pull request (`.github/scripts/build-release.sh`). Screenshots, banner and icon come from `.wordpress-org/` and go to the SVN `assets/` folder, not into the plugin.
+The package contains the plugin code, `application/`, `assets/`, `languages/` (`.po` and `.mo`), `readme.txt`, `changelog.txt`, `LICENSE` and `composer.json`. Everything in `.distignore` is excluded: tests, tooling, AI and editor files, `.github`, `docs/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, the readme translations and the `.pot` template. CI checks the file set on every pull request (`.github/scripts/build-release.sh`). The script also writes a build ID (`ET_BUILD`, a hash of the files) into `evangtermine.php` of the ZIP; in the repository and on WordPress.org it is empty. Screenshots, banner and icon come from `.wordpress-org/` and go to the SVN `assets/` folder, not into the plugin.
 
 ## Documentation
 

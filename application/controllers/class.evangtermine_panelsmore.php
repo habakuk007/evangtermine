@@ -52,7 +52,7 @@ class Evangtermine_Panelsmore {
 	 * @return void
 	 */
 	public static function enqueue_script() {
-		wp_enqueue_script( self::SCRIPT_HANDLE, plugins_url( 'assets/scripts/et_panels_more.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION, true );
+		wp_enqueue_script( self::SCRIPT_HANDLE, plugins_url( 'assets/scripts/et_panels_more.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION, true );
 	}
 
 	/**

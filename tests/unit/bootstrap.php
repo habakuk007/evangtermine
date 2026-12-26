@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
 }
 define( 'ET_VERSION', '0.0.0-test' );
+define( 'ET_BUILD', 'abc123' );
+define( 'ET_ASSET_VERSION', ET_VERSION );
 define( 'ET_BASE_PATH', dirname( __DIR__, 2 ) );
 
 require_once ET_BASE_PATH . '/application/configs/defaults.php';

@@ -59,8 +59,8 @@ test( 'a changed setting empties the page cache, saving without a change does no
 	expect( ( await get( PATH ) ).text ).not.toContain( 'Cache Enabler' );
 } );
 
-// An empty value: the version before did not store it (update from 3.x).
-for ( const version of [ '3.8.0', '' ] ) {
+// An empty value: the version before did not store it (update from 3.x). The last one: another ZIP of the same version (#305).
+for ( const version of [ '3.8.0', '', '4.0.0|0123456789ab' ] ) {
 	test( `the first request after an update of the plugin (${ version || 'none stored' }) empties the page cache`, async ( { page, site } ) => {
 		await store( PATH );
 		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '407', evangtermine_version: version } } );

@@ -42,6 +42,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'ET_VERSION', '4.0.0' );
 
+// Identifies the content of a ZIP: .github/scripts/build-release.sh fills it in. So two ZIPs with the same version number differ.
+define( 'ET_BUILD', '' );
+
+// Version of the scripts and stylesheets in their addresses.
+define( 'ET_ASSET_VERSION', '' === ET_BUILD ? ET_VERSION : ET_VERSION . '.' . ET_BUILD );
+
 define( 'ET_DEBUG', false );
 
 /**
