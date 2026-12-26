@@ -293,9 +293,8 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( '>Zur &lt;b&gt;Rückmeldung&lt;/b&gt;</a>', $html );
 		$this->assertLessThan( strpos( $html, 'et_event_actions' ), strpos( $html, 'et_event_form' ) );
 		$this->assertStringContainsString( '>Open the web form</a>', $render( array( '_webform_LINKNAME' => '' ) ) );
-		foreach ( array( '', '../../x', 'a/b', "abc\n", 'x"y', str_repeat( 'a', 65 ) ) as $id ) {
-			// str() trims the line break, so that value is a valid ID.
-			$this->assertSame( "abc\n" === $id, false !== strpos( $render( array( '_poll_ID' => $id ) ), 'et_event_form' ), $id );
+		foreach ( array( '', '0', '-', '../../x', $raw['_poll_ID'] . '/x', $raw['_poll_ID'] . '"' ) as $id ) {
+			$this->assertStringNotContainsString( 'et_event_form', $render( array( '_poll_ID' => $id ) ), $id );
 		}
 	}
 

@@ -250,6 +250,7 @@ test.describe( 'event page layout', () => {
 		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
 		// Only the event: the sidebar widget has no stylesheet by design, and a long title of the fixtures is 4 px too wide there with the fonts of Windows.
 		expect( await page.locator( '.et_event' ).count() ).toBe( 1 );
+		await expect( page.locator( '.et_event .et_form_link' ) ).toHaveCount( 1 );
 		expect( await noHorizontalScroll( page, '.et_event, .et_event *' ) ).toBe( true );
 		for ( const selector of [ '.et_form_link', '.et_ical', '.et_place_map a', '.et_contact_email a', '.et_event_link a' ] ) {
 			const items = page.locator( `.et_event ${ selector }` );

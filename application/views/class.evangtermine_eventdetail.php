@@ -731,7 +731,7 @@ class Evangtermine_Eventdetail {
 
 	/**
 	 * Button to the web form of the event (registration, feedback, poll) on the calendar host, with the label of the
-	 * organizer. Also for past events: the form may ask for feedback, and the calendar itself closes it.
+	 * organizer. Also for past events: the form may ask for feedback; whether it is still open is up to the calendar.
 	 *
 	 * @param array $event Event.
 	 * @return string
@@ -739,7 +739,7 @@ class Evangtermine_Eventdetail {
 	private static function form( array $event ) {
 		$form = isset( $event['form'] ) && is_array( $event['form'] ) ? $event['form'] : array();
 		$id   = self::val( $form, 'id' );
-		if ( ! preg_match( '/^[A-Za-z0-9-]{1,64}$/D', $id ) ) {
+		if ( ! preg_match( '/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iD', $id ) ) {
 			return '';
 		}
 		$settings = new Evangtermine_Query();

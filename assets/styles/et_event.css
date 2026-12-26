@@ -271,6 +271,15 @@
 		display: none !important;
 	}
 
+	/* The form stays, as a plain link with its address: white text without the background would not be readable. */
+	.et_event .et_form_link {
+		display: inline;
+		padding: 0;
+		color: inherit;
+		background: none;
+		border: 0;
+	}
+
 	.et_event a[href^="http"]:not(.et_url):after {
 		content: " (" attr(href) ")";
 		font-size: 0.85em;
