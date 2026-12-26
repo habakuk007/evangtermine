@@ -74,7 +74,7 @@ class Evangtermine_Datalayer {
 	 * Event list (`json?<params>`).
 	 *
 	 * @param array $params Query parameters of the calendar (vid, region, date, ...).
-	 * @param array $opts   Options: `visitor_input` (bool, 5 min TTL), `ttl`, `limit_cold` (bool).
+	 * @param array $opts   Options: `visitor_input` (bool, 5 min TTL), `ttl`, `limit_cold` (bool, see resolve()).
 	 * @return array Result; data is a list of normalised events (Evangtermine_Eventmodel).
 	 */
 	public function get_list( array $params, array $opts = array() ) {
@@ -119,7 +119,7 @@ class Evangtermine_Datalayer {
 	 *
 	 * @param string|int $id   Event ID (date occurrence).
 	 * @param array      $opts Options: `need_detail` (default true; false also accepts the list-derived copy without
-	 *                         `detail`), `limit_cold` (bool, per-client limit for IDs that are not cached).
+	 *                         `detail`), `limit_cold` and `known_event` (bool, see resolve()).
 	 * @return array Result; data is a normalised event.
 	 */
 	public function get_event( $id, array $opts = array() ) {
@@ -260,7 +260,7 @@ class Evangtermine_Datalayer {
 	 */
 	private function list_job( array $params, array $opts ) {
 		$ttl = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor() );
-		return $this->make_job( 'list', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
+		return $this->make_job( 'list', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_LIST, $ttl, $this->stale_ttl( $opts ) );
 	}
 
 	/**
@@ -275,7 +275,30 @@ class Evangtermine_Datalayer {
 		$params                 = $this->normalise_params( $params );
 		$params['itemsPerPage'] = '1';
 		$ttl                    = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor() );
-		return $this->make_job( 'count', 'xml', $params, 'parse_count', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
+		return $this->make_job( 'count', 'xml', $params, 'parse_count', self::TIMEOUT_LIST, $ttl, $this->stale_ttl( $opts ) );
+	}
+
+	/**
+	 * TTL of the stale copy of a list or count: short for the many possible searches of the visitors.
+	 *
+	 * @param array $opts Options.
+	 * @return int
+	 */
+	private function stale_ttl( array $opts ) {
+		return empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::STALE_TTL : Evangtermine_Datacache::STALE_TTL_VISITOR;
+	}
+
+	/**
+	 * Start date of an event that the plugin knows without asking the calendar: from a list or an earlier request.
+	 *
+	 * @param string|int $id Event ID.
+	 * @return string Date as YYYY-MM-DD, empty if the event is not known.
+	 */
+	public function known_event_date( $id ) {
+		$cache_id = $this->base_url . '|' . $id;
+		$entry    = Evangtermine_Datacache::get_fresh( 'event', $cache_id );
+		$entry    = null === $entry ? Evangtermine_Datacache::get_stale( 'event', $cache_id ) : $entry;
+		return isset( $entry['data']['start_date'] ) ? (string) $entry['data']['start_date'] : '';
 	}
 
 	/**
@@ -342,7 +365,8 @@ class Evangtermine_Datalayer {
 	 * jobs that are missing, parsing, caching, stale copy on errors.
 	 *
 	 * @param array $jobs Jobs by name.
-	 * @param array $opts Options (`limit_cold`).
+	 * @param array $opts Options: `limit_cold` (bool, the visitor can trigger these requests at will: they count towards the
+	 *                    limit of the site; above it only cached data is served), `known_event` (bool, the higher limit).
 	 * @return array Results by name.
 	 */
 	private function resolve( array $jobs, array $opts ) {
@@ -371,23 +395,15 @@ class Evangtermine_Datalayer {
 		}
 
 		$limit_cold = ! empty( $opts['limit_cold'] );
-		$counted    = false;
-		$allowed    = true;
 		$to_fetch   = array();
 
 		foreach ( $pending as $name => $job ) {
 			$stale = Evangtermine_Datacache::get_stale( $job['type'], $job['cache_id'] );
 			$stale = ( null !== $stale && null === $stale['neg'] ) ? $stale['data'] : null;
 
-			if ( $limit_cold && null === $stale ) {
-				if ( ! $counted ) {
-					$counted = true;
-					$allowed = Evangtermine_Datacache::cold_miss_allowed( Evangtermine_Datacache::client_id() );
-				}
-				if ( ! $allowed ) {
-					$results[ $name ] = $this->result( self::STATUS_RATE_LIMITED );
-					continue;
-				}
+			if ( $limit_cold && ! Evangtermine_Datacache::cold_miss_allowed( ! empty( $opts['known_event'] ) ) ) {
+				$results[ $name ] = null === $stale ? $this->result( self::STATUS_RATE_LIMITED ) : $this->result( self::STATUS_OK, $stale, true, true );
+				continue;
 			}
 
 			$locked = Evangtermine_Datacache::acquire_lock( $job['type'], $job['cache_id'] );

@@ -354,43 +354,80 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$this->assertSame( 1, $layer->count_requests() );
 	}
 
-	public function test_cold_miss_limit_answers_rate_limited_without_remote_call(): void {
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
-		try {
-			$layer = $this->make_layer();
-			for ( $i = 1; $i <= 30; $i++ ) {
-				$layer->answers[ 'json?ID=' . $i ] = array( 200, 'Diese Veranstaltung existiert nicht.' );
-				$this->assertSame( 'deleted', $layer->get_event( (string) $i, array( 'limit_cold' => true ) )['status'] );
+	/**
+	 * Uses up the limit of the site; the next call of the data layer is another page view.
+	 */
+	private function use_up_the_limit(): void {
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) {
+				return 'evangtermine_cold_miss_limit' === $hook ? 0 : $value;
 			}
-			$result = $layer->get_event( '31', array( 'limit_cold' => true ) );
-			$this->assertSame( 'rate_limited', $result['status'] );
-			$this->assertSame( 30, $layer->count_requests() );
+		);
+		Evangtermine_Datacache::reset_cold_miss();
+	}
 
-			// Cached entries and callers without the option are not limited.
-			$this->assertSame( 'deleted', $layer->get_event( '5', array( 'limit_cold' => true ) )['status'] );
-			$layer->answers['json?ID=31'] = array( 200, 'Diese Veranstaltung existiert nicht.' );
-			$this->assertSame( 'deleted', $layer->get_event( '31' )['status'] );
-		} finally {
-			unset( $_SERVER['REMOTE_ADDR'] );
+	public function test_above_the_limit_there_is_no_remote_call(): void {
+		$layer = $this->make_layer();
+		$layer->answers['json?ID=5'] = array( 200, 'Diese Veranstaltung existiert nicht.' );
+		$this->assertSame( 'deleted', $layer->get_event( '5', array( 'limit_cold' => true ) )['status'] );
+		$this->use_up_the_limit();
+
+		$this->assertSame( 'rate_limited', $layer->get_event( '31', array( 'limit_cold' => true ) )['status'] );
+		$this->assertSame( 'rate_limited', $layer->get_list( array( 'q' => 'x' ), array( 'limit_cold' => true ) )['status'] );
+		$this->assertSame( 1, $layer->count_requests() );
+
+		// Cached entries, known events and callers without the option are not limited.
+		$this->assertSame( 'deleted', $layer->get_event( '5', array( 'limit_cold' => true ) )['status'] );
+		$layer->answers['json?ID=3'] = array( 200, 'Diese Veranstaltung existiert nicht.' );
+		$this->assertSame(
+			'deleted',
+			$layer->get_event(
+				'31',
+				array(
+					'limit_cold'  => true,
+					'known_event' => true,
+				)
+			)['status']
+		);
+		$this->assertSame( 'deleted', $layer->get_event( '32' )['status'] );
+	}
+
+	public function test_above_the_limit_a_stale_copy_is_served_without_a_refresh(): void {
+		$layer                             = $this->make_layer();
+		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
+		$layer->get_event( '8160643' );
+		$this->expire_fresh();
+		$this->use_up_the_limit();
+		$result = $layer->get_event( '8160643', array( 'limit_cold' => true ) );
+		$this->assertSame( 'ok', $result['status'] );
+		$this->assertTrue( $result['stale'] );
+		$this->assertSame( 1, $layer->count_requests() );
+	}
+
+	public function test_the_stale_copy_of_a_visitor_search_lasts_one_hour(): void {
+		foreach ( array( array( false, 604800 ), array( true, 3600 ) ) as $case ) {
+			$this->expiry             = array();
+			$layer                    = $this->make_layer();
+			$layer->answers['/json?'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+			$layer->get_list( array( 'q' => $case[0] ? 'a' : 'b' ), array( 'visitor_input' => $case[0] ) );
+			$stale = array_filter(
+				$this->expiry,
+				function ( $key ) {
+					return 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_STALE );
+				},
+				ARRAY_FILTER_USE_KEY
+			);
+			$this->assertSame( array( $case[1] ), array_values( $stale ) );
 		}
 	}
 
-	public function test_cold_miss_limit_does_not_apply_when_a_stale_copy_exists(): void {
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
-		try {
-			$layer                             = $this->make_layer();
-			$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
-			$layer->get_event( '8160643' );
-			$this->expire_fresh();
-			Evangtermine_Datacache::cold_miss_allowed( '203.0.113.7' );
-			for ( $i = 0; $i < 40; $i++ ) {
-				Evangtermine_Datacache::cold_miss_allowed( '203.0.113.7' );
-			}
-			$result = $layer->get_event( '8160643', array( 'limit_cold' => true ) );
-			$this->assertSame( 'ok', $result['status'] );
-		} finally {
-			unset( $_SERVER['REMOTE_ADDR'] );
-		}
+	public function test_events_of_a_list_are_known(): void {
+		$layer                    = $this->make_layer();
+		$layer->answers['/json?'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+		$this->assertSame( '', $layer->known_event_date( '8160643' ) );
+		$layer->get_list( array( 'vid' => '1' ) );
+		$this->assertMatchesRegularExpression( '/^\d{4}-\d{2}-\d{2}$/', $layer->known_event_date( '8160643' ) );
+		$this->assertSame( 1, $layer->count_requests() );
 	}
 
 	public function test_unsafe_host_makes_no_request(): void {

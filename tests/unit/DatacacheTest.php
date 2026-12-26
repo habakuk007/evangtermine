@@ -53,32 +53,48 @@ class DatacacheTest extends Et_Data_Test_Case {
 		$this->assertTrue( Evangtermine_Datacache::acquire_lock( 'list', 'k' ) );
 	}
 
-	public function test_cold_miss_limit_is_30_per_client_and_minute(): void {
-		for ( $i = 0; $i < 30; $i++ ) {
-			$this->assertTrue( Evangtermine_Datacache::cold_miss_allowed( '203.0.113.5' ), 'Request ' . $i );
-		}
-		$this->assertFalse( Evangtermine_Datacache::cold_miss_allowed( '203.0.113.5' ) );
-		$this->assertTrue( Evangtermine_Datacache::cold_miss_allowed( '203.0.113.6' ), 'Other clients are not affected.' );
+	/**
+	 * One page view of a visitor.
+	 */
+	private function page_view( bool $known = false ): bool {
+		Evangtermine_Datacache::reset_cold_miss();
+		return Evangtermine_Datacache::cold_miss_allowed( $known );
 	}
 
-	public function test_cold_miss_window_starts_again_after_a_minute(): void {
-		for ( $i = 0; $i < 30; $i++ ) {
-			Evangtermine_Datacache::cold_miss_allowed( '203.0.113.5' );
+	public function test_the_limit_is_120_per_minute_for_the_whole_site(): void {
+		for ( $i = 0; $i < 120; $i++ ) {
+			$_SERVER['REMOTE_ADDR'] = '203.0.113.' . $i;
+			$this->assertTrue( $this->page_view(), 'Page view ' . $i );
 		}
-		$key = Evangtermine_Datacache::TRANSIENT_COLD . md5( '203.0.113.5' );
-		$this->transients[ $key ]['start'] -= 61;
-		$this->assertTrue( Evangtermine_Datacache::cold_miss_allowed( '203.0.113.5' ) );
+		$this->assertFalse( $this->page_view() );
+		unset( $_SERVER['REMOTE_ADDR'] );
+		$this->assertTrue( $this->page_view( true ), 'Known events have their own limit.' );
 	}
 
-	public function test_client_id_uses_remote_addr_and_ignores_forwarding_headers(): void {
-		$_SERVER['REMOTE_ADDR']          = '203.0.113.9';
-		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.1';
-		try {
-			$this->assertSame( '203.0.113.9', Evangtermine_Datacache::client_id() );
-		} finally {
-			unset( $_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR'] );
+	public function test_known_events_are_limited_to_600_per_minute(): void {
+		for ( $i = 0; $i < 600; $i++ ) {
+			$this->assertTrue( $this->page_view( true ) );
 		}
+		$this->assertFalse( $this->page_view( true ) );
+		$this->assertTrue( $this->page_view() );
 	}
+
+	public function test_a_page_view_counts_once(): void {
+		for ( $i = 0; $i < 500; $i++ ) {
+			$this->assertTrue( Evangtermine_Datacache::cold_miss_allowed() );
+		}
+		$this->assertSame( 1, $this->transients[ Evangtermine_Datacache::TRANSIENT_COLD . 'site' ]['count'] );
+	}
+
+	public function test_the_window_starts_again_after_a_minute(): void {
+		for ( $i = 0; $i < 121; $i++ ) {
+			$this->page_view();
+		}
+		$this->assertFalse( $this->page_view() );
+		$this->transients[ Evangtermine_Datacache::TRANSIENT_COLD . 'site' ]['start'] -= 61;
+		$this->assertTrue( $this->page_view() );
+	}
+
 
 	public function test_corrupt_transient_is_a_miss(): void {
 		$key                      = Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_PREFIX, 'event', 'x' );

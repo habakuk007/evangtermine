@@ -324,6 +324,8 @@ class Evangtermine_Scope {
 		if ( null === $layer ) {
 			$layer = new Evangtermine_Datalayer();
 		}
+		// A known event has a higher limit, but not with a wrong date: such an address can be made up in any number.
+		$opts['known_event'] = '' !== (string) $url_date && $layer->known_event_date( $id ) === (string) $url_date;
 
 		$day_params = $this->day_params( (string) $url_date );
 		if ( empty( $day_params ) ) {
