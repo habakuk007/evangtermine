@@ -126,7 +126,7 @@ class MinicalProxyTest extends Et_Data_Test_Case {
 			$this->assertSame( $first->get_data(), $response->get_data() );
 		}
 		$this->assertCount( 1, $this->requests );
-		$key = array_keys( $this->transients )[0];
+		$key = array_values( preg_grep( '/_f$/', array_keys( $this->transients ) ) )[0];
 		$this->assertStringStartsWith( 'et_stream_', $key );
 		$this->assertSame( Evangtermine_MinicalProxy::FAILURE_TTL, $this->expiry[ $key ] );
 
@@ -140,6 +140,7 @@ class MinicalProxyTest extends Et_Data_Test_Case {
 		return array(
 			'HTTP error'             => array( array( 500, '' ), 300 ),
 			'answer that was cut'    => array( array( 200, '[{"Veranstaltung":{"ID":"1"' ), 300 ),
+			'empty answer'           => array( array( 200, '' ), 300 ),
 			'cache is switched off'  => array( array( 500, '' ), 0 ),
 		);
 	}

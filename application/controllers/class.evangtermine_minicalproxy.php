@@ -227,8 +227,8 @@ class Evangtermine_MinicalProxy {
 		$first                 = gmmktime( 0, 0, 0, $number, 1, 2000 + $year );
 		// Seiten aus einem Cache von vor 4.0 senden die Zahl des Shortcodes ohne Obergrenze (#270).
 		if ( isset( $query['itemsPerPage'] ) ) {
-			$number                = (int) $query['itemsPerPage'];
-			$query['itemsPerPage'] = (string) min( Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE, $number > 0 ? $number : self::MAX_EVENTS );
+			$items                 = (int) $query['itemsPerPage'];
+			$query['itemsPerPage'] = (string) min( Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE, $items > 0 ? $items : self::MAX_EVENTS );
 		}
 		$query['start'] = gmdate( 'Y-m-d', $first );
 		$query['end']   = gmdate( 'Y-m-t', $first );
@@ -263,20 +263,25 @@ class Evangtermine_MinicalProxy {
 		if ( 'page' !== Evangtermine_Eventpage::link_target( $params, $settings->getRemoteBaseUrl() ) ) {
 			return $data;
 		}
+		// Einmal für alle Termine: get_permalink() kann mit Mehrsprachigkeits-Plugins langsam sein.
+		$base = (string) get_permalink( Evangtermine_Basepage::page_id() );
+		if ( '' === $base ) {
+			return $data;
+		}
 		foreach ( $data as $key => $item ) {
 			$event = is_array( $item ) && isset( $item['Veranstaltung'] ) && is_array( $item['Veranstaltung'] ) ? $item['Veranstaltung'] : array();
 			if ( ! isset( $event['ID'], $event['START'] ) || ! is_scalar( $event['ID'] ) || ! is_scalar( $event['START'] ) ) {
 				continue;
 			}
-			$url = Evangtermine_Eventpage::url_for(
+			$segment = Evangtermine_Eventpage::segment(
 				array(
 					'id'         => (string) $event['ID'],
 					'start_date' => substr( (string) $event['START'], 0, 10 ),
 					'title'      => isset( $event['_event_TITLE'] ) && is_scalar( $event['_event_TITLE'] ) ? (string) $event['_event_TITLE'] : '',
 				)
 			);
-			if ( '' !== $url ) {
-				$data[ $key ]['Veranstaltung']['url'] = $url;
+			if ( '' !== $segment ) {
+				$data[ $key ]['Veranstaltung']['url'] = trailingslashit( $base ) . $segment . '/';
 			}
 		}
 		return $data;
@@ -591,10 +596,11 @@ class Evangtermine_MinicalProxy {
 			'body'        => null === $reduce ? $body : (string) call_user_func( $reduce, $body ),
 			'contentType' => $contentType,
 		);
-		if ( null !== $reduce && '' === $result['body'] ) {
+		// Ein Monat ohne Termine ist "[]", eine leere Antwort also immer ein Fehler.
+		if ( '' === trim( $result['body'] ) ) {
 			return self::failure( $failureKey, 'evangtermine_bad_response', 'The event calendar sent an unexpected answer.' );
 		}
-		if ( $ttl > 0 && '' !== $result['body'] ) {
+		if ( $ttl > 0 ) {
 			set_transient( $cacheKey, $result, $ttl );
 		}
 		$result['base'] = $base;

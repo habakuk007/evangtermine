@@ -243,14 +243,16 @@
 			when.push( text( 'allDay' ) );
 		}
 		var link = $( '<a class="et_minical_link"></a>' ).attr( { 'data-day': day, 'data-et-popup-title': event.title } );
+		// Pages from a cache of before 4.0 do not have the value: the popup is on.
+		var popup = false !== settings.popup;
 		if ( event.url ) {
 			link.attr( 'href', event.url );
-			if ( settings.popup ) {
+			if ( popup ) {
 				link.attr( 'data-et-event', event.id + ':' + event.start );
 			}
 		} else {
 			link.attr( { href: remote + '/veranstaltung_im_detail' + event.id + '.html', target: '_blank', rel: 'noopener' } );
-			if ( settings.popup ) {
+			if ( popup ) {
 				link.attr( { 'data-et-popup': '?ID=' + event.id + '&sig=' + event.sig, 'data-et-popup-note': isOver( event ) ? text( 'over' ) : '' } );
 			}
 		}

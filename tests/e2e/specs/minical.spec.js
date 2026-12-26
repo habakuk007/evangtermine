@@ -75,7 +75,8 @@ test.describe( 'et_minical with event pages (#119)', () => {
 		await link.click();
 		const dialog = page.locator( 'dialog.et_popup' );
 		await expect( dialog.locator( 'article.et_event' ) ).toBeVisible();
-		expect( page.url() ).toMatch( PAGE );
+		// The list and the single event of the mock have different titles: the address follows the answer.
+		expect( page.url() ).toMatch( /\/veranstaltung\/[a-z0-9-]*-1001\/$/ );
 		await page.keyboard.press( 'Escape' );
 		await expect( dialog ).toBeHidden();
 		await expect( link ).toBeFocused();
@@ -89,6 +90,11 @@ test.describe( 'et_minical with event pages (#119)', () => {
 		const link = await openDay( page );
 		await expect( link ).toHaveAttribute( 'href', `https://${ HOST }/veranstaltung_im_detail1001.html` );
 		await expect( link ).toHaveAttribute( 'data-et-popup', /ID=1001/ );
+		// Also on a narrow screen: without the popup the browser would contact the calendar (D42).
+		await page.setViewportSize( { width: 375, height: 667 } );
+		await link.click();
+		await expect( page.locator( 'dialog.et_popup iframe' ) ).toBeVisible();
+		expect( page.externalRequests.filter( ( href ) => ! isCore( href ) ) ).toEqual( [] );
 	} );
 } );
 
