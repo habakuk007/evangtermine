@@ -1304,6 +1304,8 @@ function et_e2e_control() {
 			$wanted = isset( $input['active'] ) ? (array) $input['active'] : array();
 			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php' );
 			deactivate_plugins( array_diff( $known, $wanted ), true );
+			// Rank Math works only after its setup, or if the registration was skipped there.
+			update_option( 'rank_math_registration_skip', empty( $input['rank_math_setup'] ) ? 0 : 1 );
 			$errors = array();
 			foreach ( array_intersect( $known, $wanted ) as $file ) {
 				$result = activate_plugin( $file );

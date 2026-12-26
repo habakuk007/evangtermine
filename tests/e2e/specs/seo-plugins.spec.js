@@ -10,10 +10,13 @@ const FILES = {
 	aioseo: 'all-in-one-seo-pack/all_in_one_seo_pack.php',
 };
 
+// Marks the test in which the setup of Rank Math was not done.
+const NO_SETUP = '';
+
 async function activate( site, ...files ) {
-	const result = await site.call( 'plugins', { active: files } );
+	const result = await site.call( 'plugins', { active: files.filter( Boolean ), rank_math_setup: ! files.includes( NO_SETUP ) } );
 	expect( result.errors ).toEqual( [] );
-	expect( result.active.sort() ).toEqual( [ ...files ].sort() );
+	expect( result.active.sort() ).toEqual( files.filter( Boolean ).sort() );
 }
 
 /** All nodes of all JSON-LD blocks; broken JSON fails the test. */
@@ -37,7 +40,7 @@ test.afterAll( async ( { request } ) => {
 	await request.post( '/?et_e2e=plugins', { data: { active: [] } } );
 } );
 
-for ( const [ name, files ] of Object.entries( { core: [], 'Yoast SEO': [ FILES.yoast ], 'Rank Math': [ FILES.rankMath ] } ) ) {
+for ( const [ name, files ] of Object.entries( { core: [], 'Yoast SEO': [ FILES.yoast ], 'Rank Math': [ FILES.rankMath ], 'Rank Math without setup': [ FILES.rankMath, NO_SETUP ] } ) ) {
 	test( `${ name }: every tag exists once and belongs to the event`, async ( { page, site } ) => {
 		await activate( site, ...files );
 		const response = await page.goto( PATH );
@@ -91,6 +94,8 @@ test( 'All in One SEO (not supported): no second set of tags, noindex and a noti
 	await expect( page.locator( 'meta[name="robots"][content*="noindex"]' ) ).toHaveCount( 1 );
 	expect( ofType( await nodes( page ), 'Event' ) ).toHaveLength( 0 );
 
+	// The first visit of the administration goes to the setup wizard of All in One SEO.
+	await page.goto( '/wp-admin/' );
 	await page.goto( '/wp-admin/options-general.php?page=options.php' );
 	const notice = page.locator( '#et_seo_notice' );
 	await expect( notice ).toContainText( 'All in One SEO' );

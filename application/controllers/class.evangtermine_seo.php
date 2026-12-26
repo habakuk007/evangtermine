@@ -82,6 +82,10 @@ class Evangtermine_Seo {
 				$active[ $key ] = $plugin[0];
 			}
 		}
+		// Rank Math prints nothing on the site before its setup is done: then the plugin prints its own tags.
+		if ( isset( $active[ self::RANK_MATH ] ) && ! is_admin() && ! class_exists( 'RankMath\Frontend\Frontend', false ) ) {
+			unset( $active[ self::RANK_MATH ] );
+		}
 		/**
 		 * Filters the detected SEO plugins. An entry with a key other than `yoast` and `rankmath` counts as not supported.
 		 *
