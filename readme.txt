@@ -194,6 +194,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: support for Yoast SEO and Rank Math. With another SEO plugin the event pages are `noindex`, and a notice says so.
 * Changed: an update from 3.x switches most sites to the JSON mode. Your site keeps the compatibility mode if you switched back to it or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0.
 * Changed: `[et_minical]` links to the event pages. It fetches up to 1000 events per month (with `itemsperpage` up to 3000), and a failed request is not repeated for 45 seconds.
+* Added: the page of an event taken over from another organizer names both organizers.
 * Added: `[et_minical]` shows a loading ring while the events of a month are fetched.
 * Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).

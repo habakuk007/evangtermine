@@ -552,10 +552,11 @@ class Evangtermine_Eventpage {
 			return Evangtermine_Eventdetail::render(
 				$context['event'],
 				array(
-					'title_level'  => 1,
-					'show_title'   => false,
-					'ical_url'     => $context['ical_url'],
-					'calendar_url' => Evangtermine_Basepage::calendar_url(),
+					'title_level'      => 1,
+					'show_title'       => false,
+					'ical_url'         => $context['ical_url'],
+					'calendar_url'     => Evangtermine_Basepage::calendar_url(),
+					'second_organiser' => Evangtermine_Scope::from_options()->second_organiser( $context['event'] ),
 				)
 			);
 		}

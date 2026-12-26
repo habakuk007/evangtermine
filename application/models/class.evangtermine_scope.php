@@ -193,6 +193,39 @@ class Evangtermine_Scope {
 	}
 
 	/**
+	 * Organizer of the site for an event that it took over from another one (D51): the calendar only names the organizer who
+	 * entered the event. Known only if the scope is exactly one organizer.
+	 *
+	 * @param array                       $event Normalised event that belongs to the scope.
+	 * @param Evangtermine_Datalayer|null $layer Data layer (tests).
+	 * @return array Organizer like `organiser` of the event; empty if the event is an own one, or the organizer is not known.
+	 */
+	public function second_organiser( array $event, $layer = null ) {
+		$owner = isset( $event['organiser']['id'] ) ? (string) $event['organiser']['id'] : '';
+		$own   = 1 === count( $this->alternatives ) && array( 'vid' ) === array_keys( $this->alternatives[0] ) ? (string) $this->alternatives[0]['vid'] : '';
+		if ( '' === $owner || '' === $own || false !== strpos( $own, ',' ) || $owner === $own ) {
+			return array();
+		}
+		$layer = null === $layer ? new Evangtermine_Datalayer() : $layer;
+		// Every own event names the organizer, also a past one.
+		$list  = $layer->get_list(
+			array(
+				'vid'          => $own,
+				'own'          => 'own',
+				'past'         => 2,
+				'highlight'    => 'all',
+				'itemsPerPage' => 1,
+			),
+			array(
+				'ttl'        => Evangtermine_Datacache::TTL_LOOKUP,
+				'limit_cold' => true,
+			)
+		);
+		$found = Evangtermine_Datalayer::STATUS_OK === $list['status'] && ! empty( $list['data'][0]['organiser'] ) ? $list['data'][0]['organiser'] : array();
+		return isset( $found['id'], $found['name'] ) && $own === (string) $found['id'] && '' !== $found['name'] ? $found : array();
+	}
+
+	/**
 	 * Whether the scope has no entries. An empty scope allows nothing (the calendar would answer a list without
 	 * scope with every event of the whole system).
 	 *

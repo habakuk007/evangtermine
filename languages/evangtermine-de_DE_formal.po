@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-26T16:57:03+00:00\n"
+"PO-Revision-Date: 2026-12-26T16:59:58+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -44,7 +44,7 @@ msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:568
+#: application/controllers/class.evangtermine_eventpage.php:569
 #: application/views/class.evangtermine_listview.php:587
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
@@ -66,13 +66,13 @@ msgstr "Die Veranstaltungen sind derzeit nicht verfügbar. Bitte versuchen Sie e
 msgid "Please choose an event from the calendar."
 msgstr "Bitte wählen Sie eine Veranstaltung aus dem Kalender aus."
 
-#: application/controllers/class.evangtermine_eventpage.php:569
+#: application/controllers/class.evangtermine_eventpage.php:570
 #: application/views/class.evangtermine_eventdetail.php:263
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
-#: application/controllers/class.evangtermine_eventpage.php:573
+#: application/controllers/class.evangtermine_eventpage.php:574
 #: application/views/class.evangtermine_eventdetail.php:367
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
@@ -155,19 +155,23 @@ msgid "This event has already taken place."
 msgstr "Diese Veranstaltung hat bereits stattgefunden."
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:145
+msgid "Loading the events …"
+msgstr "Termine werden geladen …"
+
+#: application/controllers/class.evangtermine_shortcodeminical.php:146
 msgid "The events could not be loaded."
 msgstr "Die Veranstaltungen konnten nicht geladen werden."
 
-#: application/controllers/class.evangtermine_shortcodeminical.php:146
+#: application/controllers/class.evangtermine_shortcodeminical.php:147
 #: application/views/class.evangtermine_listview.php:973
 msgid "Close"
 msgstr "Schließen"
 
-#: application/controllers/class.evangtermine_shortcodeminical.php:147
+#: application/controllers/class.evangtermine_shortcodeminical.php:148
 msgid "Previous month"
 msgstr "Vorheriger Monat"
 
-#: application/controllers/class.evangtermine_shortcodeminical.php:148
+#: application/controllers/class.evangtermine_shortcodeminical.php:149
 msgid "Next month"
 msgstr "Nächster Monat"
 
@@ -1244,43 +1248,43 @@ msgstr "Ort"
 msgid "Contact"
 msgstr "Kontakt"
 
-#: application/views/class.evangtermine_eventdetail.php:671
+#: application/views/class.evangtermine_eventdetail.php:666
 msgid "Published by:"
 msgstr "Veröffentlicht von:"
 
-#: application/views/class.evangtermine_eventdetail.php:709
+#: application/views/class.evangtermine_eventdetail.php:726
 msgid "Web:"
 msgstr "Web:"
 
-#: application/views/class.evangtermine_eventdetail.php:721
+#: application/views/class.evangtermine_eventdetail.php:738
 #: application/views/class.evangtermine_listview.php:515
 msgid "Category"
 msgstr "Kategorie"
 
-#: application/views/class.evangtermine_eventdetail.php:722
+#: application/views/class.evangtermine_eventdetail.php:739
 #: application/views/class.evangtermine_listview.php:518
 msgid "Target group"
 msgstr "Zielgruppe"
 
-#: application/views/class.evangtermine_eventdetail.php:723
+#: application/views/class.evangtermine_eventdetail.php:740
 msgid "Channels"
 msgstr "Kanäle"
 
-#: application/views/class.evangtermine_eventdetail.php:724
+#: application/views/class.evangtermine_eventdetail.php:741
 #: application/views/class.evangtermine_listview.php:549
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:726
+#: application/views/class.evangtermine_eventdetail.php:743
 #: application/views/class.evangtermine_listview.php:555
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:748
+#: application/views/class.evangtermine_eventdetail.php:765
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:751
+#: application/views/class.evangtermine_eventdetail.php:768
 msgid "Print"
 msgstr "Drucken"
 

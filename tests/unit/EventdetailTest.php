@@ -302,6 +302,21 @@ class EventdetailTest extends Et_Test_Case {
 		return Evangtermine_Eventdetail::render( $this->event( array( 'organiser' => $organiser, 'person' => array( 'email' => '' ) ) ), array( 'now' => 1 ) );
 	}
 
+	public function test_a_taken_over_event_names_both_organisers(): void {
+		$html = Evangtermine_Eventdetail::render(
+			$this->event( array( 'organiser' => array( 'name' => 'Gemeinde A' ) ) ),
+			array(
+				'now'              => 1,
+				'second_organiser' => array(
+					'name' => 'Gemeinde <B>',
+					'url'  => 'https://b.example/',
+				),
+			)
+		);
+		$this->assertSame( 1, substr_count( $html, 'Published by:' ) );
+		$this->assertMatchesRegularExpression( '~Gemeinde A</strong></p><p class="et_organiser_name"><strong>Gemeinde &lt;B&gt;</strong></p><p class="et_organiser_contact"><a href="https://b.example/"~', $html );
+	}
+
 	public function test_organiser_block_with_url_hides_email_and_contact(): void {
 		$html = $this->organiser_html(
 			array(

@@ -54,6 +54,10 @@ Auch Termine, die im Kalender als „intern“ erfasst sind, haben eine eigene S
 
 Die Seiten sind **nicht geschützt**: Wer die Adresse kennt, kann sie öffnen, so wie im Kalender von Evangelische Termine auch. Vertrauliches gehört nicht in einen Termin.
 
+### Übernommene Termine
+
+Termine, die Sie im Kalender von einem anderen Veranstalter [übernommen](https://handbuch.evangelische-termine.de/veranstaltungen/veranstaltungen-uebernehmen) haben, behandelt das Plugin wie Ihre eigenen: Sie haben eine eigene Seite. Unter „Veröffentlicht von“ steht zuerst der Veranstalter, der den Termin erfasst hat, danach Ihrer. Ihr Veranstalter fehlt dort, wenn die Website Termine mehrerer Veranstalter oder eines Dekanats zeigt, denn der Kalender teilt nicht mit, wer den Termin übernommen hat.
+
 ## Popup
 
 Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup über der Liste. Auf dem Smartphone öffnet sich die Seite des Termins. Das ändern Sie mit der Einstellung „Popup“:

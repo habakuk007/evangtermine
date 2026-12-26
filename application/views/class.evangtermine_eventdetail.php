@@ -655,7 +655,24 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function organiser( array $event, array $args ) {
-		$org  = isset( $event['organiser'] ) && is_array( $event['organiser'] ) ? $event['organiser'] : array();
+		$html = self::organiser_lines( isset( $event['organiser'] ) && is_array( $event['organiser'] ) ? $event['organiser'] : array() );
+		if ( '' === $html ) {
+			return '';
+		}
+		// A taken-over event: the organizer of the site follows (D51).
+		if ( ! empty( $args['second_organiser'] ) && is_array( $args['second_organiser'] ) ) {
+			$html .= self::organiser_lines( $args['second_organiser'] );
+		}
+		return self::section_wrap( 'et_event_organiser', 'et_organiser_h_', __( 'Published by:', 'evangtermine' ), $html, $event, $args );
+	}
+
+	/**
+	 * Name, description and contact line of one organiser.
+	 *
+	 * @param array $org Organiser array of the model.
+	 * @return string HTML, empty without a name.
+	 */
+	private static function organiser_lines( array $org ) {
 		$name = self::val( $org, 'name' );
 		if ( '' === $name ) {
 			return '';
@@ -668,7 +685,7 @@ class Evangtermine_Eventdetail {
 		if ( '' !== $line ) {
 			$html .= '<p class="et_organiser_contact">' . $line . '</p>';
 		}
-		return self::section_wrap( 'et_event_organiser', 'et_organiser_h_', __( 'Published by:', 'evangtermine' ), $html, $event, $args );
+		return $html;
 	}
 
 	/**
