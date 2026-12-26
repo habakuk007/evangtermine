@@ -240,6 +240,12 @@ function et_e2e_events() {
 			'END_RFC'      => '2026-12-02T11:00:00.000+01:00',
 			'DATUM'        => 'Mittwoch, 2.12. 9:30-11 Uhr',
 			'_event_TITLE' => 'Eltern-Kind-Gruppe',
+			// No image of the event, but one of the place (#311).
+			'_event_IMAGE' => '',
+			'_event_THUMBNAIL' => '',
+			'_place_IMAGE' => 'https://www.evangelische-termine.de/Upload/e2e-image.jpg',
+			'_place_IMAGE_COPYRIGHTS' => 'Ort E2E',
+			'_place_IMAGE_ALT_DESCRIPTION' => 'Gemeindehaus von außen',
 		),
 		array(
 			'ID'               => '1006',
@@ -248,6 +254,8 @@ function et_e2e_events() {
 			'DATUM'            => 'Donnerstag, 3.12. 15 Uhr',
 			'_event_TITLE'     => 'Seniorennachmittag',
 			'_event_PEOPLE'    => 'Senioren',
+			'_event_IMAGE'     => '', // Neither the event nor the place has an image (#311).
+			'_event_THUMBNAIL' => '',
 			'_event_HIGHLIGHT' => 'rhigh',
 		),
 		array(

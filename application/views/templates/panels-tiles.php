@@ -16,6 +16,10 @@ foreach ( $view['events'] as $et_event ) :
 	$et_date  = Evangtermine_Listview::date_parts( $et_event );
 	$et_label = '' !== $et_date['text'] ? $et_date['text'] : trim( $et_date['day'] . substr( $et_event['start_date'], 0, 4 ) . ' ' . $et_date['time'] );
 	$et_image = Evangtermine_Imageproxy::getImage( $et_event['image'], 'scaled', $et_event['title'] );
+	// Without a usable image of the event: the image of the place, then a placeholder (#311).
+	if ( '' === $et_image['url'] ) {
+		$et_image = Evangtermine_Imageproxy::getImage( $et_event['place']['image'], 'scaled', $et_event['place']['name'] );
+	}
 	?>
 	<li class="pan1">
 		<div class="thumbnail">
@@ -28,6 +32,8 @@ foreach ( $view['events'] as $et_event ) :
 					<?php if ( '' !== $et_image['copyright'] ) : ?>
 						<span class="et_caption">&copy; <?php echo esc_html( $et_image['copyright'] ); ?><?php echo '' !== $et_image['license'] ? ', ' . esc_html( $et_image['license'] ) : ''; ?></span>
 					<?php endif; ?>
+				<?php else : ?>
+					<div class="et_placeholder" aria-hidden="true"></div>
 				<?php endif; ?>
 			</div>
 			<div class="caption">

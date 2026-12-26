@@ -198,6 +198,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: event pages also have their structured data if another plugin replaces those of Yoast SEO or Rank Math, for example Schema & Structured Data for WP.
 * Added: `[et_minical]` shows a loading ring while the events of a month are fetched.
 * Added: a button to the web form of an event, for example the registration, on its page and in the popup.
+* Added: tiles of `[et_panels]` without an event image show the image of the place or a placeholder.
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).

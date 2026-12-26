@@ -81,7 +81,22 @@ test.describe( 'et_panels in the JSON mode', () => {
 		await visit( page, PANELS );
 		await expect( page.locator( '.et_panel .thumbnail' ) ).toHaveCount( 6 );
 		await expect( page.locator( '.et_panel img' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_panel .et_placeholder' ) ).toHaveCount( 6 );
 		await expect( page.locator( '.et_panel .et-datum' ).first() ).toBeVisible();
+	} );
+
+	test( 'without an event image: the image of the place, else a placeholder (#311)', async ( { page } ) => {
+		await visit( page, PANELS );
+		const place = page.locator( '.et_panel .pan1', { hasText: 'Eltern-Kind-Gruppe' } );
+		await expect( place.locator( 'img' ) ).toHaveAttribute( 'alt', 'Gemeindehaus von außen' );
+		await expect( place.locator( '.et_caption' ) ).toHaveText( '© Ort E2E' );
+		// Readable on its dark background, also with the stylesheet of the popup.
+		await expect( place.locator( '.et_caption' ) ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
+
+		const none = page.locator( '.et_panel .pan1', { hasText: 'Seniorennachmittag' } );
+		await expect( none.locator( 'img, .et_caption' ) ).toHaveCount( 0 );
+		await expect( none.locator( '.et_placeholder' ) ).toBeVisible();
+		await expect( none.locator( '.et_placeholder' ) ).toHaveAttribute( 'aria-hidden', 'true' );
 	} );
 
 	test( 'a failing calendar host shows a message', async ( { page, site } ) => {
