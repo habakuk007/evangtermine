@@ -25,7 +25,14 @@ function evangtermine_show_scope() {
 		/* translators: %s: list such as "Organizer 952; Deanery 407" */
 		echo '<p id="et_scope_current">' . esc_html( sprintf( __( 'These events have their own page: %s', 'evangtermine' ), Evangtermine_Upgrade::describe( $scope->alternatives() ) ) ) . '</p>';
 	}
-	evangtermine_show_description( 'et_scope', __( 'A click on such an event opens a page of this website instead of the calendar of Evangelische Termine. Usually you do not have to enter anything here: the organizer ID and the deanery ID above apply.', 'evangtermine' ) );
+	$rows = new Evangtermine_Scope( array_filter( (array) get_option( Evangtermine_Scope::OPTION ), 'is_array' ) );
+	evangtermine_show_description(
+		'et_scope',
+		__( 'A click on such an event opens a page of this website instead of the calendar of Evangelische Termine.', 'evangtermine' ) . ' '
+		. ( $rows->is_empty()
+			? __( 'Usually you do not have to enter anything here: the organizer ID and the deanery ID above apply.', 'evangtermine' )
+			: __( 'The table below applies. If you change the organizer ID or the deanery ID above, please change the table too, or empty it.', 'evangtermine' ) )
+	);
 	if ( $scope->is_truncated() ) {
 		/* translators: %d: highest number of rows */
 		echo '<div class="notice notice-warning inline"><p>' . esc_html( sprintf( __( 'Only the first %d rows are used.', 'evangtermine' ), Evangtermine_Scope::MAX_ALTERNATIVES ) ) . '</p></div>';
@@ -109,12 +116,13 @@ function evangtermine_show_scope_outside( Evangtermine_Scope $scope ) {
 		/* translators: %s: list such as "Organizer 952; Deanery 407" */
 		echo '<p id="et_scope_add_values">' . esc_html( sprintf( __( 'You can give these events their own page too: %s. The existing ones keep theirs.', 'evangtermine' ), Evangtermine_Upgrade::describe( $result['added'] ) ) ) . '</p>';
 		// The form is outside the form of the settings: inside, the Enter key in a field would press this button.
-		echo '<p><button type="submit" class="button" id="et_scope_add" form="et_scope_add_form" aria-describedby="et_scope_add_values">' . esc_html__( 'Include these events', 'evangtermine' ) . '</button> ' . esc_html__( 'Please save other changes on this page first.', 'evangtermine' ) . '</p>';
+		echo '<p id="et_scope_add_note">' . esc_html__( 'Please save other changes on this page first.', 'evangtermine' ) . '</p>';
+		echo '<p><button type="submit" class="button" id="et_scope_add" form="et_scope_add_form" aria-describedby="et_scope_add_values et_scope_add_note">' . esc_html__( 'Include these events', 'evangtermine' ) . '</button></p>';
 	}
 	if ( ! empty( $result['left'] ) ) {
 		$names = array_unique( array_column( $result['left'], 'label' ) );
 		/* translators: %s: names of pages and widgets */
-		echo '<p id="et_scope_left">' . esc_html( sprintf( __( 'Cannot be included: %s. The place shows internal events or the whole calendar, or the table is full.', 'evangtermine' ), implode( ', ', $names ) ) ) . '</p>';
+		echo '<p id="et_scope_left">' . esc_html( sprintf( __( 'Cannot be included: %s. Possible reasons: internal events, the whole calendar, an invalid ID, or a full table.', 'evangtermine' ), implode( ', ', $names ) ) ) . '</p>';
 	}
 	echo '</div>';
 }
@@ -153,7 +161,7 @@ function evangtermine_handle_scope_add() {
 			$url = add_query_arg( 'et_scope_added', '1', $url );
 		}
 	}
-	wp_safe_redirect( $url . '#et_scope' );
+	wp_safe_redirect( $url );
 	exit;
 }
 add_action( 'admin_post_evangtermine_scope_add', 'evangtermine_handle_scope_add' );

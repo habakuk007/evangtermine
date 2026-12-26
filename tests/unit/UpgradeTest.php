@@ -247,6 +247,19 @@ class UpgradeTest extends Et_Data_Test_Case {
 		$this->assertSame( array( 'whole', 'internal', 'broken' ), array_column( $result['left'], 'label' ) );
 	}
 
+	public function test_extend_adds_no_row_for_a_place_that_a_wider_one_covers(): void {
+		$narrow = array(
+			'params' => array(
+				'vid'    => '777',
+				'region' => '407',
+			),
+		);
+		$wide   = array( 'params' => array( 'vid' => '777' ) );
+		$result = Evangtermine_Places::extend( new Evangtermine_Scope( array( 'vid' => '952' ) ), array( $narrow, $wide ) );
+		$this->assertSame( array( array( 'vid' => '777,952' ) ), $result['scope']->alternatives() );
+		$this->assertSame( array(), $result['left'] );
+	}
+
 	public function test_extend_does_not_drop_a_row_of_a_full_table(): void {
 		$rows = array();
 		for ( $i = 1; $i <= Evangtermine_Scope::MAX_ALTERNATIVES; $i++ ) {

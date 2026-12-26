@@ -83,7 +83,18 @@ class Evangtermine_Places {
 		$rows  = $scope->alternatives();
 		$added = array();
 		$left  = array();
-		foreach ( $places as $place ) {
+		// Wide lists first: they may cover the narrow ones, which then need no row.
+		$narrow = array();
+		foreach ( $places as $index => $place ) {
+			$narrow[ $index ] = count( Evangtermine_Scope::normalise( $place['params'] ) );
+		}
+		asort( $narrow );
+		foreach ( array_keys( $narrow ) as $index ) {
+			$place = $places[ $index ];
+			$done  = new Evangtermine_Scope( $rows );
+			if ( $done->covers( $place['params'] ) ) {
+				continue;
+			}
 			$new = Evangtermine_Upgrade::scope_of( array( $place ) );
 			$try = new Evangtermine_Scope( array_merge( $rows, $new ) );
 			if ( empty( $new ) || $try->is_truncated() || ! $try->covers( $place['params'] ) ) {

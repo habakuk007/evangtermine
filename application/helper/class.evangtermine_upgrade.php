@@ -88,7 +88,8 @@ class Evangtermine_Upgrade {
 		}
 		update_option( self::OPTION, self::run( is_array( $last ) && isset( $last['mode'] ) && self::SWITCHED === $last['mode'] ) );
 		// Also if no setting has changed: a site that already used the JSON mode now links to the event pages.
-		Evangtermine_Cachepurge::purge_later();
+		// Not at the end of the request: some page cache plugins purge with a header.
+		Evangtermine_Cachepurge::purge_page_caches();
 	}
 
 	/**

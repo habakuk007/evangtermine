@@ -477,8 +477,13 @@ msgstr "Hinzugefügt: Jede Veranstaltung hat eine eigene Seite auf Ihrer Website
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Added: the setting \"Events with their own page\" for sites with several organisers or deaneries. Other events keep the link to the calendar."
-msgstr "Hinzugefügt: Die Einstellung „Termine mit eigener Seite“ für Websites mit mehreren Veranstaltern oder Dekanaten. Andere Veranstaltungen behalten den Link zum Kalender."
+msgid "Added: the setting \"Events with their own page\" for sites with several organisers or deaneries. Other events keep the link to the calendar; a button in the settings includes them."
+msgstr "Hinzugefügt: Die Einstellung „Termine mit eigener Seite“ für Websites mit mehreren Veranstaltern oder Dekanaten. Andere Veranstaltungen behalten den Link zum Kalender; ein Button in den Einstellungen nimmt sie auf."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: after every update of the plugin, and after a change of its settings, the page cache of a detected caching plugin is emptied."
+msgstr "Hinzugefügt: Nach jedem Update des Plugins und nach einer Änderung seiner Einstellungen wird der Seiten-Cache eines erkannten Cache-Plugins geleert."
 
 #. Found in changelog list item.
 #, gp-priority: low

@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-26T12:27:15+00:00\n"
+"PO-Revision-Date: 2026-12-26T12:42:41+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -91,17 +91,17 @@ msgstr "Die Terminseiten unterstützen das SEO-Plugin %1$s noch nicht. Es würde
 #: application/controllers/class.evangtermine_seo.php:569
 #: application/helper/class.evangtermine_basepage.php:338
 #: application/helper/class.evangtermine_modenotice.php:57
-#: application/helper/class.evangtermine_upgrade.php:254
+#: application/helper/class.evangtermine_upgrade.php:257
 msgid "Dismiss this notice"
 msgstr "Diesen Hinweis ausblenden"
 
 #: application/controllers/class.evangtermine_seo.php:579
 #: application/forms/cache-settings.php:268
 #: application/forms/options.php:181
-#: application/forms/scope-settings.php:142
+#: application/forms/scope-settings.php:152
 #: application/helper/class.evangtermine_basepage.php:349
 #: application/helper/class.evangtermine_modenotice.php:70
-#: application/helper/class.evangtermine_upgrade.php:330
+#: application/helper/class.evangtermine_upgrade.php:333
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Du hast nicht die erforderlichen Rechte, um diese Seite aufzurufen."
 
@@ -669,89 +669,97 @@ msgstr "Noch hat kein Termin eine eigene Seite. Bitte gib oben die Veranstalter-
 msgid "These events have their own page: %s"
 msgstr "Diese Termine haben eine eigene Seite: %s"
 
-#: application/forms/scope-settings.php:28
-msgid "A click on such an event opens a page of this website instead of the calendar of Evangelische Termine. Usually you do not have to enter anything here: the organizer ID and the deanery ID above apply."
-msgstr "Ein Klick auf einen solchen Termin öffnet eine Seite dieser Website statt des Kalenders von Evangelische Termine. Meist musst du hier nichts eintragen: Es gelten die Veranstalter-ID und die Dekanats-ID von oben."
+#: application/forms/scope-settings.php:31
+msgid "A click on such an event opens a page of this website instead of the calendar of Evangelische Termine."
+msgstr "Ein Klick auf einen solchen Termin öffnet eine Seite dieser Website statt des Kalenders von Evangelische Termine."
+
+#: application/forms/scope-settings.php:33
+msgid "Usually you do not have to enter anything here: the organizer ID and the deanery ID above apply."
+msgstr "Meist musst du hier nichts eintragen: Es gelten die Veranstalter-ID und die Dekanats-ID von oben."
+
+#: application/forms/scope-settings.php:34
+msgid "The table below applies. If you change the organizer ID or the deanery ID above, please change the table too, or empty it."
+msgstr "Es gilt die Tabelle unten. Wenn du oben die Veranstalter-ID oder die Dekanats-ID änderst, passe bitte auch die Tabelle an oder leere sie."
 
 #. translators: %d: highest number of rows
 #. translators: %d: number of rows
-#: application/forms/scope-settings.php:31
-#: application/helper/class.evangtermine_upgrade.php:244
+#: application/forms/scope-settings.php:38
+#: application/helper/class.evangtermine_upgrade.php:247
 #, php-format
 msgid "Only the first %d rows are used."
 msgstr "Nur die ersten %d Zeilen werden verwendet."
 
-#: application/forms/scope-settings.php:51
+#: application/forms/scope-settings.php:58
 msgid "Organizer IDs"
 msgstr "Veranstalter-IDs"
 
-#: application/forms/scope-settings.php:52
+#: application/forms/scope-settings.php:59
 msgid "Deanery IDs"
 msgstr "Dekanats-IDs"
 
-#: application/forms/scope-settings.php:53
+#: application/forms/scope-settings.php:60
 msgid "Church districts (1 to 6)"
 msgstr "Kirchenkreise (1 bis 6)"
 
-#: application/forms/scope-settings.php:58
+#: application/forms/scope-settings.php:65
 msgid "Choose organizers and deaneries yourself (for experts)"
 msgstr "Veranstalter und Dekanate selbst festlegen (für Experten)"
 
-#: application/forms/scope-settings.php:59
+#: application/forms/scope-settings.php:66
 msgid "If you fill in this table, it replaces the organizer ID and the deanery ID above. So enter those here too. Each row adds events; the values inside a row restrict each other. Separate several IDs with commas. Internal events never get a page. Save to get another empty row (10 rows at most)."
 msgstr "Wenn du diese Tabelle ausfüllst, ersetzt sie die Veranstalter-ID und die Dekanats-ID von oben. Trage diese deshalb auch hier ein. Jede Zeile fügt Termine hinzu; die Werte innerhalb einer Zeile schränken sich gegenseitig ein. Trenne mehrere IDs mit Kommas. Interne Termine erhalten nie eine Seite. Speichere, um eine weitere leere Zeile zu erhalten (höchstens 10 Zeilen)."
 
 #. translators: 1: column, e.g. "Organizer IDs", 2: number of the row
-#: application/forms/scope-settings.php:70
+#: application/forms/scope-settings.php:77
 #, php-format
 msgid "%1$s, row %2$d"
 msgstr "%1$s, Zeile %2$d"
 
-#: application/forms/scope-settings.php:89
+#: application/forms/scope-settings.php:99
 msgid "These places also show other events. Their links lead to the calendar of Evangelische Termine:"
 msgstr "Diese Stellen zeigen auch andere Termine. Deren Links führen zum Kalender von Evangelische Termine:"
 
-#: application/forms/scope-settings.php:91
-#: application/helper/class.evangtermine_places.php:190
-#: application/helper/class.evangtermine_places.php:196
+#: application/forms/scope-settings.php:101
+#: application/helper/class.evangtermine_places.php:201
+#: application/helper/class.evangtermine_places.php:207
 msgid "Widget"
 msgstr "Widget"
 
 #. translators: %d: number of pages
-#: application/forms/scope-settings.php:103
-#: application/helper/class.evangtermine_upgrade.php:240
+#: application/forms/scope-settings.php:113
+#: application/helper/class.evangtermine_upgrade.php:243
 #, php-format
 msgid "Only the first %d pages with a shortcode were checked."
 msgstr "Nur die ersten %d Seiten mit einem Shortcode wurden geprüft."
 
 #. translators: %s: list such as "Organizer 952; Deanery 407"
-#: application/forms/scope-settings.php:108
+#: application/forms/scope-settings.php:117
 #, php-format
 msgid "You can give these events their own page too: %s. The existing ones keep theirs."
 msgstr "Du kannst auch diesen Terminen eine eigene Seite geben: %s. Die bisherigen behalten ihre."
 
-#: application/forms/scope-settings.php:110
-msgid "Include these events"
-msgstr "Diese Termine auch aufnehmen"
-
-#: application/forms/scope-settings.php:110
+#: application/forms/scope-settings.php:119
 msgid "Please save other changes on this page first."
 msgstr "Bitte speichere andere Änderungen auf dieser Seite vorher."
 
+#: application/forms/scope-settings.php:120
+msgid "Include these events"
+msgstr "Diese Termine auch aufnehmen"
+
 #. translators: %s: names of pages and widgets
-#: application/forms/scope-settings.php:115
+#: application/forms/scope-settings.php:125
 #, php-format
-msgid "Cannot be included: %s. The place shows internal events or the whole calendar, or the table is full."
-msgstr "Nicht aufnehmbar: %s. Die Stelle zeigt interne Termine oder den ganzen Kalender, oder die Tabelle ist voll."
+msgid "Cannot be included: %s. Possible reasons: internal events, the whole calendar, an invalid ID, or a full table."
+msgstr "Nicht aufnehmbar: %s. Mögliche Gründe: interne Termine, der ganze Kalender, eine ungültige ID oder eine volle Tabelle."
 
 #. translators: %s: list of the values
-#: application/forms/scope-settings.php:200
+#: application/forms/scope-settings.php:210
 #, php-format
 msgid "Events with their own page: these values are not valid IDs and were left out: %s"
 msgstr "Termine mit eigener Seite: Diese Werte sind keine gültigen IDs und wurden weggelassen: %s"
 
 #. translators: %d: highest number of IDs in a field
-#: application/forms/scope-settings.php:209
+#: application/forms/scope-settings.php:219
 #, php-format
 msgid "Events with their own page: a field can hold %d IDs, the others were left out. Please use another row for them."
 msgstr "Termine mit eigener Seite: Ein Feld kann %d IDs enthalten, die übrigen wurden weggelassen. Bitte verwende für sie eine weitere Zeile."
@@ -784,7 +792,7 @@ msgstr "Die Seite für die Veranstaltungen ist nicht veröffentlicht. Ohne sie e
 #: application/helper/class.evangtermine_basepage.php:321
 #: application/helper/class.evangtermine_basepage.php:327
 #: application/helper/class.evangtermine_modenotice.php:55
-#: application/helper/class.evangtermine_upgrade.php:228
+#: application/helper/class.evangtermine_upgrade.php:231
 msgid "Open the setting"
 msgstr "Einstellung öffnen"
 
@@ -1106,51 +1114,51 @@ msgstr "Der Betreiber des Veranstaltungskalenders verarbeitet Daten auf seinen e
 msgid "The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a limited time."
 msgstr "Das Plugin speichert keine personenbezogenen Daten von Besuchern, setzt keine Cookies und verwendet keine Sitzung. Die Filter, die du im Kalender wählst, sind nur Teil der Seitenadresse. Um den Kalenderserver zu entlasten, hält unser Webserver dessen Antworten (Veranstaltungsdaten, keine Daten über Besucher) für begrenzte Zeit vor."
 
-#: application/helper/class.evangtermine_upgrade.php:227
+#: application/helper/class.evangtermine_upgrade.php:230
 msgid "New in version 4.0: every event can have its own page on your website. This needs the JSON mode. Your website keeps the compatibility mode, because you chose it. It will be removed in version 5.0."
 msgstr "Neu in Version 4.0: Jeder Termin kann eine eigene Seite auf deiner Website haben. Dafür ist der JSON-Modus nötig. Deine Website behält den Kompatibilitätsmodus, weil du ihn gewählt hast. Er wird in Version 5.0 entfernt."
 
-#: application/helper/class.evangtermine_upgrade.php:232
+#: application/helper/class.evangtermine_upgrade.php:235
 msgid "New in version 4.0: the lists use the templates of the plugin (JSON mode). Please check the pages with your events."
 msgstr "Neu in Version 4.0: Die Listen verwenden die Templates des Plugins (JSON-Modus). Bitte prüfe die Seiten mit deinen Terminen."
 
-#: application/helper/class.evangtermine_upgrade.php:233
+#: application/helper/class.evangtermine_upgrade.php:236
 msgid "New in version 4.0: the lists use the templates of the plugin (JSON mode), and every event has its own page on your website. Please check the pages with your events."
 msgstr "Neu in Version 4.0: Die Listen verwenden die Templates des Plugins (JSON-Modus), und jeder Termin hat eine eigene Seite auf deiner Website. Bitte prüfe die Seiten mit deinen Terminen."
 
 #. translators: %s: list such as "Organizer 952; Deanery 407"
-#: application/helper/class.evangtermine_upgrade.php:237
+#: application/helper/class.evangtermine_upgrade.php:240
 #, php-format
 msgid "Events with their own page, taken from your shortcodes and widgets: %s. Please check this in the settings."
 msgstr "Termine mit eigener Seite, übernommen aus deinen Shortcodes und Widgets: %s. Bitte prüfe das in den Einstellungen."
 
-#: application/helper/class.evangtermine_upgrade.php:246
+#: application/helper/class.evangtermine_upgrade.php:249
 msgid "Check the events with their own page"
 msgstr "Termine mit eigener Seite prüfen"
 
-#: application/helper/class.evangtermine_upgrade.php:252
+#: application/helper/class.evangtermine_upgrade.php:255
 msgid "Back to the compatibility mode"
 msgstr "Zurück zum Kompatibilitätsmodus"
 
 #. translators: %s: organizer IDs
-#: application/helper/class.evangtermine_upgrade.php:272
+#: application/helper/class.evangtermine_upgrade.php:275
 #, php-format
 msgid "Organizer %s"
 msgstr "Veranstalter %s"
 
 #. translators: %s: deanery IDs
-#: application/helper/class.evangtermine_upgrade.php:274
+#: application/helper/class.evangtermine_upgrade.php:277
 #, php-format
 msgid "Deanery %s"
 msgstr "Dekanat %s"
 
 #. translators: %s: number of a church district
-#: application/helper/class.evangtermine_upgrade.php:276
+#: application/helper/class.evangtermine_upgrade.php:279
 #, php-format
 msgid "Church district %s"
 msgstr "Kirchenkreis %s"
 
-#: application/helper/class.evangtermine_upgrade.php:283
+#: application/helper/class.evangtermine_upgrade.php:286
 msgid "All deaneries"
 msgstr "Alle Dekanate"
 
