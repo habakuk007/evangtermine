@@ -1,8 +1,12 @@
 # Dokumentation: Evangelische Termine
 
-Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.7). Sie beschreibt den Stand der Version 3.7; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
+Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 4.0). Es zeigt die Termine des evangelischen Veranstaltungskalenders auf Ihrer Website an.
 
-Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt` (die Seite des Plugins auf [WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
+<a class="md-button md-button--primary" href="https://de.wordpress.org/plugins/evangtermine/">Plugin bei WordPress.org ansehen und herunterladen</a>
+
+Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
+
+Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt`. Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
 
 ## Was ist Evangelische Termine?
 
