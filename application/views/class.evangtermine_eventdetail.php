@@ -25,22 +25,26 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'actions', 'image', 'description', 'link', 'details', 'place', 'contact', 'organiser', 'meta', 'back' );
+	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'image', 'description', 'link', 'details', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
 
 	/**
 	 * Neighbouring sections that share a container (class `et_event_<group>`), so that the stylesheet can place them side by side.
 	 */
 	const GROUPS = array(
-		'header'    => 'summary',
-		'when'      => 'summary',
-		'where'     => 'summary',
-		'past'      => 'summary',
-		'form'      => 'summary',
-		'actions'   => 'summary',
-		'place'     => 'columns',
-		'contact'   => 'columns',
-		'organiser' => 'about',
-		'meta'      => 'about',
+		'header'      => 'summary',
+		'when'        => 'summary',
+		'where'       => 'summary',
+		'past'        => 'summary',
+		'form'        => 'summary',
+		'description' => 'body',
+		'link'        => 'body',
+		'details'     => 'body',
+		'place'       => 'columns',
+		'contact'     => 'columns',
+		'organiser'   => 'about',
+		'meta'        => 'about',
+		'actions'     => 'footer',
+		'back'        => 'footer',
 	);
 
 	/**
@@ -115,7 +119,7 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Joins the sections. Neighbours of the same group get a container; the summary and the image after it get one more.
+	 * Joins the sections. Neighbours of the same group get a container; the summary, the image after it and the texts after that get one more.
 	 *
 	 * @param array $sections Section name => HTML.
 	 * @return string
@@ -138,13 +142,16 @@ class Evangtermine_Eventdetail {
 				'html'  => $section,
 			);
 		}
-		$html = '';
+		$html  = '';
+		$intro = false;
 		foreach ( $blocks as $index => $block ) {
 			$part = '' === $block['group'] ? $block['html'] : '<div class="et_event_' . $block['group'] . '">' . $block['html'] . '</div>';
 			if ( 'summary' === $block['group'] && isset( $blocks[ $index + 1 ] ) && 'image' === $blocks[ $index + 1 ]['name'] ) {
-				$part = '<div class="et_event_intro">' . $part;
-			} elseif ( 'image' === $block['name'] && $index > 0 && 'summary' === $blocks[ $index - 1 ]['group'] ) {
+				$part  = '<div class="et_event_intro">' . $part;
+				$intro = true;
+			} elseif ( $intro && ( 'image' !== $block['name'] || ! isset( $blocks[ $index + 1 ] ) || 'body' !== $blocks[ $index + 1 ]['group'] ) ) {
 				$part .= '</div>';
+				$intro = false;
 			}
 			$html .= $part;
 		}
@@ -770,7 +777,8 @@ class Evangtermine_Eventdetail {
 		);
 		$html = '';
 		foreach ( $rows as $row ) {
-			if ( '' !== trim( (string) $row[1] ) ) {
+			// "keine Angabe": the calendar's word for no value.
+			if ( ! in_array( strtolower( trim( (string) $row[1] ) ), array( '', 'keine angabe' ), true ) ) {
 				$html .= '<dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd>';
 			}
 		}

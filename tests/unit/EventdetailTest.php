@@ -188,7 +188,7 @@ class EventdetailTest extends Et_Test_Case {
 			)
 		);
 		$last = -1;
-		foreach ( array( 'et_event_summary', 'et_event_when', 'et_event_where', 'et_event_actions', 'et_event_text', 'et_event_columns', 'et_event_place"', 'et_event_contact"', 'et_event_about', 'et_event_meta', 'et_event_back' ) as $class ) {
+		foreach ( array( 'et_event_summary', 'et_event_when', 'et_event_where', 'et_event_body', 'et_event_text', 'et_event_columns', 'et_event_place"', 'et_event_contact"', 'et_event_about', 'et_event_meta', 'et_event_footer', 'et_event_actions', 'et_event_back' ) as $class ) {
 			$position = strpos( $html, $class );
 			$this->assertIsInt( $position, $class );
 			$this->assertGreaterThan( $last, $position, $class );
@@ -196,6 +196,7 @@ class EventdetailTest extends Et_Test_Case {
 		}
 		$this->assertStringContainsString( '</span> Kirche, Augsburg</p>', $html );
 		$this->assertStringNotContainsString( 'Deutsch', $html );
+		$this->assertStringNotContainsString( 'keine Angabe', Evangtermine_Eventdetail::render( array_merge( $this->event(), array( 'type' => 'keine Angabe' ) ), array( 'now' => 1 ) ) );
 		$this->assertSame( substr_count( $html, '<div' ), substr_count( $html, '</div>' ) );
 	}
 

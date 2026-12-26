@@ -261,6 +261,36 @@ test.describe( 'event page layout', () => {
 		}
 	} );
 
+	test( 'design: decorative icons, text beside the image, iCal and print small at the end (#312)', async ( { page } ) => {
+		await page.setViewportSize( DESKTOP );
+		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
+		const event = page.locator( 'article.et_event' );
+		for ( const selector of [ '.et_event_when', '.et_event_where', '.et_ical', '.et_print' ] ) {
+			await expect( event.locator( selector ), selector ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, { pseudo: 'before' } );
+		}
+		// The words stay for screen readers.
+		await expect( event.locator( '.et_event_when .et_label' ) ).toHaveCSS( 'clip-path', 'inset(50%)' );
+		await expect( event.locator( '.et_event_when .et_label' ) ).not.toBeEmpty();
+		const top = async ( selector ) => ( await event.locator( selector ).first().boundingBox() ).y;
+		expect( await top( '.et_event_actions' ) ).toBeGreaterThan( await top( '.et_event_columns' ) );
+		await expect( event.locator( '.et_ical' ) ).toHaveCSS( 'font-size', '14px' );
+
+		// The layout follows the width of the event, not of the window.
+		const place = () => event.evaluate( ( element ) => {
+			const rect = ( selector ) => element.querySelector( selector ).getBoundingClientRect();
+			return { beside: rect( '.et_event_image' ).left >= rect( '.et_event_body' ).right, above: rect( '.et_event_image' ).bottom <= rect( '.et_event_body' ).top };
+		} );
+		await event.evaluate( ( element ) => {
+			element.parentElement.style.cssText = 'display:block;width:800px;max-width:none';
+			element.style.cssText = 'max-width:none;width:800px';
+		} );
+		expect( await place() ).toEqual( { beside: true, above: false } );
+		await event.evaluate( ( element ) => {
+			element.style.width = '500px';
+		} );
+		expect( await place() ).toEqual( { beside: false, above: true } );
+	} );
+
 	test( 'the print button is hidden below 48em and shown above', async ( { page } ) => {
 		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
 		await page.evaluate( () => {

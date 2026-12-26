@@ -12,8 +12,8 @@
 	max-width: none;
 	max-height: none;
 	padding: 0;
-	border: 1px solid var(--et-border, #767676);
-	border-radius: 4px;
+	border: 0;
+	border-radius: 8px;
 	background: #fff;
 	color: #1e1e1e;
 	box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.4);
@@ -34,9 +34,10 @@
 	display: flex;
 	align-items: center;
 	gap: 1rem;
-	padding: 0.25rem 0.25rem 0.25rem 1rem;
-	border-bottom: 1px solid var(--et-border, #767676);
-	background: var(--et-surface, #f5f5f5);
+	padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+	/* The colour of the theme as a stripe, never as text colour: the popup has its own white background. */
+	border-top: 4px solid var(--et-accent, var(--wp--preset--color--primary, #0b5cad));
+	border-bottom: 1px solid #ddd;
 }
 
 .et_popup_head {
@@ -53,8 +54,8 @@
 	min-width: 0;
 	overflow-wrap: anywhere;
 	margin: 0;
-	font-size: 1rem;
-	line-height: 1.3;
+	font-size: 1.375rem;
+	line-height: 1.25;
 }
 
 .et_popup_note {
@@ -78,9 +79,18 @@
 	box-sizing: border-box;
 	min-height: 24px;
 	padding: 0.25rem 0;
-	/* Not the primary colour of the theme: the popup has its own white background. */
-	color: var(--et-accent, #0b5cad);
+	/* Quieter than the title (#312). */
+	color: #595959;
+	font-size: 0.8125rem;
+	line-height: 1.3;
+	text-decoration: none;
+}
+
+.et_popup_external:hover,
+.et_popup .et_popup_copy:hover {
+	color: #1e1e1e !important;
 	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 /* A button that looks like the link next to it. `!important`: themes colour every button with long selectors, for example `button:not(:hover):not(:active)` in Twenty Twenty-One (#245). */
@@ -90,8 +100,10 @@
 	border-radius: 0;
 	background: none !important;
 	box-shadow: none;
-	color: var(--et-accent, #0b5cad) !important;
+	color: #595959 !important;
 	font: inherit;
+	font-size: 0.8125rem;
+	line-height: 1.3;
 	letter-spacing: normal;
 	text-transform: none;
 	cursor: pointer;
@@ -181,7 +193,7 @@
 .et_popup_content {
 	flex: 1 1 auto;
 	min-height: 0;
-	padding: 1rem;
+	padding: 1.25rem;
 	overflow: auto;
 	overscroll-behavior: contain;
 }

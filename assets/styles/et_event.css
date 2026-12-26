@@ -9,10 +9,11 @@
 	--et-accent-text: #fff;
 	--et-border: #767676;
 	--et-surface: rgba(0, 0, 0, 0.05);
+	--et-line: rgba(0, 0, 0, 0.15);
 	--et-muted: #595959;
 	--et-tap: 2.75rem;
 	--et-gap: 0.75rem;
-	--et-radius: 4px;
+	--et-radius: 6px;
 	/* Long words and addresses wrap instead of widening the page (no horizontal scrolling at 320 px). */
 	overflow-wrap: anywhere;
 }
@@ -21,7 +22,8 @@
 @supports (color: color-mix(in srgb, red 10%, blue)) {
 	:where(.et_event) {
 		--et-border: color-mix(in srgb, currentColor 60%, transparent);
-		--et-surface: color-mix(in srgb, currentColor 7%, transparent);
+		--et-surface: color-mix(in srgb, currentColor 5%, transparent);
+		--et-line: color-mix(in srgb, currentColor 18%, transparent);
 		--et-muted: color-mix(in srgb, currentColor 75%, transparent);
 	}
 }
@@ -54,6 +56,9 @@
 }
 
 .et_event {
+	/* The layout follows the width of the event (popup, narrow column of a theme), not of the window. */
+	container-type: inline-size;
+	inline-size: 100%;
 	max-inline-size: 100%;
 	box-sizing: border-box;
 	line-height: 1.5;
@@ -61,7 +66,9 @@
 
 /* Some themes set all margins to 0: without these the blocks stick together. */
 .et_event > * + *,
+.et_event_intro > * + *,
 .et_event_summary > * + *,
+.et_event_body > * + *,
 .et_event_about > * + * {
 	margin-block-start: var(--et-gap);
 }
@@ -71,9 +78,36 @@
 	margin-block-start: var(--et-gap);
 }
 
-/* Lines of one part (place, contact) belong together: less space. */
+/* Lines of one part (place, contact) belong together: less space, whatever margins the theme gives paragraphs. */
+.et_event section > p {
+	margin-block: 0;
+}
+
 .et_event section > * + * {
-	margin-block-start: 0.25rem;
+	margin-block-start: 0.375rem;
+}
+
+/* The event starts at the top of the popup, not below the paragraph margin of the theme. */
+.et_event .et_event_summary > :first-child {
+	margin-block-start: 0;
+}
+
+/* Place and contact are cards. */
+.et_event_columns > section {
+	box-sizing: border-box;
+	padding: 1rem 1.25rem;
+	border-radius: var(--et-radius);
+	background: var(--et-surface);
+}
+
+.et_event .et_event_image img,
+.et_event .et_place_image img {
+	border-radius: var(--et-radius);
+}
+
+.et_event .et_place_image img {
+	max-block-size: 10rem;
+	inline-size: auto;
 }
 
 .et_event > .et_event_columns,
@@ -82,13 +116,13 @@
 }
 
 .et_event_columns > * + * {
-	margin-block-start: 1.5rem;
+	margin-block-start: 1rem;
 }
 
 /* Organiser and categories: for those who look for them. */
 .et_event_about {
 	padding-block-start: 1rem;
-	border-block-start: 1px solid var(--et-border);
+	border-block-start: 1px solid var(--et-line);
 	font-size: 0.875em;
 }
 
@@ -161,21 +195,120 @@
 .et_event .et_place_map a {
 	display: inline-flex;
 	align-items: center;
+	gap: 0.5rem;
 	min-block-size: var(--et-tap);
 	text-decoration: underline;
 	text-underline-offset: 0.15em;
 }
 
+/* Decorative icons (#312), drawn for the plugin. `--et-icon` can be replaced, `content: none` removes one. */
+.et_event .et_event_when {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");
+}
+
+.et_event .et_event_where {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E");
+}
+
+.et_event .et_event_link {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/%3E%3C/svg%3E");
+}
+
+.et_event .et_contact_email {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6'/%3E%3C/svg%3E");
+}
+
+.et_event .et_place_map a {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5v13.5'/%3E%3C/svg%3E");
+}
+
+.et_event .et_ical {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7M3 10h18M8 3v4M16 3v4M18 15v6M15 18h6'/%3E%3C/svg%3E");
+}
+
+.et_event .et_print {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V3h10v6M7 18H4v-9h16v9h-3M7 14h10v7H7z'/%3E%3C/svg%3E");
+}
+
+.et_event .et_event_when::before,
+.et_event .et_event_where::before,
+.et_event .et_event_link::before,
+.et_event .et_contact_email::before,
+.et_event .et_place_map a::before,
+.et_event .et_ical::before,
+.et_event .et_print::before {
+	content: "";
+	flex: none;
+	inline-size: 1.25em;
+	block-size: 1.25em;
+	background-color: var(--et-accent);
+	-webkit-mask: var(--et-icon) center / contain no-repeat;
+	mask: var(--et-icon) center / contain no-repeat;
+}
+
+.et_event .et_event_when,
+.et_event .et_event_where,
+.et_event .et_event_link,
+.et_event .et_contact_email {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+}
+
+.et_event .et_event_when,
+.et_event .et_event_where {
+	align-items: flex-start;
+	margin-block: 0.5rem 0;
+	font-size: 1.0625em;
+}
+
+.et_event .et_event_when::before,
+.et_event .et_event_where::before {
+	margin-block-start: 0.125em;
+}
+
+.et_event .et_event_when {
+	font-weight: 600;
+}
+
+/* The icon says it for the eye; screen readers and the print keep the word. */
+@media screen {
+	.et_event .et_event_when .et_label,
+	.et_event .et_event_where .et_label,
+	.et_event .et_event_link .et_label {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/* The end of the event: calendar and print for those who look for them, and the way to all events. */
+.et_event .et_event_footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	margin-block-start: 1.5rem;
+	padding-block-start: 0.75rem;
+	border-block-start: 1px solid var(--et-line);
+	font-size: 0.875rem;
+}
+
+.et_event .et_event_footer > p {
+	margin: 0;
+}
+
 .et_event .et_event_actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--et-gap);
-	margin: var(--et-gap) 0;
+	gap: 0.25rem 1.25rem;
 }
 
-.et_event .et_form_link,
-.et_event .et_ical,
-.et_event .et_print {
+.et_event .et_form_link {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -190,17 +323,36 @@
 	cursor: pointer;
 }
 
-.et_event .et_form_link,
-.et_event .et_ical {
+.et_event .et_form_link {
 	color: var(--et-accent-text);
 	background-color: var(--et-accent);
 	border: 2px solid var(--et-accent);
 }
 
+/* Quiet: small text with an icon, still large enough to tap. `!important`: themes colour every button with long selectors. */
+.et_event .et_ical,
 .et_event .et_print {
-	color: inherit;
-	background-color: transparent;
-	border: 2px solid var(--et-border);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: var(--et-tap);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none !important;
+	box-shadow: none;
+	color: inherit !important;
+	font: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.et_event .et_ical:hover,
+.et_event .et_print:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 .et_event .et_event_past {
@@ -209,12 +361,8 @@
 	background: var(--et-surface);
 }
 
-/* Narrow screens: the buttons use the full width. */
+/* Narrow screens: the button uses the full width. */
 @media (max-width: 35.99rem) {
-	.et_event .et_event_actions > * {
-		flex: 1 1 100%;
-	}
-
 	.et_event .et_form_link {
 		inline-size: 100%;
 	}
@@ -228,26 +376,18 @@
 }
 
 @media (min-width: 48rem) {
-	/* The image beside the summary, place beside contact. A part that is alone uses the full width. */
-	.et_event_intro,
+	/* Place beside contact, cards of the same height. A part that is alone uses the full width. */
 	.et_event_columns {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.5rem 2rem;
-		align-items: flex-start;
+		gap: 1rem;
+		align-items: stretch;
 	}
 
 	/* In a narrow column of the theme they stand below each other. */
-	.et_event_summary,
 	.et_event_columns > * {
 		flex: 1 1 16rem;
 		min-inline-size: 0;
-	}
-
-	.et_event_intro > .et_event_image {
-		flex: 0 1 auto;
-		max-inline-size: min(100%, 22rem);
-		margin: 0;
 	}
 
 	.et_event_columns > * + * {
@@ -261,6 +401,27 @@
 	}
 
 	.et_event .et_event_meta dd {
+		margin: 0;
+	}
+}
+
+/* The image beside the summary and the texts. Browsers without container queries show it between them. */
+@container (min-width: 40rem) {
+	.et_event_intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) fit-content(min(22rem, 42%));
+		grid-template-rows: auto 1fr;
+		column-gap: 2rem;
+	}
+
+	.et_event_intro > .et_event_summary,
+	.et_event_intro > .et_event_body {
+		grid-column: 1;
+	}
+
+	.et_event .et_event_intro > .et_event_image {
+		grid-column: 2;
+		grid-row: 1 / span 2;
 		margin: 0;
 	}
 }
@@ -300,6 +461,7 @@
 @media (prefers-contrast: more) {
 	.et_event {
 		--et-border: currentColor;
+		--et-line: currentColor;
 		--et-muted: currentColor;
 		--et-accent: #003d80;
 		--et-accent-text: #fff;
@@ -307,8 +469,23 @@
 }
 
 @media (forced-colors: active) {
-	.et_event .et_form_link,
-	.et_event .et_ical {
+	.et_event .et_form_link {
 		border-color: ButtonText;
+	}
+
+	.et_event_columns > section {
+		border: 1px solid CanvasText;
+	}
+
+	/* Forced colours replace the background colour, the icons would be invisible. */
+	.et_event .et_event_when::before,
+	.et_event .et_event_where::before,
+	.et_event .et_event_link::before,
+	.et_event .et_contact_email::before,
+	.et_event .et_place_map a::before,
+	.et_event .et_ical::before,
+	.et_event .et_print::before {
+		forced-color-adjust: none;
+		background-color: CanvasText;
 	}
 }
