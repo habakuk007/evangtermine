@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Signaturen (Issue #147): Die Routen sind öffentlich. Damit sie nicht für beliebige Abfragen (Last beim Kalender-Host,
  * Einträge im Cache) genutzt werden können, beantworten sie nur Anfragen, die der Shortcode erzeugt hat:
  * - .../events braucht die Signatur (HMAC-SHA256) des bereinigten Parametersatzes, die etMinical() in die Seite schreibt;
- *   'd' muss 0 sein und 'month' in einem Fenster um den aktuellen Monat liegen.
+ *   'd' muss 0 sein und 'month' in einem Fenster um den aktuellen Monat liegen. An den Kalender gehen 'start' und 'end'.
  * - .../detail braucht die Signatur der Veranstaltungs-ID, die .../events jeder Veranstaltung mitgibt.
  * Die Schlüssel werden aus wp_salt('auth') abgeleitet. Werden die Salts geändert, werden die Signaturen in
  * zwischengespeicherten Seiten ungültig, bis die Seiten neu erzeugt werden.
@@ -53,7 +53,14 @@ class Evangtermine_MinicalProxy {
 		'q',
 		'encoding',
 		'css',
+		'past',
 	);
+
+	// Höchstzahl der Termine eines Monats, wenn der Shortcode keine größere nennt.
+	const MAX_EVENTS = 1000;
+
+	// Angaben, die das Skript braucht. Alles andere (Beschreibung, Kontaktdaten ...) bleibt auf dem Server.
+	const EVENT_FIELDS = array( 'ID', 'START', 'END', 'END_RFC', 'MODE', 'allDay', 'START_UHRZEIT', 'END_UHRZEIT', '_event_TITLE', '_place_NAME' );
 
 	// Höchstlänge eines Parameterwerts.
 	const MAX_VALUE_LENGTH = 200;
@@ -205,9 +212,17 @@ class Evangtermine_MinicalProxy {
 			return new WP_Error( 'evangtermine_bad_request', 'Invalid day.', array( 'status' => 400 ) );
 		}
 
-		$query['d'] = $day;
-		// Eine Schreibweise je Monat (1.27 statt 01.27): sonst zwei Einträge im Cache für denselben Monat.
-		$query['month'] = ltrim( $month, '0' );
+		// Zeitraum statt month: Nur so liefert der Kalender auch Termine, die vor dem Monat begonnen haben (#256, geprüft am
+		// 24.12.2026). Vergangene Termine nur mit past=2; Seiten aus einem Cache von vor 3.8.0 senden kein past.
+		$past = isset( $query['past'] ) ? $query['past'] : 'no';
+		unset( $query['past'] );
+		if ( 'no' !== $past ) {
+			$query['past'] = '2';
+		}
+		list( $number, $year ) = array_map( 'intval', explode( '.', $month ) );
+		$first                 = gmmktime( 0, 0, 0, $number, 1, 2000 + $year );
+		$query['start']        = gmdate( 'Y-m-d', $first );
+		$query['end']          = gmdate( 'Y-m-t', $first );
 		return $query;
 	}
 
@@ -225,6 +240,26 @@ class Evangtermine_MinicalProxy {
 			}
 		}
 		return $data;
+	}
+
+	/**
+	 * Kürzt die Antwort der Evangelischen Termine auf EVENT_FIELDS, bevor sie in den Cache kommt.
+	 *
+	 * @param string $body JSON (Liste von {"Veranstaltung": {...}}).
+	 * @return string JSON; leer, wenn die Antwort keine Liste ist.
+	 */
+	public static function reduceEvents( $body ) {
+		$data = json_decode( $body, true );
+		if ( ! is_array( $data ) ) {
+			return '';
+		}
+		$events = array();
+		foreach ( $data as $item ) {
+			if ( is_array( $item ) && isset( $item['Veranstaltung'] ) && is_array( $item['Veranstaltung'] ) ) {
+				$events[] = array( 'Veranstaltung' => array_intersect_key( $item['Veranstaltung'], array_flip( self::EVENT_FIELDS ) ) );
+			}
+		}
+		return (string) wp_json_encode( $events );
 	}
 
 	/**
@@ -260,7 +295,7 @@ class Evangtermine_MinicalProxy {
 			return $query;
 		}
 
-		$result = self::fetch( 'json', $query, 'application/json' );
+		$result = self::fetch( 'json', $query, 'application/json', array( __CLASS__, 'reduceEvents' ) );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -419,12 +454,13 @@ class Evangtermine_MinicalProxy {
 	/**
 	 * Ruft ein Modul der Evangelischen Termine ab (Host und Protokoll aus den Einstellungen), mit kurzem Cache.
 	 *
-	 * @param string $module       Modul (json, detail-bt)
-	 * @param array  $query        Bereinigte Parameter
-	 * @param string $expectedType Erwarteter Content-Type (Anfang)
+	 * @param string        $module       Modul (json, detail-bt)
+	 * @param array         $query        Bereinigte Parameter
+	 * @param string        $expectedType Erwarteter Content-Type (Anfang)
+	 * @param callable|null $reduce       Bearbeitet den Inhalt vor dem Speichern im Cache
 	 * @return array|WP_Error array('body' => ..., 'contentType' => ..., 'base' => ...)
 	 */
-	private static function fetch( $module, $query, $expectedType ) {
+	private static function fetch( $module, $query, $expectedType, $reduce = null ) {
 		$et   = new Evangtermine_Query();
 		$base = $et->getRemoteBaseUrl();
 		if ( '' === $base ) {
@@ -464,8 +500,9 @@ class Evangtermine_MinicalProxy {
 			$contentType = $expectedType;
 		}
 
+		$body   = (string) wp_remote_retrieve_body( $response );
 		$result = array(
-			'body'        => (string) wp_remote_retrieve_body( $response ),
+			'body'        => null === $reduce ? $body : (string) call_user_func( $reduce, $body ),
 			'contentType' => $contentType,
 		);
 		if ( $ttl > 0 && '' !== $result['body'] ) {

@@ -16,6 +16,10 @@ function month( offset = 0 ) {
 	return `${ date.getUTCMonth() + 1 }.${ String( date.getUTCFullYear() ).substring( 2 ) }`;
 }
 const MONTH = month();
+// Range that the proxy asks for instead of the month.
+const NOW = new Date();
+const FIRST_DAY = new Date( Date.UTC( NOW.getUTCFullYear(), NOW.getUTCMonth(), 1 ) ).toISOString().substring( 0, 10 );
+const LAST_DAY = new Date( Date.UTC( NOW.getUTCFullYear(), NOW.getUTCMonth() + 1, 0 ) ).toISOString().substring( 0, 10 );
 
 function url( route, params ) {
 	return ROUTE + route + '&' + new URLSearchParams( params ).toString();
@@ -52,9 +56,9 @@ async function allRemoteRequests( site ) {
 
 test.describe( 'et_minical in the browser', () => {
 	for ( const { path, query, absent } of [
-		{ path: '/et-minical/', query: { vid: 'all', region: '407', d: '0' }, absent: [] },
+		{ path: '/et-minical/', query: { vid: 'all', region: '407', past: '2', itemsPerPage: '1000' }, absent: [] },
 		// Without attributes: the organiser from the settings (vid=1474 in the tests), no region.
-		{ path: '/et-minical-default/', query: { vid: '1474', d: '0' }, absent: [ 'region' ] },
+		{ path: '/et-minical-default/', query: { vid: '1474', past: '2' }, absent: [ 'region' ] },
 	] ) {
 		test( `${ path }: the calendar and the detail popup only use the own site`, async ( { page, site, baseURL } ) => {
 			const own = new URL( baseURL ).origin;
@@ -95,9 +99,9 @@ test.describe( 'et_minical in the browser', () => {
 			// The signature is not passed on to the calendar host.
 			expect( requests[ 0 ].query ).not.toHaveProperty( 'sig' );
 
-			// The tooltip shows the events of the day; a click opens the detail view in the popup.
+			// The list shows the events of the day; a click opens the detail view in the popup.
 			await days.first().hover();
-			const link = page.locator( '.ui-tooltip .et_minical_link' ).first();
+			const link = page.locator( '.et_minical_list .et_minical_link' ).first();
 			await expect( link ).toContainText( 'Mock-Event 1001' );
 			await link.click();
 
@@ -137,30 +141,151 @@ test.describe( 'et_minical in the browser', () => {
 	}
 
 	for ( const mode of [ 'json', 'compat' ] ) {
-		test( `keyboard and phone: the popup of the lists, focus in and back to the day (${ mode }, #255)`, async ( { page, site } ) => {
-			await site.reset( { options: { evangtermine_mode: mode } } );
-			await page.setViewportSize( { width: 375, height: 667 } );
-			await visit( page, '/et-minical/' );
-			const day = page.locator( '#et_minicalendar .ui-datepicker-calendar td a' ).first();
-			await day.focus();
-			const link = page.locator( '.ui-tooltip .et_minical_link' ).first();
-			await expect( link ).toBeVisible();
-			await link.focus();
-			await page.keyboard.press( 'Enter' );
-			const close = page.locator( 'dialog.et_popup .et_popup_close' );
-			await expect( close ).toBeFocused();
-			const box = await close.boundingBox();
-			expect( box.x + box.width ).toBeLessThanOrEqual( 375 );
-			expect( box.y ).toBeGreaterThanOrEqual( 0 );
-			expect( box.y + box.height ).toBeLessThanOrEqual( 667 );
-			await page.keyboard.press( 'Escape' );
-			await expect( page.locator( 'dialog.et_popup' ) ).toBeHidden();
-			// The list of the day may fade out; the focus is on the day and stays there.
-			await expect( day ).toBeFocused();
-			await page.waitForTimeout( 1000 );
-			await expect( day ).toBeFocused();
+		test.describe( `day list (${ mode })`, () => {
+			test.use( { hasTouch: true, viewport: { width: 375, height: 667 }, setup: { options: { evangtermine_mode: mode } } } );
+
+			test( 'keyboard and touch: the list stays open, popup and list give the focus back (#255, #256)', async ( { page } ) => {
+				await visit( page, '/et-minical/' );
+				const day = page.locator( '#et_minicalendar td.et_day a' ).first();
+				const list = page.locator( '.et_minical_list' );
+				const link = list.locator( '.et_minical_link' ).first();
+				const dialog = page.locator( 'dialog.et_popup' );
+				await day.focus();
+				await expect( list ).toBeHidden();
+				await page.keyboard.press( 'Enter' );
+				await expect( list ).toBeFocused();
+				await expect( day ).toHaveAttribute( 'aria-expanded', 'true' );
+				await page.keyboard.press( 'Tab' );
+				await page.keyboard.press( 'Tab' );
+				await expect( link ).toBeFocused();
+				await page.keyboard.press( 'Enter' );
+				const close = dialog.locator( '.et_popup_close' );
+				await expect( close ).toBeFocused();
+				const box = await close.boundingBox();
+				expect( box.x + box.width ).toBeLessThanOrEqual( 375 );
+				expect( box.y ).toBeGreaterThanOrEqual( 0 );
+				expect( box.y + box.height ).toBeLessThanOrEqual( 667 );
+				// Esc closes the popup only, a second Esc the list.
+				await page.keyboard.press( 'Escape' );
+				await expect( dialog ).toBeHidden();
+				await expect( link ).toBeFocused();
+				await page.keyboard.press( 'Escape' );
+				await expect( list ).toBeHidden();
+				await expect( day ).toBeFocused();
+
+				// Touch: a tap opens the list, it stays open and inside the screen; a tap elsewhere closes it.
+				await day.tap();
+				await expect( list ).toBeVisible();
+				await page.waitForTimeout( 600 );
+				await expect( list ).toBeVisible();
+				const area = await list.boundingBox();
+				expect( area.x ).toBeGreaterThanOrEqual( 0 );
+				expect( area.x + area.width ).toBeLessThanOrEqual( 375 );
+				await list.getByRole( 'button', { name: 'Close' } ).tap();
+				await expect( list ).toBeHidden();
+				await expect( day ).toBeFocused();
+			} );
 		} );
 	}
+
+	test( 'a failed request says so instead of showing an empty month (#256)', async ( { page, site } ) => {
+		await site.config( { fail: 'http500' } );
+		await visit( page, '/et-minical/' );
+		await expect( page.locator( '.et_minical' ).getByRole( 'status' ) ).toHaveText( 'The events could not be loaded.' );
+	} );
+
+	test.describe( 'marked days (#256)', () => {
+		// The mock has events around the 15th of the current month.
+		const at = ( day, offset = 0 ) => new Date( Date.UTC( NOW.getUTCFullYear(), NOW.getUTCMonth() + offset, day, 12 ) );
+		const cell = ( page, day ) => page.locator( '#et_minicalendar .ui-datepicker-calendar td' ).filter( { hasText: new RegExp( `^${ day }$` ) } );
+		const marked = ( page, name = 'et_day' ) => page.locator( `#et_minicalendar td.${ name }` ).allTextContents();
+		// The list is filled just after the click; until then it holds the entries of the day before.
+		const openDay = async ( page, day ) => {
+			await cell( page, day ).locator( 'a' ).click();
+			await expect( page.locator( '.et_minical_list .et_minical_day' ) ).toHaveText( new RegExp( `^${ day }\\. ` ) );
+			await expect( page.locator( '.et_minical_list' ) ).toBeVisible();
+		};
+		const range = ( from, to ) => Array.from( { length: to - from + 1 }, ( x, index ) => String( from + index ) );
+
+		test( 'every day of an event, past and upcoming, band, today, following month', async ( { page, site } ) => {
+			await site.config( { minical: true } );
+			await page.clock.setFixedTime( at( 15 ) );
+			await visit( page, '/et-minical/' );
+			await expect( cell( page, 22 ) ).toHaveClass( /et_day_upcoming/ );
+			const last = Number( LAST_DAY.substring( 8 ) );
+			expect( await marked( page ) ).toEqual( [ ...range( 1, 5 ), ...range( 10, 20 ), '22', ...range( 25, last ) ] );
+			expect( await marked( page, 'et_day_past' ) ).toEqual( [ ...range( 1, 5 ), ...range( 10, 14 ) ] );
+			expect( await marked( page, 'et_day_single' ) ).toEqual( [ '3', '18', '22' ] );
+			expect( await marked( page, 'et_day_multi_start' ) ).toEqual( [ '10', '25' ] );
+			expect( await marked( page, 'et_day_multi_end' ) ).toEqual( [ '5', '20' ] );
+
+			// Not only a colour: bold and normal weight; the state is in the name for screen readers.
+			await expect( cell( page, 22 ).locator( 'a' ) ).toHaveCSS( 'font-weight', '700' );
+			await expect( cell( page, 22 ).locator( 'a' ) ).toHaveCSS( 'background-color', 'rgb(11, 92, 173)' );
+			await expect( cell( page, 12 ).locator( 'a' ) ).toHaveCSS( 'font-weight', '400' );
+			await expect( cell( page, 3 ).locator( 'a' ) ).toHaveAttribute( 'aria-label', /: 2 events, already over$/ );
+			await expect( cell( page, 22 ).locator( 'a' ) ).toHaveAttribute( 'aria-label', /: 1 event$/ );
+			await expect( cell( page, 15 ).locator( 'a' ) ).toHaveAttribute( 'aria-current', 'date' );
+
+			// The list: the multi-day event first, with its dates instead of a time.
+			await openDay( page, 18 );
+			const list = page.locator( '.et_minical_list' );
+			const month = at( 15 ).getUTCMonth() + 1;
+			await expect( list.locator( '.et_minical_time' ) ).toHaveText( [ `10.${ month }. to 20.${ month }., 17.00 Uhr`, '19.30 Uhr' ] );
+			await expect( list.locator( '.et_minical_title' ) ).toHaveText( [ 'Lebendiger Adventskalender', 'Konzert' ] );
+			await page.keyboard.press( 'Escape' );
+
+			// An event without an end time is not over an hour after it began, only after its last day.
+			await page.clock.setFixedTime( new Date( at( 22 ).getTime() + 9.5 * 3600 * 1000 ) );
+			await openDay( page, 22 );
+			await expect( list.locator( '.et_minical_link' ) ).toHaveAttribute( 'data-et-popup-note', '' );
+			await page.keyboard.press( 'Escape' );
+			await page.clock.setFixedTime( at( 15 ) );
+
+			// The popup of a past event says so; that of an upcoming event does not.
+			const note = page.locator( 'dialog.et_popup .et_popup_note' );
+			await openDay( page, 3 );
+			await list.locator( '.et_minical_link' ).last().click();
+			await expect( note ).toHaveText( 'This event has already taken place.' );
+			await page.keyboard.press( 'Escape' );
+			await openDay( page, 22 );
+			await list.locator( '.et_minical_link' ).click();
+			await expect( page.locator( 'dialog.et_popup' ) ).toBeVisible();
+			await expect( note ).toBeHidden();
+			await page.keyboard.press( 'Escape' );
+			// The popup gives the focus back just after it closed; before that the arrow would lose it again.
+			await expect( list.locator( '.et_minical_link' ) ).toBeFocused();
+
+			// The following month has the days of the event that started before; the arrow works with the keyboard.
+			const next = page.locator( '#et_minicalendar .ui-datepicker-next' );
+			await next.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( cell( page, 4 ) ).toHaveClass( /et_day_multi_end/ );
+			expect( await marked( page ) ).toEqual( range( 1, 4 ) );
+			await expect( next ).toBeFocused();
+		} );
+
+		test( 'past="no": nothing before today, also not of a running event', async ( { page, site } ) => {
+			await site.config( { minical: true } );
+			await page.clock.setFixedTime( at( 15 ) );
+			await visit( page, await site.page( 'et-minical-past', '[et_minical vid="all" region="407" past="no"]' ) );
+			await expect( cell( page, 22 ) ).toHaveClass( /et_day_upcoming/ );
+			expect( await marked( page ) ).toEqual( [ ...range( 15, 20 ), '22', ...range( 25, Number( LAST_DAY.substring( 8 ) ) ) ] );
+			await expect( page.locator( '#et_minicalendar .ui-datepicker-prev' ) ).toHaveClass( /ui-state-disabled/ );
+			const [ sent ] = await remoteRequests( site, 'json' );
+			expect( sent.query ).not.toHaveProperty( 'past' );
+
+			// Back at the first month the arrow is locked: the focus goes to the other one instead of getting lost.
+			const next = page.locator( '#et_minicalendar .ui-datepicker-next' );
+			await next.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( cell( page, 4 ) ).toHaveClass( /et_day_multi_end/ );
+			await page.locator( '#et_minicalendar .ui-datepicker-prev' ).focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( cell( page, 22 ) ).toHaveClass( /et_day_upcoming/ );
+			await expect( next ).toBeFocused();
+		} );
+	} );
 } );
 
 test.describe( 'minical proxy', () => {
@@ -182,6 +307,8 @@ test.describe( 'minical proxy', () => {
 		const data = await response.json();
 		expect( data ).toHaveLength( 2 );
 		expect( data[ 0 ].Veranstaltung._event_TITLE ).toBe( 'Mock-Event 1001' );
+		// Only what the script needs leaves the server: no contact data, no description (#256).
+		expect( JSON.stringify( data ) ).not.toContain( 'person@example.org' );
 
 		const [ sent ] = await remoteRequests( site, 'json' );
 		expect( sent.host ).toBe( HOST );
@@ -190,8 +317,8 @@ test.describe( 'minical proxy', () => {
 			place: "St. Mary's",
 			q: 'Konzert abend',
 			vid: '952',
-			d: '0',
-			month: MONTH,
+			start: FIRST_DAY,
+			end: LAST_DAY,
 		} );
 		expect( sent.url ).not.toContain( 'evil' );
 	} );

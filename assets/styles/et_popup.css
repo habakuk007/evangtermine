@@ -57,6 +57,18 @@
 	line-height: 1.3;
 }
 
+.et_popup_note {
+	flex: 1 0 100%;
+	order: 1;
+	margin: 0;
+	font-size: 0.875rem;
+	font-weight: bold;
+}
+
+.et_popup_note[hidden] {
+	display: none;
+}
+
 .et_popup_external {
 	display: inline-flex;
 	align-items: center;

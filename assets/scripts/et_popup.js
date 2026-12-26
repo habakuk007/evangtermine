@@ -23,6 +23,7 @@
 	var dialog = null;
 	var frame = null;
 	var heading = null;
+	var note = null;
 	var external = null;
 	var closeButton = null;
 	var opener = null;
@@ -46,6 +47,11 @@
 		heading.className = 'et_popup_title';
 		heading.id = 'et_popup_title';
 
+		// Optional line below the title, `data-et-popup-note`: the event has already taken place (#256).
+		note = document.createElement( 'p' );
+		note.className = 'et_popup_note';
+		note.id = 'et_popup_note';
+
 		external = document.createElement( 'a' );
 		external.className = 'et_popup_external';
 		external.target = '_blank';
@@ -67,6 +73,7 @@
 		frame.setAttribute( 'sandbox', 'allow-popups allow-popups-to-escape-sandbox' );
 
 		head.appendChild( heading );
+		head.appendChild( note );
 		head.appendChild( external );
 		bar.appendChild( head );
 		bar.appendChild( closeButton );
@@ -149,6 +156,13 @@
 		var title = titleOf( link );
 		heading.textContent = title;
 		frame.title = title;
+		note.textContent = link.getAttribute( 'data-et-popup-note' ) || '';
+		note.hidden = ! note.textContent;
+		if ( note.hidden ) {
+			dialog.removeAttribute( 'aria-describedby' );
+		} else {
+			dialog.setAttribute( 'aria-describedby', 'et_popup_note' );
+		}
 		external.href = href;
 		frame.src = src;
 		dialog.showModal();

@@ -59,11 +59,24 @@ Alle Kacheln sind gleich groß: Jedes Bild steht vollständig in einem Quadrat, 
 
 ## `[et_minical]`
 
-Der Mini-Kalender von Evangelische Termine: ein Monatskalender. Fährt man mit der Maus über einen Tag mit Terminen, erscheinen die Termine dieses Tages; ein Klick auf einen Termin öffnet die Detailansicht in demselben Pop-up-Fenster wie bei den Listen, in beiden Ausgabemodi.
+Der Mini-Kalender von Evangelische Termine: ein Monatskalender, in beiden Ausgabemodi gleich.
 
 ```text
 [et_minical vid="952"]
 ```
+
+- **Kommende Tage** mit Terminen sind kräftig in der Akzentfarbe mit fetter Zahl markiert, **vergangene** blass. Heute hat einen Rahmen.
+- **Mehrtägige Termine** erscheinen als durchgehendes Band, auch in den folgenden Monaten. Ein Tag mit einem weiteren Termin hebt sich darin ab.
+- Fährt man mit der Maus über einen Tag, erscheinen seine Termine. Klick, Tippen oder die Eingabetaste öffnen die Liste dauerhaft; Esc, das Kreuz oder ein Klick daneben schließen sie.
+- Ein Klick auf einen Termin öffnet die Detailansicht im Pop-up-Fenster der Listen. Bei einem vergangenen Termin steht dort, dass er bereits stattgefunden hat.
+
+Der Kalender zeigt auch vergangene Termine, bis zu zwölf Monate zurück. `past="no"` schaltet sie ab; dann beginnt der Kalender mit dem heutigen Tag:
+
+```text
+[et_minical vid="952" past="no"]
+```
+
+Der Kalender zeigt bis zu 1000 Termine je Monat; `itemsperpage` kann diese Zahl nur erhöhen. Die Farben ändern Sie mit CSS, siehe [Eigenes CSS](eigenes-css.md#farben-des-mini-kalenders).
 
 Der Mini-Kalender wird mit JavaScript aufgebaut. Der Browser des Besuchers fragt dafür nur **Ihre eigene Website** (REST-Route `/wp-json/evangtermine/v1/minical/…`); Ihr Server holt die Daten vom Host aus den Einstellungen und hält sie kurz im Zwischenspeicher. Der Server der Evangelischen Termine erfährt dadurch nicht die IP-Adresse der Besucher. Welche Server der Browser bei den einzelnen Shortcodes direkt kontaktiert (zum Beispiel Bilder), steht im Abschnitt „External service“ der `readme.txt` (auf der Seite des Plugins bei WordPress.org). Beachten Sie das in Ihrer Datenschutzerklärung.
 
