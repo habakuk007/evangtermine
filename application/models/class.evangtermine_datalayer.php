@@ -171,7 +171,7 @@ class Evangtermine_Datalayer {
 	 * @param string|int $id         Event ID.
 	 * @param array[]    $day_params Parameters of the day lists, see build_day_params().
 	 * @param array      $opts       Options as for get_event().
-	 * @return array array( 'event' => result, 'days' => result[] ); the data of a day list is a list of normalised events.
+	 * @return array array( 'event' => result, 'days' => result[] ); the data of a day list is a list of array( 'id' => string ).
 	 */
 	public function get_event_and_days( $id, array $day_params, array $opts = array() ) {
 		$job = $this->event_job( $id, $opts );
@@ -183,7 +183,7 @@ class Evangtermine_Datalayer {
 		}
 		$jobs = array( 'event' => $job );
 		foreach ( array_values( $day_params ) as $index => $params ) {
-			$jobs[ 'day' . $index ] = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_event(), Evangtermine_Datacache::STALE_TTL );
+			$jobs[ 'day' . $index ] = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_day', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_event(), self::event_stale_ttl( $opts ) );
 		}
 		$results = $this->resolve( $jobs, $opts );
 		$event   = $results['event'];
@@ -336,6 +336,27 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
+	 * Removes an event from the cache (fresh and stale copy).
+	 *
+	 * @param string|int $id Event ID.
+	 * @return void
+	 */
+	public function forget_event( $id ) {
+		Evangtermine_Datacache::delete( 'event', $this->base_url . '|' . $id );
+	}
+
+	/**
+	 * How long the stale copy of an event or a day list is kept. Visitors can make up IDs and dates in any number: their
+	 * entries are kept as short as those of a search, so that they do not fill the database (D35, D45).
+	 *
+	 * @param array $opts Options, see resolve().
+	 * @return int Seconds.
+	 */
+	private static function event_stale_ttl( array $opts ) {
+		return ! empty( $opts['limit_cold'] ) && empty( $opts['known_event'] ) ? Evangtermine_Datacache::STALE_TTL_VISITOR : Evangtermine_Datacache::STALE_TTL;
+	}
+
+	/**
 	 * Builds the job of a single event; null for an invalid ID.
 	 *
 	 * @param string|int $id   Event ID.
@@ -348,7 +369,7 @@ class Evangtermine_Datalayer {
 			return null;
 		}
 		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : Evangtermine_Datacache::ttl_event();
-		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, Evangtermine_Datacache::STALE_TTL );
+		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, self::event_stale_ttl( $opts ) );
 		$job['cache_id'] = $this->base_url . '|' . $id;
 		$job['detail']   = ! isset( $opts['need_detail'] ) || $opts['need_detail'];
 		return $job;
@@ -557,6 +578,22 @@ class Evangtermine_Datalayer {
 			'data' => $events,
 			'sent' => count( $json ),
 		);
+	}
+
+	/**
+	 * Parses a day list. The scope check only needs the IDs, and the lists of a large region are long.
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_day( $body ) {
+		$parsed = $this->parse_list( $body );
+		if ( 'ok' === $parsed['kind'] ) {
+			foreach ( $parsed['data'] as $index => $event ) {
+				$parsed['data'][ $index ] = array( 'id' => (string) $event['id'] );
+			}
+		}
+		return $parsed;
 	}
 
 	/**

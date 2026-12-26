@@ -170,6 +170,50 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertSame( $requests, $layer->count_requests() );
 	}
 
+	public function test_made_up_addresses_do_not_fill_the_database(): void {
+		$stale = function () {
+			$list = array();
+			foreach ( $this->expiry as $key => $seconds ) {
+				if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_STALE ) && isset( $this->transients[ $key ] ) ) {
+					$list[ preg_replace( '/^.*_(event|day)_.*$/', '$1', $key ) ] = $seconds;
+				}
+			}
+			ksort( $list );
+			return $list;
+		};
+		$layer = $this->make_layer();
+		$this->script( $layer, $this->raw_event( array( 'ID' => '999' ) ), array( '23.11.2026' => array( $this->raw_event() ) ) );
+		$this->scope()->check_event( '999', '2026-11-23', $layer );
+		$this->assertSame( array( 'day' => 3600 ), $stale(), 'nothing of an event outside the scope is kept' );
+
+		// An allowed event: 1 hour for the first request, 7 days when the plugin knows it.
+		$this->script( $layer, $this->raw_event(), array( '23.11.2026' => array( $this->raw_event() ) ) );
+		$this->transients = array();
+		$this->expiry     = array();
+		$this->scope()->check_event( '8160643', '2026-11-23', $layer );
+		$this->assertSame(
+			array(
+				'day'   => 3600,
+				'event' => 3600,
+			),
+			$stale()
+		);
+		foreach ( array_keys( $this->transients ) as $key ) {
+			if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) ) {
+				unset( $this->transients[ $key ] );
+			}
+		}
+		$result = $this->scope()->check_event( '8160643', '2026-11-23', $layer );
+		$this->assertSame( Evangtermine_Scope::ALLOW, $result['decision'] );
+		$this->assertSame(
+			array(
+				'day'   => 604800,
+				'event' => 604800,
+			),
+			$stale()
+		);
+	}
+
 	public function test_negative_entry_depends_on_the_scope(): void {
 		$layer = $this->make_layer();
 		$other = $this->raw_event( array( 'ID' => '999' ) );

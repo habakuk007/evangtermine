@@ -395,6 +395,8 @@ class Evangtermine_Scope {
 		// Nothing was checked when neither the URL nor the event gave a usable date: no negative entry then.
 		if ( ! $stale && $checked ) {
 			Evangtermine_Datacache::store_negative( self::NEGATIVE_TYPE, $neg_id, self::NEGATIVE_OUT_OF_SCOPE );
+			// The calendar answers for every event of all organisers: nothing of the others stays in the database.
+			$layer->forget_event( $id );
 		}
 		return $this->decision( self::NOT_FOUND );
 	}

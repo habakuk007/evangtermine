@@ -202,6 +202,7 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$this->assertCount( 1, $layer->rounds );
 		$this->assertSame( 'ok', $results['event']['status'] );
 		$this->assertSame( 'ok', $results['days'][0]['status'] );
+		$this->assertSame( array( array( 'id' => '8160643' ) ), $results['days'][0]['data'], 'only the IDs are stored' );
 		$this->assertSame(
 			'https://calendar.example.test/json?date=23.11.2026&dest=extern&highlight=all&itemsPerPage=3000&own=all&past=2&vid=3123',
 			$layer->rounds[0]['day0']['url']
