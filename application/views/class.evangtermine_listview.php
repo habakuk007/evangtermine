@@ -239,7 +239,7 @@ class Evangtermine_Listview {
 		$context['filter_form'] = '';
 		if ( $pager && ! empty( $context['filters'] ) ) {
 			$context['filter_form'] = self::filter_form( $context, $params, $layer, $count );
-			wp_enqueue_script( 'evangtermine-count', plugins_url( 'assets/scripts/et_count.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION, true );
+			wp_enqueue_script( 'evangtermine-count', plugins_url( 'assets/scripts/et_count.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION, true );
 		}
 
 		$context['kind']        = $kind;
@@ -808,7 +808,7 @@ class Evangtermine_Listview {
 	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query, $compact = false ) {
 		// The panels need their own layout (grid of tiles) whatever the option says: it replaces the Bootstrap grid of the remote module (#120).
 		if ( self::KIND_PANELS === $kind ) {
-			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 			return;
 		}
 		if ( '' !== (string) get_option( 'css' ) ) {
@@ -816,13 +816,13 @@ class Evangtermine_Listview {
 		}
 		// The widget has no list stylesheet (as in 3.x), the compact list needs its own.
 		if ( $compact && ( self::KIND_TEASER !== $kind || 'nocss' !== $query->getEtParameter( 'css' ) ) ) {
-			wp_enqueue_style( 'evangtermine-compact', plugins_url( 'assets/styles/et_compact.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+			wp_enqueue_style( 'evangtermine-compact', plugins_url( 'assets/styles/et_compact.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 		}
 		if ( self::KIND_VERANSTALTER !== $kind && 'nocss' === $query->getEtParameter( 'css' ) ) {
 			return;
 		}
 		// Enqueued while the shortcode runs: WordPress prints it in the footer, as it does for every late enqueue.
-		wp_enqueue_style( 'evangtermine-lists', plugins_url( 'assets/styles/publicintegration.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+		wp_enqueue_style( 'evangtermine-lists', plugins_url( 'assets/styles/publicintegration.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 		self::enqueue_json_style( array( 'evangtermine-lists' ) );
 	}
 
@@ -833,7 +833,7 @@ class Evangtermine_Listview {
 	 * @return void
 	 */
 	public static function enqueue_json_style( array $deps = array() ) {
-		wp_enqueue_style( 'evangtermine-json', plugins_url( 'assets/styles/et_json.css', ET_BASE_PATH . '/evangtermine.php' ), $deps, ET_VERSION );
+		wp_enqueue_style( 'evangtermine-json', plugins_url( 'assets/styles/et_json.css', ET_BASE_PATH . '/evangtermine.php' ), $deps, ET_ASSET_VERSION );
 	}
 
 	/**
@@ -842,7 +842,7 @@ class Evangtermine_Listview {
 	 * @return void
 	 */
 	public static function enqueue_event_style() {
-		wp_enqueue_style( 'evangtermine-event', plugins_url( 'assets/styles/et_event.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+		wp_enqueue_style( 'evangtermine-event', plugins_url( 'assets/styles/et_event.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 	}
 
 	/**
@@ -959,13 +959,13 @@ class Evangtermine_Listview {
 	 */
 	public static function enqueue_popup_script() {
 		$base = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
-		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_VERSION );
+		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_ASSET_VERSION );
 		if ( Evangtermine_Eventpage::is_enabled() ) {
 			self::enqueue_event_style();
 		}
 		if ( ! wp_script_is( 'evangtermine-popup', 'enqueued' ) ) {
 			$proxy = Evangtermine_MinicalProxy::getUrls();
-			wp_enqueue_script( 'evangtermine-popup', $base . 'scripts/et_popup.js', array(), ET_VERSION, true );
+			wp_enqueue_script( 'evangtermine-popup', $base . 'scripts/et_popup.js', array(), ET_ASSET_VERSION, true );
 			wp_localize_script(
 				'evangtermine-popup',
 				'etPopupL10n',

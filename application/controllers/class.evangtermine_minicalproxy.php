@@ -435,7 +435,7 @@ class Evangtermine_MinicalProxy {
 
 		$stylesheet = plugins_url( 'assets/styles/et_minical_detail.css', ET_BASE_PATH . '/evangtermine.php' );
         // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- eigenständige HTML-Seite im Iframe, kein WordPress-Theme
-		$head = '<base href="' . esc_url( $base . '/' ) . '"><link rel="stylesheet" href="' . esc_url( $stylesheet . '?ver=' . rawurlencode( ET_VERSION ) ) . '">';
+		$head = '<base href="' . esc_url( $base . '/' ) . '"><link rel="stylesheet" href="' . esc_url( $stylesheet . '?ver=' . rawurlencode( ET_ASSET_VERSION ) ) . '">';
 
 		$count    = 0;
 		$withHead = preg_replace_callback(

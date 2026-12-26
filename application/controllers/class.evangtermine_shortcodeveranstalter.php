@@ -106,7 +106,7 @@ class Evangtermine_ShortcodeVeranstalter {
 
 		// Eigenes Layout der Detailansicht in beiden Modi, außer die Website hat ihr eigenes Stylesheet (#254).
 		if ( self::hasDetailRequest() && '' === (string) get_option( 'css' ) ) {
-			wp_enqueue_style( 'evangtermine-detail', plugins_url( 'assets/styles/et_detail.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+			wp_enqueue_style( 'evangtermine-detail', plugins_url( 'assets/styles/et_detail.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 		}
 
 		// Querystring erstellen.

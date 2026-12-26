@@ -59,8 +59,8 @@ test( 'a changed setting empties the page cache, saving without a change does no
 	expect( ( await get( PATH ) ).text ).not.toContain( 'Cache Enabler' );
 } );
 
-// An empty value: the version before did not store it (update from 3.x).
-for ( const version of [ '3.8.0', '' ] ) {
+// An empty value: the version before did not store it (update from 3.x). The last one: another ZIP of the same version (#305).
+for ( const version of [ '3.8.0', '', '4.0.0|0123456789ab' ] ) {
 	test( `the first request after an update of the plugin (${ version || 'none stored' }) empties the page cache`, async ( { page, site } ) => {
 		await store( PATH );
 		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '407', evangtermine_version: version } } );
@@ -72,21 +72,6 @@ for ( const version of [ '3.8.0', '' ] ) {
 		expect( ( await get( PATH ) ).text ).toContain( 'Cache Enabler' );
 	} );
 }
-
-test( 'a ZIP with the same version number empties the page cache once, another plugin does not (#305)', async ( { page, site } ) => {
-	await page.goto( '/wp-admin/' );
-	await store( PATH );
-	await site.call( 'installed', { folder: 'other-plugin' } );
-	await page.goto( '/wp-admin/' );
-	expect( ( await get( PATH ) ).text ).toContain( 'Cache Enabler' );
-
-	await site.call( 'installed', { folder: 'evangtermine' } );
-	await page.goto( '/wp-admin/' );
-	expect( ( await get( PATH ) ).text ).not.toContain( 'Cache Enabler' );
-	await store( PATH );
-	await page.goto( '/wp-admin/' );
-	expect( ( await get( PATH ) ).text ).toContain( 'Cache Enabler' );
-} );
 
 test( 'errors are not cached', async ( { site } ) => {
 	// 503 while the calendar is down: the page works again at once.

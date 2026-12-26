@@ -4,7 +4,8 @@
 #
 # The file set is built like deploy.sh of 10up/action-wordpress-plugin-deploy
 # does it (rsync with .distignore as the exclude list), so the ZIP holds the
-# same files as the WordPress.org package. The ZIP has the top-level folder
+# same files as the WordPress.org package; only the build ID in evangtermine.php
+# is added. The ZIP has the top-level folder
 # "evangtermine" and is named evangtermine-<version>.zip.
 #
 # Usage: bash .github/scripts/build-release.sh [output-dir]
@@ -81,6 +82,16 @@ if [ "${status}" -ne 0 ]; then
 fi
 echo "The release file set is clean."
 
+# ── Build ID ────────────────────────────────────────────────────────
+# Hash of all files. The plugin clears its caches when it changes, also if the version number is the same (issue #305).
+# The WordPress.org package has no build ID: each version is published there only once.
+BUILD="$(cd "${PKG}" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12)"
+sed -i "s/^define( 'ET_BUILD', '' );/define( 'ET_BUILD', '${BUILD}' );/" "${PKG}/${SLUG}.php"
+if ! grep -q "^define( 'ET_BUILD', '${BUILD}' );" "${PKG}/${SLUG}.php"; then
+	echo "::error::Could not write the build ID into ${SLUG}.php."
+	exit 1
+fi
+
 # ── ZIP ─────────────────────────────────────────────────────────────
 ZIP="${OUT}/${SLUG}-${VERSION}.zip"
 rm -f "${ZIP}"
@@ -118,7 +129,7 @@ if ! grep -qx "${SLUG}/${SLUG}.php" <<<"${entries}"; then
 	exit 1
 fi
 
-echo "Built ${ZIP} (version ${VERSION}, $(du -h "${ZIP}" | cut -f1), $(grep -vc '/$' <<<"${entries}") files)"
+echo "Built ${ZIP} (version ${VERSION}, build ${BUILD}, $(du -h "${ZIP}" | cut -f1), $(grep -vc '/$' <<<"${entries}") files)"
 if [ -n "${GITHUB_OUTPUT:-}" ]; then
 	echo "zip=${ZIP}" >> "${GITHUB_OUTPUT}"
 	echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"

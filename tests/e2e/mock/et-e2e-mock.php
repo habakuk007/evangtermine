@@ -1434,12 +1434,6 @@ function et_e2e_control() {
 			et_e2e_send( array( 'active' => array_values( array_filter( $known, 'is_plugin_active' ) ), 'errors' => $errors ) );
 			break;
 
-		// What WordPress reports after the upload of a plugin (folder name).
-		case 'installed':
-			do_action( 'upgrader_process_complete', (object) array( 'result' => array( 'destination_name' => (string) $input['folder'] ) ), array( 'type' => 'plugin', 'action' => 'install' ) );
-			et_e2e_send( array( 'done' => true ) );
-			break;
-
 		// "Clear cache" as on the settings page.
 		case 'clear-all':
 			Evangtermine_Cachepurge::clear_all();
