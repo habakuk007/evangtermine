@@ -720,7 +720,7 @@ class Evangtermine_Listview {
 	/**
 	 * Loads the bundled stylesheet of the 3.x layout, as the remote HTML did, unless the site has its own stylesheet
 	 * (option `css`). The sidebar output is unstyled, as in 3.x (`css=nocss`). The mobile-first stylesheet of the JSON mode
-	 * (et_json.css, #122) is loaded after it and in the same cases; the event detail loads it alone, whatever the option says.
+	 * (et_json.css, #122) is loaded after it and in the same cases.
 	 *
 	 * @param string             $kind  List kind.
 	 * @param Evangtermine_Query $query Query object.
@@ -749,13 +749,22 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Loads the mobile-first stylesheet of the JSON mode (#122). Lists load it after the 3.x stylesheet, the event detail alone.
+	 * Loads the mobile-first stylesheet of the JSON mode (#122). Lists load it after the 3.x stylesheet.
 	 *
 	 * @param string[] $deps Handles that must load first.
 	 * @return void
 	 */
 	public static function enqueue_json_style( array $deps = array() ) {
 		wp_enqueue_style( 'evangtermine-json', plugins_url( 'assets/styles/et_json.css', ET_BASE_PATH . '/evangtermine.php' ), $deps, ET_VERSION );
+	}
+
+	/**
+	 * Loads the stylesheet of the event detail (event page and popup), whatever stylesheet the lists use.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_event_style() {
+		wp_enqueue_style( 'evangtermine-event', plugins_url( 'assets/styles/et_event.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
 	}
 
 	/**
@@ -873,6 +882,9 @@ class Evangtermine_Listview {
 	public static function enqueue_popup_script() {
 		$base = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
 		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_VERSION );
+		if ( Evangtermine_Eventpage::is_enabled() ) {
+			self::enqueue_event_style();
+		}
 		if ( ! wp_script_is( 'evangtermine-popup', 'enqueued' ) ) {
 			$proxy = Evangtermine_MinicalProxy::getUrls();
 			wp_enqueue_script( 'evangtermine-popup', $base . 'scripts/et_popup.js', array(), ET_VERSION, true );
@@ -887,6 +899,7 @@ class Evangtermine_Listview {
 					'copyFailed' => __( 'The link could not be copied.', 'evangtermine' ),
 					'ownPage'    => __( 'Open as its own page', 'evangtermine' ),
 					'loading'    => __( 'Loading …', 'evangtermine' ),
+					'loaded'     => __( 'The event has been loaded.', 'evangtermine' ),
 					'failed'     => __( 'The event could not be loaded.', 'evangtermine' ),
 					// The script builds the addresses it loads from these routes, never from the markup.
 					'detailUrl'  => $proxy['detailUrl'],

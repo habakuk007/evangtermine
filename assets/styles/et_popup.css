@@ -177,7 +177,7 @@
 	border: 0;
 }
 
-/* Event of this site from the REST route (#118), styled by et_json.css. */
+/* Event of this site from the REST route (#118), styled by et_event.css. */
 .et_popup_content {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -194,6 +194,19 @@
 .et_popup_content[hidden],
 .et_popup_frame[hidden] {
 	display: none;
+}
+
+/* Only for screen readers: loading, loaded, failed. */
+.et_popup_live {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
 }
 
 /* Printing with an open event prints the event, not the list behind it. */

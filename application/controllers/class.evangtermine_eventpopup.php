@@ -46,6 +46,15 @@ class Evangtermine_Eventpopup {
 		if ( ! Evangtermine_Eventpage::is_enabled() ) {
 			return self::ALWAYS;
 		}
+		return self::stored();
+	}
+
+	/**
+	 * Value of the option, also while it has no effect: the settings page must not save the replacement of mode().
+	 *
+	 * @return string AUTO, ALWAYS or NEVER.
+	 */
+	public static function stored() {
 		$mode = get_option( self::OPTION, self::AUTO );
 		return in_array( $mode, array( self::ALWAYS, self::NEVER ), true ) ? $mode : self::AUTO;
 	}
@@ -76,6 +85,17 @@ class Evangtermine_Eventpopup {
 				'methods'             => 'GET',
 				'callback'            => array( __CLASS__, 'handle' ),
 				'permission_callback' => '__return_true', // Public, read only: the same content as the public event page.
+				'args'                => array(
+					'id'   => array(
+						'description' => 'ID of the event.',
+						'type'        => 'string',
+						'required'    => true,
+					),
+					'date' => array(
+						'description' => 'Start date of the event (YYYY-MM-DD). Another value is ignored.',
+						'type'        => 'string',
+					),
+				),
 			)
 		);
 	}
@@ -126,7 +146,7 @@ class Evangtermine_Eventpopup {
 			),
 			200
 		);
-		$response->header( 'Cache-Control', 'max-age=' . Evangtermine_Datacache::ttl_event() );
+		$response->header( 'Cache-Control', 'public, max-age=' . Evangtermine_Datacache::ttl_event() );
 		return $response;
 	}
 

@@ -42,6 +42,8 @@ class EventpopupTest extends Et_Data_Test_Case {
 		$this->enabled                                    = false;
 		$this->options[ Evangtermine_Eventpopup::OPTION ] = 'never';
 		$this->assertSame( 'always', Evangtermine_Eventpopup::mode() );
+		// The settings page keeps the stored value.
+		$this->assertSame( 'never', Evangtermine_Eventpopup::stored() );
 	}
 
 	public function test_attribute_of_the_links(): void {

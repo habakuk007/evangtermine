@@ -94,6 +94,9 @@ test( 'all outputs use the popup', async ( { page, site } ) => {
 		await page.locator( selector ).first().click();
 		await expect( page.locator( 'dialog.et_popup article.et_event' ), `${ url } ${ selector }` ).toBeVisible();
 		expect( pathOf( page ), url ).toBe( E1001 );
+		// The styles of the event are there, whatever the list loads.
+		await expect( page.locator( 'dialog.et_popup .et_ical' ), url ).toHaveCSS( 'min-height', '44px' );
+		await expect( page.locator( 'dialog.et_popup .et_popup_live' ) ).not.toBeEmpty();
 	}
 } );
 
@@ -124,7 +127,7 @@ test( 'the route answers like the event page', async ( { request, page, site } )
 	await start( site );
 	const ok = await request.get( `${ ROUTE }1001?date=2026-11-12` );
 	expect( ok.status() ).toBe( 200 );
-	expect( ok.headers()[ 'cache-control' ] ).toMatch( /^max-age=\d+$/ );
+	expect( ok.headers()[ 'cache-control' ] ).toMatch( /^public, max-age=\d+$/ );
 	const data = await ok.json();
 	expect( data.url ).toMatch( new RegExp( `${ E1001 }$` ) );
 	expect( data.html ).toContain( 'class="et_event"' );

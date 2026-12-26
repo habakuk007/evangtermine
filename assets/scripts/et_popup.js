@@ -25,6 +25,7 @@
 
 	var l10n = window.etPopupL10n || {};
 
+	// Before the check below: the print button needs no <dialog>.
 	document.addEventListener( 'click', function ( event ) {
 		if ( event.target.closest && event.target.closest( '[data-et-print]' ) ) {
 			window.print();
@@ -48,11 +49,21 @@
 	var closeButton = null;
 	var opener = null;
 	var content = null;
+	var live = null;
 	// The event shown from the REST route: { id, date, url, title, listUrl, listTitle }.
 	var current = null;
 
+	// Setting "on wide screens only": narrow screens follow the links.
+	var wide = l10n.wideOnly ? window.matchMedia( '(min-width: 48em)' ) : { matches: true };
+
 	// With the script the links open the dialog, not a new window: hide the screen reader hint "(opens in a new window)".
-	document.documentElement.classList.add( 'et_js_popup' );
+	function markLinks() {
+		document.documentElement.classList.toggle( 'et_js_popup', wide.matches );
+	}
+	markLinks();
+	if ( wide.addEventListener ) {
+		wide.addEventListener( 'change', markLinks );
+	}
 
 	// Copying needs the clipboard API (only on HTTPS pages) or the old command; without both there is no button (#245).
 	function canCopy() {
@@ -177,7 +188,13 @@
 		}
 		bar.appendChild( head );
 		bar.appendChild( closeButton );
+		// Always there: screen readers only announce changes inside an existing status element.
+		live = document.createElement( 'div' );
+		live.className = 'et_popup_live';
+		live.setAttribute( 'role', 'status' );
+
 		dialog.appendChild( bar );
+		dialog.appendChild( live );
 		dialog.appendChild( content );
 		dialog.appendChild( frame );
 
@@ -190,6 +207,7 @@
 		dialog.addEventListener( 'close', function () {
 			frame.src = 'about:blank';
 			content.textContent = '';
+			live.textContent = '';
 			document.documentElement.classList.remove( 'et_popup_event' );
 			if ( current ) {
 				// Closed with Esc or the button, not with "back": the address of the list comes back, then leave() runs.
@@ -269,10 +287,24 @@
 	function showMessage( text ) {
 		var line = document.createElement( 'p' );
 		line.className = 'et_event_notice';
-		line.setAttribute( 'role', 'status' );
 		line.textContent = text;
 		content.textContent = '';
 		content.appendChild( line );
+		live.textContent = text;
+	}
+
+	// The list can be older than the event: title and address come from the answer.
+	function update( shown, data ) {
+		if ( typeof data.title === 'string' && data.title && data.title !== shown.title ) {
+			shown.title = data.title;
+			heading.textContent = data.title;
+			document.title = data.title;
+		}
+		if ( typeof data.url === 'string' && data.url !== shown.url && new URL( data.url, window.location.href ).origin === window.location.origin ) {
+			shown.url = data.url;
+			external.href = data.url;
+			window.history.replaceState( window.history.state, '', data.url );
+		}
 	}
 
 	function load( shown ) {
@@ -298,6 +330,8 @@
 				// HTML of the plugin's own template, filtered on the server exactly like the event page.
 				content.innerHTML = data.html;
 				content.scrollTop = 0;
+				live.textContent = l10n.loaded || 'The event has been loaded.';
+				update( shown, data );
 			}
 		} ).catch( function ( error ) {
 			if ( current === shown ) {
@@ -364,7 +398,7 @@
 	// ID and date in `data-et-event`, null if the click has to follow the link.
 	function eventOf( link ) {
 		var parts = /^([0-9]{1,12}):([0-9]{4}-[0-9]{2}-[0-9]{2})$/.exec( link.getAttribute( 'data-et-event' ) || '' );
-		if ( ! parts || loadedOnEvent || ! l10n.eventUrl || ! window.fetch || link.origin !== window.location.origin || ( l10n.wideOnly && ! window.matchMedia( '(min-width: 48em)' ).matches ) ) {
+		if ( ! parts || loadedOnEvent || ! l10n.eventUrl || ! window.fetch || link.origin !== window.location.origin || ! wide.matches ) {
 			return null;
 		}
 		return { id: parts[ 1 ], date: parts[ 2 ], url: link.href, title: titleOf( link ) };
@@ -390,7 +424,7 @@
 			return;
 		}
 		var link = event.target.closest ? event.target.closest( 'a[data-et-popup]' ) : null;
-		if ( ! link || ! l10n.detailUrl ) {
+		if ( ! link || ! l10n.detailUrl || ! wide.matches ) {
 			return;
 		}
 		var src = popupUrl( link );

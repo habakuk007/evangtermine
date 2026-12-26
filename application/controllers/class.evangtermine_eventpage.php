@@ -541,12 +541,13 @@ class Evangtermine_Eventpage {
 			return '';
 		}
 		$status = self::get_status();
-		// The mobile-first stylesheet of the JSON mode is loaded for the event and the notices below (#122).
-		Evangtermine_Listview::enqueue_json_style();
-		if ( 200 === $status ) {
-			$context = self::get_current();
+		Evangtermine_Listview::enqueue_event_style();
+		if ( $status > 0 ) {
 			// Print button, and going back to the list after a reload of the address that the popup had set.
 			Evangtermine_Listview::enqueue_popup_script();
+		}
+		if ( 200 === $status ) {
+			$context = self::get_current();
 			return Evangtermine_Eventdetail::render(
 				$context['event'],
 				array(

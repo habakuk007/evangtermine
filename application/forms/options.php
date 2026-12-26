@@ -275,7 +275,7 @@ function evangtermine_show_popup() {
 		Evangtermine_Eventpopup::ALWAYS => __( 'Always', 'evangtermine' ),
 		Evangtermine_Eventpopup::NEVER  => __( 'Never', 'evangtermine' ),
 	);
-	evangtermine_show_select( 'et_option_popup', Evangtermine_Eventpopup::OPTION, $choices, Evangtermine_Eventpopup::mode() );
+	evangtermine_show_select( 'et_option_popup', Evangtermine_Eventpopup::OPTION, $choices, Evangtermine_Eventpopup::stored() );
 	evangtermine_show_description( 'et_option_popup', __( 'A click on an event opens it in a popup above the list. Otherwise the page of the event opens. The links always lead to the page, for example in a new tab or from a search engine.', 'evangtermine' ) );
 }
 

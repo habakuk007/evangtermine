@@ -1,0 +1,227 @@
+/*
+ * Evangelische Termine: event detail of the JSON mode, on the event page and in the popup (#112, #118).
+ * Its own file: the popup needs it on pages whose lists do not load et_json.css (tiles, own stylesheet, `nocss`).
+ * The custom properties are described in et_json.css; set them on `.et_event` to restyle the event.
+ */
+
+:where(.et_event) {
+	--et-accent: var(--wp--preset--color--primary, #0b5cad);
+	--et-accent-text: #fff;
+	--et-border: #767676;
+	--et-surface: rgba(0, 0, 0, 0.05);
+	--et-muted: #595959;
+	--et-tap: 2.75rem;
+	--et-gap: 0.75rem;
+	--et-radius: 4px;
+	/* Long words and addresses wrap instead of widening the page (no horizontal scrolling at 320 px). */
+	overflow-wrap: anywhere;
+}
+
+/* Newer browsers follow the text colour of the theme (dark themes); the values above are the fallbacks. */
+@supports (color: color-mix(in srgb, red 10%, blue)) {
+	:where(.et_event) {
+		--et-border: color-mix(in srgb, currentColor 60%, transparent);
+		--et-surface: color-mix(in srgb, currentColor 7%, transparent);
+		--et-muted: color-mix(in srgb, currentColor 75%, transparent);
+	}
+}
+
+.et_event a:focus-visible,
+.et_event button:focus-visible {
+	outline: 3px solid var(--et-accent);
+	outline-offset: 2px;
+}
+
+/* Some themes do not ship .screen-reader-text. */
+.et_event .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
+}
+
+/* Stronger than the text below it, weaker than the title (#276). */
+:where(.et_event) .et_event_subtitle {
+	margin: 0.125rem 0 0.375rem;
+	font-size: 1.125em;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.et_event {
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	line-height: 1.5;
+}
+
+.et_event img {
+	display: block;
+	max-inline-size: 100%;
+	block-size: auto;
+}
+
+.et_event .et_event_image,
+.et_event figure {
+	margin: 0 0 var(--et-gap);
+}
+
+/* The proxy gives no image size, so a fixed ratio reserves the space (no layout shift). "contain" shows portrait flyers whole. */
+.et_event .et_event_image img {
+	inline-size: 100%;
+	aspect-ratio: 3 / 2;
+	object-fit: contain;
+	background: var(--et-surface);
+}
+
+.et_event figcaption,
+.et_event .et_caption {
+	font-size: 0.8125rem;
+	color: var(--et-muted);
+}
+
+.et_event .et_event_title {
+	margin-block: 0 0.25rem;
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
+
+.et_event .et_label {
+	font-weight: bold;
+}
+
+/* Long URLs and e-mail addresses wrap instead of pushing the page wider than the screen. */
+.et_event a,
+.et_event p,
+.et_event dd,
+.et_event dt {
+	overflow-wrap: anywhere;
+}
+
+.et_event dl {
+	margin: 0 0 var(--et-gap);
+}
+
+.et_event dt {
+	font-weight: bold;
+}
+
+.et_event dd {
+	margin: 0 0 0.5rem;
+}
+
+/* Links in the text (e-mail, web address, map) are touch targets. */
+.et_event .et_contact_email a,
+.et_event .et_event_link a,
+.et_event .et_place_map a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--et-tap);
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.et_event .et_event_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--et-gap);
+	margin: var(--et-gap) 0;
+}
+
+.et_event .et_ical,
+.et_event .et_print {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-block-size: var(--et-tap);
+	padding: 0.375rem 1rem;
+	font: inherit;
+	font-weight: bold;
+	line-height: 1.2;
+	border-radius: var(--et-radius);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.et_event .et_ical {
+	color: var(--et-accent-text);
+	background-color: var(--et-accent);
+	border: 2px solid var(--et-accent);
+}
+
+.et_event .et_print {
+	color: inherit;
+	background-color: transparent;
+	border: 2px solid var(--et-border);
+}
+
+.et_event .et_event_past {
+	padding: 0.5rem 0.75rem;
+	border-inline-start: 4px solid var(--et-border);
+	background: var(--et-surface);
+}
+
+/* Narrow screens: the buttons use the full width. */
+@media (max-width: 35.99rem) {
+	.et_event .et_event_actions > * {
+		flex: 1 1 100%;
+	}
+}
+
+/* Print is only offered where it is useful: on narrow screens it is hidden (the button carries no content). */
+@media (max-width: 47.99rem) {
+	.et_hide_mobile {
+		display: none !important;
+	}
+}
+
+@media (min-width: 48rem) {
+	.et_event .et_event_image {
+		float: inline-end;
+		inline-size: min(40%, 22rem);
+		margin-inline-start: 1.5rem;
+	}
+}
+
+/* Print: no buttons; the URL of a link is added after it. */
+@media print {
+	.et_event .et_event_actions {
+		display: none !important;
+	}
+
+	.et_event a[href^="http"]:after {
+		content: " (" attr(href) ")";
+		font-size: 0.85em;
+	}
+}
+
+/* ------------------------------------------------ User preferences */
+
+@media (prefers-reduced-motion: reduce) {
+	.et_event * {
+		transition: none !important;
+		animation: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Not in `:where()`: for visitors who ask for more contrast these values win over the colours of the site, accent and its text as a pair. */
+@media (prefers-contrast: more) {
+	.et_event {
+		--et-border: currentColor;
+		--et-muted: currentColor;
+		--et-accent: #003d80;
+		--et-accent-text: #fff;
+	}
+}
+
+@media (forced-colors: active) {
+	.et_event .et_ical {
+		border-color: ButtonText;
+	}
+}
