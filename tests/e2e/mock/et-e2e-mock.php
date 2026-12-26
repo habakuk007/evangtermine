@@ -853,6 +853,18 @@ function et_e2e_upgrade_version( $version ) {
 add_filter( 'evangtermine_upgrade_version', 'et_e2e_upgrade_version' );
 
 /**
+ * Upgrade in a cron job: another plugin builds and stores the rewrite rules later in the same request.
+ *
+ * @return void
+ */
+function et_e2e_flush_in_cron() {
+	if ( wp_doing_cron() && et_e2e_config()['upgrade'] ) {
+		flush_rewrite_rules( false );
+	}
+}
+add_action( 'wp_loaded', 'et_e2e_flush_in_cron' );
+
+/**
  * Cold-miss limit from the settings of the mock.
  *
  * @param int $limit Limit per minute.

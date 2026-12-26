@@ -19,7 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Upgrade {
 
 	/**
-	 * Option: result of the upgrade. Its existence is also the lock that keeps two requests from doing it twice.
+	 * Option: result of the upgrade. Its existence is also the lock that keeps two requests from doing it twice; the key
+	 * `started` is there until the upgrade has ended.
 	 */
 	const OPTION = 'evangtermine_upgrade';
 
@@ -33,6 +34,9 @@ class Evangtermine_Upgrade {
 	const KEPT     = 'kept';
 	const SILENT   = 'silent';
 
+	// Seconds after which an upgrade that did not end (time or memory limit) is tried again.
+	const RETRY_AFTER = 600;
+
 	/**
 	 * Registers the hooks.
 	 *
@@ -41,7 +45,7 @@ class Evangtermine_Upgrade {
 	public static function register() {
 		// Before the base page looks at the mode (admin_init, default priority).
 		add_action( 'admin_init', array( __CLASS__, 'maybe_run' ), 1 );
-		if ( wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		if ( self::is_background() ) {
 			add_action( 'init', array( __CLASS__, 'maybe_run' ), 20 );
 		}
 		if ( is_admin() ) {
@@ -63,24 +67,47 @@ class Evangtermine_Upgrade {
 		 * @param string $version Version of the plugin.
 		 */
 		$version = (string) apply_filters( 'evangtermine_upgrade_version', ET_VERSION );
-		if ( version_compare( $version, '4.0.0', '<' ) || false !== get_option( self::OPTION ) ) {
+		if ( version_compare( $version, '4.0.0', '<' ) ) {
 			return;
 		}
+		$last = get_option( self::OPTION );
+		if ( false !== $last && ( empty( $last['started'] ) || time() - (int) $last['started'] < self::RETRY_AFTER ) ) {
+			return;
+		}
+		// In the administration not for a visitor's AJAX request or for an editor: it creates a page and reads all content.
+		if ( ! self::is_background() && ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$lock = array(
+			'mode'    => self::SILENT,
+			'started' => time(),
+		);
 		// False if another request was faster.
-		if ( ! add_option( self::OPTION, array( 'mode' => self::SILENT ) ) ) {
+		if ( false === $last && ! add_option( self::OPTION, $lock ) ) {
 			return;
 		}
-		update_option( self::OPTION, self::run() );
+		update_option( self::OPTION, self::run( is_array( $last ) && isset( $last['mode'] ) && self::SWITCHED === $last['mode'] ) );
 	}
 
 	/**
-	 * The upgrade.
+	 * Whether this is a cron job or WP-CLI.
 	 *
-	 * @return array Keys: `mode` (see the constants), `scope` (alternatives that were taken from the site).
+	 * @return bool
 	 */
-	private static function run() {
+	private static function is_background() {
+		return wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI );
+	}
+
+	/**
+	 * The upgrade. Every step can be repeated.
+	 *
+	 * @param bool $switched Whether an earlier attempt that did not end has already switched the mode.
+	 * @return array Keys: `mode` (see the constants), `scope` (alternatives that were taken from the site), `incomplete`
+	 *               (bool, not every page was read), `truncated` (bool, not every alternative fits).
+	 */
+	private static function run( $switched ) {
 		$result = array(
-			'mode'  => self::SILENT,
+			'mode'  => $switched ? self::SWITCHED : self::SILENT,
 			'scope' => array(),
 		);
 		$stored = Evangtermine_Mode::normalize( get_option( Evangtermine_Mode::OPTION ) );
@@ -94,20 +121,41 @@ class Evangtermine_Upgrade {
 		$scope  = Evangtermine_Scope::from_options();
 		$places = $scope->is_empty() || null === $stored ? Evangtermine_Places::find() : array();
 		if ( null === $stored ) {
-			self::store_mode( Evangtermine_Mode::JSON );
 			// A site of a network that was created after the activation has nothing of 3.x: nothing changes for it.
-			$result['mode'] = empty( $places ) && ! Evangtermine_Mode::has_legacy_options() ? self::SILENT : self::SWITCHED;
+			$result['mode'] = empty( $places ) && ! self::has_settings() ? self::SILENT : self::SWITCHED;
+			// Stored before the mode: an attempt that ends here must not take "json" for an earlier choice.
+			update_option( self::OPTION, array_merge( $result, array( 'started' => time() ) ) );
+			self::store_mode( Evangtermine_Mode::JSON );
 		}
 		if ( $scope->is_empty() ) {
-			$found = self::scope_of( $places );
+			$found = self::scope_of( $places, $result['truncated'] );
 			// Nothing usable: the notice of the base page asks for the scope (Evangtermine_Basepage::show_notices()).
 			if ( ! empty( $found ) ) {
 				update_option( Evangtermine_Scope::OPTION, $found );
-				$result['scope'] = $found;
+				$result['scope']      = $found;
+				$result['incomplete'] = Evangtermine_Places::is_incomplete();
 			}
 		}
 		Evangtermine_Basepage::on_activation();
+		// WP-CLI and cron: `init` has already registered the rules, without a base page. Another plugin may build and
+		// store the rules later in this request, and the flag for the flush is gone by then.
+		Evangtermine_Eventpage::add_rules();
 		return $result;
+	}
+
+	/**
+	 * Whether the site has stored settings of 3.x. WordPress itself stores an empty option for every registered widget, so
+	 * the widget does not count here; one that is in use is among the places.
+	 *
+	 * @return bool
+	 */
+	private static function has_settings() {
+		foreach ( array_diff( Evangtermine_Mode::LEGACY_OPTIONS, array( 'widget_etwidget' ) ) as $name ) {
+			if ( false !== get_option( $name ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -125,16 +173,21 @@ class Evangtermine_Upgrade {
 
 	/**
 	 * The scope that covers the places of the site: one alternative per place. The whole calendar is never taken over, and
-	 * neither are lists of internal events, which have no pages (D41).
+	 * neither are lists of internal events, which have no pages (D41), and places that stay in the compatibility mode,
+	 * which do not link to pages.
 	 *
-	 * @param array[] $places See Evangtermine_Places::find().
+	 * @param array[] $places    See Evangtermine_Places::find().
+	 * @param bool    $truncated Set to true if not every alternative fits into the scope.
 	 * @return array[] Alternatives, empty if there is nothing usable.
 	 */
-	public static function scope_of( array $places ) {
+	public static function scope_of( array $places, &$truncated = false ) {
 		$rows = array();
 		foreach ( $places as $place ) {
 			$params = $place['params'];
 			if ( isset( $params['dest'] ) && ! in_array( $params['dest'], array( '', 'extern' ), true ) ) {
+				continue;
+			}
+			if ( isset( $place['attributes'] ) && Evangtermine_Mode::COMPAT === Evangtermine_Mode::normalize( Evangtermine_Mode::override_from( $place['attributes'] ) ) ) {
 				continue;
 			}
 			$row = Evangtermine_Scope::normalise( $params );
@@ -145,7 +198,8 @@ class Evangtermine_Upgrade {
 				$rows[] = $row;
 			}
 		}
-		$scope = new Evangtermine_Scope( $rows );
+		$scope     = new Evangtermine_Scope( $rows );
+		$truncated = $scope->is_truncated();
 		return $scope->alternatives();
 	}
 
@@ -173,11 +227,22 @@ class Evangtermine_Upgrade {
 			$texts[] = __( 'New in version 4.0: every event can have its own page on your website. This needs the JSON mode. Your website keeps the compatibility mode, because you chose it. It will be removed in version 5.0.', 'evangtermine' );
 			$links[] = array( $page . '#et_option_mode', __( 'Open the setting', 'evangtermine' ) );
 		} elseif ( self::SWITCHED === $result['mode'] ) {
-			$texts[] = __( 'New in version 4.0: the lists use the templates of the plugin (JSON mode), and every event has its own page on your website. Please check the pages with your events.', 'evangtermine' );
+			// Without a scope no event has a page; the notice of the base page then asks for it.
+			$texts[] = Evangtermine_Scope::from_options()->is_empty()
+				? __( 'New in version 4.0: the lists use the templates of the plugin (JSON mode). Please check the pages with your events.', 'evangtermine' )
+				: __( 'New in version 4.0: the lists use the templates of the plugin (JSON mode), and every event has its own page on your website. Please check the pages with your events.', 'evangtermine' );
 		}
 		if ( ! empty( $result['scope'] ) ) {
 			/* translators: %s: list such as "Organizer 952; Deanery 407" */
 			$texts[] = sprintf( __( 'Events with their own page, taken from your shortcodes and widgets: %s. Please check this in the settings.', 'evangtermine' ), self::describe( $result['scope'] ) );
+			if ( ! empty( $result['incomplete'] ) ) {
+				/* translators: %d: number of pages */
+				$texts[] = sprintf( __( 'Only the first %d pages with a shortcode were checked.', 'evangtermine' ), Evangtermine_Places::MAX_POSTS );
+			}
+			if ( ! empty( $result['truncated'] ) ) {
+				/* translators: %d: number of rows */
+				$texts[] = sprintf( __( 'Only the first %d rows are used.', 'evangtermine' ), Evangtermine_Scope::MAX_ALTERNATIVES );
+			}
 			$links[] = array( $page . '#et_option_scope', __( 'Check the events with their own page', 'evangtermine' ) );
 		}
 		if ( empty( $texts ) ) {

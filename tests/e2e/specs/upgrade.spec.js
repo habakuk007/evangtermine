@@ -38,6 +38,16 @@ test( 'a site without a chosen mode is switched; the notice leads back to the 3.
 	expect( await page.locator( '#et_container' ).innerHTML() ).toBe( before );
 } );
 
+test( 'the upgrade in a cron job keeps the addresses of the events when the rules are rebuilt in the same request', async ( { page, site } ) => {
+	await site.reset( { options: { vid: '', region: '407' }, upgrade: true } );
+	await page.request.get( '/wp-cron.php?doing_wp_cron' );
+	expect( await site.call( 'upgrade-state' ) ).toMatchObject( { mode: 'json', page: 'ok' } );
+	await visit( page, '/et-veranstalter/' );
+	const href = await page.locator( LINK ).first().getAttribute( 'href' );
+	expect( new URL( href ).pathname ).toMatch( /^\/veranstaltung\// );
+	expect( ( await page.request.get( href ) ).status() ).toBe( 200 );
+} );
+
 for ( const [ name, options ] of Object.entries( {
 	'the compatibility mode was stored': { evangtermine_mode: 'compat', vid: '952' },
 	'the notice about the mode was dismissed': { evangtermine_mode_notice_dismissed: '1', vid: '952' },

@@ -361,9 +361,8 @@ function evangtermine_admin_init() {
 	add_settings_field( 'region', __( 'Deanery ID', 'evangtermine' ), 'evangtermine_show_region', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_region' ) );
 	add_settings_field( 'until', __( 'Show events until they end', 'evangtermine' ), 'evangtermine_show_until', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_until' ) );
 	add_settings_field( 'css', __( 'CSS file', 'evangtermine' ), 'evangtermine_show_css', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_css' ) );
-	// In 3.7.0 liefert auch der JSON-Modus noch das HTML des Kalenderservers, die Zeichenkodierung wird also in beiden
-	// Modi gebraucht. Ausblenden erst mit den JSON-Templates (#116, #120); JSON ist immer UTF-8.
-	// The JSON interface always delivers UTF-8. The stored value stays for single places with mode="compat".
+	// The JSON interface always delivers UTF-8. The stored value stays for single places with mode="compat"; a registered
+	// setting without a field in the form would be emptied on saving, so the registration goes with the field.
 	if ( ! Evangtermine_Mode::is_json() ) {
 		add_settings_field( 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_encoding' ) );
 		register_setting( 'et_group', 'encoding', array( 'sanitize_callback' => 'evangtermine_sanitize_encoding' ) );

@@ -65,9 +65,7 @@ class Evangtermine_Places {
 			array_filter(
 				self::find(),
 				static function ( $place ) use ( $scope ) {
-					// The mini calendar sends only some of the parameters to the calendar.
-					$params = 'et_minical' === $place['source'] ? Evangtermine_MinicalProxy::cleanFilterParameters( $place['params'] ) : $place['params'];
-					return Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $place['attributes'] ) ) && ! $scope->covers( $params );
+					return Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $place['attributes'] ) ) && ! $scope->covers( $place['params'] );
 				}
 			)
 		);
@@ -199,12 +197,14 @@ class Evangtermine_Places {
 	 * @return array
 	 */
 	private static function place( $label, $edit_url, $source, array $attributes ) {
+		$params = self::effective_params( $attributes );
 		return array(
 			'label'      => $label,
 			'edit_url'   => $edit_url,
 			'source'     => $source,
 			'attributes' => $attributes,
-			'params'     => self::effective_params( $attributes ),
+			// The mini calendar sends only some of the parameters to the calendar.
+			'params'     => 'et_minical' === $source ? Evangtermine_MinicalProxy::cleanFilterParameters( $params ) : $params,
 		);
 	}
 }

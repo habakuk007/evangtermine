@@ -21,6 +21,13 @@ class UpgradeTest extends Et_Data_Test_Case {
 	 */
 	private $version = '4.0.0';
 
+	/**
+	 * Whether the user may manage options.
+	 *
+	 * @var bool
+	 */
+	private $admin = true;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->version = '4.0.0';
@@ -43,6 +50,12 @@ class UpgradeTest extends Et_Data_Test_Case {
 			}
 		);
 		Functions\when( 'admin_url' )->returnArg();
+		Functions\when( 'wp_doing_cron' )->justReturn( false );
+		Functions\when( 'current_user_can' )->alias(
+			function () {
+				return $this->admin;
+			}
+		);
 		$GLOBALS['wpdb'] = new class() {
 			public $posts = 'wp_posts';
 
@@ -107,6 +120,7 @@ class UpgradeTest extends Et_Data_Test_Case {
 				'json',
 				Evangtermine_Upgrade::SILENT,
 			),
+			'empty option of the widget' => array( array( 'widget_etwidget' => array( '_multiwidget' => 1 ) ), 'json', Evangtermine_Upgrade::SILENT ),
 			'new site without anything'  => array( array(), 'json', Evangtermine_Upgrade::SILENT ),
 		);
 	}
@@ -116,6 +130,45 @@ class UpgradeTest extends Et_Data_Test_Case {
 		$this->options = array( 'vid' => '952' );
 		Evangtermine_Upgrade::maybe_run();
 		$this->assertSame( array( 'vid' => '952' ), $this->options );
+	}
+
+	public function test_only_an_administrator_starts_it(): void {
+		$this->admin   = false;
+		$this->options = array( 'vid' => '952' );
+		Evangtermine_Upgrade::maybe_run();
+		$this->assertSame( array( 'vid' => '952' ), $this->options );
+
+		// A cron job has no user.
+		Functions\when( 'wp_doing_cron' )->justReturn( true );
+		Evangtermine_Upgrade::maybe_run();
+		$this->assertSame( 'json', $this->options['evangtermine_mode'] );
+	}
+
+	public function test_an_interrupted_upgrade_is_repeated(): void {
+		$this->options = array(
+			'vid'                        => '952',
+			'evangtermine_mode'          => 'json',
+			Evangtermine_Upgrade::OPTION => array(
+				'mode'    => Evangtermine_Upgrade::SWITCHED,
+				'scope'   => array(),
+				'started' => time(),
+			),
+		);
+		Evangtermine_Upgrade::maybe_run();
+		$this->assertArrayHasKey( 'started', $this->options[ Evangtermine_Upgrade::OPTION ], 'another request may still be busy' );
+
+		$this->options[ Evangtermine_Upgrade::OPTION ]['started'] = time() - 3600;
+		Evangtermine_Upgrade::maybe_run();
+		$this->assertArrayNotHasKey( 'started', $this->options[ Evangtermine_Upgrade::OPTION ] );
+		$this->assertSame( Evangtermine_Upgrade::SWITCHED, $this->options[ Evangtermine_Upgrade::OPTION ]['mode'] );
+	}
+
+	public function test_places_in_the_compatibility_mode_do_not_count(): void {
+		$place = array(
+			'params'     => array( 'vid' => '952' ),
+			'attributes' => array( 'mode' => 'compat' ),
+		);
+		$this->assertSame( array(), Evangtermine_Upgrade::scope_of( array( $place ) ) );
 	}
 
 	public function test_scope_from_the_places(): void {
