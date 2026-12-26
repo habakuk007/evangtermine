@@ -460,8 +460,14 @@ class Evangtermine_Seo {
 			}
 			if ( in_array( 'WebPage', $types, true ) ) {
 				unset( $node['datePublished'], $node['dateModified'], $node['primaryImageOfPage'], $node['image'], $node['thumbnailUrl'], $node['author'] );
-				$node['name']        = self::schema_text( self::$head['title'] );
-				$node['description'] = self::schema_text( self::$head['description'] );
+				$node['name']        = self::$head['title'];
+				$node['description'] = self::$head['description'];
+			}
+			// The SEO plugin can use the title of the page in other nodes too, for example an ItemPage.
+			foreach ( array( 'name', 'headline', 'description' ) as $field ) {
+				if ( isset( $node[ $field ] ) ) {
+					$node[ $field ] = self::schema_text( $node[ $field ] );
+				}
 			}
 			$graph[ $key ] = $node;
 		}

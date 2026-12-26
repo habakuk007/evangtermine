@@ -25,6 +25,19 @@ class ScopeTest extends Et_Data_Test_Case {
 		}
 	}
 
+	/**
+	 * Name of the stale copy of an event (ID) or of the day list of scope() (date).
+	 */
+	private function stale_key( string $type, string $id ): string {
+		$base = 'https://calendar.example.test|';
+		if ( 'day' === $type ) {
+			$params = Evangtermine_Datalayer::build_day_params( array( 'vid' => '3123' ), $id );
+			ksort( $params );
+			$id = 'json?' . http_build_query( $params );
+		}
+		return Evangtermine_Datacache::key( Evangtermine_Datacache::TRANSIENT_STALE, $type, $base . $id );
+	}
+
 	public function test_scope_is_normalised(): void {
 		$scope = new Evangtermine_Scope(
 			array(
@@ -186,32 +199,53 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->scope()->check_event( '999', '2026-11-23', $layer );
 		$this->assertSame( array( 'day' => 3600 ), $stale(), 'nothing of an event outside the scope is kept' );
 
-		// An allowed event: 1 hour for the first request, 7 days when the plugin knows it.
+		// An allowed event and the day list of its date are kept for 7 days from the first request on.
+		$long = array(
+			'day'   => 604800,
+			'event' => 604800,
+		);
 		$this->script( $layer, $this->raw_event(), array( '23.11.2026' => array( $this->raw_event() ) ) );
 		$this->transients = array();
 		$this->expiry     = array();
 		$this->scope()->check_event( '8160643', '2026-11-23', $layer );
-		$this->assertSame(
-			array(
-				'day'   => 3600,
-				'event' => 3600,
-			),
-			$stale()
-		);
-		foreach ( array_keys( $this->transients ) as $key ) {
-			if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) ) {
-				unset( $this->transients[ $key ] );
+		$this->assertSame( $long, $stale() );
+
+		// Requests with a made-up ID or date do not shorten these copies.
+		foreach ( array( array( '999', '2026-11-23' ), array( '8160643', '2020-01-01' ) ) as $request ) {
+			foreach ( array_keys( $this->transients ) as $key ) {
+				if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) ) {
+					unset( $this->transients[ $key ] );
+				}
 			}
+			$this->script(
+				$layer,
+				$this->raw_event( array( 'ID' => $request[0] ) ),
+				array(
+					'23.11.2026' => array( $this->raw_event() ),
+					'01.01.2020' => array(),
+				)
+			);
+			$this->scope()->check_event( $request[0], $request[1], $layer );
+			$this->assertGreaterThan( 604000, $this->expiry[ $this->stale_key( 'day', '2026-11-23' ) ] );
+			$this->assertGreaterThan( 604000, $this->expiry[ $this->stale_key( 'event', '8160643' ) ] );
 		}
+		// The list of the made-up date is not kept long.
+		$this->assertSame( 3600, $this->expiry[ $this->stale_key( 'day', '2020-01-01' ) ] );
+	}
+
+	public function test_a_locked_event_is_not_known(): void {
+		$layer = $this->make_layer();
+		$event = $this->raw_event();
+		$this->script( $layer, $event, array( '23.11.2026' => array( $event ) ) );
+		$this->scope()->check_event( '8160643', '2026-11-23', $layer );
+		$this->assertNotSame( '', $layer->known_event_date( '8160643' ) );
+
+		$this->transients = array();
+		$this->script( $layer, $this->raw_event( array( '_event_STATUS' => 'standby' ) ), array( '23.11.2026' => array() ) );
 		$result = $this->scope()->check_event( '8160643', '2026-11-23', $layer );
-		$this->assertSame( Evangtermine_Scope::ALLOW, $result['decision'] );
-		$this->assertSame(
-			array(
-				'day'   => 604800,
-				'event' => 604800,
-			),
-			$stale()
-		);
+		$this->assertSame( Evangtermine_Scope::GONE, $result['decision'] );
+		$this->assertSame( '', $layer->known_event_date( '8160643' ) );
+		$this->assertSame( 3600, $this->expiry[ $this->stale_key( 'event', '8160643' ) ] );
 	}
 
 	public function test_negative_entry_depends_on_the_scope(): void {

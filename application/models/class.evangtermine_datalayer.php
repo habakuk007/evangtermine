@@ -183,7 +183,7 @@ class Evangtermine_Datalayer {
 		}
 		$jobs = array( 'event' => $job );
 		foreach ( array_values( $day_params ) as $index => $params ) {
-			$jobs[ 'day' . $index ] = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_day', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_event(), self::event_stale_ttl( $opts ) );
+			$jobs[ 'day' . $index ] = $this->day_job( $params, $opts );
 		}
 		$results = $this->resolve( $jobs, $opts );
 		$event   = $results['event'];
@@ -332,7 +332,8 @@ class Evangtermine_Datalayer {
 		$cache_id = $this->base_url . '|' . $id;
 		$entry    = Evangtermine_Datacache::get_fresh( 'event', $cache_id );
 		$entry    = null === $entry ? Evangtermine_Datacache::get_stale( 'event', $cache_id ) : $entry;
-		return isset( $entry['data']['start_date'] ) ? (string) $entry['data']['start_date'] : '';
+		// Locked events can belong to anybody: they are never known.
+		return isset( $entry['data']['start_date'], $entry['data']['status'] ) && 'ok' === $entry['data']['status'] ? (string) $entry['data']['start_date'] : '';
 	}
 
 	/**
@@ -346,14 +347,47 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * How long the stale copy of an event or a day list is kept. Visitors can make up IDs and dates in any number: their
-	 * entries are kept as short as those of a search, so that they do not fill the database (D35, D45).
+	 * Keeps the stale copies of an allowed event and of the day lists of its start date for the full time. The requests of
+	 * visitors store them for 1 hour only, see event_ttls().
+	 *
+	 * @param string|int $id         Event ID.
+	 * @param array[]    $day_params Parameters of the day lists, see build_day_params().
+	 * @return void
+	 */
+	public function keep_event( $id, array $day_params ) {
+		Evangtermine_Datacache::keep_stale( 'event', $this->base_url . '|' . $id );
+		foreach ( $day_params as $params ) {
+			$job = $this->day_job( $params, array() );
+			Evangtermine_Datacache::keep_stale( $job['type'], $job['cache_id'] );
+		}
+	}
+
+	/**
+	 * How long an event or a day list is kept. Visitors can make up IDs and dates in any number: the entries of their
+	 * requests are kept as short as those of a search, so that they do not fill the database (D35, D45). The scope check
+	 * calls keep_event() for the events of the site.
 	 *
 	 * @param array $opts Options, see resolve().
-	 * @return int Seconds.
+	 * @return int[] Fresh TTL and TTL of the stale copy in seconds.
 	 */
-	private static function event_stale_ttl( array $opts ) {
-		return ! empty( $opts['limit_cold'] ) && empty( $opts['known_event'] ) ? Evangtermine_Datacache::STALE_TTL_VISITOR : Evangtermine_Datacache::STALE_TTL;
+	private static function event_ttls( array $opts ) {
+		$fresh = Evangtermine_Datacache::ttl_event();
+		if ( empty( $opts['limit_cold'] ) ) {
+			return array( $fresh, Evangtermine_Datacache::STALE_TTL );
+		}
+		return array( empty( $opts['known_event'] ) ? min( $fresh, Evangtermine_Datacache::TTL_EVENT ) : $fresh, Evangtermine_Datacache::STALE_TTL_VISITOR );
+	}
+
+	/**
+	 * Builds the job of a day list.
+	 *
+	 * @param array $params Parameters, see build_day_params().
+	 * @param array $opts   Options.
+	 * @return array
+	 */
+	private function day_job( array $params, array $opts ) {
+		list( $fresh, $stale ) = self::event_ttls( $opts );
+		return $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_day', self::TIMEOUT_DAY, $fresh, $stale );
 	}
 
 	/**
@@ -368,8 +402,10 @@ class Evangtermine_Datalayer {
 		if ( ! preg_match( '/^[0-9]{1,12}$/', $id ) ) {
 			return null;
 		}
-		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : Evangtermine_Datacache::ttl_event();
-		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, self::event_stale_ttl( $opts ) );
+		list( $fresh, $stale ) = self::event_ttls( $opts );
+
+		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : $fresh;
+		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, $stale );
 		$job['cache_id'] = $this->base_url . '|' . $id;
 		$job['detail']   = ! isset( $opts['need_detail'] ) || $opts['need_detail'];
 		return $job;
