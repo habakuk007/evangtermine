@@ -51,6 +51,14 @@ class Evangtermine_Seo {
 	private static $head = null;
 
 	/**
+	 * Whether the SEO plugin has taken the structured data of the event into the head of the page. Yoast SEO and Rank Math
+	 * build their graph only to print it at once; a plugin that removes the printed script afterwards would not be noticed.
+	 *
+	 * @var bool
+	 */
+	private static $has_graph = false;
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @return void
@@ -222,6 +230,7 @@ class Evangtermine_Seo {
 		if ( ! empty( self::unsupported_plugins() ) || empty( $event['id'] ) || '' === (string) $event['title'] ) {
 			return;
 		}
+		self::quiet_other_plugins();
 		$args   = array(
 			'url'       => $context['url'],
 			'site_name' => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
@@ -238,7 +247,8 @@ class Evangtermine_Seo {
 			);
 			return;
 		}
-		self::$head = array_merge(
+		self::$has_graph = false;
+		self::$head      = array_merge(
 			// The filter `evangtermine_event_head` can leave out entries.
 			array(
 				'title'       => (string) $event['title'],
@@ -252,11 +262,43 @@ class Evangtermine_Seo {
 				'base' => (string) get_permalink( Evangtermine_Basepage::page_id() ),
 			)
 		);
+		// After the output of the SEO plugins.
+		add_action( 'wp_head', array( __CLASS__, 'print_missing_schema' ), 100 );
 		if ( isset( $active[ self::YOAST ] ) ) {
 			self::connect_yoast();
 		}
 		if ( isset( $active[ self::RANK_MATH ] ) ) {
 			self::connect_rank_math();
+		}
+	}
+
+	/**
+	 * Other plugins that describe the base page on an event page, next to the output of an SEO plugin or our own (#303).
+	 *
+	 * @return void
+	 */
+	private static function quiet_other_plugins() {
+		// Jetpack and Jetpack Social: a second set of og tags. Jetpack has added its action before this point.
+		add_filter( 'jetpack_enable_open_graph', '__return_false', 100 );
+		remove_action( 'wp_head', 'jetpack_og_tags' );
+		// Schema & Structured Data for WP: its breadcrumb ends at the base page, the one of the event page is printed anyway.
+		add_filter( 'saswp_modify_breadcrumb_output', '__return_empty_array', 100 );
+	}
+
+	/**
+	 * Prints the structured data of the event if the SEO plugin did not: its output can be switched off, by a setting or by
+	 * a plugin with its own structured data, for example Schema & Structured Data for WP (#303).
+	 *
+	 * @return void
+	 */
+	public static function print_missing_schema() {
+		if ( self::$has_graph || empty( self::$head['jsonld'] ) || ! is_array( self::$head['jsonld'] ) ) {
+			return;
+		}
+		foreach ( self::$head['jsonld'] as $node ) {
+			if ( is_array( $node ) && ! empty( $node ) ) {
+				echo Evangtermine_Jsonld::script( $node ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Encoded for a script element in script().
+			}
 		}
 	}
 
@@ -455,6 +497,9 @@ class Evangtermine_Seo {
 	public static function schema_graph( $graph ) {
 		if ( ! is_array( $graph ) ) {
 			return $graph;
+		}
+		if ( doing_action( 'wp_head' ) ) {
+			self::$has_graph = true;
 		}
 		$breadcrumb = false;
 		foreach ( $graph as $key => $node ) {

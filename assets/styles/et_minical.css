@@ -151,13 +151,70 @@
 	outline-offset: 2px;
 }
 
-/* Loading failed. */
+/* Loading, or loading failed. */
 .et_minical_message {
 	margin: 0.5rem 0 0;
 }
 
+/* Not hidden: screen readers announce only changes of an element that is already there. */
 .et_minical_message:empty {
+	margin: 0;
+}
+
+/* Loading (#299): a ring over the days. The text is for screen readers, and for visitors who do not want animations. */
+.et_minical_spinner {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
 	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	max-width: 22rem;
+	pointer-events: none;
+}
+
+.et_minical_busy .et_minical_spinner {
+	display: flex;
+}
+
+.et_minical_spinner::before {
+	content: "";
+	box-sizing: border-box;
+	width: 3rem;
+	height: 3rem;
+	border: 0.35rem solid var(--et-past);
+	border-block-start-color: var(--et-accent);
+	border-radius: 50%;
+	animation: et_minical_spin 1s linear infinite;
+}
+
+.et_minical_busy .ui-datepicker-calendar {
+	opacity: 0.4;
+}
+
+@keyframes et_minical_spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.et_minical_busy .et_minical_message {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.et_minical_spinner::before {
+		animation: none;
+	}
 }
 
 /* List of a day. */
@@ -253,6 +310,11 @@
 }
 
 @media (forced-colors: active) {
+	/* Otherwise all sides of the ring have the same colour, and its rotation is not visible. */
+	.et_minical_spinner::before {
+		border-block-start-color: Highlight;
+	}
+
 	#et_minicalendar .ui-datepicker-calendar td.et_day a {
 		border: 1px solid LinkText;
 	}

@@ -131,11 +131,12 @@ class Evangtermine_Eventpopup {
 		$html     = Evangtermine_Eventdetail::render(
 			$result['event'],
 			array(
-				'title_level'  => 2,
-				'back'         => false,
-				'show_title'   => false,
-				'ical_url'     => $url . 'ical/',
-				'calendar_url' => Evangtermine_Basepage::calendar_url(),
+				'title_level'      => 2,
+				'back'             => false,
+				'show_title'       => false,
+				'ical_url'         => $url . 'ical/',
+				'calendar_url'     => Evangtermine_Basepage::calendar_url(),
+				'second_organiser' => Evangtermine_Scope::from_options()->second_organiser( $result['event'] ),
 			)
 		);
 		$response = new WP_REST_Response(

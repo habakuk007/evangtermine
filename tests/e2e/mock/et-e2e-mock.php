@@ -1418,10 +1418,12 @@ function et_e2e_control() {
 			// Activates exactly these of the installed SEO and cache plugins (files below wp-content/plugins).
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			$wanted = isset( $input['active'] ) ? (array) $input['active'] : array();
-			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php', 'cache-enabler/cache-enabler.php' );
+			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php', 'schema-and-structured-data-for-wp/structured-data-for-wp.php', 'cache-enabler/cache-enabler.php' );
 			deactivate_plugins( array_diff( $known, $wanted ), true );
 			// Rank Math works only after its setup, or if the registration was skipped there.
 			update_option( 'rank_math_registration_skip', empty( $input['rank_math_setup'] ) ? 0 : 1 );
+			// Schema & Structured Data for WP: takes over the structured data of the SEO plugins, with a breadcrumb.
+			update_option( 'sd_data', array( 'saswp-for-wordpress' => 1, 'saswp-yoast' => 1, 'saswp-rankmath' => 1, 'saswp_breadcrumb_schema' => 1 ) );
 			$errors = array();
 			foreach ( array_intersect( $known, $wanted ) as $file ) {
 				$result = activate_plugin( $file );

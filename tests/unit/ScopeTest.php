@@ -664,4 +664,41 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertSame( array(), $result['events'] );
 		$this->assertTrue( $result['failed'] );
 	}
+
+	/**
+	 * Taken-over event (#302): the calendar names only the owner, the plugin adds the organizer of the site.
+	 */
+	public function test_second_organiser_of_a_taken_over_event(): void {
+		$layer = $this->make_layer();
+		$own   = $this->raw_event(
+			array(
+				'_user_ID'       => '3123',
+				'_user_REALNAME' => 'Eigene Gemeinde',
+			)
+		);
+		$layer->answers['vid=3123'] = array( 200, $this->list_body( array( $own ) ) );
+		$taken                      = array( 'organiser' => array( 'id' => '1982' ) );
+
+		$this->assertSame( array(), $this->scope()->second_organiser( array( 'organiser' => array( 'id' => '3123' ) ), $layer ), 'An own event.' );
+		$this->assertSame( array(), $this->scope()->second_organiser( array(), $layer ) );
+		foreach ( array( array( 'vid' => '3123,5' ), array( 'region' => '407' ), array( 'vid' => '3123', 'region' => '407' ), array() ) as $params ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One case per entry.
+			$this->assertSame( array(), ( new Evangtermine_Scope( $params ) )->second_organiser( $taken, $layer ), 'It is unknown who took it over.' );
+		}
+		$this->assertCount( 0, $layer->rounds, 'No request without need.' );
+
+		$this->assertSame( 'Eigene Gemeinde', $this->scope()->second_organiser( $taken, $layer )['name'] );
+		$this->assertStringContainsString( 'own=own', $layer->rounds[0]['list']['url'] );
+		$this->scope()->second_organiser( $taken, $layer );
+		$this->assertCount( 1, $layer->rounds, 'The answer is cached.' );
+	}
+
+	public function test_second_organiser_is_left_out_if_the_calendar_does_not_answer(): void {
+		$layer                      = $this->make_layer();
+		$layer->answers['vid=3123'] = 'timeout';
+		$taken                      = array( 'organiser' => array( 'id' => '1982' ) );
+		$this->assertSame( array(), $this->scope()->second_organiser( $taken, $layer ) );
+		$this->assertCount( 1, $layer->rounds );
+		$this->assertSame( array(), $this->scope()->second_organiser( $taken, $layer ) );
+		$this->assertCount( 1, $layer->rounds, 'The next page view does not wait again.' );
+	}
 }

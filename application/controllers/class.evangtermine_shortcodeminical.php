@@ -142,6 +142,7 @@ class Evangtermine_ShortcodeMinical {
 			'pastDay'   => __( 'already over', 'evangtermine' ),
 			'newWindow' => __( '(opens in a new window)', 'evangtermine' ),
 			'over'      => __( 'This event has already taken place.', 'evangtermine' ),
+			'loading'   => __( 'Loading the events …', 'evangtermine' ),
 			'failed'    => __( 'The events could not be loaded.', 'evangtermine' ),
 			'close'     => __( 'Close', 'evangtermine' ),
 			'prev'      => __( 'Previous month', 'evangtermine' ),
