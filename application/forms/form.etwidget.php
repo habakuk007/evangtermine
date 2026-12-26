@@ -105,6 +105,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 			?>
 		</select>
 	</p>
+	<?php
+	$labels  = array(
+		'show_organiser' => __( 'Show the organizer (JSON mode):', 'evangtermine' ),
+		'show_city'      => __( 'Show the city (JSON mode):', 'evangtermine' ),
+		'show_person'    => __( 'Show the contact person (JSON mode):', 'evangtermine' ),
+	);
+	$options = array(
+		'auto' => _x( 'automatic (only if it differs between the events)', 'widget display field option', 'evangtermine' ),
+		'show' => _x( 'show', 'widget display field option', 'evangtermine' ),
+		'hide' => _x( 'hide', 'widget display field option', 'evangtermine' ),
+	);
+	foreach ( Evangtermine_Listview::SHOW_FIELDS as $field => $allowed ) :
+		?>
+	<p><label for="<?php echo esc_attr( $this->get_field_id( $field ) ); ?>"><?php echo esc_html( $labels[ $field ] ); ?></label>
+		<select id="<?php echo esc_attr( $this->get_field_id( $field ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( $field ) ); ?>">
+			<?php
+			foreach ( $allowed as $item ) {
+				echo '<option value="' . esc_attr( $item ) . '"' . selected( (string) $instance[ $field ], $item, false ) . '>' . esc_html( $options[ $item ] ) . '</option>';
+			}
+			?>
+		</select>
+	</p>
+	<?php endforeach; ?>
+	<p><input id="<?php echo esc_attr( $this->get_field_id( 'compact' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'compact' ) ); ?>" type="checkbox" value="1"<?php checked( $instance['compact'] ); ?> />
+		<label for="<?php echo esc_attr( $this->get_field_id( 'compact' ) ); ?>"><?php esc_html_e( 'Compact list: smaller text, no description (JSON mode)', 'evangtermine' ); ?></label>
+	</p>
 	<input name="<?php echo esc_attr( $this->get_field_name( 'tpl' ) ); ?>" type="hidden" value="2" />
 	<p><?php esc_html_e( 'Additional parameters (format param1=value1&param2=value2[&..]):', 'evangtermine' ); ?>
 		<input name="<?php echo esc_attr( $this->get_field_name( 'additionalParameters' ) ); ?>" type="text" value="<?php echo esc_attr( $instance['additionalParameters'] ); ?>" />

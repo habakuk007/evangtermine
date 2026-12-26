@@ -1,0 +1,52 @@
+/*
+ * Compact list of the JSON mode (attribute or widget field `compact`, #236): smaller text, no description (the template
+ * leaves it out), one line per event where it fits.
+ *
+ * An own file, because the widget loads no other list stylesheet: it has to work with and without et_json.css.
+ * Date and text wrap when the list (not the window) is too narrow for one line, so it fits into sidebars.
+ */
+#et_container.et_compact .et_content_row,
+#et_container.et_compact .monthbar,
+#et_container.et_compact .et_content_user {
+	font-size: 0.875rem;
+}
+
+#et_container.et_compact .et_content_row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 0.75rem;
+	padding-block: 0.125rem;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+#et_container.et_compact .et_content_date {
+	flex: 0 1 13rem;
+	inline-size: auto;
+	margin: 0;
+}
+
+#et_container.et_compact .et_content_date br {
+	display: none;
+}
+
+#et_container.et_compact .et_content_title {
+	display: flex;
+	flex: 1 1 20rem;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 0.75rem;
+	min-inline-size: 0;
+}
+
+/* Touch target of the title (WCAG 2.2: at least 24 px). */
+#et_container.et_compact .et_content_title a.et_link_title {
+	display: inline-block;
+	min-block-size: 1.5rem;
+}
+
+/* Low specificity, so that site CSS can restyle a single field. */
+:where(#et_container.et_compact) .et_content_title > * {
+	margin: 0;
+}

@@ -30,7 +30,7 @@ Jede Ausgabe steckt in einem Container mit der Klasse des Moduls:
 | `[et_teaser]` | `et_teaser` |
 | `[et_panels]` | `et_panel` |
 | Widget | `et_sidebar` |
-| `[et_minical]` | `#et_minicalendar` (eine ID) |
+| `[et_minical]` | `et_minical`, darin `#et_minicalendar` (eine ID) |
 
 Die Elemente innerhalb des Containers liefert der Kalender. Häufige Klassen sind `et_content_row` (eine Zeile der Liste, abwechselnd mit `et_even` und `et_odd`), `et_content_title`, `et_content_date`, `et_placename`, `et_personname` und `et_description`. Die Namen kommen von Evangelische Termine; das Plugin kann sie nicht ändern. Welche Klassen es genau gibt, sehen Sie in den Entwicklerwerkzeugen Ihres Browsers (Rechtsklick auf ein Element, „Untersuchen“).
 
@@ -43,11 +43,45 @@ Beispiel: die Zeilen der Liste hervorheben.
 }
 ```
 
-Das Standard-Stylesheet des Teasers blendet einige Angaben aus, zum Beispiel den Ort (`.et_city`). Einblenden können Sie sie in Ihrem CSS:
+Das Standard-Stylesheet des Teasers blendet einige Angaben aus, zum Beispiel den Ort (`.et_city`). Im Kompatibilitätsmodus blenden Sie sie in Ihrem CSS ein (im JSON-Modus mit dem Attribut [`show_city`](parameter.md#felder-anzeigen-oder-ausblenden)):
 
 ```css
 .et_teaser .et_city {
     display: inline;
+}
+```
+
+## Farben im JSON-Modus
+
+Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schaltfläche „Veranstaltungen anzeigen“ sieht aus wie die anderen Schaltflächen des Themes. Die übrigen Farben sind CSS-Variablen, die Sie am Container `#et_container` ändern:
+
+| Variable | Verwendung | Standard |
+|----------|------------|----------|
+| `--et-accent` | Balken der Highlights, aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
+| `--et-accent-text` | Schrift auf der Akzentfarbe | Weiß |
+| `--et-border` | Rahmen der Felder und Schaltflächen | aus der Schriftfarbe abgeleitet |
+| `--et-surface` | Hintergrund der ungeraden Zeilen, der Monatszeile und des Filters | aus der Schriftfarbe abgeleitet |
+| `--et-muted` | Nebenangaben, zum Beispiel der Veranstalter | aus der Schriftfarbe abgeleitet |
+| `--et-tap` | Mindestgröße der Schaltflächen und Seitenzahlen | `2.75rem` (44 px) |
+| `--et-gap` | Abstände im Filter | `0.75rem` |
+| `--et-radius` | Rundung der Ecken | `4px` |
+
+```css
+#et_container {
+    --et-accent: #6a1b7a;
+}
+```
+
+Achten Sie auf den Kontrast: Die Akzentfarbe braucht zum Hintergrund mindestens 3:1, als Schriftfarbe und mit der Schrift darauf 4,5:1 (WCAG AA). Das Blau des Plugins erfüllt das auf hellem Grund; für die Farbe Ihres Themes und eigene Werte sind Sie verantwortlich. Hat Ihr Theme eine helle Farbe `primary`, setzen Sie `--et-accent` oder `--et-accent-text`. Prüfen Sie beide Werte immer zusammen. Für Besucher, die im Betriebssystem mehr Kontrast eingestellt haben, verwendet das Plugin eigene Farben (Dunkelblau mit weißer Schrift).
+
+## Farben des Mini-Kalenders
+
+`[et_minical]` verwendet in beiden Ausgabemodi dieselben Variablen `--et-accent` und `--et-accent-text` am Container `.et_minical`, dazu `--et-past` für vergangene Tage (Standard: die Akzentfarbe, stark aufgehellt):
+
+```css
+.et_minical {
+    --et-accent: #6a1b7a;
+    --et-past: #eee0f1;
 }
 ```
 

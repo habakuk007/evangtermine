@@ -20,6 +20,10 @@ class WidgetUpdateTest extends Et_Test_Case {
 				'dest'                 => 'extern',
 				'until'                => 'yes',
 				'mode'                 => 'global',
+				'show_organiser'       => 'auto',
+				'show_city'            => 'auto',
+				'show_person'          => 'hide',
+				'compact'              => '',
 				'additionalParameters' => '',
 				'tpl'                  => ET_TEMPLATE_TEASER_WIDGET,
 			),
@@ -38,6 +42,18 @@ class WidgetUpdateTest extends Et_Test_Case {
 		$this->assertSame( 'Termine', $result['title'] );
 		$this->assertSame( '952, 988', $result['vid'] );
 		$this->assertSame( '5', $result['itemsPerPage'] );
+	}
+
+	public function test_an_unchecked_box_switches_compact_off() {
+		$this->assertSame( '1', $this->update( array( 'compact' => '1' ) )['compact'] );
+		$this->assertSame( '', $this->update( array( 'vid' => '1' ), array( 'compact' => '1' ) )['compact'] );
+	}
+
+	public function test_display_fields_accept_only_their_values() {
+		$result = $this->update( array( 'show_organiser' => 'hide', 'show_city' => '<b>', 'show_person' => 'auto' ), array( 'show_city' => 'show' ) );
+		$this->assertSame( 'hide', $result['show_organiser'] );
+		$this->assertSame( 'show', $result['show_city'] );
+		$this->assertSame( 'hide', $result['show_person'] );
 	}
 
 	public function test_unknown_fields_are_dropped() {

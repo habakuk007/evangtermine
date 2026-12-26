@@ -5,6 +5,112 @@ const { test, expect, visit } = require( '../helpers' );
 test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
 
 const LIST = '/et-veranstalter/';
+const SCOPE = 'vid="all" region="407" itemsperpage="5"';
+
+// Number of results and previous/next (issues #231, #232).
+test.describe( 'result count and pager', () => {
+	const COUNT = '.et_veranstalter p[role="status"]';
+
+	test( 'the count is the same on every page, follows the filter and has a singular and a zero form', async ( { page } ) => {
+		for ( const [ query, text ] of [ [ '', '8 events' ], [ '?et_page=2', '8 events' ], [ '?et_month=12.26', '4 events' ], [ '?et_q=Offener', '1 event' ], [ '?et_q=nichtsgefunden', 'No events found.' ] ] ) {
+			await visit( page, LIST + query );
+			await expect( page.locator( COUNT ), query ).toHaveText( text );
+			await expect( page.locator( COUNT ) ).toHaveCount( 1 );
+		}
+		// Hiding the count with its class keeps the message for an empty list.
+		await expect( page.locator( '.et_veranstalter .et_count' ) ).toHaveCount( 0 );
+		await visit( page, '/et-teaser/' );
+		await expect( page.locator( '.et_count' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the count is written once more after a filter, so that it is announced once; paging announces nothing', async ( { page, site } ) => {
+		await page.addInitScript( () => {
+			window.etAnnounced = [];
+			new MutationObserver( ( records ) => records.forEach( ( record ) => {
+				if ( window.etLoaded && record.target.nodeType === 1 && record.target.matches( 'p[role="status"]' ) && record.addedNodes.length ) {
+					window.etAnnounced.push( record.target.textContent );
+				}
+			} ) ).observe( document, { childList: true, subtree: true } );
+			document.addEventListener( 'DOMContentLoaded', () => {
+				window.etLoaded = true;
+			} );
+		} );
+		await visit( page, LIST + '?et_q=Offener' );
+		await expect.poll( () => page.evaluate( () => window.etAnnounced ) ).toEqual( [ '1 event' ] );
+		await expect( page.locator( COUNT ) ).toHaveText( '1 event' );
+		// Page 2 of a filtered list.
+		await visit( page, `${ await site.page( 'et-pager', '[et_veranstalter vid="all" region="407" itemsperpage="2"]' ) }?et_month=12.26&et_page=2` );
+		await page.waitForTimeout( 600 );
+		await expect( page.locator( COUNT ) ).toHaveText( '4 events' );
+		expect( await page.evaluate( () => window.etAnnounced ) ).toEqual( [] );
+	} );
+
+	test( 'one pager below the list with previous and next, which keep the filter', async ( { page } ) => {
+		await visit( page, LIST );
+		const nav = page.locator( '.et_veranstalter nav' );
+		await expect( nav ).toHaveCount( 1 );
+		await expect( nav ).toHaveAttribute( 'aria-label', 'Pages' );
+		expect( await nav.evaluate( ( el ) => Boolean( el.compareDocumentPosition( document.querySelector( '#et_content_container' ) ) & Node.DOCUMENT_POSITION_PRECEDING ) ) ).toBe( true );
+		await expect( nav.getByRole( 'link', { name: 'Previous' } ) ).toHaveCount( 0 );
+		await nav.getByRole( 'link', { name: 'Next' } ).click();
+		await expect( page ).toHaveURL( /et_page=2/ );
+		await expect( nav.getByRole( 'link', { name: 'Next' } ) ).toHaveCount( 0 );
+		await expect( nav.getByRole( 'link', { name: 'Previous' } ) ).toHaveAttribute( 'href', /\/et-veranstalter\/#et_calendar$/ );
+	} );
+
+	test( 'previous and next keep an active filter; a single page has no pager', async ( { page, site } ) => {
+		const path = await site.page( 'et-pager', '[et_veranstalter vid="all" region="407" itemsperpage="2"]' );
+		await visit( page, `${ path }?et_month=12.26` );
+		const nav = page.locator( '.et_veranstalter nav' );
+		await nav.getByRole( 'link', { name: 'Next' } ).click();
+		await expect( page ).toHaveURL( /et_month=12\.26.*et_page=2/ );
+		await expect( page.locator( COUNT ) ).toHaveText( '4 events' );
+		await expect( nav.getByRole( 'link', { name: 'Previous' } ) ).toHaveAttribute( 'href', /\?et_month=12\.26#et_calendar$/ );
+		await visit( page, `${ path }?et_q=Offener` );
+		await expect( nav ).toHaveCount( 0 );
+	} );
+} );
+
+// Organiser, city and contact person (issue #230).
+test.describe( 'optional fields of an entry', () => {
+	const FIELDS = '.et_content_user, .et_city, .et_personname';
+
+	test( 'auto leaves organiser and city out if they are the same on the whole page', async ( { page } ) => {
+		await visit( page, '/et-all/' );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+		await expect( page.locator( '.et_teaser .et_content_row' ) ).toHaveCount( 5 );
+		await expect( page.locator( '.et_sidebar .et_content_row' ) ).toHaveCount( 3 );
+		await expect( page.locator( FIELDS ) ).toHaveCount( 0 );
+	} );
+
+	test( 'auto shows them on every entry if there are two organisers or cities', async ( { page, site } ) => {
+		await site.config( { organisers: true } );
+		await visit( page, '/et-all/' );
+		for ( const [ list, count ] of [ [ '.et_veranstalter', 5 ], [ '.et_teaser', 5 ], [ '.et_sidebar', 3 ] ] ) {
+			await expect( page.locator( `${ list } .et_content_user` ) ).toHaveCount( count );
+			await expect( page.locator( `${ list } .et_city` ) ).toHaveCount( count );
+			await expect( page.locator( `${ list } .et_city` ).first() ).toBeVisible();
+			await expect( page.locator( `${ list } .et_content_user` ).nth( 1 ) ).toHaveText( 'Dekanat Nebenstadt' );
+			await expect( page.locator( `${ list } .et_placeline` ).nth( 1 ) ).toHaveText( /^\s*Nebenstadt:\s+Friedenskirche\s*$/ );
+		}
+		await expect( page.locator( '.et_personname' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'show and hide override auto, and nothing of it reaches the calendar', async ( { page, site } ) => {
+		await site.config( { organisers: true } );
+		await visit( page, await site.page( 'et-show', `[et_teaser ${ SCOPE } show_organiser="hide" show_city="hide" show_person="show"]` ) );
+		await expect( page.locator( '.et_teaser .et_content_user, .et_teaser .et_city' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_teaser .et_personname' ) ).toHaveText( 'Erika Beispiel' );
+
+		await site.config( { organisers: false } );
+		await visit( page, await site.page( 'et-show-all', `[et_veranstalter ${ SCOPE } show_organiser="show" show_city="show"]` ) );
+		await expect( page.locator( '.et_veranstalter .et_content_user' ) ).toHaveCount( 5 );
+		await expect( page.locator( '.et_veranstalter .et_city' ).first() ).toBeVisible();
+		for ( const request of await site.requests( page, {} ) ) {
+			expect( Object.keys( request.query ).filter( ( key ) => key.startsWith( 'show_' ) ) ).toEqual( [] );
+		}
+	} );
+} );
 
 test.describe( 'et_veranstalter', () => {
 	test( 'renders the list from JSON, not from the remote HTML', async ( { page, site } ) => {
@@ -23,14 +129,12 @@ test.describe( 'et_veranstalter', () => {
 		}
 	} );
 
-	test( 'shows date, time, month bars, place and organiser in the notation of the calendar', async ( { page } ) => {
+	test( 'shows date, time, month bars and place in the notation of the calendar', async ( { page } ) => {
 		await visit( page, LIST );
 		const rows = page.locator( '.et_veranstalter .et_content_row' );
 		await expect( rows.nth( 0 ).locator( '.et_tag' ) ).toHaveText( 'Do, 12.11.' );
 		await expect( rows.nth( 0 ).locator( '.et_uhrzeit' ) ).toHaveText( '14:30-16:30 Uhr' );
-		await expect( rows.nth( 0 ).locator( '.et_personname' ) ).toHaveText( 'Erika Beispiel' );
-		await expect( rows.nth( 0 ).locator( '.et_city' ) ).toHaveText( 'Musterstadt: ' );
-		await expect( rows.nth( 0 ).locator( '.et_content_user' ) ).toHaveText( 'Evang.-Luth. Kirchengemeinde Musterstadt' );
+		await expect( rows.nth( 0 ).locator( '.et_placeline' ) ).toHaveText( 'Gemeindehaus Musterstadt' );
 		// A raw END of 0000-00-00 is no end.
 		await expect( rows.nth( 1 ).locator( '.et_uhrzeit' ) ).toHaveText( '19:30 Uhr' );
 		await expect( rows.nth( 2 ).locator( '.et_uhrzeit' ) ).toHaveText( '18 Uhr' );
@@ -51,7 +155,7 @@ test.describe( 'et_veranstalter', () => {
 		await expect( row.locator( '.et_description b' ) ).toHaveCount( 0 );
 	} );
 
-	test( 'one line per field, without blank lines and without anything for empty fields', async ( { page } ) => {
+	test( 'one line per field, without blank lines and without anything for empty fields', async ( { page, site } ) => {
 		await visit( page, LIST );
 		const list = page.locator( '.et_veranstalter' );
 		await expect( list.locator( '.et_content_title br' ) ).toHaveCount( 1 ); // Only the line break inside one description.
@@ -65,7 +169,7 @@ test.describe( 'et_veranstalter', () => {
 		expect( gap ).toBeLessThan( 5 );
 
 		// Event 1007 has neither description nor place.
-		await visit( page, `${ LIST }?et_page=2` );
+		await visit( page, `${ await site.page( 'et-show-organiser', `[et_veranstalter ${ SCOPE } show_organiser="show"]` ) }?et_page=2` );
 		const bare = list.locator( '.et_content_row' ).filter( { hasText: 'Taizé-Andacht' } );
 		await expect( bare.locator( '.et_description, .et_placeline, .et_city, .et_placename, br:not(.et_content_date br)' ) ).toHaveCount( 0 );
 		const title = await bare.locator( '.et_link_title' ).boundingBox();
@@ -73,10 +177,14 @@ test.describe( 'et_veranstalter', () => {
 		expect( organiser.y - ( title.y + title.height ) ).toBeLessThan( 5 );
 	} );
 
-	test( 'site CSS can still hide single fields', async ( { page } ) => {
-		await visit( page, LIST );
+	test( 'site CSS can still hide single fields', async ( { page, site } ) => {
+		await visit( page, await site.page( 'et-show', `[et_veranstalter ${ SCOPE } show_organiser="show" show_city="show" show_person="show"]` ) );
 		const fields = page.locator( '.et_veranstalter' ).locator( '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user' );
 		expect( await fields.filter( { visible: true } ).count() ).toBeGreaterThan( 0 );
+		await expect( page.locator( '.et_veranstalter .et_city' ).first() ).toBeVisible();
+		await page.addStyleTag( { content: '.et_veranstalter .et_city { display: none; }' } );
+		await expect( page.locator( '.et_veranstalter .et_city' ).filter( { visible: true } ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_veranstalter .et_placename' ).first() ).toBeVisible();
 		await page.addStyleTag( { content: '.et_content_subtitle, .et_description, .et_placeline, .et_personname, .et_content_user { display: none; }' } );
 		await expect( fields.filter( { visible: true } ) ).toHaveCount( 0 );
 	} );
@@ -85,10 +193,10 @@ test.describe( 'et_veranstalter', () => {
 		await visit( page, LIST );
 		const links = page.locator( '.et_veranstalter a.et_link_title' );
 		await expect( links ).toHaveCount( 5 );
-		await expect( links.first() ).toHaveAttribute( 'href', /\/et-veranstalter\/\?etID=1001$/ );
+		await expect( links.first() ).toHaveAttribute( 'href', /\/et-veranstalter\/\?etID=1001#et_calendar$/ );
 
 		await links.first().click();
-		await expect( page ).toHaveURL( /[?&]etID=1001(&|$)/ );
+		await expect( page ).toHaveURL( /[?&]etID=1001(&|#|$)/ );
 		// The detail view is still the remote output (3.7.0), in both modes.
 		await expect( page.locator( '#et_detail_title' ) ).toBeVisible();
 		expect( await site.requests( page, { module: 'detail-php' } ) ).toHaveLength( 1 );
@@ -97,11 +205,11 @@ test.describe( 'et_veranstalter', () => {
 	test( 'numbered paging with plain links', async ( { page, site } ) => {
 		await visit( page, LIST );
 		const pager = page.locator( '.et_veranstalter nav.et_pager_container' );
-		await expect( pager ).toHaveCount( 2 );
+		await expect( pager ).toHaveCount( 1 );
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '1' );
 
-		await pager.first().getByRole( 'link', { name: '2' } ).click();
-		await expect( page ).toHaveURL( /[?&]et_page=2(&|$)/ );
+		await pager.first().getByRole( 'link', { name: '2', exact: true } ).click();
+		await expect( page ).toHaveURL( /[?&]et_page=2(&|#|$)/ );
 		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Seniorennachmittag', 'Taizé-Andacht', 'Gottesdienst zum 2. Advent' ] );
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '2' );
 		const requests = await site.requests( page, { module: 'json', pageID: '2' } );
@@ -183,12 +291,13 @@ test.describe( 'et_teaser and widget', () => {
 		await page.locator( '.et_teaser a.et_link_title' ).first().click();
 		const external = page.locator( 'dialog.et_popup .et_popup_external' );
 		const frame = page.frameLocator( 'dialog.et_popup iframe' );
+		const copy = page.locator( 'dialog.et_popup .et_popup_copy' );
 		const ical = frame.locator( '#etfunc_ical' );
 		const email = frame.locator( '#etfunc_email' );
 		const before = { pseudo: 'before' };
 
 		await page.setViewportSize( { width: 320, height: 568 } );
-		for ( const link of [ external, ical, email ] ) {
+		for ( const link of [ external, copy, ical, email ] ) {
 			await expect( link ).toBeVisible();
 			await expect( link ).toHaveCSS( 'mask-image', /^url\("data:image\/svg\+xml,/, before );
 			// Icon and text stay side by side, the text wraps next to the icon.
@@ -206,7 +315,7 @@ test.describe( 'et_teaser and widget', () => {
 
 		// Forced colours (high contrast): the icon has the forced colour of the link, not of the background.
 		await page.emulateMedia( { forcedColors: 'active' } );
-		for ( const link of [ external, ical, email ] ) {
+		for ( const link of [ external, copy, ical, email ] ) {
 			await expect( link ).toHaveCSS( 'forced-color-adjust', 'none', before );
 			const color = await link.evaluate( ( element ) => window.getComputedStyle( element ).color );
 			await expect( link ).toHaveCSS( 'background-color', color, before );
@@ -222,6 +331,8 @@ test.describe( 'et_teaser and widget', () => {
 		await dialog.evaluate( ( element ) => {
 			element.querySelector( '.et_popup_title' ).textContent = 'Stammtisch der Glaubenden und Zweifelnden im Kirchengemeindeverwaltungsverbandsgebäude';
 			element.querySelector( '.et_popup_external' ).textContent = 'In neuem Fenster öffnen';
+			element.querySelector( '.et_popup_copy' ).textContent = 'Link kopieren';
+			element.querySelector( '.et_popup_status' ).textContent = 'Der Link konnte nicht kopiert werden.';
 		} );
 
 		for ( const [ width, height ] of [ [ 320, 568 ], [ 360, 640 ], [ 412, 780 ], [ 453, 800 ], [ 480, 800 ], [ 780, 360 ], [ 1280, 720 ] ] ) {
@@ -237,6 +348,8 @@ test.describe( 'et_teaser and widget', () => {
 					bar: rect( '.et_popup_bar' ),
 					title: rect( '.et_popup_title' ),
 					link: rect( '.et_popup_external' ),
+					copy: rect( '.et_popup_copy' ),
+					status: rect( '.et_popup_status' ),
 					close: rect( '.et_popup_close' ),
 					titleOverflow: title.scrollWidth - title.clientWidth,
 				};
@@ -251,6 +364,7 @@ test.describe( 'et_teaser and widget', () => {
 			expect( box.close.right - box.close.left, at ).toBeGreaterThanOrEqual( 44 );
 			expect( box.close.bottom - box.close.top, at ).toBeGreaterThanOrEqual( 44 );
 			expect( box.link.bottom - box.link.top, at ).toBeGreaterThanOrEqual( 24 );
+			expect( box.copy.bottom - box.copy.top, at ).toBeGreaterThanOrEqual( 24 );
 			// On a wide screen title and link share one row, as before.
 			if ( width >= 1280 ) {
 				expect( box.link.top, at ).toBeLessThan( box.title.bottom );
@@ -258,12 +372,71 @@ test.describe( 'et_teaser and widget', () => {
 			}
 			// Title and link are inside the bar and do not run into the button.
 			expect( box.titleOverflow, at ).toBeLessThanOrEqual( 0 );
-			for ( const part of [ box.title, box.link ] ) {
+			for ( const part of [ box.title, box.link, box.copy, box.status ] ) {
 				expect( part.top, at ).toBeGreaterThanOrEqual( box.bar.top );
 				expect( part.bottom, at ).toBeLessThanOrEqual( box.bar.bottom );
 				expect( part.right, at ).toBeLessThanOrEqual( box.close.left );
 			}
 		}
+	} );
+
+	test( 'copy link: the address of the event page, with a confirmation, also without the clipboard API (#245)', async ( { page, context, baseURL } ) => {
+		await context.grantPermissions( [ 'clipboard-read', 'clipboard-write' ], { origin: new URL( baseURL ).origin } );
+		await visit( page, '/et-teaser/' );
+		const dialog = page.locator( 'dialog.et_popup' );
+		const copy = dialog.getByRole( 'button', { name: 'Copy link' } );
+		const status = dialog.getByRole( 'status' );
+		const clipboard = () => page.evaluate( () => navigator.clipboard.readText() );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		await expect( status ).toHaveText( '' );
+		await copy.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( status ).toHaveText( 'Link copied' );
+		// Looks like the link next to it, also with the button colours of the theme and with focus.
+		await expect( copy ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+		await expect( copy ).toHaveCSS( 'color', 'rgb(11, 92, 173)' );
+		expect( await clipboard() ).toMatch( /^https:\/\/.+\/veranstaltung_im_detail1001\.html$/ );
+		await page.keyboard.press( 'Escape' );
+
+		// The API refuses, the old command copies. The focus stays on the button; the old message is gone.
+		await page.evaluate( () => {
+			navigator.clipboard.writeText = () => Promise.reject( new Error( 'refused' ) );
+		} );
+		await page.locator( '.et_teaser a.et_link_title' ).nth( 1 ).click();
+		await expect( status ).toHaveText( '' );
+		await copy.click();
+		await expect( status ).toHaveText( 'Link copied' );
+		await expect( copy ).toBeFocused();
+		expect( await clipboard() ).toMatch( /\/veranstaltung_im_detail1002\.html$/ );
+
+		// HTTP page: there is no API at all.
+		await page.evaluate( () => {
+			window.etClipboard = navigator.clipboard;
+			Object.defineProperty( navigator, 'clipboard', { value: undefined, configurable: true } );
+		} );
+		await page.keyboard.press( 'Escape' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		await copy.click();
+		await expect( status ).toHaveText( 'Link copied' );
+		expect( await page.evaluate( () => window.etClipboard.readText() ) ).toMatch( /\/veranstaltung_im_detail1001\.html$/ );
+
+		// Refused completely: the visitor is told.
+		await page.evaluate( () => {
+			document.execCommand = () => false;
+		} );
+		await copy.click();
+		await expect( status ).toHaveText( 'The link could not be copied.' );
+	} );
+
+	test( 'copy link: no button if the browser cannot copy (#245)', async ( { page } ) => {
+		await page.addInitScript( () => {
+			Object.defineProperty( navigator, 'clipboard', { value: undefined } );
+			document.queryCommandSupported = () => false;
+		} );
+		await visit( page, '/et-teaser/' );
+		await page.locator( '.et_teaser a.et_link_title' ).first().click();
+		await expect( page.locator( 'dialog.et_popup' ) ).toBeVisible();
+		await expect( page.locator( 'dialog.et_popup .et_popup_copy' ) ).toHaveCount( 0 );
 	} );
 
 	test( 'the popup never loads an address from the markup (post content can carry any data-* value)', async ( { page } ) => {
@@ -430,6 +603,46 @@ test.describe( 'visitor filters (#117)', () => {
 		const requests = await site.requests( page, { module: 'json', q: 'Chor' } );
 		expect( requests.length ).toBeGreaterThan( 0 );
 		expect( requests.every( ( entry ) => undefined === entry.query.eventtype ) ).toBe( true );
+	} );
+
+	test( 'filters= sets the order, unknown names are ignored (#234)', async ( { page, site } ) => {
+		const path = await site.page( 'et-filters-order', '[et_veranstalter vid="all" region="407" itemsperpage="5" filters="highlight,bogus,q,type,month"]' );
+		await visit( page, path );
+		const names = await page.locator( 'form.et_filter_form' ).locator( 'select, input[type="search"]' ).evaluateAll( ( fields ) => fields.map( ( field ) => field.name ) );
+		expect( names ).toEqual( [ 'et_highlight', 'et_q', 'et_type', 'et_month' ] );
+	} );
+
+	test( 'fields without a choice are hidden, a filter in use keeps its field, no field means no form (#234)', async ( { page, site } ) => {
+		await site.config( { plain: true } );
+		const form = page.locator( 'form.et_filter_form' );
+		await visit( page, LIST );
+		await expect( form.locator( '[name="et_month"], [name="et_q"]' ) ).toHaveCount( 2 );
+		await expect( form.locator( '[name="et_type"], [name="et_people"], [name="et_highlight"], [name="et_organiser"]' ) ).toHaveCount( 0 );
+		await visit( page, `${ LIST }?et_type=4` );
+		await expect( form.getByLabel( 'Category' ) ).toHaveValue( '4' );
+		const path = await site.page( 'et-filters-empty', '[et_veranstalter vid="all" region="407" itemsperpage="5" filters="type,people"]' );
+		await visit( page, path );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+		await expect( form ).toHaveCount( 0 );
+	} );
+
+	test( 'organiser field: with two organisers, narrows the list, never leaves the scope (#234)', async ( { page, site } ) => {
+		const form = page.locator( 'form.et_filter_form' );
+		// The default data has one organiser: no field, see the test of the hidden fields.
+		await site.config( { organisers: true } );
+		await visit( page, LIST );
+		await expect( form.getByLabel( 'Organizer', { exact: true } ).locator( 'option' ) ).toHaveText( [ 'All organizers', 'Dekanat Nebenstadt', 'Evang.-Luth. Kirchengemeinde Musterstadt' ] );
+		await form.getByLabel( 'Organizer', { exact: true } ).selectOption( '988' );
+		await form.getByRole( 'button', { name: 'Show events' } ).click();
+		await expect( page ).toHaveURL( /[?&]et_organiser=988(&|#|$)/ );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 1 );
+		await expect( form.getByLabel( 'Organizer', { exact: true } ) ).toHaveValue( '988' );
+		// The region of the shortcode stays.
+		expect( ( await site.requests( page, { module: 'json', vid: '988', region: '407' } ) ).length ).toBeGreaterThan( 0 );
+		// An organiser outside the scope is dropped before a request is made.
+		await visit( page, `${ LIST }?et_organiser=1474` );
+		await expect( page.locator( '.et_veranstalter .et_content_row' ) ).toHaveCount( 5 );
+		expect( await site.requests( page, { vid: '1474' } ) ).toHaveLength( 0 );
 	} );
 
 	test( 'filters="none" has no form', async ( { page } ) => {

@@ -35,7 +35,8 @@ class ListviewTest extends Et_Test_Case {
 		);
 	}
 
-	private function layer( array $lookups, array $events = array() ): Evangtermine_Datalayer {
+	/** Layer with fixed answers; $total is the size of the scope (null: the calendar does not answer the count request). */
+	private function layer( array $lookups, array $events = array(), ?int $total = null ): Evangtermine_Datalayer {
 		$layer = $this->createMock( Evangtermine_Datalayer::class );
 		$layer->method( 'get_lookup' )->willReturnCallback(
 			function ( $name ) use ( $lookups ) {
@@ -54,6 +55,12 @@ class ListviewTest extends Et_Test_Case {
 				'data'   => $events,
 			)
 		);
+		$layer->method( 'get_count' )->willReturn(
+			array(
+				'status' => null === $total ? Evangtermine_Datalayer::STATUS_ERROR : Evangtermine_Datalayer::STATUS_OK,
+				'data'   => null === $total ? null : array( 'total' => $total, 'months' => array() ),
+			)
+		);
 		return $layer;
 	}
 
@@ -64,6 +71,50 @@ class ListviewTest extends Et_Test_Case {
 			}
 		}
 		return null;
+	}
+
+	public function test_display_options_fall_back_to_the_defaults(): void {
+		$defaults = array( 'show_organiser' => 'auto', 'show_city' => 'auto', 'show_person' => 'hide' );
+		$this->assertSame( $defaults, Evangtermine_Listview::display_options( '' ) );
+		$this->assertSame( $defaults, Evangtermine_Listview::display_options( array( 'show_person' => 'auto', 'show_city' => array( 'x' ), 'show_organiser' => 'yes' ) ) );
+		$this->assertSame( 'show', Evangtermine_Listview::display_options( array( 'show_person' => ' Show ' ) )['show_person'] );
+	}
+
+	public function test_compact_is_only_on_for_a_yes(): void {
+		foreach ( array( '1', 'true', 'YES', 1 ) as $value ) {
+			$this->assertTrue( Evangtermine_Listview::is_compact( array( 'compact' => $value ) ) );
+		}
+		foreach ( array( '0', '', 'no', 'false', array( '1' ) ) as $value ) {
+			$this->assertFalse( Evangtermine_Listview::is_compact( array( 'compact' => $value ) ) );
+		}
+		$this->assertFalse( Evangtermine_Listview::is_compact( '' ) );
+	}
+
+	public function test_auto_shows_a_field_only_if_it_differs(): void {
+		$event = function ( $organiser, $city ) {
+			return $this->event( array( 'organiser' => array( 'id' => '', 'name' => $organiser ), 'place' => array( 'id' => '', 'name' => '', 'city' => $city ) ) );
+		};
+		$same  = array( $event( 'A', 'X' ), $event( 'A', '' ), $event( 'A', 'X' ) );
+		$this->assertSame( array( 'person' => false, 'organiser' => false, 'city' => false ), Evangtermine_Listview::shown_fields( $same, array() ) );
+		$mixed = array( $event( 'A', 'X' ), $event( 'B', 'X' ) );
+		$this->assertSame( array( 'person' => false, 'organiser' => true, 'city' => false ), Evangtermine_Listview::shown_fields( $mixed, array() ) );
+		$this->assertSame(
+			array( 'person' => true, 'organiser' => false, 'city' => true ),
+			Evangtermine_Listview::shown_fields( $mixed, array( 'show_person' => 'show', 'show_organiser' => 'hide', 'show_city' => 'show' ) )
+		);
+		$this->assertSame( array( 'person' => false, 'organiser' => false, 'city' => false ), Evangtermine_Listview::shown_fields( array(), array() ) );
+	}
+
+	public function test_display_attributes_are_not_sent_to_the_calendar(): void {
+		// Every local attribute is in both lists: the query object and the data layer leave it out.
+		$this->assertSame( array(), array_diff( array_keys( Evangtermine_Listview::SHOW_FIELDS ), Evangtermine_Query::LOCAL_ATTRIBUTES ) );
+		$this->assertSame( array(), array_diff( Evangtermine_Query::LOCAL_ATTRIBUTES, Evangtermine_Listview::LOCAL_PARAMETERS ) );
+		$query = new Evangtermine_Query();
+		$query->setEtParameters( array( 'vid' => '952', 'show_city' => 'show', 'show_person' => 'show', 'show_organiser' => 'show', 'compact' => '1', 'person' => '7', 'additionalParameters' => 'show_city=show&people=5' ) );
+		$params = Evangtermine_Listview::build_params( $query );
+		$this->assertSame( array(), preg_grep( '/^(show_|compact)/', array_keys( $params ) ) );
+		$this->assertSame( '7', $params['person'] );
+		$this->assertStringNotContainsString( 'show_person', $query->getQuerystring() );
 	}
 
 	public function test_place_options_are_derived_from_the_scope_list_sorted_and_without_duplicates(): void {
@@ -81,6 +132,57 @@ class ListviewTest extends Et_Test_Case {
 		// PHP turns numeric string keys into integers.
 		$this->assertSame( array( '', '502', '501' ), array_map( 'strval', array_keys( $place['options'] ) ) );
 		$this->assertSame( 'Gemeindehaus, Musterstadt', $place['options']['501'] );
+	}
+
+	/** Names of the fields for a scope with these events. */
+	private function names( array $events, array $values = array(), ?int $total = 2, array $enabled = array( 'highlight', 'type', 'q', 'people', 'place' ), array $scope = array( 'vid' => '952' ) ): array {
+		$entries = array( array( 'id' => '4', 'name' => 'Eintrag' ) );
+		$layer   = $this->layer( array( 'eventtypes' => $entries, 'people' => $entries ), $events, $total );
+		return array_column( Evangtermine_Listview::filter_fields( Evangtermine_Filters::enabled( implode( ',', $enabled ) ), $values, $scope, $layer, null ), 'name' );
+	}
+
+	public function test_fields_without_a_choice_are_hidden(): void {
+		$place = array( 'id' => '501', 'name' => 'Gemeindehaus', 'city' => '' );
+		$same  = array(
+			$this->event( array( 'type' => 'Gottesdienste', 'people' => 'Alle', 'highlight' => 'low', 'place' => $place ) ),
+			$this->event( array( 'type' => 'Gottesdienste', 'people' => 'Alle Zielgruppen', 'highlight' => 'low', 'place' => $place ) ),
+		);
+		$this->assertSame( array( 'et_q' ), $this->names( $same ) );
+		// A filter in use keeps its field.
+		$this->assertSame( array( 'et_highlight', 'et_type', 'et_q' ), $this->names( $same, array( 'et_type' => '4', 'et_highlight' => 'high' ) ) );
+		$mixed   = $same;
+		$mixed[] = $this->event( array( 'type' => 'Konzerte', 'people' => 'Senioren', 'highlight' => 'rhigh', 'place' => array( 'id' => '502', 'name' => 'Kirche', 'city' => '' ) ) );
+		$this->assertSame( array( 'et_highlight', 'et_type', 'et_q', 'et_people', 'et_place' ), $this->names( $mixed ) );
+		// Other dates than those of the scope: nothing is hidden.
+		$this->assertSame( array( 'et_highlight', 'et_type', 'et_q', 'et_people', 'et_place' ), $this->names( $same, array( 'et_past' => '3' ) ) );
+		// Nothing left: no fields, so no form.
+		$this->assertSame( array(), $this->names( $same, array(), 2, array( 'type', 'highlight' ) ) );
+	}
+
+	public function test_every_field_stays_if_the_scope_is_large_or_unknown(): void {
+		$all = array( 'et_highlight', 'et_type', 'et_q', 'et_people', 'et_place' );
+		$this->assertSame( $all, $this->names( array(), array(), Evangtermine_Listview::MAX_SCOPE_EVENTS + 1 ) );
+		$this->assertSame( $all, $this->names( array(), array(), null ) );
+		$this->assertSame( array( 'et_q' ), $this->names( array(), array(), Evangtermine_Listview::MAX_SCOPE_EVENTS ) );
+	}
+
+	public function test_organiser_field_needs_two_organisers(): void {
+		$organiser = function ( $id, $name ) {
+			return $this->event( array( 'organiser' => array( 'id' => $id, 'name' => $name ) ) );
+		};
+		$two       = array( $organiser( '988', 'B' ), $organiser( '952', 'A' ), $organiser( '952', 'A' ) );
+		$names     = function ( $events, $vid, $total = 3, $values = array() ) {
+			return $this->names( $events, $values, $total, array( 'organiser' ), array( 'vid' => $vid ) );
+		};
+		$this->assertSame( array( 'et_organiser' ), $names( $two, 'all' ) );
+		$this->assertSame( array(), $names( array( $two[0] ), 'all' ) );
+		$this->assertSame( array(), $names( $two, '952' ) );
+		// Large scope: only with a list of IDs in the shortcode, and only these.
+		$this->assertSame( array(), $names( $two, 'all', 5000 ) );
+		$this->assertSame( array( 'et_organiser' ), $names( $two, '952,988', 5000 ) );
+		$this->assertSame( array(), $names( $two, '952,953' ) );
+		$this->assertSame( array( 'et_organiser' ), $names( array( $two[0] ), 'all', 1, array( 'et_organiser' => '988' ) ) );
+		$this->assertSame( array( '952' => 'A', '988' => 'B' ), Evangtermine_Listview::organisers( $this->layer( array(), $two, 3 ), array( 'vid' => 'all' ) ) );
 	}
 
 	public function test_channel_filter_needs_exactly_one_organiser_and_skips_the_all_entry(): void {
@@ -153,7 +255,7 @@ class ListviewTest extends Et_Test_Case {
 			'base_url'  => 'https://example.test/termine/',
 		);
 		$link    = Evangtermine_Listview::event_url( $this->event(), $context );
-		$this->assertSame( 'https://example.test/termine/?q=Chor&etID=8160643', $link['url'] );
+		$this->assertSame( 'https://example.test/termine/?q=Chor&etID=8160643#et_calendar', $link['url'] );
 		$this->assertFalse( $link['new_window'] );
 
 		foreach ( array( Evangtermine_Listview::KIND_TEASER, Evangtermine_Listview::KIND_SIDEBAR ) as $kind ) {
@@ -255,6 +357,13 @@ class ListviewTest extends Et_Test_Case {
 				'esc_html_e'    => static function ( $v ) {
 					echo htmlspecialchars( (string) $v, ENT_QUOTES );
 				},
+				'esc_html_x'    => static function ( $v ) {
+					return htmlspecialchars( (string) $v, ENT_QUOTES );
+				},
+				'_n'            => static function ( $single, $plural, $number ) {
+					return 1 === $number ? $single : $plural;
+				},
+				'number_format_i18n' => 'strval',
 				'esc_attr_e'    => static function ( $v ) {
 					echo htmlspecialchars( (string) $v, ENT_QUOTES );
 				},
@@ -275,6 +384,7 @@ class ListviewTest extends Et_Test_Case {
 				'link_args' => array(),
 				'remote'    => 'https://www.evangelische-termine.de',
 				'base_url'  => 'https://example.test/termine/',
+				'show'      => Evangtermine_Listview::shown_fields( $events, array() ),
 			)
 		);
 		$this->assertStringContainsString( 'Konzert &lt;script&gt;x&lt;/script&gt;', $html );
@@ -283,9 +393,14 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'Zwei &lt;b&gt;x&lt;/b&gt;', $html );
 		$this->assertSame( 2, substr_count( $html, 'class="monthbar"' ) );
 		$this->assertStringContainsString( 'et_highlight', $html );
-		$this->assertStringContainsString( 'href="https://example.test/termine/?etID=8160643"', $html );
-		// 5 events on pages of 2: three pages, two pagers, page 2 is the current one.
-		$this->assertSame( 2, substr_count( $html, 'aria-current="page"' ) );
+		$this->assertStringContainsString( 'href="https://example.test/termine/?et_page=2&etID=8160643#et_calendar"', $html );
+		// 5 events on pages of 2: three pages, one pager below the list, page 2 is the current one.
+		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
+		$this->assertSame( 1, substr_count( $html, '<nav' ) );
+		$this->assertGreaterThan( strpos( $html, 'monthbar' ), strpos( $html, '<nav' ) );
+		$this->assertStringContainsString( 'rel="prev" href="https://example.test/termine/#et_calendar"', $html );
+		$this->assertStringContainsString( 'rel="next" href="https://example.test/termine/?et_page=3#et_calendar"', $html );
+		$this->assertStringContainsString( '<p class="et_count" role="status">5 events</p>', $html );
 	}
 
 	public function test_page_url_uses_the_et_page_parameter_and_keeps_the_filters(): void {

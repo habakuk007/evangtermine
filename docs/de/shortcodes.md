@@ -29,7 +29,9 @@ Hinweise:
 
 - Mit `region` ohne eigene Veranstalter-ID: `[et_veranstalter vid="all" region="201"]`. Die Liste enthält dann ein Feld zur Auswahl des Veranstalters.
 - Verwenden Sie nur einen `[et_veranstalter]` je Seite: Filter und Blätterfunktion stehen in der Adresse der Seite und gelten damit für jede Liste auf dieser Seite.
-- Die Detailansicht eines Termins wird auf derselben Seite angezeigt (Parameter `etID` in der Adresse).
+- Die Detailansicht eines Termins wird auf derselben Seite angezeigt (Parameter `etID` in der Adresse). „Zurück“ führt zur Liste mit denselben Filtern und derselben Seite.
+- Im JSON-Modus steht über der Liste die Zahl der Termine (Klasse `et_count`, mit `.et_count { display: none; }` blenden Sie sie aus) und unter der Liste eine Blätterfunktion mit „Zurück“ und „Weiter“.
+- Blättern, Filtern, Detailansicht und „Zurück“ laden die Seite neu und springen zum Kalender (Anker `#et_calendar`), auch ohne JavaScript.
 
 ## `[et_teaser]`
 
@@ -41,7 +43,7 @@ Eine einfache Terminliste ohne Suchformular und ohne Detailansicht auf Ihrer Web
 
 Solange Sie in den Einstellungen keine eigene CSS-Datei eintragen, liefert der Teaser das Standard-Stylesheet von Evangelische Termine mit.
 
-Ein Klick auf einen Termin öffnet die Detailansicht in einem Pop-up auf der Seite (im JSON-Modus ein Dialog, den Esc oder „Schließen“ beendet; die Daten holt Ihr Server, nicht der Browser). Mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet sich die Detailseite des Kalenders in einem neuen Fenster. Das Widget verhält sich genauso.
+Ein Klick auf einen Termin öffnet die Detailansicht in einem Pop-up auf der Seite (im JSON-Modus ein Dialog, den Esc oder „Schließen“ beendet; die Daten holt Ihr Server, nicht der Browser). In der Titelzeile des Dialogs stehen „In neuem Fenster öffnen“ und „Link kopieren“ (die Adresse der Detailseite). Mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet sich die Detailseite des Kalenders in einem neuen Fenster. Das Widget verhält sich genauso.
 
 ## `[et_panels]`
 
@@ -49,17 +51,32 @@ Die Termine als Kacheln mit Bild. Die Gestaltung nutzt Bootstrap 3 (nur CSS) und
 
 Im JSON-Modus baut das Plugin die Kacheln selbst auf: ohne Bootstrap, Font Awesome und Skripte des Kalenderservers, mit einem eigenen Stylesheet (`et_panels.css`). `itemsperpage` legt fest, wie viele Kacheln zuerst erscheinen. Gibt es weitere Termine, folgt unter den Kacheln die Schaltfläche „Weitere Termine laden“: Sie lädt die nächsten Kacheln von Ihrer eigenen Website nach (der Browser fragt den Kalenderserver nie), setzt den Fokus auf die erste neue Kachel und kündigt die Zahl der neuen Kacheln an; nach der letzten Seite verschwindet sie. Ohne JavaScript ist die Schaltfläche ein Link auf die nächste Seite der Kacheln (`?et_page=2`), dort führt „Vorherige Termine“ zurück. Der Parameter `et_page` gilt für die ganze Seite; mehrere `[et_panels]` oder ein `[et_veranstalter]` auf derselben Seite blättern dann gemeinsam. „Details“ öffnet den Termin in einem Pop-up auf der Seite (wie beim Teaser, siehe unten); mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet er sich in einem neuen Fenster. Die Bilder werden bei der ersten Ausgabe auf Ihren Server geladen (höchstens vier neue Bilder je Seitenaufruf, der Rest folgt beim nächsten Aufruf) und von dort ausgeliefert; Urheber und Lizenz stehen am Bild.
 
+Alle Kacheln sind gleich groß: Jedes Bild steht vollständig in einem Quadrat, lange Titel, Untertitel und Orte enden mit „…“. Ein Klick irgendwo auf die Kachel wirkt wie ein Klick auf „Details“. Der Titel hat die Überschriften-Schrift Ihres Themes, alle anderen Texte haben dessen Textschrift.
+
 ```text
 [et_panels vid="952"]
 ```
 
 ## `[et_minical]`
 
-Der Mini-Kalender von Evangelische Termine: ein Monatskalender. Fährt man mit der Maus über einen Tag mit Terminen, erscheinen die Termine dieses Tages; ein Klick auf einen Termin öffnet die Detailansicht in einem Überlagerungsfenster.
+Der Mini-Kalender von Evangelische Termine: ein Monatskalender, in beiden Ausgabemodi gleich.
 
 ```text
 [et_minical vid="952"]
 ```
+
+- **Kommende Tage** mit Terminen sind kräftig in der Akzentfarbe mit fetter Zahl markiert, **vergangene** blass. Heute hat einen Rahmen.
+- **Mehrtägige Termine** erscheinen als durchgehendes Band, auch in den folgenden Monaten. Ein Tag mit einem weiteren Termin hebt sich darin ab.
+- Fährt man mit der Maus über einen Tag, erscheinen seine Termine. Klick, Tippen oder die Eingabetaste öffnen die Liste dauerhaft; Esc, das Kreuz oder ein Klick daneben schließen sie.
+- Ein Klick auf einen Termin öffnet die Detailansicht im Pop-up-Fenster der Listen. Bei einem vergangenen Termin steht dort, dass er bereits stattgefunden hat.
+
+Der Kalender zeigt auch vergangene Termine, bis zu zwölf Monate zurück. `past="no"` schaltet sie ab; dann beginnt der Kalender mit dem heutigen Tag:
+
+```text
+[et_minical vid="952" past="no"]
+```
+
+Der Kalender zeigt bis zu 1000 Termine je Monat; `itemsperpage` kann diese Zahl nur erhöhen. Die Farben ändern Sie mit CSS, siehe [Eigenes CSS](eigenes-css.md#farben-des-mini-kalenders).
 
 Der Mini-Kalender wird mit JavaScript aufgebaut. Der Browser des Besuchers fragt dafür nur **Ihre eigene Website** (REST-Route `/wp-json/evangtermine/v1/minical/…`); Ihr Server holt die Daten vom Host aus den Einstellungen und hält sie kurz im Zwischenspeicher. Der Server der Evangelischen Termine erfährt dadurch nicht die IP-Adresse der Besucher. Welche Server der Browser bei den einzelnen Shortcodes direkt kontaktiert (zum Beispiel Bilder), steht im Abschnitt „External service“ der `readme.txt` (auf der Seite des Plugins bei WordPress.org). Beachten Sie das in Ihrer Datenschutzerklärung.
 

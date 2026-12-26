@@ -33,7 +33,26 @@ class Evangtermine_Listview {
 	 *
 	 * @var string[]
 	 */
-	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'additionalParameters' );
+	const LOCAL_PARAMETERS = array( 'title', 'css', 'encoding', 'tpl', 'mode', 'filters', 'show_organiser', 'show_city', 'show_person', 'compact', 'additionalParameters' );
+
+	/**
+	 * Largest scope (number of events) whose events decide which filter fields are useful (#234). Above it every enabled
+	 * field is shown.
+	 *
+	 * @var int
+	 */
+	const MAX_SCOPE_EVENTS = 300;
+
+	/**
+	 * Fields of a list entry that can be switched off (#230) with their allowed values, the default first.
+	 *
+	 * @var array
+	 */
+	const SHOW_FIELDS = array(
+		'show_organiser' => array( 'auto', 'show', 'hide' ),
+		'show_city'      => array( 'auto', 'show', 'hide' ),
+		'show_person'    => array( 'hide', 'show' ),
+	);
 
 	// Weekdays, months and "Uhr" follow the notation of the calendar (German); they are deliberately not translatable.
 	const WEEKDAYS = array( 'So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa' );
@@ -76,13 +95,68 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Display settings from shortcode attributes or widget fields; a missing or unknown value is the default.
+	 *
+	 * @param mixed $attributes Shortcode attributes or widget instance.
+	 * @return array Name of the setting => value, see SHOW_FIELDS.
+	 */
+	public static function display_options( $attributes ) {
+		$options = array();
+		foreach ( self::SHOW_FIELDS as $name => $allowed ) {
+			$value            = is_array( $attributes ) && isset( $attributes[ $name ] ) && is_scalar( $attributes[ $name ] ) ? strtolower( trim( (string) $attributes[ $name ] ) ) : '';
+			$options[ $name ] = in_array( $value, $allowed, true ) ? $value : $allowed[0];
+		}
+		return $options;
+	}
+
+	/**
+	 * Is the compact list switched on (shortcode attribute or widget field `compact`, #236)?
+	 *
+	 * @param mixed $attributes Shortcode attributes or widget instance.
+	 * @return bool
+	 */
+	public static function is_compact( $attributes ) {
+		return is_array( $attributes ) && isset( $attributes['compact'] ) && is_scalar( $attributes['compact'] )
+			&& in_array( strtolower( trim( (string) $attributes['compact'] ) ), array( '1', 'true', 'yes' ), true );
+	}
+
+	/**
+	 * Which of the optional fields the entries of this page show. `auto` leaves a field out if it says the same on every
+	 * entry; entries without a value (an online event has no city) do not count.
+	 *
+	 * @param array[] $events  Events of the page.
+	 * @param array   $options Display settings, see display_options().
+	 * @return array `organiser`, `city`, `person` => bool
+	 */
+	public static function shown_fields( array $events, array $options ) {
+		$options = array_merge( self::display_options( array() ), $options );
+		$values  = array(
+			'organiser' => array(),
+			'city'      => array(),
+		);
+		foreach ( $events as $event ) {
+			$values['organiser'][ trim( $event['organiser']['name'] ) ] = true;
+			$values['city'][ trim( $event['place']['city'] ) ]          = true;
+		}
+		$show = array( 'person' => 'show' === $options['show_person'] );
+		foreach ( $values as $field => $found ) {
+			unset( $found[''] );
+			$setting        = $options[ 'show_' . $field ];
+			$show[ $field ] = 'auto' === $setting ? count( $found ) > 1 : 'show' === $setting;
+		}
+		return $show;
+	}
+
+	/**
 	 * Renders a list.
 	 *
 	 * @param string             $kind    KIND_VERANSTALTER, KIND_TEASER, KIND_SIDEBAR or KIND_PANELS.
 	 * @param Evangtermine_Query $query   Query object after all values were merged in.
 	 * @param array              $context Optional: `link_args` (array, request values that links keep, e.g. the search term),
 	 *                                    `visitor_input` (bool), `page` (int, current page), `base_url` (string, page of the shortcode),
-	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values).
+	 *                                    `filters` (string[], enabled visitor filters), `filter_values` (array, their validated values),
+	 *                                    `scope` (array, parameters without the visitor values, see Evangtermine_Filters::scope_params()),
+	 *                                    `display` (array, see display_options()), `compact` (bool, see is_compact()).
 	 * @return string HTML (without the wrapper of Evangtermine_View).
 	 */
 	public static function render( $kind, Evangtermine_Query $query, array $context = array() ) {
@@ -95,6 +169,9 @@ class Evangtermine_Listview {
 				'base_url'      => '',
 				'filters'       => array(),
 				'filter_values' => array(),
+				'scope'         => null,
+				'display'       => array(),
+				'compact'       => false,
 			)
 		);
 
@@ -146,11 +223,12 @@ class Evangtermine_Listview {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
 
-		self::maybe_enqueue_style( $kind, $query );
+		self::maybe_enqueue_style( $kind, $query, (bool) $context['compact'] );
 
 		$context['filter_form'] = '';
 		if ( $pager && ! empty( $context['filters'] ) ) {
 			$context['filter_form'] = self::filter_form( $context, $params, $layer, $count );
+			wp_enqueue_script( 'evangtermine-count', plugins_url( 'assets/scripts/et_count.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION, true );
 		}
 
 		$context['kind']      = $kind;
@@ -174,6 +252,7 @@ class Evangtermine_Listview {
 			$context['events'] = array_slice( $highlights, ( max( 1, (int) $context['page'] ) - 1 ) * $per_page, $per_page );
 		}
 
+		$context['show'] = self::shown_fields( $context['events'], $context['display'] );
 		return self::template( 'list', $context );
 	}
 
@@ -234,7 +313,7 @@ class Evangtermine_Listview {
 	 * @return string HTML
 	 */
 	private static function filter_form( array $context, array $params, Evangtermine_Datalayer $layer, $count ) {
-		$fields = self::filter_fields( $context['filters'], $context['filter_values'], $params, $layer, $count );
+		$fields = self::filter_fields( $context['filters'], $context['filter_values'], $params, $layer, $count, $context['scope'] );
 		if ( empty( $fields ) ) {
 			return '';
 		}
@@ -251,9 +330,9 @@ class Evangtermine_Listview {
 				$context,
 				array(
 					'fields'    => $fields,
-					'action'    => strtok( $base, '?' ),
+					'action'    => strtok( $base, '?' ) . '#' . Evangtermine_Query::ANCHOR,
 					'hidden'    => $hidden,
-					'reset_url' => $base,
+					'reset_url' => $base . '#' . Evangtermine_Query::ANCHOR,
 					'active'    => ! empty( $context['filter_values'] ),
 				)
 			)
@@ -264,18 +343,26 @@ class Evangtermine_Listview {
 	 * Fields of the filter form: type, label, options and the current value. Options come from the calendar's lookup
 	 * lists (cached for a day) and are only fetched for the filters that are enabled.
 	 *
+	 * A field without a choice is left out (#234): category, target group and place with less than two values in the scope,
+	 * highlights without a highlight, organiser with less than two organisers. A filter in use always keeps its field.
+	 *
 	 * @param string[]               $enabled Enabled filters.
 	 * @param array                  $values  Validated visitor values (URL name => value).
 	 * @param array                  $params  Query parameters of the list.
 	 * @param Evangtermine_Datalayer $layer   Data layer.
 	 * @param array|null             $count   Result of the count request.
+	 * @param array|null             $scope   Parameters of the scope, null: derived from $params.
 	 * @return array[]
 	 */
-	public static function filter_fields( array $enabled, array $values, array $params, Evangtermine_Datalayer $layer, $count ) {
-		$val    = static function ( $name ) use ( $values ) {
+	public static function filter_fields( array $enabled, array $values, array $params, Evangtermine_Datalayer $layer, $count, $scope = null ) {
+		if ( ! is_array( $scope ) ) {
+			$scope = Evangtermine_Filters::scope_params( $params, $enabled );
+		}
+		$enabled = self::useful_filters( $enabled, $values, $scope, $layer );
+		$val     = static function ( $name ) use ( $values ) {
 			return isset( $values[ $name ] ) ? $values[ $name ] : '';
 		};
-		$fields = array();
+		$fields  = array();
 		foreach ( $enabled as $name ) {
 			switch ( $name ) {
 				case 'month':
@@ -320,7 +407,17 @@ class Evangtermine_Listview {
 					);
 					break;
 				case 'place':
-					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $params, $values ), (string) $val( 'et_place' ) );
+					$fields[] = self::select_field( 'et_place', __( 'Place', 'evangtermine' ), self::place_options( $layer, $scope ), (string) $val( 'et_place' ) );
+					break;
+				case 'organiser':
+					$organisers = self::organisers( $layer, $scope );
+					$current    = (string) $val( 'et_organiser' );
+					if ( '' !== $current && ! isset( $organisers[ $current ] ) ) {
+						$organisers[ $current ] = $current;
+					}
+					if ( count( $organisers ) > 1 || '' !== $current ) {
+						$fields[] = self::select_field( 'et_organiser', __( 'Organizer', 'evangtermine' ), array( '' => __( 'All organizers', 'evangtermine' ) ) + $organisers, $current );
+					}
 					break;
 				case 'bf':
 					$fields[] = array(
@@ -383,8 +480,8 @@ class Evangtermine_Listview {
 					break;
 				case 'channel':
 					// The channels belong to one organiser; with several organisers there is no list.
-					if ( isset( $params['vid'] ) && preg_match( '/^[0-9]+$/', $params['vid'] ) ) {
-						$fields[] = self::lookup_field( $layer, 'channels', $params['vid'], 'et_channel', __( 'Channel', 'evangtermine' ), __( 'All channels', 'evangtermine' ), (string) $val( 'et_channel' ) );
+					if ( isset( $scope['vid'] ) && preg_match( '/^[0-9]+$/', $scope['vid'] ) ) {
+						$fields[] = self::lookup_field( $layer, 'channels', $scope['vid'], 'et_channel', __( 'Channel', 'evangtermine' ), __( 'All channels', 'evangtermine' ), (string) $val( 'et_channel' ) );
 					}
 					break;
 			}
@@ -455,18 +552,112 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Events of the scope, if there are not more than MAX_SCOPE_EVENTS. Both requests are cached; without a visitor
+	 * filter the count is the one of the pager.
+	 *
+	 * @param Evangtermine_Datalayer $layer Data layer.
+	 * @param array                  $scope Parameters of the scope.
+	 * @return array[]|null Null if the scope is larger or the calendar does not answer.
+	 */
+	private static function scope_events( Evangtermine_Datalayer $layer, array $scope ) {
+		$count = $layer->get_count( $scope );
+		if ( Evangtermine_Datalayer::STATUS_OK !== $count['status'] || ! isset( $count['data']['total'] ) || (int) $count['data']['total'] > self::MAX_SCOPE_EVENTS ) {
+			return null;
+		}
+		$list = $layer->get_list( $scope );
+		return Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
+	}
+
+	/**
+	 * Leaves out the filters that offer no choice in the scope (#234), see filter_fields().
+	 *
+	 * @param string[]               $enabled Enabled filters.
+	 * @param array                  $values  Validated visitor values.
+	 * @param array                  $scope   Parameters of the scope.
+	 * @param Evangtermine_Datalayer $layer   Data layer.
+	 * @return string[]
+	 */
+	private static function useful_filters( array $enabled, array $values, array $scope, Evangtermine_Datalayer $layer ) {
+		$checked = array_intersect( $enabled, array( 'eventtype', 'people', 'highlight', 'place' ) );
+		// The scope holds the upcoming events; with other dates in use it says nothing about the list.
+		if ( empty( $checked ) || array_intersect_key( $values, array_flip( array( 'et_past', 'et_start', 'et_end' ) ) ) ) {
+			return $enabled;
+		}
+		$events = self::scope_events( $layer, $scope );
+		if ( null === $events ) {
+			return $enabled;
+		}
+		$found = array_fill_keys( $checked, array() );
+		foreach ( $events as $event ) {
+			$found['eventtype'][ $event['type'] ] = true;
+			// "Alle" and "Alle Zielgruppen" are the same choice.
+			$people                     = 0 === strpos( $event['people'], 'Alle' ) ? 'Alle' : $event['people'];
+			$place                      = '' === $event['place']['name'] ? '' : $event['place']['id'];
+			$found['people'][ $people ] = true;
+			$found['place'][ $place ]   = true;
+			if ( in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) {
+				$found['highlight'] = array(
+					'low'  => true,
+					'high' => true,
+				);
+			}
+		}
+		$useful = array();
+		foreach ( $enabled as $name ) {
+			if ( in_array( $name, $checked, true ) && ! isset( $values[ Evangtermine_Filters::FIELDS[ $name ][0] ] ) ) {
+				unset( $found[ $name ][''] );
+				if ( count( $found[ $name ] ) < 2 ) {
+					continue;
+				}
+			}
+			$useful[] = $name;
+		}
+		return $useful;
+	}
+
+	/**
+	 * Organisers a visitor can choose from: those of the events in the scope. With a list of IDs in the shortcode only
+	 * these (an event can come from another organiser); in a large scope those of the next MAX_SCOPE_EVENTS events. With
+	 * `vid=all` only if the scope is small enough to be loaded.
+	 *
+	 * @param Evangtermine_Datalayer $layer Data layer.
+	 * @param array                  $scope Parameters of the scope.
+	 * @return array ID => name; empty for a single organiser.
+	 */
+	public static function organisers( Evangtermine_Datalayer $layer, array $scope ) {
+		$ids = Evangtermine_Filters::organiser_ids( $scope );
+		if ( empty( $ids ) && ( ! isset( $scope['vid'] ) || 'all' !== $scope['vid'] ) ) {
+			return array();
+		}
+		$events = self::scope_events( $layer, $scope );
+		if ( null === $events && ! empty( $ids ) ) {
+			// Large scope: the next events are enough for the names and the request stays small.
+			$scope['itemsPerPage'] = (string) self::MAX_SCOPE_EVENTS;
+			$list                  = $layer->get_list( $scope );
+			$events                = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
+		}
+		$organisers = array();
+		foreach ( (array) $events as $event ) {
+			$id = $event['organiser']['id'];
+			if ( preg_match( '/^[0-9]+$/', $id ) && '' !== $event['organiser']['name'] && ( empty( $ids ) || in_array( $id, $ids, true ) ) ) {
+				$organisers[ $id ] = $event['organiser']['name'];
+			}
+		}
+		asort( $organisers, SORT_NATURAL | SORT_FLAG_CASE );
+		return $organisers;
+	}
+
+	/**
 	 * Places of the scope as options: derived from the (cached) list of the scope without visitor filters, fetched only
 	 * when the place filter is enabled.
 	 *
-	 * @param Evangtermine_Datalayer $layer  Data layer.
-	 * @param array                  $params Query parameters of the list.
+	 * @param Evangtermine_Datalayer $layer Data layer.
+	 * @param array                  $scope Parameters of the scope.
 	 * @return array value => label
 	 */
-	private static function place_options( Evangtermine_Datalayer $layer, array $params ) {
-		$scope                 = array_diff_key( $params, array_flip( Evangtermine_Filters::REMOTE_KEYS ), array( 'pageID' => 1 ) );
-		$scope['itemsPerPage'] = (string) Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE;
-		$list                  = $layer->get_list( $scope );
-		$options               = array( '' => __( 'All places', 'evangtermine' ) );
+	private static function place_options( Evangtermine_Datalayer $layer, array $scope ) {
+		$list    = $layer->get_list( $scope );
+		$options = array( '' => __( 'All places', 'evangtermine' ) );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return $options;
 		}
@@ -488,9 +679,10 @@ class Evangtermine_Listview {
 	 *
 	 * @param string             $kind  List kind.
 	 * @param Evangtermine_Query $query Query object.
+	 * @param bool               $compact Compact list (see is_compact()).
 	 * @return void
 	 */
-	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query ) {
+	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query, $compact = false ) {
 		// The panels need their own layout (grid of tiles) whatever the option says: it replaces the Bootstrap grid of the remote module (#120).
 		if ( self::KIND_PANELS === $kind ) {
 			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
@@ -498,6 +690,10 @@ class Evangtermine_Listview {
 		}
 		if ( '' !== (string) get_option( 'css' ) ) {
 			return;
+		}
+		// The widget has no list stylesheet (as in 3.x), the compact list needs its own.
+		if ( $compact && ( self::KIND_TEASER !== $kind || 'nocss' !== $query->getEtParameter( 'css' ) ) ) {
+			wp_enqueue_style( 'evangtermine-compact', plugins_url( 'assets/styles/et_compact.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
 		}
 		if ( self::KIND_VERANSTALTER !== $kind && 'nocss' === $query->getEtParameter( 'css' ) ) {
 			return;
@@ -547,10 +743,13 @@ class Evangtermine_Listview {
 	 */
 	public static function event_url( array $event, array $context ) {
 		if ( self::KIND_VERANSTALTER === $context['kind'] ) {
-			$args         = $context['link_args'];
+			$args = $context['link_args'];
+			if ( isset( $context['page'] ) && $context['page'] > 1 ) {
+				$args['et_page'] = $context['page'];
+			}
 			$args['etID'] = $event['id'];
 			return array(
-				'url'        => add_query_arg( $args, self::base_url( $context ) ),
+				'url'        => Evangtermine_Query::add_args( self::base_url( $context ), $args, Evangtermine_Query::ANCHOR ),
 				'new_window' => false,
 				'popup'      => '',
 			);
@@ -591,13 +790,13 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Script and stylesheet of the popup, once per page. Only the shortcodes and the widget call this, not the REST route of
+	 * Script and stylesheet of the popup, once per page. Only the shortcodes (also `et_minical`) and the widget call this, not the REST route of
 	 * "load more" (its tiles land on a page that has them already).
 	 *
 	 * @param string $popup_url Address of the detail route (empty: no popup on this list).
 	 * @return void
 	 */
-	private static function maybe_enqueue_popup( $popup_url ) {
+	public static function maybe_enqueue_popup( $popup_url ) {
 		if ( '' === $popup_url ) {
 			return;
 		}
@@ -609,10 +808,13 @@ class Evangtermine_Listview {
 				'evangtermine-popup',
 				'etPopupL10n',
 				array(
-					'close'     => __( 'Close', 'evangtermine' ),
-					'newWindow' => __( 'Open in a new window', 'evangtermine' ),
+					'close'      => __( 'Close', 'evangtermine' ),
+					'newWindow'  => __( 'Open in a new window', 'evangtermine' ),
+					'copy'       => __( 'Copy link', 'evangtermine' ),
+					'copied'     => __( 'Link copied', 'evangtermine' ),
+					'copyFailed' => __( 'The link could not be copied.', 'evangtermine' ),
 					// The script builds the iframe address from this route, never from the markup.
-					'detailUrl' => $popup_url,
+					'detailUrl'  => $popup_url,
 				)
 			);
 		}
@@ -648,7 +850,9 @@ class Evangtermine_Listview {
 		if ( $page > 1 ) {
 			$args['et_page'] = $page;
 		}
-		return add_query_arg( $args, self::base_url( $context ) );
+		// Only et_veranstalter has the anchor (#254): the page opens at the calendar.
+		$anchor = isset( $context['kind'] ) && self::KIND_VERANSTALTER === $context['kind'] ? Evangtermine_Query::ANCHOR : '';
+		return Evangtermine_Query::add_args( self::base_url( $context ), $args, $anchor );
 	}
 
 	/**

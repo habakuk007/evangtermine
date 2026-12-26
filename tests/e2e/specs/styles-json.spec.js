@@ -132,6 +132,111 @@ test.describe( 'list layout', () => {
 	} );
 } );
 
+// Colours of the theme (issue #233).
+test.describe( 'accent colour, button and month headings', () => {
+	const bar = ( page ) => page.locator( '.et_veranstalter .et_highlight' ).first().evaluate( ( el ) => getComputedStyle( el ).borderLeftColor );
+
+	test( 'blue without a theme colour, the primary colour of a block theme if there is one, the value of the site wins', async ( { page } ) => {
+		await visit( page, LIST );
+		expect( await bar( page ) ).toBe( 'rgb(11, 92, 173)' );
+		// What a block theme with a "primary" preset prints.
+		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>:root { --wp--preset--color--primary: rgb(90, 20, 120); }</style>' ) );
+		expect( await bar( page ) ).toBe( 'rgb(90, 20, 120)' );
+		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'background-color', 'rgb(90, 20, 120)' );
+		// The site CSS stands before the stylesheet of the plugin and wins all the same.
+		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>#et_container { --et-accent: rgb(1, 2, 3); }</style>' ) );
+		expect( await bar( page ) ).toBe( 'rgb(1, 2, 3)' );
+		// More contrast: accent and its text change as a pair, also if the site has set only one of them.
+		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>#et_container { --et-accent-text: rgb(0, 0, 0); }</style>' ) );
+		await page.emulateMedia( { contrast: 'more' } );
+		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'background-color', 'rgb(0, 61, 128)' );
+		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
+	} );
+
+	for ( const theme of [ 'twentytwentyone', 'twentytwentyfive' ] ) {
+		test( `only highlights have the accent bar, and the button looks like a button of the theme (${ theme })`, async ( { page, site } ) => {
+			await site.config( { theme } );
+			await page.setViewportSize( DESKTOP );
+			await visit( page, LIST );
+			// The page really has this theme.
+			expect( await page.content() ).toContain( `/themes/${ theme }/` );
+			await expect( page.locator( '.et_veranstalter .monthbar' ).first() ).toHaveCSS( 'border-left-width', '0px' );
+			const button = page.locator( '.et_veranstalter .et_filter_submit' );
+			await expect( button ).toHaveClass( /wp-element-button/ );
+			const look = ( el ) => {
+				const style = getComputedStyle( el );
+				return [ style.color, style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderTopLeftRadius, style.fontFamily, style.fontSize, style.fontWeight ];
+			};
+			const reference = await page.evaluateHandle( () => {
+				const other = document.createElement( 'button' );
+				other.type = 'submit';
+				other.className = 'wp-element-button';
+				other.textContent = 'Other button';
+				document.querySelector( '.et_veranstalter' ).after( other );
+				return other;
+			} );
+			expect( await button.evaluate( look ) ).toEqual( await reference.evaluate( look ) );
+			expect( ( await button.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+		} );
+	}
+} );
+
+// Density and the compact list (issue #236).
+test.describe( 'dense and compact lists', () => {
+	const SCOPE = 'vid="all" region="407" itemsperpage="5"';
+
+	test( 'default rows keep the font size of the theme and have little padding', async ( { page } ) => {
+		await page.setViewportSize( DESKTOP );
+		await visit( page, '/et-teaser/' );
+		const style = await page.locator( '.et_teaser .et_content_row' ).first().evaluate( ( el ) => ( {
+			size: getComputedStyle( el ).fontSize,
+			theme: getComputedStyle( el.closest( '.et_teaser' ).parentElement ).fontSize,
+			padding: getComputedStyle( el ).paddingTop,
+		} ) );
+		expect( style.size ).toBe( style.theme );
+		expect( style.padding ).toBe( '4px' );
+		await expect( page.locator( '.et_teaser .et_description' ) ).toHaveCount( 2 );
+		await expect( page.locator( '.et_compact' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'compact: one line per event, no description, at least 0.875rem, readable at 320 px and 200 %', async ( { page, site } ) => {
+		await page.setViewportSize( DESKTOP );
+		await visit( page, await site.page( 'et-compact', `[et_teaser ${ SCOPE } compact="1"]` ) );
+		const list = page.locator( '.et_teaser .et_compact' );
+		await expect( list.locator( '.et_content_row' ) ).toHaveCount( 5 );
+		await expect( list.locator( '.et_description' ) ).toHaveCount( 0 );
+		const row = list.locator( '.et_content_row' ).first();
+		await expect( row ).toContainText( /Do, 12\.11\.\s*14:30-16:30 Uhr\s*Offener Kreis[\s\S]*Gemeindehaus Musterstadt/ );
+		expect( ( await row.boundingBox() ).height ).toBeLessThan( 36 );
+		const sizes = () => list.locator( '.et_content_row, .et_content_row *' ).evaluateAll( ( els ) => Math.min( ...els.map( ( el ) => parseFloat( getComputedStyle( el ).fontSize ) ) ) );
+		expect( await sizes() ).toBeGreaterThanOrEqual( 14 );
+		expect( ( await row.locator( 'a.et_link_title' ).boundingBox() ).height ).toBeGreaterThanOrEqual( 24 );
+
+		await page.setViewportSize( NARROW );
+		expect( await noHorizontalScroll( page ) ).toBe( true );
+		await page.evaluate( () => {
+			document.documentElement.style.fontSize = '200%';
+		} );
+		expect( await noHorizontalScroll( page ) ).toBe( true );
+		expect( await sizes() ).toBeGreaterThanOrEqual( 28 );
+		for ( const request of await site.requests( page, {} ) ) {
+			expect( Object.keys( request.query ) ).not.toContain( 'compact' );
+		}
+	} );
+} );
+
+test( 'compact widget on a page without another list: it brings its own stylesheet', async ( { page, site } ) => {
+	await site.call( 'widget-field', { name: 'compact', value: '1' } );
+	await page.setViewportSize( DESKTOP );
+	await visit( page, '/et-minical/' );
+	await expect( page.locator( SHEET ) ).toHaveCount( 0 );
+	const row = page.locator( '.et_sidebar .et_compact .et_content_row' ).first();
+	await expect( row ).toHaveCSS( 'font-size', '14px' );
+	await expect( row ).toHaveCSS( 'display', 'flex' );
+	await expect( page.locator( '.et_sidebar .et_description' ) ).toHaveCount( 0 );
+	expect( ( await row.locator( 'a.et_link_title' ).boundingBox() ).height ).toBeGreaterThanOrEqual( 24 );
+} );
+
 test.describe( 'event page layout', () => {
 	test.beforeEach( async ( { site } ) => {
 		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } );

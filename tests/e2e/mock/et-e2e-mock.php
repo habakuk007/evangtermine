@@ -29,6 +29,10 @@ define( 'ET_E2E_FIXTURES', dirname( __DIR__ ) . '/fixtures/' );
  * - ttl:     null (default of the plugin) or a number of seconds for the filter "evangtermine_cache_ttl"
  * - session: true starts a PHP session on every request
  * - locale:  "" (language of the site) or a locale such as "de_DE"
+ * - theme:   "" (theme of the blueprint) or the folder of another installed theme
+ * - organisers: true gives event 1002 another organiser and city
+ * - minical: true gives the mini calendar multi-day and past events (issue #256) instead of two events in every month
+ * - plain:   true gives every event the same category and target group and no highlight
  * - cold_limit: null (default of the plugin) or the number of remote fetches per minute for IDs that are not cached
  *
  * @return array
@@ -62,14 +66,18 @@ function et_e2e_fixture( $name ) {
 /**
  * JSON of the mini calendar for one month, like the endpoint "json" of the calendar host: a list of {"Veranstaltung": {...}}.
  *
- * @param string $month Month as "M.YY" (for example "11.26").
+ * @param string $start First day of the month (YYYY-MM-DD).
+ * @param string $end   Last day of the month.
+ * @param bool   $past  Is `past=2` set?
  * @return string
  */
-function et_e2e_minical_json( $month ) {
-	$parts = explode( '.', $month );
-	$year  = 2000 + (int) ( isset( $parts[1] ) ? $parts[1] : 0 );
-	$mon   = (int) $parts[0];
-	$items = array();
+function et_e2e_minical_json( $start, $end, $past ) {
+	$config = et_e2e_config();
+	if ( ! empty( $config['minical'] ) ) {
+		return et_e2e_minical_multi_json( $start, $end, $past );
+	}
+	list( $year, $mon ) = array_map( 'intval', explode( '-', $start ) );
+	$items              = array();
 	foreach ( array(
 		5  => 1001,
 		12 => 1002,
@@ -80,6 +88,52 @@ function et_e2e_minical_json( $month ) {
 				'START'         => sprintf( '%04d-%02d-%02d 18:00:00', $year, $mon, $day ),
 				'START_UHRZEIT' => '18:00',
 				'_event_TITLE'  => 'Mock-Event ' . $id,
+				'_place_NAME'   => 'Gemeindehaus Musterstadt',
+				'_person_EMAIL' => 'person@example.org',
+			),
+		);
+	}
+	return wp_json_encode( $items );
+}
+
+/**
+ * Events of the mini calendar around the 15th of the current month (issue #256); the tests set the clock of the browser to
+ * that day. Like the calendar host: every event that overlaps the range, past ones only with `past=2`.
+ *
+ * @param string $start First day of the range.
+ * @param string $end   Last day of the range.
+ * @param bool   $past  Is `past=2` set?
+ * @return string
+ */
+function et_e2e_minical_multi_json( $start, $end, $past ) {
+	$day    = static function ( $number, $offset = 0 ) {
+		return gmdate( 'Y-m-d', gmmktime( 0, 0, 0, (int) gmdate( 'n' ) + $offset, $number, (int) gmdate( 'Y' ) ) );
+	};
+	$events = array(
+		array( 2002, $day( 27, -1 ), $day( 5 ), '09.00', 'vonbis', 'Freizeit' ),
+		array( 2001, $day( 3 ), '', '10.00', 'vonbis', 'Vergangener Gottesdienst' ),
+		array( 2003, $day( 10 ), $day( 20 ), '17.00', 'jeweils', 'Lebendiger Adventskalender' ),
+		array( 2004, $day( 18 ), '', '19.30', 'vonbis', 'Konzert' ),
+		array( 2006, $day( 22 ), '', '18.00', 'vonbis', 'Offener Kreis' ),
+		array( 2005, $day( 25 ), $day( 4, 1 ), '00.00', 'vonbis', 'Ausstellung' ),
+	);
+	$items  = array();
+	foreach ( $events as list( $id, $first, $last, $time, $mode, $title ) ) {
+		$until = '' === $last ? $first : $last;
+		if ( $first > $end || $until < $start || ( ! $past && $until < $day( 15 ) ) ) {
+			continue;
+		}
+		$items[] = array(
+			'Veranstaltung' => array(
+				'ID'            => (string) $id,
+				'START'         => $first . ' ' . str_replace( '.', ':', $time ) . ':00',
+				'END'           => '' === $last ? '0000-00-00 21:00:00' : $last . ' 00:00:00',
+				'END_RFC'       => 2006 === $id ? $until . 'T19:00:00.000+01:00' : $until . 'T21:00:00.000+01:00',
+				'END_UHRZEIT'   => 2006 === $id ? '' : '21.00',
+				'MODE'          => $mode,
+				'allDay'        => '00.00' === $time ? '1' : '',
+				'START_UHRZEIT' => $time,
+				'_event_TITLE'  => $title,
 				'_place_NAME'   => 'Gemeindehaus Musterstadt',
 			),
 		);
@@ -119,7 +173,10 @@ function et_e2e_events() {
 		'_place_ID'               => '501',
 		'_place_CITY'             => 'Musterstadt',
 		'_place_NAME'             => 'Gemeindehaus Musterstadt',
+		'_user_ID'                => '952',
 		'_user_REALNAME'          => 'Evang.-Luth. Kirchengemeinde Musterstadt',
+		'_event_EVENTTYPE'        => 'Gottesdienste',
+		'_event_PEOPLE'           => 'Alle Zielgruppen',
 		'_event_IMAGE'            => 'https://www.evangelische-termine.de/Upload/e2e-image.jpg',
 		'_event_THUMBNAIL'        => 'https://www.evangelische-termine.de/Upload/e2e-thumb.jpg',
 		'_event_IMAGE_COPYRIGHTS' => 'E2E',
@@ -153,6 +210,7 @@ function et_e2e_events() {
 			'DATUM'                    => 'Samstag, 14.11. 18 Uhr',
 			'_event_TITLE'             => 'Orgelkonzert <script>window.etInjected=1</script>',
 			'SUBTITLE'                 => 'Bach & Buxtehude',
+			'_event_EVENTTYPE'         => 'Konzerte / Theater / Musik',
 			'_event_SHORT_DESCRIPTION' => "Erste Zeile\r\nZweite <b>Zeile</b>",
 		),
 		array(
@@ -178,6 +236,7 @@ function et_e2e_events() {
 			'START_RFC'        => '2026-12-03T15:00:00.000+01:00',
 			'DATUM'            => 'Donnerstag, 3.12. 15 Uhr',
 			'_event_TITLE'     => 'Seniorennachmittag',
+			'_event_PEOPLE'    => 'Senioren',
 			'_event_HIGHLIGHT' => 'rhigh',
 		),
 		array(
@@ -202,8 +261,36 @@ function et_e2e_events() {
 	foreach ( $events as $fields ) {
 		$result[] = array_merge( $base, $fields );
 	}
+	// Setting "organisers": the event 1002 belongs to a second organiser in another city (issue #230).
+	$config = et_e2e_config();
+	if ( ! empty( $config['organisers'] ) ) {
+		$result[1]['_user_ID']       = '988';
+		$result[1]['_user_REALNAME'] = 'Dekanat Nebenstadt';
+		$result[1]['_place_CITY']    = 'Nebenstadt';
+	}
+	// Setting "plain": one category, one target group and no highlights (issue #234).
+	if ( ! empty( $config['plain'] ) ) {
+		foreach ( $result as $index => $fields ) {
+			$result[ $index ]['_event_EVENTTYPE'] = 'Gottesdienste';
+			$result[ $index ]['_event_PEOPLE']    = 0 === $index ? 'Alle' : 'Alle Zielgruppen';
+			$result[ $index ]['_event_HIGHLIGHT'] = 'low';
+		}
+	}
 	return $result;
 }
+
+/**
+ * Setting "theme": another installed theme for the requests of a test (issue #233), without switching it in the database.
+ *
+ * @param string $theme Active theme.
+ * @return string
+ */
+function et_e2e_theme( $theme ) {
+	$config = et_e2e_config();
+	return empty( $config['theme'] ) ? $theme : $config['theme'];
+}
+add_filter( 'pre_option_stylesheet', 'et_e2e_theme' );
+add_filter( 'pre_option_template', 'et_e2e_theme' );
 
 /**
  * Events that are not in any list (issue #110): 2001 is locked (`standby`, answers 410), 3001 belongs to another
@@ -328,6 +415,9 @@ function et_e2e_filter_events( array $events, array $query ) {
 	};
 	$out = array();
 	foreach ( $events as $fields ) {
+		if ( preg_match( '/^[0-9]+$/', $get( 'vid' ) ) && isset( $fields['_user_ID'] ) && $fields['_user_ID'] !== $get( 'vid' ) ) {
+			continue;
+		}
 		if ( '' !== $get( 'q' ) && false === stripos( $fields['_event_TITLE'], $get( 'q' ) ) ) {
 			continue;
 		}
@@ -381,9 +471,9 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	if ( 'json' === $module && '' !== $get( 'date' ) ) {
 		return et_e2e_day_json( $query );
 	}
-	// Mini calendar (through the proxy of the plugin, not from the data layer, which the lists use with a month filter): two events in the requested month "M.YY", and the detail popup.
-	if ( 'json' === $module && '' !== $get( 'month' ) && ! $from_data_layer ) {
-		return et_e2e_minical_json( $get( 'month' ) );
+	// Mini calendar (through the proxy of the plugin, not from the data layer): the events between `start` and `end`.
+	if ( 'json' === $module && '' !== $get( 'start' ) && ! $from_data_layer ) {
+		return et_e2e_minical_json( $get( 'start' ), $get( 'end' ), '2' === $get( 'past' ) );
 	}
 	// Event list of the JSON mode: the organiser 1474 has no events, a search for "nichts" finds none, page 2 has other events.
 	if ( 'json' === $module ) {
@@ -897,14 +987,38 @@ function et_e2e_control() {
 			et_e2e_set_options( $options );
 			// The widget of the test site has no mode (= global) at the start of a test.
 			$instances = get_option( 'widget_etwidget' );
-			if ( is_array( $instances ) && isset( $instances[2]['mode'] ) ) {
-				unset( $instances[2]['mode'] );
+			if ( is_array( $instances ) && array_intersect_key( $instances[2], array_flip( array( 'mode', 'compact' ) ) ) ) {
+				unset( $instances[2]['mode'], $instances[2]['compact'] );
 				update_option( 'widget_etwidget', $instances );
 			}
 			if ( file_exists( WP_CONTENT_DIR . '/debug.log' ) ) {
 				file_put_contents( WP_CONTENT_DIR . '/debug.log', '' );
 			}
 			et_e2e_send( et_e2e_config() );
+			break;
+
+		// Sets one field of the widget of the test site (until the next reset, see there).
+		case 'widget-field':
+			$instances = get_option( 'widget_etwidget' );
+			$instances[2][ $input['name'] ] = $input['value'];
+			update_option( 'widget_etwidget', $instances );
+			et_e2e_send( array( 'ok' => true ) );
+			break;
+
+		// Creates or changes a page with this content, for shortcodes that have no page in the blueprint.
+		case 'page':
+			$et_e2e_page = get_page_by_path( $input['slug'] );
+			wp_insert_post(
+				array(
+					'ID'           => $et_e2e_page ? $et_e2e_page->ID : 0,
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_name'    => $input['slug'],
+					'post_title'   => $input['slug'],
+					'post_content' => '<!-- wp:shortcode -->' . $input['content'] . '<!-- /wp:shortcode -->',
+				)
+			);
+			et_e2e_send( array( 'ok' => true ) );
 			break;
 
 		// Writes a language pack for the next requests (issue #227).
