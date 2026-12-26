@@ -279,7 +279,7 @@ class PanelsMoreTest extends Et_Test_Case {
 				)
 			)
 		);
-		$this->assertStringContainsString( 'et_loadprev" href="https://example.test/panels/?"', $html );
+		$this->assertStringContainsString( 'et_loadprev" href="https://example.test/panels/"', $html );
 		$this->assertStringContainsString( 'href="https://example.test/panels/?et_page=3"', $html );
 	}
 

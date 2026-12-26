@@ -104,6 +104,11 @@ class Evangtermine_ShortcodeVeranstalter {
 			}
 		}
 
+		// Eigenes Layout der Detailansicht in beiden Modi, außer die Website hat ihr eigenes Stylesheet (#254).
+		if ( self::hasDetailRequest() && '' === (string) get_option( 'css' ) ) {
+			wp_enqueue_style( 'evangtermine-detail', plugins_url( 'assets/styles/et_detail.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+		}
+
 		// Querystring erstellen.
 		$querystring = $etstream->getQuerystring();
 
@@ -115,7 +120,7 @@ class Evangtermine_ShortcodeVeranstalter {
 		$content = $etstream->retrieveStream( $querystring );
 
 		// View für die Ausgabe aufrufen.
-		$view    = new Evangtermine_View( 'et_veranstalter' );
+		$view    = new Evangtermine_View( 'et_veranstalter', Evangtermine_Query::ANCHOR );
 		$content = $view->buildView( $content );
 
 		return $content;
@@ -139,7 +144,7 @@ class Evangtermine_ShortcodeVeranstalter {
 			$etstream->setEtParameter( 'pageID', (string) $request['page'] );
 		}
 
-		$view    = new Evangtermine_View( 'et_veranstalter' );
+		$view    = new Evangtermine_View( 'et_veranstalter', Evangtermine_Query::ANCHOR );
 		$content = Evangtermine_Listview::render(
 			Evangtermine_Listview::KIND_VERANSTALTER,
 			$etstream,

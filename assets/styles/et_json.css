@@ -67,40 +67,50 @@
 
 /* ---------------------------------------------------------------- Lists */
 
+/* Jump target of the links that reload the page. */
+#et_calendar {
+	scroll-margin-block-start: 1rem;
+}
+
 #et_container,
 #et_content_container {
 	max-inline-size: 100%;
 	box-sizing: border-box;
 }
 
+/*
+ * The remote detail view (`.et_remote_detail`, et_detail.css) uses the same ids and classes: the row rules leave it alone (#254).
+ * `:where()` keeps the specificity, so site CSS still wins.
+ */
+
 /* Small screens: date, title and place stacked. The row keeps its padding for the tap area. */
-#et_container .et_content_row {
+#et_container:where(:not(.et_remote_detail)) .et_content_row {
 	display: block;
 	padding: 0.5rem 0.5rem;
 	border-block-end: 1px solid var(--et-surface);
 }
 
-#et_container .et_content_row:after {
+#et_container:where(:not(.et_remote_detail)) .et_content_row:after {
 	content: none;
 }
 
-#et_container .et_content_date,
-#et_container .et_content_title {
+#et_container:where(:not(.et_remote_detail)) .et_content_date,
+#et_container:where(:not(.et_remote_detail)) .et_content_title {
 	float: none;
 	inline-size: auto;
 	margin: 0;
 	padding: 0;
 }
 
-#et_container .et_content_date {
+#et_container:where(:not(.et_remote_detail)) .et_content_date {
 	margin-block-end: 0.125rem;
 }
 
-#et_container .odd {
+#et_container:where(:not(.et_remote_detail)) .odd {
 	background-color: var(--et-surface);
 }
 
-#et_container .et_highlight {
+#et_container:where(:not(.et_remote_detail)) .et_highlight {
 	border-inline-start: 4px solid var(--et-accent);
 }
 
@@ -164,13 +174,13 @@
 
 /* Wide screens: date column and text column, as in 3.x (30 % / 70 %). A grid replaces the floats of publicintegration.css. */
 @media (min-width: 36rem) {
-	#et_container .et_content_row {
+	#et_container:where(:not(.et_remote_detail)) .et_content_row {
 		display: grid;
 		grid-template-columns: minmax(7rem, 30%) minmax(0, 1fr);
 		column-gap: 0.5rem;
 	}
 
-	#et_container .et_content_date {
+	#et_container:where(:not(.et_remote_detail)) .et_content_date {
 		margin-block-end: 0;
 	}
 }

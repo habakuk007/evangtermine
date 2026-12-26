@@ -1,0 +1,149 @@
+/*
+ * Detail view of [et_veranstalter] (`?etID=`), in both output modes (issue #254).
+ *
+ * The HTML comes from the calendar; Evangtermine_Query::linkToCalendar() adds the class `.et_remote_detail`. This file
+ * replaces the narrow float columns and the fixed font sizes of publicintegration.css. Fonts and colours come from the theme.
+ * The layout follows the width of the content column (container query), not of the window. Not loaded if the site has its
+ * own stylesheet (option `css`).
+ */
+
+#et_calendar {
+	scroll-margin-block-start: 1rem;
+}
+
+.et_remote_detail {
+	container-type: inline-size;
+	overflow-wrap: break-word;
+}
+
+/* Label above value; two columns only where both have room. */
+.et_remote_detail .et_content_row {
+	display: block;
+	padding: 0.5rem;
+}
+
+.et_remote_detail .et_content_row::after {
+	content: none;
+}
+
+.et_remote_detail .et_content_detaillabel,
+.et_remote_detail .et_content_detailvalue,
+.et_remote_detail .et_detail_backlink,
+.et_remote_detail .et_sharefunctions {
+	float: none;
+	box-sizing: border-box;
+	width: auto;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.et_remote_detail .et_content_detaillabel {
+	color: inherit;
+}
+
+@container (min-width: 34rem) {
+	.et_remote_detail .et_content_row {
+		display: grid;
+		grid-template-columns: minmax(11em, 30%) minmax(0, 1fr);
+		column-gap: 1rem;
+	}
+}
+
+/* "Zurück" and the icons share one line and wrap as a whole. */
+.et_remote_detail .et_headlinks {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.et_remote_detail .et_detail_backlink a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.5rem;
+	white-space: nowrap;
+	background-position: left center;
+}
+
+/*
+ * Calendar, e-mail, copy and print links: the markup expects Font Awesome, which this view does not load, so the links were
+ * invisible. Own icons as in the popup (#244); the title of the link stays its accessible name.
+ */
+.et_remote_detail .et_sharefunctions a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.75rem;
+	min-height: 1.75rem;
+	text-decoration: none;
+}
+
+.et_remote_detail .et_sharefunctions .fa {
+	display: none;
+}
+
+#et_container.et_remote_detail #etfunc_ical {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v16H4zM4 10h16M8 2v5M16 2v5'/%3E%3C/svg%3E");
+}
+
+#et_container.et_remote_detail #etfunc_email {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM3 6l9 7 9-7'/%3E%3C/svg%3E");
+}
+
+#et_container.et_remote_detail #etfunc_copy {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l1-1'/%3E%3C/svg%3E");
+}
+
+#et_container.et_remote_detail #etfunc_print {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z'/%3E%3C/svg%3E");
+}
+
+.et_remote_detail .et_sharefunctions a[id^="etfunc_"]::before {
+	content: "";
+	width: 1.25em;
+	height: 1.25em;
+	background-color: currentColor;
+	-webkit-mask: var(--et-icon) center / contain no-repeat;
+	mask: var(--et-icon) center / contain no-repeat;
+}
+
+/* Forced colours replace the background colour, the icons would be invisible. */
+@media (forced-colors: active) {
+	.et_remote_detail .et_sharefunctions a[id^="etfunc_"]::before {
+		forced-color-adjust: none;
+		background-color: LinkText;
+	}
+}
+
+/* First row: image, title and date below each other over the full width. */
+.et_remote_detail #et_detail_header + .et_content_row {
+	display: block;
+}
+
+#et_container.et_remote_detail .et_content_detaillabel > img {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+}
+
+.et_remote_detail #et_detail_title {
+	margin: 0.75rem 0 0.25rem;
+	font-size: 1.5em;
+	line-height: 1.25;
+}
+
+.et_remote_detail #et_detail_subtitle {
+	font-size: 1.125em;
+}
+
+.et_remote_detail #et_detail_date {
+	margin: 0.25rem 0 0.75rem;
+	font-size: 1.125em;
+}
+
+.et_remote_detail .et_detail_litname {
+	font-size: 0.875em;
+}

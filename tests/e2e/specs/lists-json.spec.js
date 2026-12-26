@@ -85,10 +85,10 @@ test.describe( 'et_veranstalter', () => {
 		await visit( page, LIST );
 		const links = page.locator( '.et_veranstalter a.et_link_title' );
 		await expect( links ).toHaveCount( 5 );
-		await expect( links.first() ).toHaveAttribute( 'href', /\/et-veranstalter\/\?etID=1001$/ );
+		await expect( links.first() ).toHaveAttribute( 'href', /\/et-veranstalter\/\?etID=1001#et_calendar$/ );
 
 		await links.first().click();
-		await expect( page ).toHaveURL( /[?&]etID=1001(&|$)/ );
+		await expect( page ).toHaveURL( /[?&]etID=1001(&|#|$)/ );
 		// The detail view is still the remote output (3.7.0), in both modes.
 		await expect( page.locator( '#et_detail_title' ) ).toBeVisible();
 		expect( await site.requests( page, { module: 'detail-php' } ) ).toHaveLength( 1 );
@@ -101,7 +101,7 @@ test.describe( 'et_veranstalter', () => {
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '1' );
 
 		await pager.first().getByRole( 'link', { name: '2' } ).click();
-		await expect( page ).toHaveURL( /[?&]et_page=2(&|$)/ );
+		await expect( page ).toHaveURL( /[?&]et_page=2(&|#|$)/ );
 		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Seniorennachmittag', 'Taizé-Andacht', 'Gottesdienst zum 2. Advent' ] );
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '2' );
 		const requests = await site.requests( page, { module: 'json', pageID: '2' } );
