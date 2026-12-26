@@ -6,8 +6,9 @@
     "MD013": false,
     // The same heading text may appear under different parents (for example "Hinweise").
     "MD024": { "siblings_only": true },
-    // Inline HTML is not used in the docs, except the Matomo opt-out iframe in docs/de/datenschutz.md.
-    "MD033": { "allowed_elements": [ "iframe" ] },
+    // Inline HTML is not used in the docs, except the Matomo opt-out iframe in docs/de/datenschutz.md and the button in docs/README.md
+    // (GitHub shows it as a normal link; the Markdown syntax of MkDocs for buttons would be visible there as text).
+    "MD033": { "allowed_elements": [ "iframe", "a" ] },
     // Ordered lists use 1. 2. 3.
     "MD029": { "style": "ordered" }
   },

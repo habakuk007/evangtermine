@@ -1,12 +1,16 @@
 # Dokumentation: Evangelische Termine
 
-Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.7). Sie beschreibt den Stand der Version 3.7; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
+Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 4.0). Es zeigt die Termine des evangelischen Veranstaltungskalenders auf Ihrer Website an.
 
-Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt` (die Seite des Plugins auf [WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
+<a class="md-button md-button--primary" href="https://de.wordpress.org/plugins/evangtermine/">Plugin bei WordPress.org ansehen und herunterladen</a>
+
+Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
+
+Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt`. Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
 
 ## Was ist Evangelische Termine?
 
-[www.evangelische-termine.de](https://www.evangelische-termine.de) ist der evangelische Veranstaltungskalender der Evangelisch-Lutherischen Kirche in Bayern, betrieben von der „Vernetzten Kirche“. Kirchengemeinden und Einrichtungen tragen ihre Veranstaltungen dort ein; der Kalender zeigt sie auf seiner Website und stellt sie über Schnittstellen und Widgets für andere Websites bereit. Das Plugin holt die Termine live von dort und zeigt sie auf Ihrer WordPress-Website an. Es speichert keine Termine.
+[www.evangelische-termine.de](https://www.evangelische-termine.de) ist der evangelische Veranstaltungskalender der Evangelisch-Lutherischen Kirche in Bayern, betrieben von der „Vernetzten Kirche“. Kirchengemeinden und Einrichtungen tragen ihre Veranstaltungen dort ein; der Kalender zeigt sie auf seiner Website und stellt sie über Schnittstellen und Widgets für andere Websites bereit. Das Plugin ruft die Termine von dort ab, [speichert sie für kurze Zeit zwischen](de/einstellungen.md#cache) und zeigt sie auf Ihrer WordPress-Website an.
 
 ## Was Sie für den Zugang brauchen
 
