@@ -5,7 +5,7 @@ Tags: events, calendar, church, evangelische termine, elkb
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.8.0
+Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://trumpkin.de/donate
@@ -184,6 +184,18 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Changelog ==
 
+= 4.0.0 =
+* Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` lead to the new pages. Requires the JSON mode and pretty permalinks.
+* Added: the setting "Events with their own page" for sites with several organisers or deaneries. Other events keep the link to the calendar.
+* Added: on wide screens events open in a popup above the list, on phones their page opens (setting "Popup"). The address bar shows the address of the event, and the event `evangtermine:pageview` lets your statistics count it.
+* Added: support for Yoast SEO and Rank Math. With another SEO plugin the event pages are `noindex`, and a notice says so.
+* Changed: an update from 3.x switches your site to the JSON mode, unless you chose the compatibility mode or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0.
+* Changed: `[et_minical]` links to the event pages. It fetches at most 3000 events, and a failed request is not repeated for 45 seconds.
+* Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
+* Changed: searches and filters that need new data are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
+* Changed: requires WordPress 5.8.
+* Removed: the setting "Character encoding" in the JSON mode, which always uses UTF-8.
+
 = 3.8.0 =
 * Fixed: the detail view of `[et_veranstalter]` is usable again and readable on phones. After a click on an event, a filter or a page number the page opens at the calendar, not at its top.
 * Added: `[et_minical]` shows past events, up to 12 months back; `past="no"` switches them off. Every day of an event over several days is marked. The events of a day appear in a list that works with mouse, touch and keyboard. Months with more than 20 events are complete.
@@ -196,34 +208,12 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables `--et-accent` and `--et-accent-text` set your own accent colour (highlights, current page, focus).
 * Added: a field for the organiser in the filter form of the JSON mode. `filters` now also sets the order of the fields; fields without a choice are left out.
 
-= 3.7.2 =
-* Fixed: on smartphones the event popup could be cut off at the top, and its close button moved to a second row. The "Open in a new window" link of the popup is also easier to tap.
-* Fixed: on German sites parts of the interface were English when the language pack of WordPress.org was older than the plugin. Missing texts now come from the translations of the plugin.
-* Fixed: the contact person was shown with the surname twice. Lists are corrected as soon as the cached data expires.
-* Fixed: lists in the JSON mode showed blank lines between subtitle and description and for empty fields. The contact person now has its own line. If your own CSS uses `span.et_...` selectors, change them: subtitle, description, person and organiser are now `div` elements.
-* Fixed: a stray comma before the town in the event popup when the place has no street.
-* Fixed: the suggested privacy text now says that the event popups, like the mini calendar, send no address of the viewed page.
-* Fixed: after "Clear cache" the notice no longer shows again when the settings page is reloaded or saved.
-* Added: icons for the calendar, e-mail and "Open in a new window" links of the event popup.
-
-= 3.7.1 =
-* Fixed: in the JSON mode a click on an event of `[et_teaser]`, `[et_panels]` or the widget opened a new window. It now opens the detail view in a popup on the page; right click, middle click and visitors without JavaScript still get the page of the calendar in a new window. The suggested privacy text names these popups.
-* Fixed: in the JSON mode events over several days showed a long date ("Dienstag, 1.12. - …") instead of the short form of the other events.
-* Fixed: in the JSON mode events without an end time showed an end time one hour after the start.
-* Changed: the settings page shows the "Cache" section after the basic settings.
-
-= 3.7.0 =
-* Added: the JSON mode. The plugin builds the lists of `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` and the widget itself from the JSON data of the calendar, with a new mobile-first stylesheet. A new install starts in it; after an update your site stays in the compatibility mode until you switch under "Settings" > "Evangelische Termine" (or with the shortcode attribute `mode` and the widget field "Output mode"). The detail view and `[et_minical]` stay as they are.
-* Added: a filter form and numbered paging for `[et_veranstalter]` in the JSON mode (attribute `filters`). The filters of a visitor are passed in the address as `et_` parameters; visitors cannot change the scope of the shortcode, and pages with a filter are not indexed.
-* Added: the "Load more events" button of `[et_panels]` in the JSON mode loads the next tiles from your own site; without JavaScript it is a link to the next page.
-* Added: in the JSON mode your server downloads the images of the lists once and stores them in `wp-content/uploads/evangtermine/`; visitors no longer load them from the calendar host.
-* Added: a cache for the JSON data with a setting for its lifetime, a "Clear cache" button and diagnostics on the settings page.
-* Added: German translations of the plugin (informal and formal address).
-* Changed: the code of the event pages planned for version 4.0.0 is part of the plugin but switched off. This version creates no page, no address and no setting for it.
-
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 4.0.0 =
+Every event gets its own page on your site. Your site switches to the JSON mode unless you chose the compatibility mode; a notice has a link back. Check the pages with your events, above all if you use your own CSS. Requires WordPress 5.8.
 
 = 3.8.0 =
 JSON mode: lists no longer show the contact person, and organiser and city only if they differ. In your own CSS for [et_panels] use .et_subtitle instead of h5 .et_subtitle. The mini calendar shows past events (past="no" hides them); CSS for #colorbox and .ui-tooltip has no effect any more.

@@ -48,6 +48,7 @@ nav:
       - Event pages API: dev/event-page-api.md
       - Security model: dev/security-model.md
       - Release process: dev/release.md
+      - Pilot of 4.0.0: dev/pilot-4.0.md
       - Platform background: dev/et-platform.md
 
 # Keep umlauts in heading anchors (like GitHub), so existing #anchor links keep working.

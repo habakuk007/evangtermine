@@ -863,7 +863,7 @@ add_filter( 'evangtermine_event_pages_enabled', 'et_e2e_event_pages_enabled' );
  */
 function et_e2e_upgrade_version( $version ) {
 	$config = et_e2e_config();
-	return $config['upgrade'] ? '4.0.0' : $version;
+	return $config['upgrade'] ? '4.0.0' : '3.9.0';
 }
 add_filter( 'evangtermine_upgrade_version', 'et_e2e_upgrade_version' );
 
