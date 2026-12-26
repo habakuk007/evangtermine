@@ -54,6 +54,50 @@ async function allRemoteRequests( site ) {
 	return ( await site.call( 'state' ) ).requests;
 }
 
+test.describe( 'et_minical with event pages (#119)', () => {
+	const PAGE = /\/veranstaltung\/\d{4}-\d{2}-05-mock-event-1001-1001\/$/;
+
+	async function openDay( page ) {
+		await visit( page, '/et-minical/' );
+		const days = page.locator( '#et_minicalendar .ui-datepicker-calendar td a' );
+		await expect( days ).toHaveCount( 2, { timeout: 60000 } );
+		await days.first().click();
+		return page.locator( '.et_minical_list .et_minical_link' ).first();
+	}
+
+	test( 'events in the scope link to their page and open in the popup, without the calendar host', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '', evangtermine_scope: [ { region: '407' } ] } } );
+		await site.call( 'event-page' );
+		const link = await openDay( page );
+		expect( await link.getAttribute( 'href' ) ).toMatch( PAGE );
+		await expect( link ).not.toHaveAttribute( 'target', /.*/ );
+		await expect( link ).not.toHaveAttribute( 'data-et-popup', /.*/ );
+		await link.click();
+		const dialog = page.locator( 'dialog.et_popup' );
+		await expect( dialog.locator( 'article.et_event' ) ).toBeVisible();
+		// The list and the single event of the mock have different titles: the address follows the answer.
+		expect( page.url() ).toMatch( /\/veranstaltung\/[a-z0-9-]*-1001\/$/ );
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toBeHidden();
+		await expect( link ).toBeFocused();
+		await expect.poll( () => new URL( page.url() ).pathname ).toBe( '/et-minical/' );
+		expect( page.externalRequests.filter( ( href ) => ! isCore( href ) ) ).toEqual( [] );
+	} );
+
+	test( 'events outside the scope keep the page of the calendar', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '', evangtermine_scope: [ { vid: '777' } ] } } );
+		await site.call( 'event-page' );
+		const link = await openDay( page );
+		await expect( link ).toHaveAttribute( 'href', `https://${ HOST }/veranstaltung_im_detail1001.html` );
+		await expect( link ).toHaveAttribute( 'data-et-popup', /ID=1001/ );
+		// Also on a narrow screen: without the popup the browser would contact the calendar (D42).
+		await page.setViewportSize( { width: 375, height: 667 } );
+		await link.click();
+		await expect( page.locator( 'dialog.et_popup iframe' ) ).toBeVisible();
+		expect( page.externalRequests.filter( ( href ) => ! isCore( href ) ) ).toEqual( [] );
+	} );
+} );
+
 test.describe( 'et_minical in the browser', () => {
 	for ( const { path, query, absent } of [
 		{ path: '/et-minical/', query: { vid: 'all', region: '407', past: '2', itemsPerPage: '1000' }, absent: [] },
@@ -297,7 +341,8 @@ test.describe( 'minical proxy', () => {
 			evil: '1',
 			url: 'https://evil.example/x',
 			ID: '5',
-			itemsPerPage: 'y'.repeat( 500 ),
+			itemsPerPage: 'many',
+			people: 'y'.repeat( 500 ),
 		};
 		const params = new URLSearchParams( { ...parameters, sig: await sign( site, parameters ), month: MONTH, d: '0' } );
 		params.append( 'region[]', '1' );
@@ -313,7 +358,8 @@ test.describe( 'minical proxy', () => {
 		const [ sent ] = await remoteRequests( site, 'json' );
 		expect( sent.host ).toBe( HOST );
 		expect( sent.query ).toEqual( {
-			itemsPerPage: 'y'.repeat( 200 ),
+			itemsPerPage: '1000',
+			people: 'y'.repeat( 200 ),
 			place: "St. Mary's",
 			q: 'Konzert abend',
 			vid: '952',
@@ -493,11 +539,17 @@ test.describe( 'minical proxy', () => {
 	test.describe( 'errors of the calendar host', () => {
 		test.use( { setup: { fail: 'http500' } } );
 
-		test( 'are answered with 502 and not cached', async ( { request, site } ) => {
+		test( 'are answered with 502 and remembered for a short time (#270)', async ( { request, site } ) => {
 			const events = await eventsUrl( site );
-			expect( ( await request.get( events ) ).status() ).toBe( 502 );
+			const response = await request.get( events );
+			expect( response.status() ).toBe( 502 );
+			expect( response.headers()[ 'cache-control' ] ).toContain( 'no-store' );
 			await site.config( { fail: '' } );
-			expect( ( await request.get( events ) ).status() ).toBe( 200 );
+			// The calendar works again, but it is not asked before the time is over (unit test).
+			expect( ( await request.get( events ) ).status() ).toBe( 502 );
+			expect( await remoteRequests( site, 'json' ) ).toHaveLength( 1 );
+			// Another month is another entry.
+			expect( ( await request.get( await eventsUrl( site, {}, { month: month( 1 ) } ) ) ).status() ).toBe( 200 );
 		} );
 	} );
 } );

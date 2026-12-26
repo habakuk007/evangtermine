@@ -65,8 +65,9 @@ class Evangtermine_Places {
 			array_filter(
 				self::find(),
 				static function ( $place ) use ( $scope ) {
-					// The links of the mini calendar never lead to event pages yet (#119).
-					return 'et_minical' !== $place['source'] && Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $place['attributes'] ) ) && ! $scope->covers( $place['params'] );
+					// The mini calendar sends only some of the parameters to the calendar.
+					$params = 'et_minical' === $place['source'] ? Evangtermine_MinicalProxy::cleanFilterParameters( $place['params'] ) : $place['params'];
+					return Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $place['attributes'] ) ) && ! $scope->covers( $params );
 				}
 			)
 		);

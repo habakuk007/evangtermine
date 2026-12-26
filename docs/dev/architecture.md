@@ -98,7 +98,7 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 | Name | Type | Meaning |
 |------|------|---------|
 | `evangtermine_http_timeout` | filter | Timeout of the request in seconds, default 15, limited to 1 to 30 |
-| `evangtermine_cache_ttl` | filter | Lifetime of the teaser and widget cache in seconds, default 300, `0` switches it off |
+| `evangtermine_cache_ttl` | filter | Lifetime of the teaser, widget and mini calendar cache in seconds, default 300, `0` switches it off (a failed request of the mini calendar is still remembered for 45 seconds) |
 | `ET_DEFAULT_HOST`, `ET_DEFAULT_PROTOCOL`, `ET_OPTION_UNTIL`, `ET_DEFAULT_CHARSET` | constants | Defaults. They can be defined before the plugin loads (for example in `wp-config.php`); users override the host and protocol in the settings. Do not change the defaults in the plugin |
 | `evangtermine_cold_miss_limit` | filter | Data layer (4.0): page views per minute of the whole site that may fetch uncached data a visitor asked for (searches, filters, event pages), default 120 |
 | `evangtermine_known_event_limit` | filter | Data layer (4.0): the same limit for events the plugin knows from a list or the sitemap, default 600 |

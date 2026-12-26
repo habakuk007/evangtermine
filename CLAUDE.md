@@ -59,6 +59,7 @@ autoloader.php                           ← Evangtermine_Autoloader
 application/
   configs/defaults.php                   ← ET_DEFAULT_HOST, ET_DEFAULT_PROTOCOL, ET_OPTION_* defaults
   controllers/class.evangtermine_shortcode*.php       ← Evangtermine_ShortcodeVeranstalter, Evangtermine_ShortcodeTeaser, Evangtermine_ShortcodePanels, Evangtermine_ShortcodeMinical
+  controllers/class.evangtermine_eventpopup.php       ← Evangtermine_Eventpopup: setting and REST route of the popup (script: assets/scripts/et_popup.js)
   controllers/class.evangtermine_seo.php              ← Evangtermine_Seo: meta tags, JSON-LD, canonical and noindex with core, Yoast SEO and Rank Math
   controllers/class.evangtermine_sitemap*.php         ← Evangtermine_Sitemap: event set built by WP-Cron; providers for core, Yoast SEO and Rank Math
   controllers/class.etwidget.php         ← EtWidget (WP_Widget)
