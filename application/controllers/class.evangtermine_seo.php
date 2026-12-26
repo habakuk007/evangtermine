@@ -368,6 +368,11 @@ class Evangtermine_Seo {
 	 * @return void
 	 */
 	private static function connect_rank_math() {
+		// Rank Math keeps the values of the page after the first use. If something asked for them before this point, they are those
+		// of the base page: start again with the filters below.
+		if ( is_callable( array( 'RankMath\\Paper\\Paper', 'reset' ) ) ) {
+			call_user_func( array( 'RankMath\\Paper\\Paper', 'reset' ) );
+		}
 		self::fix( 'rank_math/frontend/title', self::full_title() );
 		self::fix( 'rank_math/frontend/description', self::$head['description'] );
 		self::fix( 'rank_math/frontend/canonical', self::$head['url'] );
