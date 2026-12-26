@@ -101,7 +101,7 @@ class Evangtermine_Panelsmore {
 					'q'   => rawurlencode( http_build_query( $clean, '', '&', PHP_QUERY_RFC3986 ) ), // add_query_arg() does not encode values.
 					'sig' => self::sign( $clean ),
 				),
-				rest_url( self::REST_NAMESPACE . '/panels' )
+				Evangtermine_Datacache::versioned_url( rest_url( self::REST_NAMESPACE . '/panels' ) )
 			),
 			'page' => (int) $page,
 		);
@@ -159,7 +159,7 @@ class Evangtermine_Panelsmore {
 				),
 			)
 		);
-		$response->header( 'Cache-Control', 'public, max-age=' . Evangtermine_Datacache::ttl_list() );
+		Evangtermine_Datacache::browser_cache( $response, Evangtermine_Datacache::ttl_list() );
 		return $response;
 	}
 }

@@ -409,7 +409,11 @@ test.describe( 'minical proxy', () => {
 	} );
 
 	test( 'events: every event carries the signature of its ID for the detail route', async ( { request, site } ) => {
-		const data = await ( await request.get( await eventsUrl( site, { vid: '952' } ) ) ).json();
+		const response = await request.get( await eventsUrl( site, { vid: '952' } ) );
+		// Browsers keep a month as long as `max-age` says; without `Expires` mod_expires adds 30 days (#309).
+		const seconds = Number( response.headers()[ 'cache-control' ].match( /^public, max-age=(\d+)$/ )[ 1 ] );
+		expect( Math.abs( Date.parse( response.headers().expires ) - Date.now() - seconds * 1000 ) ).toBeLessThan( 60000 );
+		const data = await response.json();
 		const { ids } = await site.call( 'minical-sign', { ids: [ 1001, 1002 ] } );
 		expect( data.map( ( item ) => [ item.Veranstaltung.ID, item.Veranstaltung.sig ] ) ).toEqual( [
 			[ '1001', ids[ '1001' ] ],

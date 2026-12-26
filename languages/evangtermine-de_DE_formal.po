@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-26T16:59:58+00:00\n"
+"PO-Revision-Date: 2026-12-26T22:29:18+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -67,13 +67,13 @@ msgid "Please choose an event from the calendar."
 msgstr "Bitte wählen Sie eine Veranstaltung aus dem Kalender aus."
 
 #: application/controllers/class.evangtermine_eventpage.php:570
-#: application/views/class.evangtermine_eventdetail.php:263
+#: application/views/class.evangtermine_eventdetail.php:266
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
 #: application/controllers/class.evangtermine_eventpage.php:574
-#: application/views/class.evangtermine_eventdetail.php:367
+#: application/views/class.evangtermine_eventdetail.php:370
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
 
@@ -85,24 +85,24 @@ msgid_plural "%d more events loaded."
 msgstr[0] "%d weitere Veranstaltung geladen."
 msgstr[1] "%d weitere Veranstaltungen geladen."
 
-#: application/controllers/class.evangtermine_seo.php:272
+#: application/controllers/class.evangtermine_seo.php:314
 msgid "Home"
 msgstr "Startseite"
 
 #. translators: 1: name of the SEO plugin(s), 2: list of the supported SEO plugins
-#: application/controllers/class.evangtermine_seo.php:581
+#: application/controllers/class.evangtermine_seo.php:626
 #, php-format
 msgid "The event pages do not support the SEO plugin %1$s yet. It would tell search engines that all events are copies of one page. That is why the event pages are not offered to search engines (noindex). Supported are: %2$s, or no SEO plugin."
 msgstr "Die Terminseiten unterstützen das SEO-Plugin %1$s noch nicht. Es würde Suchmaschinen mitteilen, dass alle Termine Kopien einer einzigen Seite sind. Deshalb werden die Terminseiten Suchmaschinen nicht angeboten (noindex). Unterstützt werden: %2$s oder kein SEO-Plugin."
 
-#: application/controllers/class.evangtermine_seo.php:587
+#: application/controllers/class.evangtermine_seo.php:632
 #: application/helper/class.evangtermine_basepage.php:421
 #: application/helper/class.evangtermine_modenotice.php:57
 #: application/helper/class.evangtermine_upgrade.php:253
 msgid "Dismiss this notice"
 msgstr "Diesen Hinweis ausblenden"
 
-#: application/controllers/class.evangtermine_seo.php:597
+#: application/controllers/class.evangtermine_seo.php:642
 #: application/forms/cache-settings.php:268
 #: application/forms/options.php:181
 #: application/forms/scope-settings.php:152
@@ -117,10 +117,10 @@ msgstr "Sie haben nicht die erforderlichen Rechte, um diese Seite aufzurufen."
 #. translators: 1: start time, 2: end time
 #. translators: 1: start date and time, 2: end date and time
 #: application/controllers/class.evangtermine_shortcodeminical.php:137
-#: application/views/class.evangtermine_eventdetail.php:294
-#: application/views/class.evangtermine_eventdetail.php:311
-#: application/views/class.evangtermine_eventdetail.php:319
-#: application/views/class.evangtermine_eventdetail.php:326
+#: application/views/class.evangtermine_eventdetail.php:297
+#: application/views/class.evangtermine_eventdetail.php:314
+#: application/views/class.evangtermine_eventdetail.php:322
+#: application/views/class.evangtermine_eventdetail.php:329
 #, php-format
 msgid "%1$s to %2$s"
 msgstr "%1$s bis %2$s"
@@ -150,7 +150,7 @@ msgid "(opens in a new window)"
 msgstr "(öffnet in einem neuen Fenster)"
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:144
-#: application/views/class.evangtermine_eventdetail.php:366
+#: application/views/class.evangtermine_eventdetail.php:369
 msgid "This event has already taken place."
 msgstr "Diese Veranstaltung hat bereits stattgefunden."
 
@@ -1215,76 +1215,80 @@ msgstr "Der Veranstaltungskalender ist derzeit nicht verfügbar."
 msgid "Error: plugin \"Evangelische Termine\": the organizer ID is not set."
 msgstr "Fehler: Plugin „Evangelische Termine“: Die Veranstalter-ID ist nicht gesetzt."
 
-#: application/views/class.evangtermine_eventdetail.php:236
+#: application/views/class.evangtermine_eventdetail.php:239
 msgid "When:"
 msgstr "Wann:"
 
-#: application/views/class.evangtermine_eventdetail.php:253
+#: application/views/class.evangtermine_eventdetail.php:256
 msgid "Where:"
 msgstr "Wo:"
 
 #. translators: %s: time of day, for example 18:00
-#: application/views/class.evangtermine_eventdetail.php:285
+#: application/views/class.evangtermine_eventdetail.php:288
 #, php-format
 msgid "%s o'clock"
 msgstr "%s Uhr"
 
 #. translators: 1: start time, 2: end time, each day
-#: application/views/class.evangtermine_eventdetail.php:301
+#: application/views/class.evangtermine_eventdetail.php:304
 #, php-format
 msgid "each day %1$s to %2$s"
 msgstr "täglich %1$s bis %2$s"
 
-#: application/views/class.evangtermine_eventdetail.php:479
+#: application/views/class.evangtermine_eventdetail.php:482
 msgid "Show on OpenStreetMap"
 msgstr "Auf OpenStreetMap anzeigen"
 
-#: application/views/class.evangtermine_eventdetail.php:485
+#: application/views/class.evangtermine_eventdetail.php:488
 #: application/views/class.evangtermine_listview.php:533
 msgid "Place"
 msgstr "Ort"
 
-#: application/views/class.evangtermine_eventdetail.php:643
+#: application/views/class.evangtermine_eventdetail.php:646
 msgid "Contact"
 msgstr "Kontakt"
 
-#: application/views/class.evangtermine_eventdetail.php:666
+#: application/views/class.evangtermine_eventdetail.php:669
 msgid "Published by:"
 msgstr "Veröffentlicht von:"
 
-#: application/views/class.evangtermine_eventdetail.php:726
+#: application/views/class.evangtermine_eventdetail.php:729
 msgid "Web:"
 msgstr "Web:"
 
-#: application/views/class.evangtermine_eventdetail.php:738
+#: application/views/class.evangtermine_eventdetail.php:752
+msgid "Open the web form"
+msgstr "Webformular öffnen"
+
+#: application/views/class.evangtermine_eventdetail.php:764
 #: application/views/class.evangtermine_listview.php:515
 msgid "Category"
 msgstr "Kategorie"
 
-#: application/views/class.evangtermine_eventdetail.php:739
+#: application/views/class.evangtermine_eventdetail.php:765
 #: application/views/class.evangtermine_listview.php:518
 msgid "Target group"
 msgstr "Zielgruppe"
 
-#: application/views/class.evangtermine_eventdetail.php:740
+#: application/views/class.evangtermine_eventdetail.php:766
 msgid "Channels"
 msgstr "Kanäle"
 
-#: application/views/class.evangtermine_eventdetail.php:741
+#: application/views/class.evangtermine_eventdetail.php:767
 #: application/views/class.evangtermine_listview.php:549
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:743
+#: application/views/class.evangtermine_eventdetail.php:769
 #: application/views/class.evangtermine_listview.php:555
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:765
+#: application/views/class.evangtermine_eventdetail.php:791
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:768
+#: application/views/class.evangtermine_eventdetail.php:794
 msgid "Print"
 msgstr "Drucken"
 

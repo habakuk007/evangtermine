@@ -19,7 +19,7 @@ The user-facing value tables (categories, target groups, regions) are in German 
 - **Channels** (`cha`): fixed keywords to filter and bundle events. **Tags**: free keywords, not tied to permissions, across organisers. **Custom form fields** (`fieldNNN`) appear as XML tag `fieldNNN` with a label attribute and can be used as filter parameter.
 - **Resources**: rooms, equipment, people; double-booking check, public booking request forms (`res`, `withblocked`, `grouped`). Not relevant for the plugin.
 - **Media library**: per user; each image has alt text, credit and licence; four renditions (large up to 2000 px, scaled up to 600 px, square 500 x 500, thumbnail 80 x 80). Prefer free licences.
-- **Web forms** (registrations, polls, reservations, PayPal) and **schedules** (automatic e-mail exports): out of scope for the plugin.
+- **Web forms** (registrations, polls, reservations, PayPal) and **schedules** (automatic e-mail exports): out of scope for the plugin, except the button on the event page. The JSON names the form of an event in `_poll_ID` (UUID) and `_webform_LINKNAME` (label); its address is `/webformular/input/liste/<_poll_ID>` (checked 2026-12-26).
 
 Limits and constraints to keep in mind: short description max. 200 characters, long description max. 2500 characters (CSV import page); place and contact person limit of 100 per organiser via SOAP.
 

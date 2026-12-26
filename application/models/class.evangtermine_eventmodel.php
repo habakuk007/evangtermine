@@ -58,6 +58,10 @@ class Evangtermine_Eventmodel {
 			'description'       => self::str( $raw, '_event_LONG_DESCRIPTION' ),
 			'description_short' => self::str( $raw, '_event_SHORT_DESCRIPTION' ),
 			'link'              => self::str( $raw, '_event_LINK' ),
+			'form'              => array( // Web form of the event, for example a registration (#308).
+				'id'    => self::str( $raw, '_poll_ID' ),
+				'label' => self::str( $raw, '_webform_LINKNAME' ),
+			),
 			'type'              => self::str( $raw, '_event_EVENTTYPE' ),
 			'course_type'       => self::str( $raw, '_event_COURSETYPE' ),
 			'people'            => self::str( $raw, '_event_PEOPLE' ),

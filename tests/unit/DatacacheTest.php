@@ -7,6 +7,26 @@
 
 class DatacacheTest extends Et_Data_Test_Case {
 
+	public function test_browsers_do_not_keep_answers_too_long(): void {
+		$response = new class() {
+			/** @var array */
+			public $headers = array();
+
+			public function header( $name, $value ) {
+				$this->headers[ $name ] = $value;
+			}
+		};
+		Evangtermine_Datacache::browser_cache( $response, 300 );
+		$this->assertSame( 'public, max-age=300', $response->headers['Cache-Control'] );
+		$this->assertEqualsWithDelta( time() + 300, strtotime( $response->headers['Expires'] ), 2 );
+
+		$before = Evangtermine_Datacache::versioned_url( 'https://example.org/wp-json/x' );
+		$this->assertStringStartsWith( 'https://example.org/wp-json/x?et_v=', $before );
+		$this->assertStringStartsWith( 'https://example.org/?rest_route=/x&et_v=', Evangtermine_Datacache::versioned_url( 'https://example.org/?rest_route=/x' ) );
+		Evangtermine_Datacache::new_generation();
+		$this->assertNotSame( $before, Evangtermine_Datacache::versioned_url( 'https://example.org/wp-json/x' ) );
+	}
+
 	public function test_jitter_stays_within_ten_percent(): void {
 		$seen = array();
 		for ( $i = 0; $i < 300; $i++ ) {

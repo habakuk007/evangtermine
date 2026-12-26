@@ -121,6 +121,31 @@ class Evangtermine_Datacache {
 	}
 
 	/**
+	 * Lets browsers keep the answer of a REST route. `Expires` is needed too: without it `mod_expires` appends the default
+	 * of the server (often 30 days) to `Cache-Control` (#309).
+	 *
+	 * @param WP_REST_Response $response Response.
+	 * @param int              $ttl      Seconds.
+	 * @return void
+	 */
+	public static function browser_cache( $response, $ttl ) {
+		$ttl = max( 0, (int) $ttl );
+		$response->header( 'Cache-Control', 'public, max-age=' . $ttl );
+		$response->header( 'Expires', gmdate( 'D, d M Y H:i:s', time() + $ttl ) . ' GMT' );
+	}
+
+	/**
+	 * Address of a REST route that changes with every update and with "Clear cache", so that no browser uses an answer
+	 * from before (#309). The route ignores the parameter.
+	 *
+	 * @param string $url Address of the route.
+	 * @return string
+	 */
+	public static function versioned_url( $url ) {
+		return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'et_v=' . rawurlencode( ET_ASSET_VERSION . '-' . self::generation() );
+	}
+
+	/**
 	 * Forgets the generation read in this request (tests).
 	 */
 	public static function reset_generation() {

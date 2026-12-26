@@ -31,9 +31,10 @@ test( 'the background job fills the sitemap; the request itself never asks the c
 	expect( pages ).toContain( '/et-veranstalter/' );
 	expect( pages ).not.toContain( '/veranstaltung/<' );
 
-	// Two requests per alternative of the scope, only from the job.
+	// Two requests per alternative of the scope, only from the job. Only the job asks with `pageID`: a mini calendar of the
+	// test before can still be waiting for its month.
 	await page.goto( '/veranstaltung/' );
-	expect( ( await site.requests( page, { module: 'json' } ) ).filter( ( entry ) => entry.query.end ) ).toHaveLength( 2 );
+	expect( ( await site.requests( page, { module: 'json' } ) ).filter( ( entry ) => entry.query.end && entry.query.pageID ) ).toHaveLength( 2 );
 } );
 
 test( 'without event pages there is no event sitemap', async ( { request, site } ) => {

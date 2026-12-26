@@ -173,6 +173,7 @@
 	margin: var(--et-gap) 0;
 }
 
+.et_event .et_form_link,
 .et_event .et_ical,
 .et_event .et_print {
 	display: inline-flex;
@@ -189,6 +190,7 @@
 	cursor: pointer;
 }
 
+.et_event .et_form_link,
 .et_event .et_ical {
 	color: var(--et-accent-text);
 	background-color: var(--et-accent);
@@ -211,6 +213,10 @@
 @media (max-width: 35.99rem) {
 	.et_event .et_event_actions > * {
 		flex: 1 1 100%;
+	}
+
+	.et_event .et_form_link {
+		inline-size: 100%;
 	}
 }
 
@@ -265,6 +271,15 @@
 		display: none !important;
 	}
 
+	/* The form stays, as a plain link with its address: white text without the background would not be readable. */
+	.et_event .et_form_link {
+		display: inline;
+		padding: 0;
+		color: inherit;
+		background: none;
+		border: 0;
+	}
+
 	.et_event a[href^="http"]:not(.et_url):after {
 		content: " (" attr(href) ")";
 		font-size: 0.85em;
@@ -292,6 +307,7 @@
 }
 
 @media (forced-colors: active) {
+	.et_event .et_form_link,
 	.et_event .et_ical {
 		border-color: ButtonText;
 	}

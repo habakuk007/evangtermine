@@ -117,8 +117,8 @@ class Evangtermine_MinicalProxy {
 	 */
 	public static function getUrls() {
 		return array(
-			'eventsUrl' => rest_url( self::REST_NAMESPACE . '/minical/events' ),
-			'detailUrl' => rest_url( self::REST_NAMESPACE . '/minical/detail' ),
+			'eventsUrl' => Evangtermine_Datacache::versioned_url( rest_url( self::REST_NAMESPACE . '/minical/events' ) ),
+			'detailUrl' => Evangtermine_Datacache::versioned_url( rest_url( self::REST_NAMESPACE . '/minical/detail' ) ),
 		);
 	}
 
@@ -349,7 +349,7 @@ class Evangtermine_MinicalProxy {
 		$data = self::addEventUrls( self::addEventSignatures( $data ), self::cleanFilterParameters( $request->get_query_params() ) );
 
 		$response = new WP_REST_Response( $data );
-		$response->header( 'Cache-Control', 'public, max-age=' . self::getCacheTtl() );
+		Evangtermine_Datacache::browser_cache( $response, self::getCacheTtl() );
 		return $response;
 	}
 
@@ -380,7 +380,7 @@ class Evangtermine_MinicalProxy {
 
 		$response = new WP_REST_Response( $html );
 		$response->header( 'Content-Type', $result['contentType'] );
-		$response->header( 'Cache-Control', 'public, max-age=' . self::getCacheTtl() );
+		Evangtermine_Datacache::browser_cache( $response, self::getCacheTtl() );
 		// Fremder Inhalt im Iframe der eigenen Website: in eine eigene Origin sperren, keine Skripte ausführen (#143),
 		// nur im Iframe der eigenen Website anzeigen und nicht umdeuten lassen.
 		$response->header( 'Content-Security-Policy', "sandbox allow-popups allow-popups-to-escape-sandbox; frame-ancestors 'self'" );

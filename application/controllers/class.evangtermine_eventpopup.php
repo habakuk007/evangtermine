@@ -106,7 +106,7 @@ class Evangtermine_Eventpopup {
 	 * @return string
 	 */
 	public static function route_url() {
-		return rest_url( Evangtermine_Panelsmore::REST_NAMESPACE . '/event/' );
+		return Evangtermine_Datacache::versioned_url( rest_url( Evangtermine_Panelsmore::REST_NAMESPACE . '/event/' ) );
 	}
 
 	/**
@@ -148,7 +148,7 @@ class Evangtermine_Eventpopup {
 			),
 			200
 		);
-		$response->header( 'Cache-Control', 'public, max-age=' . Evangtermine_Datacache::ttl_event() );
+		Evangtermine_Datacache::browser_cache( $response, Evangtermine_Datacache::ttl_event() );
 		return $response;
 	}
 
