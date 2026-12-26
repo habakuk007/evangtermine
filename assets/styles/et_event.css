@@ -59,6 +59,25 @@
 	line-height: 1.5;
 }
 
+/* Some themes set all margins to 0: without these the blocks stick together. */
+.et_event > * + * {
+	margin-block-start: var(--et-gap);
+}
+
+/* The paragraphs of a long description. */
+.et_event .et_event_text > * + * {
+	margin-block-start: var(--et-gap);
+}
+
+/* Lines of one part (place, contact) belong together: less space. */
+.et_event > section > * + * {
+	margin-block-start: 0.25rem;
+}
+
+.et_event > section {
+	margin-block-start: 1.5rem;
+}
+
 .et_event img {
 	display: block;
 	max-inline-size: 100%;
@@ -67,7 +86,7 @@
 
 .et_event .et_event_image,
 .et_event figure {
-	margin: 0 0 var(--et-gap);
+	margin: var(--et-gap) 0 var(--et-gap);
 }
 
 /* The proxy gives no image size, so a fixed ratio reserves the space (no layout shift). "contain" shows portrait flyers whole. */

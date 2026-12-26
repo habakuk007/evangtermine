@@ -856,14 +856,15 @@ function et_e2e_event_pages_enabled() {
 add_filter( 'evangtermine_event_pages_enabled', 'et_e2e_event_pages_enabled' );
 
 /**
- * Version that decides about the upgrade to 4.0.
+ * Version that decides about the upgrade to 4.0. Without `upgrade` it is below 4.0.0, so the upgrade does not run in the
+ * middle of the other tests.
  *
  * @param string $version Version of the plugin.
  * @return string
  */
 function et_e2e_upgrade_version( $version ) {
 	$config = et_e2e_config();
-	return $config['upgrade'] ? '4.0.0' : $version;
+	return $config['upgrade'] ? '4.0.0' : '3.9.0';
 }
 add_filter( 'evangtermine_upgrade_version', 'et_e2e_upgrade_version' );
 
