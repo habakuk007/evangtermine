@@ -467,6 +467,39 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( '<p class="x">extra</p>', $html );
 	}
 
+	/**
+	 * The containers stay balanced, whatever is missing or moved by the filter (#312).
+	 *
+	 * @dataProvider section_orders
+	 */
+	public function test_containers_are_balanced( array $names, string $expected ): void {
+		$sections = array();
+		foreach ( $names as $name ) {
+			$sections[ $name ] = '<i>' . $name . '</i>';
+		}
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) use ( $sections ) {
+				return 'evangtermine_event_fields' === $hook ? $sections : $value;
+			}
+		);
+		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
+		$html = preg_replace( array( '#^<article[^>]*>|</article>$#', '#<div class="et_event_(\\w+)">#', '#</div>#', '#</?i>#' ), array( '', '[$1 ', ']', ' ' ), $html );
+		$this->assertSame( $expected, preg_replace( '/\s+/', ' ', trim( str_replace( ' ]', ']', $html ) ) ) );
+	}
+
+	public static function section_orders(): array {
+		return array(
+			'all'                  => array( array( 'when', 'form', 'image', 'description', 'dates', 'place', 'actions', 'back' ), '[intro [summary when form] image [body description dates]][columns place][footer actions back]' ),
+			'no text'              => array( array( 'when', 'image', 'place' ), '[intro [summary when] image][columns place]' ),
+			'only summary, image'  => array( array( 'when', 'image' ), '[intro [summary when] image]' ),
+			'no image'             => array( array( 'when', 'description', 'place' ), '[summary when][body description][columns place]' ),
+			'no summary'           => array( array( 'image', 'description' ), 'image [body description]' ),
+			'text before image'    => array( array( 'when', 'description', 'image', 'link' ), '[summary when][body description] image [body link]' ),
+			'own section between'  => array( array( 'when', 'image', 'own', 'description' ), '[intro [summary when] image] own [body description]' ),
+			'summary split'        => array( array( 'when', 'image', 'where', 'link' ), '[intro [summary when] image][summary where][body link]' ),
+		);
+	}
+
 	public function test_date_fallback_without_remote_text(): void {
 		$event = $this->event( array( 'date_text' => '' ) );
 		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );

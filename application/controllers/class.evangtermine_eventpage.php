@@ -554,7 +554,7 @@ class Evangtermine_Eventpage {
 				array(
 					'title_level'      => 1,
 					'show_title'       => false,
-					'url'              => self::url_for( $context['event'] ),
+					'url'              => $context['url'],
 					'dates'            => Evangtermine_Series::dates( $context['event'] ),
 					'ical_url'         => $context['ical_url'],
 					'calendar_url'     => Evangtermine_Basepage::calendar_url(),

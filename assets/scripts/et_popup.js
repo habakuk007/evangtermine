@@ -43,7 +43,8 @@
 			}
 			var address = new URL( button.getAttribute( 'data-et-share' ), window.location.href );
 			if ( address.origin !== window.location.origin ) {
-				return;
+				// The site is open under another name (with and without www): the address bar shows the event as well.
+				address = window.location;
 			}
 			var title = document.getElementById( 'et_popup_title' );
 			title = title && title.parentNode && button.closest( '.et_popup' ) ? title.textContent : button.closest( '.et_event' ).getAttribute( 'aria-label' ) || document.title;

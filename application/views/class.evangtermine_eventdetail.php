@@ -289,9 +289,9 @@ class Evangtermine_Eventdetail {
 				/* translators: %s: time of day, for example 18:00 */
 				$text .= ', ' . sprintf( __( '%s o\'clock', 'evangtermine' ), $time );
 			}
-			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( $date['start_rfc'] ) . '">' . esc_html( $text ) . '</time></a></li>';
+			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . esc_html( $text ) . '</time></a></li>';
 		}
-		return '' === $items ? '' : self::section_wrap( 'et_event_dates', 'et_dates_h_', __( 'More dates', 'evangtermine' ), '<ul>' . $items . '</ul>', $event, $args );
+		return '' === $items ? '' : self::section_wrap( 'et_event_dates', 'et_dates_h_', __( 'More dates', 'evangtermine' ), '<ul role="list">' . $items . '</ul>', $event, $args );
 	}
 
 	/**

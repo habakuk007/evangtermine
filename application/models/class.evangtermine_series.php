@@ -19,8 +19,8 @@ class Evangtermine_Series {
 
 	const NEGATIVE = 'series';
 	const LIMIT    = 5;
-	// Of the organizer, not of the series.
-	const DATES = 100;
+	// Of the organizer, not of the series. 300 dates took the calendar about 1.2 seconds (measured 2026-12-27).
+	const DATES = 300;
 
 	/**
 	 * The next dates of the series without the event itself and without past ones.
@@ -28,7 +28,7 @@ class Evangtermine_Series {
 	 * @param array                       $event Normalised event that belongs to the scope of the site; the other dates have the same master data, so they do too.
 	 * @param Evangtermine_Datalayer|null $layer Data layer (tests).
 	 * @param int|null                    $now   Time stamp (tests).
-	 * @return array[] Dates with `id`, `title`, `start_rfc` and `start_date`, in order. Empty if there are none or they are not known.
+	 * @return array[] Dates see Evangtermine_Datalayer::get_dates(), in order. Empty if there are none or they are not known.
 	 */
 	public static function dates( array $event, $layer = null, $now = null ) {
 		$series = isset( $event['event_id'] ) ? (string) $event['event_id'] : '';
@@ -50,10 +50,17 @@ class Evangtermine_Series {
 				'highlight'    => 'all',
 				'itemsPerPage' => self::DATES,
 			),
-			array( 'limit_cold' => true )
+			// The event has passed the scope check: this request must not use up the limit of the visitors' searches.
+			array(
+				'limit_cold'  => true,
+				'known_event' => true,
+			)
 		);
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
-			Evangtermine_Datacache::store_negative( self::NEGATIVE, $owner );
+			// Not for the limit of requests, which is over in a minute.
+			if ( Evangtermine_Datalayer::STATUS_ERROR === $list['status'] ) {
+				Evangtermine_Datacache::store_negative( self::NEGATIVE, $owner );
+			}
 			return array();
 		}
 		$now   = null === $now ? time() : (int) $now;

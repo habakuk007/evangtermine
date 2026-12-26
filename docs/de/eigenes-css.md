@@ -119,10 +119,10 @@ Wenn Sie keine eigene CSS-Datei eingebunden haben, tragen Sie die Regel in „De
 `[et_panels]` zeigt im JSON-Modus ein Kalendersymbol, wenn weder der Termin noch der Ort ein Bild hat. So verwenden Sie stattdessen ein eigenes Bild:
 
 ```css
-.et_panel .et_placeholder {
+.et_panel .imagecontainer .et_placeholder {
     background-image: url("/wp-content/uploads/mein-bild.jpg");
 }
-.et_panel .et_placeholder::before {
+.et_panel .imagecontainer .et_placeholder::before {
     content: none;
 }
 ```

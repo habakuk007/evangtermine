@@ -728,6 +728,38 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertStringNotContainsString( 'q=', $layer->rounds[0]['dates']['url'] );
 	}
 
+	public function test_series_keeps_the_known_dates_during_an_outage_without_waiting_again(): void {
+		$layer                      = $this->make_layer();
+		$layer->answers['vid=3123'] = array(
+			200,
+			$this->list_body(
+				array(
+					$this->raw_event(
+						array(
+							'ID'        => '2',
+							'_event_ID' => '77',
+							'START'     => '2027-01-25 19:30:00',
+							'START_RFC' => '2027-01-25T19:30:00.000+01:00',
+						)
+					),
+				)
+			),
+		);
+		$event                      = array(
+			'id'        => '1',
+			'event_id'  => '77',
+			'organiser' => array( 'id' => '3123' ),
+		);
+		$now                        = strtotime( '2026-12-27T12:00:00+01:00' );
+		$this->assertCount( 1, Evangtermine_Series::dates( $event, $layer, $now ) );
+		$this->expire_fresh();
+		$layer->answers['vid=3123'] = 'timeout';
+		$this->assertCount( 1, Evangtermine_Series::dates( $event, $layer, $now ) );
+		$this->assertCount( 2, $layer->rounds );
+		$this->assertCount( 1, Evangtermine_Series::dates( $event, $layer, $now ) );
+		$this->assertCount( 2, $layer->rounds, 'The next page view does not wait again.' );
+	}
+
 	public function test_series_is_left_out_if_the_calendar_does_not_answer(): void {
 		$layer                      = $this->make_layer();
 		$layer->answers['vid=3123'] = 'timeout';

@@ -304,7 +304,8 @@ html:not(.et_js_share) .et_event .et_share {
 	float: inline-start;
 	box-sizing: border-box;
 	inline-size: 4.25rem;
-	margin: 0.375rem 1rem 0.375rem 0;
+	margin-block: 0.375rem;
+	margin-inline: 0 1rem;
 	border: 1px solid var(--et-line);
 	border-radius: 8px;
 	overflow: hidden;
@@ -533,6 +534,15 @@ html:not(.et_js_share) .et_event .et_share {
 		display: none;
 	}
 
+	/* Browsers do not print the colour of the icons: no empty space instead. */
+	.et_event .et_event_when::before,
+	.et_event .et_event_where::before,
+	.et_event .et_event_link::before,
+	.et_event .et_contact_email::before,
+	.et_event .et_place_map a::before {
+		content: none;
+	}
+
 	.et_event .et_event_actions {
 		display: none !important;
 	}
@@ -549,6 +559,10 @@ html:not(.et_js_share) .et_event .et_share {
 	.et_event a[href^="http"]:not(.et_url):after {
 		content: " (" attr(href) ")";
 		font-size: 0.85em;
+	}
+
+	.et_event .et_event_dates li a[href]:not(.et_url):after {
+		content: none;
 	}
 }
 

@@ -17,8 +17,8 @@ foreach ( $view['events'] as $et_event ) :
 	$et_label = '' !== $et_date['text'] ? $et_date['text'] : trim( $et_date['day'] . substr( $et_event['start_date'], 0, 4 ) . ' ' . $et_date['time'] );
 	$et_image = Evangtermine_Imageproxy::getImage( $et_event['image'], 'scaled', $et_event['title'] );
 	// The credits are on the event page and in the popup, one click away (#312).
-	// Without a usable image of the event: the image of the place, then a placeholder (#311).
-	if ( '' === $et_image['url'] ) {
+	// An event without an image: the image of the place, then a placeholder (#311). An image that is not stored yet gets the placeholder until then.
+	if ( '' === $et_image['url'] && '' === $et_event['image']['url'] ) {
 		$et_image = Evangtermine_Imageproxy::getImage( $et_event['place']['image'], 'scaled', $et_event['place']['name'] );
 	}
 	?>

@@ -231,4 +231,15 @@ abstract class Et_Data_Test_Case extends Et_Test_Case {
 	protected function count_body( $total ) {
 		return '<?xml version="1.0" encoding="UTF-8"?><root><Export><meta><totalItems>' . (int) $total . '</totalItems><months><month key="all">alle Termine</month><month key="12.26">Dezember 2026</month></months></meta></Export></root>';
 	}
+
+	/**
+	 * Expires all fresh entries but keeps the stale copies.
+	 */
+	protected function expire_fresh(): void {
+		foreach ( array_keys( $this->transients ) as $key ) {
+			if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) ) {
+				unset( $this->transients[ $key ] );
+			}
+		}
+	}
 }

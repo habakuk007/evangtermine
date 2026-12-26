@@ -274,6 +274,13 @@ test.describe( 'event page layout', () => {
 		const top = async ( selector ) => ( await event.locator( selector ).first().boundingBox() ).y;
 		expect( await top( '.et_event_actions' ) ).toBeGreaterThan( await top( '.et_event_columns' ) );
 		await expect( event.locator( '.et_ical' ) ).toHaveCSS( 'font-size', '14px' );
+		for ( const selector of [ '.et_ical', '.et_print' ] ) {
+			expect( ( await event.locator( selector ).boundingBox() ).height, selector ).toBeGreaterThanOrEqual( 44 );
+		}
+		// Forced colours replace background colours, the icons keep one that is visible.
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await expect( event.locator( '.et_event_when' ) ).toHaveCSS( 'forced-color-adjust', 'none', { pseudo: 'before' } );
+		await page.emulateMedia( { forcedColors: 'none' } );
 
 		// The layout follows the width of the event, not of the window.
 		const place = () => event.evaluate( ( element ) => {

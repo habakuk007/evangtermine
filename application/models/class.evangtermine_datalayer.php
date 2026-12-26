@@ -29,6 +29,7 @@ class Evangtermine_Datalayer {
 	const TIMEOUT_EVENT = 3;
 	const TIMEOUT_DAY   = 3;
 
+	const RETRY_DATES            = 300;
 	const MAX_ITEMS_PER_PAGE     = 3000;
 	const DEFAULT_ITEMS_PER_PAGE = 20;
 	const MAX_EVENT_FILL         = 100;
@@ -415,7 +416,12 @@ class Evangtermine_Datalayer {
 	public function get_dates( array $params, array $opts = array() ) {
 		$job     = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_list(), $this->stale_ttl( $opts ) );
 		$results = $this->resolve( array( 'dates' => $job ), $opts );
-		return $results['dates'];
+		$result  = $results['dates'];
+		if ( self::STATUS_OK === $result['status'] && $result['stale'] ) {
+			// The calendar did not answer: the known dates count as fresh for some minutes, so the next page views do not wait for an optional part.
+			Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $result['data'], self::RETRY_DATES, 0 );
+		}
+		return $result;
 	}
 
 	/**
