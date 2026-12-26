@@ -51,9 +51,9 @@ class Evangtermine_ShortcodeMinical {
 	public static function etMinical( $attr, $content = null ) {
 		$etstream = new Evangtermine_Query();
 
-		// Ausgabemodus: Das Attribut mode überschreibt die Einstellung. In 3.7.0 gibt es noch keine JSON-Vorlagen (#116, #117, #120):
-		// Der JSON-Modus liefert vorerst dieselbe Ausgabe wie der Kompatibilitätsmodus. Hier wird später die JSON-Ausgabe eingehängt.
-		// Dann: Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $attr ) ).
+		// Der Kalender sieht in beiden Ausgabemodi gleich aus. Im JSON-Modus führen die Termine auf die Veranstaltungsseiten (#119);
+		// das Attribut mode überschreibt die Einstellung.
+		$is_json = Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( is_array( $attr ) ? $attr : array() ) );
 
 		// Optionen und Parameter zusammenführen.
 		$etstream->setEtParameters( $attr );
@@ -68,13 +68,20 @@ class Evangtermine_ShortcodeMinical {
 		wp_enqueue_script( 'evangtermine-minical' );
 		$urls     = Evangtermine_MinicalProxy::getUrls();
 		$settings = new Evangtermine_Query(); // Der Proxy fragt immer den Host aus den Einstellungen ab.
-		Evangtermine_Listview::maybe_enqueue_popup( $urls['detailUrl'] );
+		$popup    = Evangtermine_Eventpopup::NEVER !== Evangtermine_Eventpopup::mode();
+		Evangtermine_Listview::maybe_enqueue_popup( $popup ? $urls['detailUrl'] : '' );
 
 		// Parameter und Adressen des Proxys (REST-Routen der eigenen Website) an das Skript übergeben (nur einmal je Seite).
 		if ( ! wp_script_is( 'evangtermine-minical', 'done' ) && ! wp_scripts()->get_data( 'evangtermine-minical', 'before' ) ) {
 			// Nur die Parameter, die der Proxy weitergibt, bereinigt; die Signatur deckt genau diese Werte ab (Issue #147).
 			$parameters = Evangtermine_MinicalProxy::cleanFilterParameters( self::calendarParameters( $etstream->getEtParameters() ) );
-			$data       = array_merge(
+			// Die Route nennt die Adressen der Veranstaltungsseiten, wenn die Termine dieses Kalenders welche haben.
+			$pages = $is_json && 'page' === Evangtermine_Eventpage::link_target( $parameters, $settings->getRemoteBaseUrl() );
+			if ( $pages ) {
+				// Aussehen der Veranstaltung im Popup.
+				Evangtermine_Listview::enqueue_json_style();
+			}
+			$data = array_merge(
 				array(
 					'parameters'  => $parameters,
 					'sig'         => Evangtermine_MinicalProxy::signParameters( $parameters ),
@@ -83,6 +90,8 @@ class Evangtermine_ShortcodeMinical {
 					'monthsAhead' => Evangtermine_MinicalProxy::MONTH_WINDOW_FUTURE,
 					// Kalender-Host für die Links der Termine (neues Fenster, ohne Popup).
 					'remote'      => $settings->getRemoteBaseUrl(),
+					'pages'       => $pages,
+					'popup'       => $popup,
 					'texts'       => self::getTexts(),
 				),
 				$urls
@@ -103,7 +112,7 @@ class Evangtermine_ShortcodeMinical {
 	/**
 	 * Parameter, die für den Kalender anders sind als für die Listen (#256): vergangene Termine erscheinen, außer mit past="no",
 	 * und die Seitenlänge der Listen gilt nicht, sonst blieben Tage am Ende des Monats leer. Ein itemsperpage im Shortcode kann
-	 * die Höchstzahl nur erhöhen.
+	 * die Höchstzahl nur erhöhen, höchstens auf die der Daten-Ebene (#270).
 	 *
 	 * @param array $params Zusammengeführte Parameter.
 	 * @return array
@@ -113,7 +122,7 @@ class Evangtermine_ShortcodeMinical {
 		$params['past'] = in_array( $past, array( 'no', '0', '1', 'false' ), true ) ? 'no' : 'yes';
 		$number         = isset( $params['itemsPerPage'] ) && is_scalar( $params['itemsPerPage'] ) ? (int) $params['itemsPerPage'] : 0;
 
-		$params['itemsPerPage'] = (string) max( Evangtermine_MinicalProxy::MAX_EVENTS, $number );
+		$params['itemsPerPage'] = (string) min( Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE, max( Evangtermine_MinicalProxy::MAX_EVENTS, $number ) );
 		return $params;
 	}
 

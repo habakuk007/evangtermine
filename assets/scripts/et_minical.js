@@ -8,6 +8,9 @@
  * Detailansicht mit (Issue #147). Der Browser ruft die Evangelischen Termine nicht direkt ab; der Server holt die Daten
  * (Host aus den Einstellungen).
  *
+ * Mit Veranstaltungsseiten (#119, settings.pages) nennt die Route je Termin die Adresse der Seite ('url'): Der Link führt
+ * dorthin, das Popup zeigt den Inhalt der eigenen Website (Attribut data-et-event).
+ *
  * Tage (#256): Jeder Tag eines Termins ist markiert, auch die eines mehrtägigen (Band) und in den Folgemonaten. Tage vor
  * heute sind blass, ab heute kräftig. Maus: Die Terminliste erscheint beim Überfahren. Klick, Tippen oder Enter öffnet sie
  * dauerhaft und setzt den Fokus hinein; Esc schließt sie, der Fokus kehrt zum Tag zurück.
@@ -82,6 +85,8 @@
 			id: parseInt( raw.ID, 10 ) || 0,
 			// Signatur der ID für die Detailansicht: nur Hex-Zeichen.
 			sig: /^[0-9a-f]{16}$/.test( String( raw.sig ) ) ? raw.sig : '',
+			// Veranstaltungsseite, nur http(s).
+			url: settings.pages && /^https?:\/\//.test( String( raw.url ) ) ? raw.url : '',
 			start: start,
 			end: end,
 			// Ohne END_UHRZEIT steht in END_RFC nur Beginn + 1 Stunde.
@@ -237,19 +242,26 @@
 		if ( ! when.length ) {
 			when.push( text( 'allDay' ) );
 		}
-		var link = $( '<a class="et_minical_link" target="_blank" rel="noopener"></a>' ).attr( {
-			href: remote + '/veranstaltung_im_detail' + event.id + '.html',
-			'data-day': day,
-			'data-et-popup': '?ID=' + event.id + '&sig=' + event.sig,
-			'data-et-popup-title': event.title,
-			'data-et-popup-note': isOver( event ) ? text( 'over' ) : '',
-		} );
+		var link = $( '<a class="et_minical_link"></a>' ).attr( { 'data-day': day, 'data-et-popup-title': event.title } );
+		if ( event.url ) {
+			link.attr( 'href', event.url );
+			if ( settings.popup ) {
+				link.attr( 'data-et-event', event.id + ':' + event.start );
+			}
+		} else {
+			link.attr( { href: remote + '/veranstaltung_im_detail' + event.id + '.html', target: '_blank', rel: 'noopener' } );
+			if ( settings.popup ) {
+				link.attr( { 'data-et-popup': '?ID=' + event.id + '&sig=' + event.sig, 'data-et-popup-note': isOver( event ) ? text( 'over' ) : '' } );
+			}
+		}
 		link.append( $( '<span class="et_minical_time"></span>' ).text( when.join( ', ' ) ), ' ', $( '<span class="et_minical_title"></span>' ).text( event.title ) );
 		if ( event.place ) {
 			link.append( ' ', $( '<span class="et_minical_placename"></span>' ).text( event.place ) );
 		}
 		// Ohne <dialog> öffnet der Link ein neues Fenster; mit dem Popup blendet et_popup.css den Hinweis aus.
-		link.append( ' ', $( '<span class="et_newwindow"></span>' ).text( text( 'newWindow' ) ) );
+		if ( ! event.url ) {
+			link.append( ' ', $( '<span class="et_newwindow"></span>' ).text( text( 'newWindow' ) ) );
+		}
 		return $( '<li></li>' ).append( link );
 	}
 

@@ -59,6 +59,10 @@ class Evangtermine_MinicalProxy {
 	// Höchstzahl der Termine eines Monats, wenn der Shortcode keine größere nennt.
 	const MAX_EVENTS = 1000;
 
+	// So lange (Sekunden) wird nach einem fehlgeschlagenen Abruf nicht erneut gefragt (#270). Gilt auch, wenn der Cache mit
+	// 'evangtermine_cache_ttl' = 0 abgeschaltet ist: Jeder Versuch kann einen PHP-Prozess bis zum Timeout belegen.
+	const FAILURE_TTL = 45;
+
 	// Angaben, die das Skript braucht. Alles andere (Beschreibung, Kontaktdaten ...) bleibt auf dem Server.
 	const EVENT_FIELDS = array( 'ID', 'START', 'END', 'END_RFC', 'MODE', 'allDay', 'START_UHRZEIT', 'END_UHRZEIT', '_event_TITLE', '_place_NAME' );
 
@@ -221,8 +225,12 @@ class Evangtermine_MinicalProxy {
 		}
 		list( $number, $year ) = array_map( 'intval', explode( '.', $month ) );
 		$first                 = gmmktime( 0, 0, 0, $number, 1, 2000 + $year );
-		$query['start']        = gmdate( 'Y-m-d', $first );
-		$query['end']          = gmdate( 'Y-m-t', $first );
+		// Seiten aus einem Cache von vor 4.0 senden die Zahl des Shortcodes ohne Obergrenze (#270).
+		if ( isset( $query['itemsPerPage'] ) ) {
+			$query['itemsPerPage'] = (string) min( Evangtermine_Datalayer::MAX_ITEMS_PER_PAGE, max( 1, (int) $query['itemsPerPage'] ) );
+		}
+		$query['start'] = gmdate( 'Y-m-d', $first );
+		$query['end']   = gmdate( 'Y-m-t', $first );
 		return $query;
 	}
 
@@ -237,6 +245,37 @@ class Evangtermine_MinicalProxy {
 			$event = is_array( $item ) && isset( $item['Veranstaltung'] ) ? $item['Veranstaltung'] : null;
 			if ( is_array( $event ) && isset( $event['ID'] ) && is_scalar( $event['ID'] ) && preg_match( '/^[0-9]{1,10}$/', (string) $event['ID'] ) ) {
 				$data[ $key ]['Veranstaltung']['sig'] = self::signEventId( $event['ID'] );
+			}
+		}
+		return $data;
+	}
+
+	/**
+	 * Ergänzt die Adresse der Veranstaltungsseite ('url'), wenn die Termine dieses Kalenders eine haben (#119).
+	 *
+	 * @param array $data   Antwort der Evangelischen Termine (Liste von {"Veranstaltung": {...}}).
+	 * @param array $params Bereinigte Parameter des Kalenders.
+	 * @return array
+	 */
+	public static function addEventUrls( $data, $params ) {
+		$settings = new Evangtermine_Query();
+		if ( 'page' !== Evangtermine_Eventpage::link_target( $params, $settings->getRemoteBaseUrl() ) ) {
+			return $data;
+		}
+		foreach ( $data as $key => $item ) {
+			$event = is_array( $item ) && isset( $item['Veranstaltung'] ) && is_array( $item['Veranstaltung'] ) ? $item['Veranstaltung'] : array();
+			if ( ! isset( $event['ID'], $event['START'] ) || ! is_scalar( $event['ID'] ) || ! is_scalar( $event['START'] ) ) {
+				continue;
+			}
+			$url = Evangtermine_Eventpage::url_for(
+				array(
+					'id'         => (string) $event['ID'],
+					'start_date' => substr( (string) $event['START'], 0, 10 ),
+					'title'      => isset( $event['_event_TITLE'] ) && is_scalar( $event['_event_TITLE'] ) ? (string) $event['_event_TITLE'] : '',
+				)
+			);
+			if ( '' !== $url ) {
+				$data[ $key ]['Veranstaltung']['url'] = $url;
 			}
 		}
 		return $data;
@@ -297,15 +336,13 @@ class Evangtermine_MinicalProxy {
 
 		$result = self::fetch( 'json', $query, 'application/json', array( __CLASS__, 'reduceEvents' ) );
 		if ( is_wp_error( $result ) ) {
-			return $result;
+			return self::errorResponse( $result );
 		}
 
-		$data = json_decode( $result['body'], true );
-		if ( ! is_array( $data ) ) {
-			return new WP_Error( 'evangtermine_bad_response', 'The event calendar sent an unexpected answer.', array( 'status' => 502 ) );
-		}
+		$data = (array) json_decode( $result['body'], true );
+		$data = self::addEventUrls( self::addEventSignatures( $data ), self::cleanFilterParameters( $request->get_query_params() ) );
 
-		$response = new WP_REST_Response( self::addEventSignatures( $data ) );
+		$response = new WP_REST_Response( $data );
 		$response->header( 'Cache-Control', 'public, max-age=' . self::getCacheTtl() );
 		return $response;
 	}
@@ -330,7 +367,7 @@ class Evangtermine_MinicalProxy {
 
 		$result = self::fetch( 'detail-bt', array( 'ID' => $id ), 'text/html' );
 		if ( is_wp_error( $result ) ) {
-			return $result;
+			return self::errorResponse( $result );
 		}
 
 		$html = self::rewriteDetailHtml( $result['body'], $result['base'] );
@@ -452,6 +489,46 @@ class Evangtermine_MinicalProxy {
 	}
 
 	/**
+	 * Antwort nach einem fehlgeschlagenen Abruf: wie die eines WP_Error, aber nicht speicherbar.
+	 *
+	 * @param WP_Error $error Fehler.
+	 * @return WP_REST_Response
+	 */
+	private static function errorResponse( $error ) {
+		$data     = (array) $error->get_error_data();
+		$response = new WP_REST_Response(
+			array(
+				'code'    => $error->get_error_code(),
+				'message' => $error->get_error_message(),
+				'data'    => $data,
+			),
+			isset( $data['status'] ) ? (int) $data['status'] : 502
+		);
+		$response->header( 'Cache-Control', 'no-store' );
+		return $response;
+	}
+
+	/**
+	 * Merkt sich einen fehlgeschlagenen Abruf für FAILURE_TTL Sekunden (#270).
+	 *
+	 * @param string $key     Schlüssel des Transients.
+	 * @param string $code    Fehlercode.
+	 * @param string $message Text.
+	 * @return WP_Error
+	 */
+	private static function failure( $key, $code, $message ) {
+		set_transient(
+			$key,
+			array(
+				'code'    => $code,
+				'message' => $message,
+			),
+			self::FAILURE_TTL
+		);
+		return new WP_Error( $code, $message, array( 'status' => 502 ) );
+	}
+
+	/**
 	 * Ruft ein Modul der Evangelischen Termine ab (Host und Protokoll aus den Einstellungen), mit kurzem Cache.
 	 *
 	 * @param string        $module       Modul (json, detail-bt)
@@ -479,23 +556,31 @@ class Evangtermine_MinicalProxy {
 			}
 		}
 
+		$failureKey = $cacheKey . '_f';
+		$failed     = get_transient( $failureKey );
+		if ( is_array( $failed ) && isset( $failed['code'], $failed['message'] ) ) {
+			return new WP_Error( $failed['code'], $failed['message'], array( 'status' => 502 ) );
+		}
+
 		$response = wp_remote_get(
 			$url,
 			array(
-				'timeout'            => self::getTimeout(),
-				'reject_unsafe_urls' => true,
-				'user-agent'         => 'evangtermine/' . ET_VERSION . ' Wordpress-Plugin',
+				'timeout'             => self::getTimeout(),
+				'reject_unsafe_urls'  => true,
+				// Eine abgeschnittene Antwort ist kein gültiges JSON und gilt als Fehler.
+				'limit_response_size' => Evangtermine_Datalayer::MAX_RESPONSE_BYTES,
+				'user-agent'          => 'evangtermine/' . ET_VERSION . ' Wordpress-Plugin',
 			)
 		);
 		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-			return new WP_Error( 'evangtermine_unavailable', 'The event calendar is currently unavailable.', array( 'status' => 502 ) );
+			return self::failure( $failureKey, 'evangtermine_unavailable', 'The event calendar is currently unavailable.' );
 		}
 
 		$contentType = (string) wp_remote_retrieve_header( $response, 'content-type' );
 		if ( 0 !== stripos( $contentType, $expectedType ) ) {
 			// Eine Detailansicht muss HTML sein. Bei JSON ist die Angabe des Hosts nicht verlässlich, die Prüfung folgt am Inhalt.
 			if ( 'text/html' === $expectedType ) {
-				return new WP_Error( 'evangtermine_bad_response', 'The event calendar sent an unexpected answer.', array( 'status' => 502 ) );
+				return self::failure( $failureKey, 'evangtermine_bad_response', 'The event calendar sent an unexpected answer.' );
 			}
 			$contentType = $expectedType;
 		}
@@ -505,6 +590,9 @@ class Evangtermine_MinicalProxy {
 			'body'        => null === $reduce ? $body : (string) call_user_func( $reduce, $body ),
 			'contentType' => $contentType,
 		);
+		if ( null !== $reduce && '' === $result['body'] ) {
+			return self::failure( $failureKey, 'evangtermine_bad_response', 'The event calendar sent an unexpected answer.' );
+		}
 		if ( $ttl > 0 && '' !== $result['body'] ) {
 			set_transient( $cacheKey, $result, $ttl );
 		}
