@@ -299,6 +299,13 @@ class ListviewTest extends Et_Test_Case {
 				'esc_html_e'    => static function ( $v ) {
 					echo htmlspecialchars( (string) $v, ENT_QUOTES );
 				},
+				'esc_html_x'    => static function ( $v ) {
+					return htmlspecialchars( (string) $v, ENT_QUOTES );
+				},
+				'_n'            => static function ( $single, $plural, $number ) {
+					return 1 === $number ? $single : $plural;
+				},
+				'number_format_i18n' => 'strval',
 				'esc_attr_e'    => static function ( $v ) {
 					echo htmlspecialchars( (string) $v, ENT_QUOTES );
 				},
@@ -329,8 +336,13 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertSame( 2, substr_count( $html, 'class="monthbar"' ) );
 		$this->assertStringContainsString( 'et_highlight', $html );
 		$this->assertStringContainsString( 'href="https://example.test/termine/?et_page=2&etID=8160643#et_calendar"', $html );
-		// 5 events on pages of 2: three pages, two pagers, page 2 is the current one.
-		$this->assertSame( 2, substr_count( $html, 'aria-current="page"' ) );
+		// 5 events on pages of 2: three pages, one pager below the list, page 2 is the current one.
+		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
+		$this->assertSame( 1, substr_count( $html, '<nav' ) );
+		$this->assertGreaterThan( strpos( $html, 'monthbar' ), strpos( $html, '<nav' ) );
+		$this->assertStringContainsString( 'rel="prev" href="https://example.test/termine/#et_calendar"', $html );
+		$this->assertStringContainsString( 'rel="next" href="https://example.test/termine/?et_page=3#et_calendar"', $html );
+		$this->assertStringContainsString( '<p class="et_count" role="status">5 events</p>', $html );
 	}
 
 	public function test_page_url_uses_the_et_page_parameter_and_keeps_the_filters(): void {

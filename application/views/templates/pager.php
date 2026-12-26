@@ -1,6 +1,6 @@
 <?php
 /**
- * Template of the pager of et_veranstalter (numbered pages). The markup is that of 3.x (`.simple-pagination`).
+ * Template of the pager of et_veranstalter (numbered pages, previous and next page), printed once below the list. The markup is that of 3.x (`.simple-pagination`).
  * Variables: $view (list context plus `pages` and `current`).
  *
  * @package evangtermine
@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <nav class="et_pager_container" aria-label="<?php esc_attr_e( 'Pages', 'evangtermine' ); ?>">
 	<div class="light-theme simple-pagination">
+		<?php if ( $view['current'] > 1 ) : ?>
+			<a class="et_pager_prev" rel="prev" href="<?php echo esc_url( Evangtermine_Listview::page_url( $view, $view['current'] - 1 ) ); ?>"><span aria-hidden="true">&lsaquo;&nbsp;</span><?php echo esc_html_x( 'Previous', 'pager: previous page', 'evangtermine' ); ?></a>&nbsp;&nbsp;
+		<?php endif; ?>
 		<?php
 		$et_gap = false;
 		for ( $et_page = 1; $et_page <= $view['pages']; $et_page++ ) {
@@ -33,5 +36,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			}
 		}
 		?>
+		<?php if ( $view['current'] < $view['pages'] ) : ?>
+			<a class="et_pager_next" rel="next" href="<?php echo esc_url( Evangtermine_Listview::page_url( $view, $view['current'] + 1 ) ); ?>"><?php echo esc_html_x( 'Next', 'pager: next page', 'evangtermine' ); ?><span aria-hidden="true">&nbsp;&rsaquo;</span></a>
+		<?php endif; ?>
 	</div>
 </nav>

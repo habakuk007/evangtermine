@@ -7,6 +7,70 @@ test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
 const LIST = '/et-veranstalter/';
 const SCOPE = 'vid="all" region="407" itemsperpage="5"';
 
+// Number of results and previous/next (issues #231, #232).
+test.describe( 'result count and pager', () => {
+	const COUNT = '.et_veranstalter p[role="status"]';
+
+	test( 'the count is the same on every page, follows the filter and has a singular and a zero form', async ( { page } ) => {
+		for ( const [ query, text ] of [ [ '', '8 events' ], [ '?et_page=2', '8 events' ], [ '?et_month=12.26', '4 events' ], [ '?et_q=Offener', '1 event' ], [ '?et_q=nichtsgefunden', 'No events found.' ] ] ) {
+			await visit( page, LIST + query );
+			await expect( page.locator( COUNT ), query ).toHaveText( text );
+			await expect( page.locator( COUNT ) ).toHaveCount( 1 );
+		}
+		// Hiding the count with its class keeps the message for an empty list.
+		await expect( page.locator( '.et_veranstalter .et_count' ) ).toHaveCount( 0 );
+		await visit( page, '/et-teaser/' );
+		await expect( page.locator( '.et_count' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'the count is written once more after a filter, so that it is announced once; paging announces nothing', async ( { page, site } ) => {
+		await page.addInitScript( () => {
+			window.etAnnounced = [];
+			new MutationObserver( ( records ) => records.forEach( ( record ) => {
+				if ( window.etLoaded && record.target.nodeType === 1 && record.target.matches( 'p[role="status"]' ) && record.addedNodes.length ) {
+					window.etAnnounced.push( record.target.textContent );
+				}
+			} ) ).observe( document, { childList: true, subtree: true } );
+			document.addEventListener( 'DOMContentLoaded', () => {
+				window.etLoaded = true;
+			} );
+		} );
+		await visit( page, LIST + '?et_q=Offener' );
+		await expect.poll( () => page.evaluate( () => window.etAnnounced ) ).toEqual( [ '1 event' ] );
+		await expect( page.locator( COUNT ) ).toHaveText( '1 event' );
+		// Page 2 of a filtered list.
+		await visit( page, `${ await site.page( 'et-pager', '[et_veranstalter vid="all" region="407" itemsperpage="2"]' ) }?et_month=12.26&et_page=2` );
+		await page.waitForTimeout( 600 );
+		await expect( page.locator( COUNT ) ).toHaveText( '4 events' );
+		expect( await page.evaluate( () => window.etAnnounced ) ).toEqual( [] );
+	} );
+
+	test( 'one pager below the list with previous and next, which keep the filter', async ( { page } ) => {
+		await visit( page, LIST );
+		const nav = page.locator( '.et_veranstalter nav' );
+		await expect( nav ).toHaveCount( 1 );
+		await expect( nav ).toHaveAttribute( 'aria-label', 'Pages' );
+		expect( await nav.evaluate( ( el ) => Boolean( el.compareDocumentPosition( document.querySelector( '#et_content_container' ) ) & Node.DOCUMENT_POSITION_PRECEDING ) ) ).toBe( true );
+		await expect( nav.getByRole( 'link', { name: 'Previous' } ) ).toHaveCount( 0 );
+		await nav.getByRole( 'link', { name: 'Next' } ).click();
+		await expect( page ).toHaveURL( /et_page=2/ );
+		await expect( nav.getByRole( 'link', { name: 'Next' } ) ).toHaveCount( 0 );
+		await expect( nav.getByRole( 'link', { name: 'Previous' } ) ).toHaveAttribute( 'href', /\/et-veranstalter\/#et_calendar$/ );
+	} );
+
+	test( 'previous and next keep an active filter; a single page has no pager', async ( { page, site } ) => {
+		const path = await site.page( 'et-pager', '[et_veranstalter vid="all" region="407" itemsperpage="2"]' );
+		await visit( page, `${ path }?et_month=12.26` );
+		const nav = page.locator( '.et_veranstalter nav' );
+		await nav.getByRole( 'link', { name: 'Next' } ).click();
+		await expect( page ).toHaveURL( /et_month=12\.26.*et_page=2/ );
+		await expect( page.locator( COUNT ) ).toHaveText( '4 events' );
+		await expect( nav.getByRole( 'link', { name: 'Previous' } ) ).toHaveAttribute( 'href', /\?et_month=12\.26#et_calendar$/ );
+		await visit( page, `${ path }?et_q=Offener` );
+		await expect( nav ).toHaveCount( 0 );
+	} );
+} );
+
 // Organiser, city and contact person (issue #230).
 test.describe( 'optional fields of an entry', () => {
 	const FIELDS = '.et_content_user, .et_city, .et_personname';
@@ -141,10 +205,10 @@ test.describe( 'et_veranstalter', () => {
 	test( 'numbered paging with plain links', async ( { page, site } ) => {
 		await visit( page, LIST );
 		const pager = page.locator( '.et_veranstalter nav.et_pager_container' );
-		await expect( pager ).toHaveCount( 2 );
+		await expect( pager ).toHaveCount( 1 );
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '1' );
 
-		await pager.first().getByRole( 'link', { name: '2' } ).click();
+		await pager.first().getByRole( 'link', { name: '2', exact: true } ).click();
 		await expect( page ).toHaveURL( /[?&]et_page=2(&|#|$)/ );
 		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Seniorennachmittag', 'Taizé-Andacht', 'Gottesdienst zum 2. Advent' ] );
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '2' );

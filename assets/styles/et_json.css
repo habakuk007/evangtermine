@@ -179,6 +179,13 @@
 	padding: 0.5rem;
 }
 
+/* Number of results above the list (#231). */
+#et_container .et_count {
+	margin: 0 0 0.25rem;
+	padding-inline: 0.5rem;
+	font-weight: bold;
+}
+
 /* Wide screens: date column and text column, as in 3.x (30 % / 70 %). A grid replaces the floats of publicintegration.css. */
 @media (min-width: 36rem) {
 	#et_container:where(:not(.et_remote_detail)) .et_content_row {
