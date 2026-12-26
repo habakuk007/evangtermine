@@ -232,10 +232,46 @@ test.describe( 'et_minical in the browser', () => {
 		} );
 	}
 
+	test( 'a month that is loading says so, a loaded one appears at once (#299)', async ( { page } ) => {
+		let release;
+		let requests = 0;
+		await page.route( /minical(\/|%2F)events/, async ( route ) => {
+			requests++;
+			await new Promise( ( resolve ) => {
+				release = resolve;
+			} );
+			await route.continue();
+		} );
+		await visit( page, '/et-minical/' );
+		const calendar = page.locator( '#et_minicalendar' );
+		const spinner = page.locator( '.et_minical_spinner' );
+		const status = page.locator( '.et_minical' ).getByRole( 'status' );
+		await expect( spinner ).toBeVisible();
+		await expect( calendar ).toHaveAttribute( 'aria-busy', 'true' );
+		await expect( status ).toHaveText( 'Loading the events …' );
+		release();
+		await expect( spinner ).toBeHidden();
+		await expect( calendar ).toHaveAttribute( 'aria-busy', 'false' );
+		await expect( status ).toHaveText( '' );
+
+		// Another month, and back: the first month is not requested again.
+		await page.locator( '#et_minicalendar .ui-datepicker-next' ).click();
+		await expect( spinner ).toBeVisible();
+		expect( requests ).toBe( 2 );
+		await page.locator( '#et_minicalendar .ui-datepicker-prev' ).click();
+		await expect( spinner ).toBeHidden();
+		await expect( calendar ).toHaveAttribute( 'aria-busy', 'false' );
+		release();
+		await page.waitForTimeout( 300 );
+		await expect( spinner ).toBeHidden();
+		expect( requests ).toBe( 2 );
+	} );
+
 	test( 'a failed request says so instead of showing an empty month (#256)', async ( { page, site } ) => {
 		await site.config( { fail: 'http500' } );
 		await visit( page, '/et-minical/' );
 		await expect( page.locator( '.et_minical' ).getByRole( 'status' ) ).toHaveText( 'The events could not be loaded.' );
+		await expect( page.locator( '.et_minical_spinner' ) ).toBeHidden();
 	} );
 
 	test.describe( 'marked days (#256)', () => {

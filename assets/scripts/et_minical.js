@@ -14,6 +14,9 @@
  * Tage (#256): Jeder Tag eines Termins ist markiert, auch die eines mehrtägigen (Band) und in den Folgemonaten. Tage vor
  * heute sind blass, ab heute kräftig. Maus: Die Terminliste erscheint beim Überfahren. Klick, Tippen oder Enter öffnet sie
  * dauerhaft und setzt den Fokus hinein; Esc schließt sie, der Fokus kehrt zum Tag zurück.
+ *
+ * Laden (#299): Fehlen die Daten des Monats noch, erscheint ein Ladekreis über den Tagen. Ein Monat wird je Seitenaufruf nur
+ * einmal abgerufen.
  */
 ( function ( $ ) {
 	'use strict';
@@ -36,7 +39,10 @@
 	var remote = /^https?:\/\//.test( String( settings.remote ) ) ? settings.remote : '';
 	// Tag (YYYY-MM-DD) => Termine des Tages, Mehrtägige zuerst.
 	var days = {};
-	var calendar, list, message;
+	var calendar, list, message, spinner;
+	// Antworten der schon geladenen Monate ("M.YY").
+	var loaded = {};
+	var busyTimer = null;
 	// Geöffnete Terminliste: Tag, und ob sie geöffnet bleibt (Klick) oder nur beim Überfahren erscheint.
 	var openDay = '';
 	var pinned = false;
@@ -206,25 +212,50 @@
 		};
 	}
 
+	// Ladekreis über den Tagen; für Screenreader steht der Zustand als Text in der Statuszeile.
+	function setBusy( busy ) {
+		clearTimeout( busyTimer );
+		calendar.attr( 'aria-busy', String( busy ) ).parent().toggleClass( 'et_minical_busy', busy );
+		if ( busy ) {
+			spinner.css( 'height', calendar.outerHeight() );
+		}
+		message.text( busy ? text( 'loading' ) : '' );
+	}
+
 	function loadMonthData( year, month ) {
 		var first = window.moment( [ year, month - 1, 1 ] );
-		var url = withQuery( settings.eventsUrl, $.param( $.extend( {}, parameters, { sig: signature, d: 0, month: month + '.' + String( year ).substring( 2, 4 ) } ) ) );
+		var name = month + '.' + String( year ).substring( 2, 4 );
+		var url = withQuery( settings.eventsUrl, $.param( $.extend( {}, parameters, { sig: signature, d: 0, month: name } ) ) );
 		var current = ++request;
 
 		days = {};
 		closeList( false );
+		setBusy( false );
 		message.text( '' );
-		$.getJSON( url, function ( data ) {
+		if ( Object.prototype.hasOwnProperty.call( loaded, name ) ) {
+			// Der Datepicker baut sich nach diesem Aufruf mit diesen Tagen auf.
+			fillDays( loaded[ name ], first );
+			return;
+		}
+		// Erst nach einem Moment: Kommt die Antwort sofort, flackert nichts.
+		busyTimer = setTimeout( function () {
+			setBusy( true );
+		}, 150 );
+		// Ohne Zeitlimit bliebe der Ladekreis bei einer hängenden Verbindung stehen.
+		$.ajax( { url: url, dataType: 'json', timeout: 30000 } ).done( function ( data ) {
+			loaded[ name ] = data;
 			// Antwort eines Monats, der nicht mehr angezeigt wird.
 			if ( current !== request ) {
 				return;
 			}
+			setBusy( false );
 			fillDays( data, first );
 			var restore = keepArrowFocus();
 			calendar.datepicker( 'refresh' );
 			restore();
 		} ).fail( function () {
 			if ( current === request ) {
+				setBusy( false );
 				message.text( text( 'failed' ) );
 			}
 		} );
@@ -278,7 +309,8 @@
 			.appendTo( list );
 		$( '<ul class="et_minical_events"></ul>' ).appendTo( list );
 		message = $( '<p class="et_minical_message" role="status"></p>' );
-		calendar.after( list, message );
+		spinner = $( '<div class="et_minical_spinner" aria-hidden="true"></div>' );
+		calendar.after( spinner, list, message );
 	}
 
 	// Setzt die Liste unter den Tag, ganz im sichtbaren Bereich der Breite.
