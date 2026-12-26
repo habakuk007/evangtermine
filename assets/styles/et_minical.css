@@ -151,13 +151,14 @@
 	outline-offset: 2px;
 }
 
-/* Loading failed. */
+/* Loading, or loading failed. */
 .et_minical_message {
 	margin: 0.5rem 0 0;
 }
 
+/* Not hidden: screen readers announce only changes of an element that is already there. */
 .et_minical_message:empty {
-	display: none;
+	margin: 0;
 }
 
 /* Loading (#299): a ring over the days. The text is for screen readers, and for visitors who do not want animations. */
