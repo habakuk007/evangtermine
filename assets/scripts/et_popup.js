@@ -209,7 +209,10 @@
 			if ( dialog.open ) {
 				return;
 			}
-			frame.src = 'about:blank';
+			// Only if the frame was used: loading it again is a step in the history and would remove the one of "forward".
+			if ( frame.getAttribute( 'src' ) && 'about:blank' !== frame.getAttribute( 'src' ) ) {
+				frame.src = 'about:blank';
+			}
 			content.textContent = '';
 			live.textContent = '';
 			document.documentElement.classList.remove( 'et_popup_event' );
