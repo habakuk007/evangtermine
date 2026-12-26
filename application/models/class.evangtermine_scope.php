@@ -241,8 +241,8 @@ class Evangtermine_Scope {
 	 * @return bool
 	 */
 	public function covers( array $params ) {
-		// Only public events get a page (the day lists ask for `dest=extern`), so a list with internal ones is not covered.
-		if ( isset( $params['dest'] ) && ! in_array( $params['dest'], array( '', 'extern' ), true ) ) {
+		// Public and internal events have a page (D49). An unknown value is not covered.
+		if ( isset( $params['dest'] ) && ! in_array( $params['dest'], array( '', 'extern', 'intern', 'all' ), true ) ) {
 			return false;
 		}
 		$list = array();

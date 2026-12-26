@@ -150,7 +150,7 @@ class ScopeTest extends Et_Data_Test_Case {
 
 		// Known only from the sitemap.
 		$this->options[ Evangtermine_Sitemap::SET_OPTION ] = array(
-			'name'    => md5( Evangtermine_Scope::from_options()->key() . '|' ),
+			'name'    => md5( Evangtermine_Scope::from_options()->key() . '||extern' ),
 			'entries' => array( 555 => array( '2026-11-25-fest-555', 0, PHP_INT_MAX ) ),
 		);
 		Evangtermine_Sitemap::reset();
@@ -589,13 +589,14 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertCount( 200, explode( ',', $this->make_layer()->normalise_params( $day )['vid'] ), 'the whole scope fits' );
 	}
 
-	public function test_only_public_events_are_covered(): void {
+	public function test_public_and_internal_events_are_covered(): void {
 		$scope = new Evangtermine_Scope( array( 'vid' => '952' ) );
 		foreach ( array(
 			''       => true,
 			'extern' => true,
-			'intern' => false,
-			'all'    => false,
+			'intern' => true,
+			'all'    => true,
+			'x'      => false,
 		) as $dest => $covered ) {
 			$this->assertSame(
 				$covered,
@@ -608,7 +609,7 @@ class ScopeTest extends Et_Data_Test_Case {
 				'dest=' . $dest
 			);
 		}
-		$this->assertSame( 'extern', Evangtermine_Datalayer::build_day_params( array( 'vid' => '952' ), '2026-11-23' )['dest'] );
+		$this->assertSame( 'all', Evangtermine_Datalayer::build_day_params( array( 'vid' => '952' ), '2026-11-23' )['dest'] );
 	}
 
 	public function test_rows_with_too_many_ids_for_one_request_stay_apart(): void {

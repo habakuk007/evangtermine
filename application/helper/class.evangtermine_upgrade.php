@@ -176,8 +176,7 @@ class Evangtermine_Upgrade {
 
 	/**
 	 * The scope that covers the places of the site: one alternative per place. The whole calendar is never taken over, and
-	 * neither are lists of internal events, which have no pages (D41), and places that stay in the compatibility mode,
-	 * which do not link to pages.
+	 * neither are places that stay in the compatibility mode, which do not link to pages.
 	 *
 	 * @param array[] $places    See Evangtermine_Places::find().
 	 * @param bool    $truncated Set to true if not every alternative fits into the scope.
@@ -187,9 +186,6 @@ class Evangtermine_Upgrade {
 		$rows = array();
 		foreach ( $places as $place ) {
 			$params = $place['params'];
-			if ( isset( $params['dest'] ) && ! in_array( $params['dest'], array( '', 'extern' ), true ) ) {
-				continue;
-			}
 			if ( isset( $place['attributes'] ) && Evangtermine_Mode::COMPAT === Evangtermine_Mode::normalize( Evangtermine_Mode::override_from( $place['attributes'] ) ) ) {
 				continue;
 			}

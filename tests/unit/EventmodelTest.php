@@ -45,6 +45,19 @@ class EventmodelTest extends TestCase {
 		$this->assertFalse( $event['all_day'] );
 	}
 
+	public function test_internal_events_are_marked(): void {
+		foreach ( array( 'intern' => true, 'öffentlich' => false, 'extern' => false, '' => false ) as $value => $internal ) {
+			$event = Evangtermine_Eventmodel::normalise(
+				array(
+					'ID'                 => '1',
+					'_event_DESTINATION' => $value,
+				)
+			);
+			$this->assertSame( $internal, $event['internal'], $value );
+		}
+		$this->assertFalse( Evangtermine_Eventmodel::normalise( array( 'ID' => '1' ) )['internal'] );
+	}
+
 	public function test_invalid_id_gives_null(): void {
 		$this->assertNull( Evangtermine_Eventmodel::normalise( array( 'ID' => 'abc' ) ) );
 		$this->assertNull( Evangtermine_Eventmodel::normalise( array() ) );

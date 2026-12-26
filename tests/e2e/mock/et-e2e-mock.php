@@ -358,6 +358,18 @@ function et_e2e_extra_events() {
 				'_event_TITLE' => 'Лобзанье',
 			)
 		),
+		// Internal event (issue #297): only in lists with dest=all or dest=intern.
+		array_merge(
+			$base,
+			array(
+				'ID'                 => '4003',
+				'START'              => '2026-12-12 18:30:00',
+				'START_RFC'          => '2026-12-12T18:30:00.000+01:00',
+				'DATUM'              => 'Samstag, 12.12. 18:30 Uhr',
+				'_event_TITLE'       => 'Interne Besprechung',
+				'_event_DESTINATION' => 'intern',
+			)
+		),
 	);
 }
 
@@ -445,7 +457,11 @@ function et_e2e_day_json( $query ) {
 	$parts = explode( '.', isset( $query['date'] ) && is_scalar( $query['date'] ) ? (string) $query['date'] : '' );
 	$day   = 3 === count( $parts ) ? $parts[2] . '-' . $parts[1] . '-' . $parts[0] : '';
 	$items = array();
+	$dest  = isset( $query['dest'] ) ? $query['dest'] : 'extern';
 	foreach ( $events as $fields ) {
+		if ( isset( $fields['_event_DESTINATION'] ) && 'intern' === $fields['_event_DESTINATION'] && ! in_array( $dest, array( 'all', 'intern' ), true ) ) {
+			continue;
+		}
 		$first = substr( $fields['START'], 0, 10 );
 		$last  = isset( $fields['END_RFC'] ) && preg_match( '/^(\d{4}-\d{2}-\d{2})T/', $fields['END_RFC'], $m ) ? max( $first, $m[1] ) : $first;
 		if ( $day >= $first && $day <= $last ) {
@@ -796,7 +812,7 @@ function et_e2e_set_options( $options ) {
 			delete_option( $name ); // As before the first request of a version that stores it.
 			continue;
 		}
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_version' ), true ) ) {
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_internal_robots' ), true ) ) {
 			update_option( $name, is_array( $value ) ? $value : (string) $value );
 		}
 	}
@@ -1069,7 +1085,7 @@ function et_e2e_control() {
 			}
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_upgrade' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );

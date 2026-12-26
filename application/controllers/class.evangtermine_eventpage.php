@@ -465,6 +465,7 @@ class Evangtermine_Eventpage {
 		header( 'Content-Type: text/calendar; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="event-' . absint( $context['event']['id'] ) . '.ics"' );
 		header( 'X-Content-Type-Options: nosniff' );
+		header( 'X-Robots-Tag: noindex' ); // A file for the calendar of the visitor, not a search result.
 		echo $ics; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Calendar text, escaped by Evangtermine_Ical.
 		exit;
 	}
@@ -561,10 +562,12 @@ class Evangtermine_Eventpage {
 		if ( 404 === $status ) {
 			return '';
 		}
-		$html = '<p class="et_event_notice">' . esc_html( self::notice_text( $status ) ) . '</p><p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">'
+		// The base page without an event: the next events, so that the page is of use when somebody opens it.
+		$list = 0 === $status ? Evangtermine_Listview::render_upcoming() : '';
+		$html = '' !== $list ? $list . '<p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">' . esc_html__( 'Show all events', 'evangtermine' ) . '</a></p>' : '<p class="et_event_notice">' . esc_html( self::notice_text( $status ) ) . '</p><p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">'
 			. esc_html__( 'Show the upcoming events', 'evangtermine' ) . '</a></p>';
 		/**
-		 * Filters the note that the placeholder prints when there is no event to show.
+		 * Filters what the placeholder prints when there is no event to show: the next events (status 0) or a note.
 		 *
 		 * @param string $html   HTML.
 		 * @param int    $status HTTP status of the request (0: not an event request).

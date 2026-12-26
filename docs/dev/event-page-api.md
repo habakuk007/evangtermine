@@ -83,7 +83,7 @@ Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank
 |------|------|---------|
 | `evangtermine_event_fields` | filter | Sections of the detail template: name => escaped HTML; also `$event`, `$args` |
 | `evangtermine_event_head` | filter | `title`, `description`, `meta`, `jsonld`; also `$event`, `$context` |
-| `evangtermine_event_notice_html` | filter | Note shown instead of an event |
+| `evangtermine_event_notice_html` | filter | Shown instead of an event: the next events (status 0) or a note |
 | `evangtermine_event_pages_enabled` | filter | Switches the event pages on or off |
 | `evangtermine_seo_plugins` | filter | Detected SEO plugins; a key other than `yoast` and `rankmath` counts as not supported |
 | `evangtermine_page_cache_purgers` | filter | Page-cache plugins that "Clear cache" also empties |

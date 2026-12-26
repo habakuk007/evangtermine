@@ -198,6 +198,81 @@ class EventpageTest extends Et_Test_Case {
 		$this->assertSame( 'missing', Evangtermine_Basepage::state() );
 	}
 
+	/**
+	 * Links to all events (#296): setting, parent page, page with a list, home page.
+	 */
+	public function test_calendar_url() {
+		$this->options['evangtermine_page_id'] = '7';
+		$this->options['page_on_front']        = '3';
+		$base              = $this->page( 7 );
+		$base->post_parent = 0;
+		$published         = array( 3, 5, 6, 7, 8, 9 );
+		$searches          = 0;
+		$pages             = array(
+			array( 3, '[et_teaser]' ),
+			array( 5, '[et_teaser dest="intern"]' ),
+			array( 6, 'Text [[et_teaser]]' ),
+			array( 8, '[et_teaser dest="intern"] [et_teaser vid="1"]' ),
+		);
+		Functions\when( 'delete_option' )->alias(
+			function ( $name ) {
+				unset( $this->options[ $name ] );
+				return true;
+			}
+		);
+		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
+		Functions\when( 'get_permalink' )->alias( fn( $id ) => 'https://example.test/' . $id . '/' );
+		Functions\when( 'get_post_type' )->justReturn( 'page' );
+		Functions\when( 'get_post_status' )->alias(
+			function ( $id ) use ( &$published ) {
+				return in_array( $id, $published, true ) ? 'publish' : 'draft';
+			}
+		);
+		Functions\when( 'get_shortcode_regex' )->alias( fn( $tags ) => '(\\[?)\\[(' . implode( '|', $tags ) . ')\\b([^\\]]*)()()\\](\\]?)' );
+		Functions\when( 'shortcode_parse_atts' )->alias(
+			function ( $text ) {
+				preg_match_all( '/(\w+)="([^"]*)"/', $text, $m );
+				return array_combine( $m[1], $m[2] );
+			}
+		);
+		Functions\when( 'get_posts' )->alias(
+			function ( $args ) use ( &$pages, &$searches ) {
+				++$searches;
+				$found = array();
+				foreach ( $pages as $entry ) {
+					if ( false !== strpos( $entry[1], $args['s'] ) ) {
+						$page               = new WP_Post();
+						$page->ID           = $entry[0];
+						$page->post_content = $entry[1];
+						$found[]            = $page;
+					}
+				}
+				return $found;
+			}
+		);
+
+		$this->assertSame( 'https://example.test/8/', Evangtermine_Basepage::calendar_url(), 'Not the home page, no internal list, no escaped shortcode.' );
+		$count = $searches;
+		Evangtermine_Basepage::calendar_url();
+		$this->assertSame( $count, $searches, 'The result is stored.' );
+
+		$pages[] = array( 9, '[et_veranstalter]' );
+		Evangtermine_Basepage::forget_calendar();
+		$this->assertSame( 'https://example.test/9/', Evangtermine_Basepage::calendar_url(), 'The full list goes first.' );
+
+		$base->post_parent = 5;
+		$this->assertSame( 'https://example.test/5/', Evangtermine_Basepage::calendar_url() );
+		$this->options['evangtermine_calendar_page'] = '6';
+		$this->assertSame( 'https://example.test/6/', Evangtermine_Basepage::calendar_url() );
+		$published = array( 7 );
+		$this->assertSame( 'https://example.test/', Evangtermine_Basepage::calendar_url(), 'Drafts are never linked.' );
+
+		$this->assertSame( 0, Evangtermine_Basepage::sanitize_calendar( '7' ), 'Not the event page itself.' );
+		$this->assertSame( 0, Evangtermine_Basepage::sanitize_calendar( '6' ) );
+		$published = array( 6 );
+		$this->assertSame( 6, Evangtermine_Basepage::sanitize_calendar( '6' ) );
+	}
+
 	public function test_setting_only_accepts_an_existing_page() {
 		Functions\when( 'add_settings_error' )->justReturn( null );
 		$this->options['evangtermine_page_id'] = '7';

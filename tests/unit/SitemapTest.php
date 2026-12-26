@@ -160,6 +160,20 @@ class SitemapTest extends Et_Data_Test_Case {
 		$this->assertSame( 2, $layer->count_requests() );
 	}
 
+	public function test_internal_events_only_if_search_engines_may_index_them(): void {
+		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) ) );
+		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
+
+		$this->options[ Evangtermine_Seo::INTERNAL_OPTION ] = 'index';
+		Evangtermine_Sitemap::reset();
+		$this->assertCount( 0, Evangtermine_Sitemap::urls(), 'The set was built for the other setting.' );
+		$layer = $this->layer( array( $this->event_in( 5, '11' ) ) );
+		$this->assertTrue( Evangtermine_Sitemap::build( $layer ) );
+		foreach ( $layer->rounds as $round ) {
+			$this->assertStringContainsString( 'dest=all', $round['list']['url'] );
+		}
+	}
+
 	public function test_a_failed_request_keeps_the_old_set(): void {
 		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) ) );
 		$this->assertEqualsWithDelta( time() + Evangtermine_Sitemap::REFRESH, $this->scheduled, 5, 'Every job plans the next one.' );

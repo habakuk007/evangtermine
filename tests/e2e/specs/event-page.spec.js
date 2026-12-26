@@ -73,10 +73,14 @@ test.describe( 'base page', () => {
 		await expect( page.locator( '#et_option_page' ) ).toBeVisible();
 	} );
 
-	test( 'without an event the page shows its own content, a note, and is not indexed', async ( { page } ) => {
+	test( 'without an event the page lists the next events, links to the calendar page, and is not indexed', async ( { page } ) => {
 		const response = await page.goto( '/veranstaltung/' );
 		expect( response.status() ).toBe( 200 );
-		await expect( page.locator( '.et_event_notice' ) ).toBeVisible();
+		const links = page.locator( '.et_teaser .et_content_row a.et_link_title' );
+		await expect( links.first() ).toHaveAttribute( 'href', new RegExp( `/veranstaltung/${ E1001 }/$` ) );
+		expect( await links.count() ).toBeGreaterThan( 1 );
+		await expect( page.locator( '.et_event_notice' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_event_calendar_link a' ) ).toHaveAttribute( 'href', /\/et-[a-z-]+\/$/ );
 		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
 		await expectNoPhpMessages( page );
 	} );
@@ -102,6 +106,9 @@ test.describe( 'event page (200)', () => {
 		await expect( page.locator( 'article.et_event' ) ).toHaveCount( 1 );
 		await expect( page.locator( 'article.et_event' ) ).toContainText( 'Gemeindehaus Musterstadt' );
 		await expect( page.locator( '.et_event_past' ) ).toBeVisible();
+		// Both links to all events lead to a page with a list, not to the home page (issue #296).
+		await expect( page.locator( '.et_event_past a' ) ).toHaveAttribute( 'href', /\/et-[a-z-]+\/$/ );
+		await expect( page.locator( '.et_event_back a' ) ).toHaveAttribute( 'href', /\/et-[a-z-]+\/$/ );
 
 		// The data comes from json?ID= and the day list of the scope check, with the scope of the settings.
 		const requests = await site.requests( page, { module: 'json' } );
@@ -129,8 +136,8 @@ test.describe( 'event page (200)', () => {
 				expect( entry.query.vid, entry.url ).toBe( '952' );
 				expect( entry.query.region, entry.url ).toBe( '407' );
 				expect( entry.query.kk, entry.url ).toBeUndefined();
-				// Always the public events (D41), not the value of the visitor.
-				expect( entry.query.dest, entry.url ).toBe( 'extern' );
+				// Always public and internal events (D49), not the value of the visitor.
+				expect( entry.query.dest, entry.url ).toBe( 'all' );
 			}
 		}
 	} );
@@ -238,6 +245,30 @@ test.describe( 'redirects (301)', () => {
 		await site.reset( { options: { evangtermine_mode: 'compat', vid: '952', region: '407' } } );
 		expect( ( await noFollow( request, '/et-veranstalter/?etID=1001' ) ).status() ).toBe( 200 );
 		expect( ( await noFollow( request, `/veranstaltung/${ E1001 }/` ) ).status() ).toBe( 404 );
+	} );
+} );
+
+test.describe( 'settings (issues #296, #297)', () => {
+	const INTERNAL = '/veranstaltung/2026-12-12-interne-besprechung-4003/';
+
+	test( 'an internal event has a page, noindex by default', async ( { page, site } ) => {
+		const response = await page.goto( INTERNAL );
+		expect( response.status() ).toBe( 200 );
+		expect( response.headers()[ 'x-robots-tag' ] ).toContain( 'noindex' );
+		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
+		await expect( page.locator( 'h1' ) ).toHaveText( 'Interne Besprechung' );
+
+		await page.goto( '/wp-admin/options-general.php?page=options.php' );
+		await page.locator( '#et_option_internal' ).selectOption( 'index' );
+		await page.locator( '#et_option_calendar_page' ).selectOption( { label: 'et-panels' } );
+		await page.locator( '#submit' ).click();
+		await expect( page.locator( '#et_option_internal' ) ).toHaveValue( 'index' );
+		await expect( page.locator( '#et_option_calendar_page_description' ) ).toContainText( '/et-panels/' );
+
+		const allowed = await page.goto( INTERNAL );
+		expect( allowed.headers()[ 'x-robots-tag' ] ).toBeUndefined();
+		await expect( page.locator( 'meta[name="robots"]' ) ).not.toHaveAttribute( 'content', /noindex/ );
+		await expect( page.locator( '.et_event_back a' ) ).toHaveAttribute( 'href', /\/et-panels\/$/ );
 	} );
 } );
 

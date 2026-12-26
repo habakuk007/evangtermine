@@ -77,7 +77,7 @@ class Evangtermine_Places {
 	 * @param Evangtermine_Scope $scope  Scope.
 	 * @param array[]            $places See outside().
 	 * @return array Keys: `scope` (Evangtermine_Scope, the result), `added` (array[], the new alternatives, empty if nothing
-	 *               can be added), `left` (array[], places that stay outside: internal events, the whole calendar, or no room).
+	 *               can be added), `left` (array[], places that stay outside: the whole calendar, an invalid ID, or no room).
 	 */
 	public static function extend( Evangtermine_Scope $scope, array $places ) {
 		$rows  = $scope->alternatives();

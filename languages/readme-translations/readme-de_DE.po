@@ -439,8 +439,8 @@ msgid "Why does an event link to the calendar and not to a page on my site?"
 msgstr "Warum führt der Link einer Veranstaltung zum Kalender und nicht zu einer Seite auf meiner Website?"
 
 #. Found in faq paragraph.
-msgid "It is not one of the \"Events with their own page\" in the settings, or it was entered as internal in the calendar. The settings page names the pages and widgets with such events."
-msgstr "Sie gehört nicht zu den „Terminen mit eigener Seite“ in den Einstellungen, oder sie wurde im Kalender als intern erfasst. Die Einstellungsseite nennt die Seiten und Widgets mit solchen Veranstaltungen."
+msgid "It is not one of the \"Events with their own page\" in the settings. The settings page names the pages and widgets with such events."
+msgstr "Sie gehört nicht zu den „Terminen mit eigener Seite“ in den Einstellungen. Die Einstellungsseite nennt die Seiten und Widgets mit solchen Veranstaltungen."
 
 #. Found in faq header.
 msgid "Can I go back to the output of version 3?"
@@ -479,6 +479,16 @@ msgstr "Hinzugefügt: Jede Veranstaltung hat eine eigene Seite auf deiner Websit
 #, gp-priority: low
 msgid "Added: the setting \"Events with their own page\" for sites with several organisers or deaneries. Other events keep the link to the calendar; a button in the settings includes them."
 msgstr "Hinzugefügt: Die Einstellung „Termine mit eigener Seite“ für Websites mit mehreren Veranstaltern oder Dekanaten. Andere Veranstaltungen behalten den Link zum Kalender; ein Button in den Einstellungen nimmt sie auf."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: events entered as internal have a page too. Search engines are asked not to list it (setting \"Internal events\")."
+msgstr "Hinzugefügt: Auch intern erfasste Termine haben eine Seite. Suchmaschinen sollen sie nicht aufnehmen (Einstellung „Interne Termine“)."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: the links to all events lead to the page with your list, found by the plugin or chosen in the setting \"Page with all events\"."
+msgstr "Hinzugefügt: Die Links zu allen Terminen führen zur Seite mit deiner Liste. Das Plugin findet sie, oder du wählst sie unter „Seite mit allen Terminen“."
 
 #. Found in changelog list item.
 #, gp-priority: low

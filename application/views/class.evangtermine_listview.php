@@ -269,6 +269,60 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * The next events of the scope of the site, for the base page without an event (#296). Only public events.
+	 *
+	 * @param int $limit Highest number of events.
+	 * @return string HTML, empty if there are no events or the calendar does not answer.
+	 */
+	public static function render_upcoming( $limit = 10 ) {
+		$query = new Evangtermine_Query( ET_TEMPLATE_TEASER_SHORTCODE );
+		$query->setEtParameters( array( 'itemsPerPage' => $limit ) );
+		$base   = array_diff_key( self::build_params( $query ), array_flip( array( 'vid', 'region', 'kk' ) ) );
+		$layer  = new Evangtermine_Datalayer();
+		$events = array();
+		foreach ( Evangtermine_Scope::from_options()->alternatives() as $alternative ) {
+			$list = $layer->get_list( array_merge( $base, $alternative ) );
+			if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+				continue;
+			}
+			foreach ( $list['data'] as $event ) {
+				$events[ (string) $event['id'] ] = $event;
+			}
+		}
+		if ( empty( $events ) ) {
+			return '';
+		}
+		usort(
+			$events,
+			static function ( $a, $b ) {
+				return strcmp( (string) $a['start'], (string) $b['start'] );
+			}
+		);
+		$events = array_slice( $events, 0, $limit );
+		self::maybe_enqueue_style( self::KIND_TEASER, $query );
+		self::maybe_enqueue_popup( '', 'page' );
+		$view = new Evangtermine_View( 'et_teaser' );
+		return $view->buildView(
+			self::template(
+				'list',
+				array(
+					'kind'        => self::KIND_TEASER,
+					'events'      => $events,
+					'show'        => self::shown_fields( $events, array() ),
+					'per_page'    => $limit,
+					'total'       => 0,
+					'page'        => 1,
+					'link_args'   => array(),
+					'compact'     => false,
+					'remote'      => $query->getRemoteBaseUrl(),
+					'link_target' => 'page',
+					'popup_url'   => '',
+				)
+			)
+		);
+	}
+
+	/**
 	 * List and total of one page. A visitor can put any page number into the address, so for a page above 1 the total is read
 	 * first (one cached entry for all pages), and a page behind the last one is empty without a request for the list.
 	 *

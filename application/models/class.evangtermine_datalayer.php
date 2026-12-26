@@ -219,7 +219,7 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Parameters of the day list for the scope check: `json?<scope>&date=DD.MM.YYYY&past=2&highlight=all&own=all&dest=extern&itemsPerPage=3000`.
+	 * Parameters of the day list for the scope check: `json?<scope>&date=DD.MM.YYYY&past=2&highlight=all&own=all&dest=all&itemsPerPage=3000`.
 	 *
 	 * @param array  $scope Scope parameters (vid, region, kk).
 	 * @param string $date  Date as YYYY-MM-DD.
@@ -236,8 +236,8 @@ class Evangtermine_Datalayer {
 				'past'         => 2,
 				'highlight'    => 'all',
 				'own'          => 'all',
-				// Events entered as internal never get a page (also the default of the calendar).
-				'dest'         => 'extern',
+				// With the events entered as internal (D49), which the calendar leaves out by default.
+				'dest'         => 'all',
 				'itemsPerPage' => self::MAX_ITEMS_PER_PAGE,
 			)
 		);

@@ -63,7 +63,7 @@ function evangtermine_show_scope_table() {
 	$open    = array_intersect( array( 'et_scope_invalid', 'et_scope_surplus' ), $codes ) ? ' open' : '';
 
 	echo '<details id="et_scope_details"' . esc_attr( $open ) . '><summary style="cursor:pointer;margin:1em 0">' . esc_html__( 'Choose organizers and deaneries yourself (for experts)', 'evangtermine' ) . '</summary>';
-	evangtermine_show_description( 'et_option_scope', __( 'If you fill in this table, it replaces the organizer ID and the deanery ID above. So enter those here too. Each row adds events; the values inside a row restrict each other. Separate several IDs with commas. Internal events never get a page. Save to get another empty row (10 rows at most).', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_scope', __( 'If you fill in this table, it replaces the organizer ID and the deanery ID above. So enter those here too. Each row adds events; the values inside a row restrict each other. Separate several IDs with commas. Save to get another empty row (10 rows at most).', 'evangtermine' ) );
 	echo '<table class="widefat striped" id="et_option_scope" style="max-width:50em;margin-top:1em" aria-describedby="et_option_scope_description"><thead><tr>';
 	foreach ( $columns as $label ) {
 		echo '<th scope="col" style="padding:8px 10px">' . esc_html( $label ) . '</th>';
@@ -122,7 +122,7 @@ function evangtermine_show_scope_outside( Evangtermine_Scope $scope ) {
 	if ( ! empty( $result['left'] ) ) {
 		$names = array_unique( array_column( $result['left'], 'label' ) );
 		/* translators: %s: names of pages and widgets */
-		echo '<p id="et_scope_left">' . esc_html( sprintf( __( 'Cannot be included: %s. Possible reasons: internal events, the whole calendar, an invalid ID, or a full table.', 'evangtermine' ), implode( ', ', $names ) ) ) . '</p>';
+		echo '<p id="et_scope_left">' . esc_html( sprintf( __( 'Cannot be included: %s. Possible reasons: the whole calendar, an invalid ID, or a full table.', 'evangtermine' ), implode( ', ', $names ) ) ) . '</p>';
 	}
 	echo '</div>';
 }

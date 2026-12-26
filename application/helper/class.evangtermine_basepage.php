@@ -20,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Basepage {
 
 	const OPTION_PAGE      = 'evangtermine_page_id';
+	const OPTION_CALENDAR  = 'evangtermine_calendar_page';
+	const OPTION_FOUND     = 'evangtermine_calendar_found';
 	const OPTION_PATH      = 'evangtermine_base_path';
 	const OPTION_OLD       = 'evangtermine_old_paths';
 	const OPTION_FLUSH     = 'evangtermine_flush_rules';
@@ -42,6 +44,10 @@ class Evangtermine_Basepage {
 		add_action( 'save_post_page', array( __CLASS__, 'sync' ) );
 		add_action( 'deleted_post', array( __CLASS__, 'sync' ) );
 		add_action( 'init', array( __CLASS__, 'flush_if_flagged' ), 99 );
+		// A changed page can be the one with the list of events, or not any more: it is looked for again.
+		foreach ( array( 'save_post_page', 'deleted_post', 'update_option_page_on_front', 'update_option_' . self::OPTION_PAGE ) as $hook ) {
+			add_action( $hook, array( __CLASS__, 'forget_calendar' ), 10, 0 );
+		}
 		add_action( 'update_option_' . self::OPTION_PAGE, array( __CLASS__, 'sync' ) );
 		add_action( 'add_option_' . self::OPTION_PAGE, array( __CLASS__, 'sync' ) );
 		if ( is_admin() ) {
@@ -279,19 +285,94 @@ class Evangtermine_Basepage {
 	}
 
 	/**
-	 * Page where the visitor finds the calendar: the parent page of the base page (breadcrumb parent), else the home page.
+	 * Page where the visitor finds all events (D50): the page of the setting, else the parent page of the base page, else a
+	 * page with a list of events, else the home page.
 	 *
 	 * @return string URL.
 	 */
 	public static function calendar_url() {
 		$page = self::page_id() > 0 ? get_post( self::page_id() ) : null;
-		if ( $page instanceof WP_Post && $page->post_parent > 0 ) {
-			$parent = get_permalink( (int) $page->post_parent );
-			if ( is_string( $parent ) && '' !== $parent ) {
-				return $parent;
+		$ids  = array( absint( get_option( self::OPTION_CALENDAR ) ), $page instanceof WP_Post ? (int) $page->post_parent : 0 );
+		foreach ( $ids as $id ) {
+			$url = self::public_url( $id );
+			if ( '' !== $url ) {
+				return $url;
 			}
 		}
-		return home_url( '/' );
+		$url = self::public_url( self::found_calendar() );
+		return '' !== $url ? $url : home_url( '/' );
+	}
+
+	/**
+	 * Address of a page that visitors can open.
+	 *
+	 * @param int $id Page ID.
+	 * @return string Empty if there is no such page, or it is not published.
+	 */
+	private static function public_url( $id ) {
+		if ( $id <= 0 || 'publish' !== get_post_status( $id ) ) {
+			return '';
+		}
+		$url = get_permalink( $id );
+		return is_string( $url ) ? $url : '';
+	}
+
+	/**
+	 * Page with a list of events, found by its shortcode. The result is stored until a page changes, because this runs on
+	 * every event page.
+	 *
+	 * @return int Page ID, 0 if there is none.
+	 */
+	private static function found_calendar() {
+		$stored = get_option( self::OPTION_FOUND );
+		if ( false === $stored ) {
+			$stored = self::find_calendar();
+			update_option( self::OPTION_FOUND, $stored );
+		}
+		return absint( $stored );
+	}
+
+	/**
+	 * Looks for a published page with a public list: first `[et_veranstalter]`, then `[et_teaser]`, the oldest page first.
+	 * A teaser on the home page is only an extract, so another page goes first.
+	 *
+	 * @return int Page ID, 0 if there is none.
+	 */
+	private static function find_calendar() {
+		foreach ( array( 'et_veranstalter', 'et_teaser' ) as $name ) {
+			$pages = get_posts(
+				array(
+					'post_type'      => 'page',
+					'post_status'    => 'publish',
+					'has_password'   => false,
+					's'              => '[' . $name,
+					'posts_per_page' => 50,
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
+					'no_found_rows'  => true,
+				)
+			);
+			foreach ( $pages as $page ) {
+				if ( self::page_id() === (int) $page->ID || ( 'et_teaser' === $name && (int) get_option( 'page_on_front' ) === (int) $page->ID ) ) {
+					continue;
+				}
+				foreach ( Evangtermine_Places::shortcodes_in( $page->post_content ) as $found ) {
+					if ( $name === $found['source'] && ( ! isset( $found['attributes']['dest'] ) || 'intern' !== $found['attributes']['dest'] ) ) {
+						return (int) $page->ID;
+					}
+				}
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * A page was changed: the page with the list of events is looked for again when it is needed.
+	 *
+	 * @return void
+	 */
+	public static function forget_calendar() {
+		delete_option( self::OPTION_FOUND );
 	}
 
 	/**
@@ -352,6 +433,17 @@ class Evangtermine_Basepage {
 		delete_option( self::OPTION_NOTICE );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 		exit;
+	}
+
+	/**
+	 * Sanitises the setting of the page with all events: a page that visitors can open, else 0 (automatic).
+	 *
+	 * @param mixed $value Value from the form.
+	 * @return int
+	 */
+	public static function sanitize_calendar( $value ) {
+		$id = is_scalar( $value ) ? absint( $value ) : 0;
+		return self::page_id() !== $id && 'page' === get_post_type( $id ) && '' !== self::public_url( $id ) ? $id : 0;
 	}
 
 	/**

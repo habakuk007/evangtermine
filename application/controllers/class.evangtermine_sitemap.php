@@ -60,6 +60,9 @@ class Evangtermine_Sitemap {
 		// Without event pages no job runs that clears the sitemaps stored by an SEO plugin.
 		add_action( 'update_option_evangtermine_mode', array( __CLASS__, 'clear_plugin_caches' ) );
 		add_action( 'evangtermine_cache_cleared', array( __CLASS__, 'expire' ) );
+		// The set holds internal events only while search engines may index them.
+		add_action( 'add_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'expire' ), 10, 0 );
+		add_action( 'update_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'expire' ), 10, 0 );
 	}
 
 	/**
@@ -73,12 +76,12 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Identifies what the set was built for: another scope or calendar host makes it invalid.
+	 * Identifies what the set was built for: another scope or calendar host, or the setting for internal events, makes it invalid.
 	 *
 	 * @return string
 	 */
 	private static function key() {
-		return md5( Evangtermine_Scope::from_options()->key() . '|' . get_option( 'etprotocol' ) . get_option( 'ethost' ) );
+		return md5( Evangtermine_Scope::from_options()->key() . '|' . get_option( 'etprotocol' ) . get_option( 'ethost' ) . '|' . ( Evangtermine_Seo::index_internal() ? 'all' : 'extern' ) );
 	}
 
 	/**
@@ -120,6 +123,7 @@ class Evangtermine_Sitemap {
 	 */
 	public static function expire() {
 		delete_option( self::STATE_OPTION );
+		self::$entries = null;
 		self::ensure_fresh();
 	}
 
@@ -225,7 +229,7 @@ class Evangtermine_Sitemap {
 						'end'          => $end->format( 'Y-m-d' ),
 						'highlight'    => 'all',
 						'own'          => 'all',
-						'dest'         => 'extern',
+						'dest'         => Evangtermine_Seo::index_internal() ? 'all' : 'extern',
 						'itemsPerPage' => self::PAGE_SIZE,
 						'pageID'       => $page,
 					)
