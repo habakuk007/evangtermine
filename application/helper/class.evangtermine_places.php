@@ -72,6 +72,47 @@ class Evangtermine_Places {
 	}
 
 	/**
+	 * Adds the events of places outside the scope to it. The existing alternatives stay.
+	 *
+	 * @param Evangtermine_Scope $scope  Scope.
+	 * @param array[]            $places See outside().
+	 * @return array Keys: `scope` (Evangtermine_Scope, the result), `added` (array[], the new alternatives, empty if nothing
+	 *               can be added), `left` (array[], places that stay outside: internal events, the whole calendar, or no room).
+	 */
+	public static function extend( Evangtermine_Scope $scope, array $places ) {
+		$rows  = $scope->alternatives();
+		$added = array();
+		$left  = array();
+		// Wide lists first: they may cover the narrow ones, which then need no row.
+		$narrow = array();
+		foreach ( $places as $index => $place ) {
+			$narrow[ $index ] = count( Evangtermine_Scope::normalise( $place['params'] ) );
+		}
+		asort( $narrow );
+		foreach ( array_keys( $narrow ) as $index ) {
+			$place = $places[ $index ];
+			$done  = new Evangtermine_Scope( $rows );
+			if ( $done->covers( $place['params'] ) ) {
+				continue;
+			}
+			$new = Evangtermine_Upgrade::scope_of( array( $place ) );
+			$try = new Evangtermine_Scope( array_merge( $rows, $new ) );
+			if ( empty( $new ) || $try->is_truncated() || ! $try->covers( $place['params'] ) ) {
+				$left[] = $place;
+				continue;
+			}
+			$rows  = $try->alternatives();
+			$added = array_merge( $added, $new );
+		}
+		$added = new Evangtermine_Scope( $added );
+		return array(
+			'scope' => new Evangtermine_Scope( $rows ),
+			'added' => $added->alternatives(),
+			'left'  => $left,
+		);
+	}
+
+	/**
 	 * Shortcodes in a text.
 	 *
 	 * @param string $content Text.

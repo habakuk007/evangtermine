@@ -109,6 +109,8 @@ class evangtermine {
 
 		// Einmaliges Upgrade auf 4.0: Modus, Basisseite, Auswahl der Veranstaltungen mit eigener Seite (#123).
 		Evangtermine_Upgrade::register();
+		// Caches leeren: nach einem Update und nach geänderten Einstellungen (#292).
+		Evangtermine_Cachepurge::register();
 
 		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
 		Evangtermine_Basepage::register();

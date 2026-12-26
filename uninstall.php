@@ -16,7 +16,7 @@ function evangtermine_uninstall_site() {
 	global $wpdb;
 
 	// Die Namen der Optionen der früheren Versionen haben aus historischen Gründen kein Präfix (evangtermine_mode ist neu).
-	foreach ( array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $option ) {
+	foreach ( array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_version' ) as $option ) {
 		delete_option( $option );
 	}
 

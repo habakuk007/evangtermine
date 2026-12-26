@@ -87,6 +87,9 @@ class Evangtermine_Upgrade {
 			return;
 		}
 		update_option( self::OPTION, self::run( is_array( $last ) && isset( $last['mode'] ) && self::SWITCHED === $last['mode'] ) );
+		// Also if no setting has changed: a site that already used the JSON mode now links to the event pages.
+		// Not at the end of the request: some page cache plugins purge with a header.
+		Evangtermine_Cachepurge::purge_page_caches();
 	}
 
 	/**
@@ -243,7 +246,7 @@ class Evangtermine_Upgrade {
 				/* translators: %d: number of rows */
 				$texts[] = sprintf( __( 'Only the first %d rows are used.', 'evangtermine' ), Evangtermine_Scope::MAX_ALTERNATIVES );
 			}
-			$links[] = array( $page . '#et_option_scope', __( 'Check the events with their own page', 'evangtermine' ) );
+			$links[] = array( $page . '#et_scope', __( 'Check the events with their own page', 'evangtermine' ) );
 		}
 		if ( empty( $texts ) ) {
 			return;
@@ -266,7 +269,7 @@ class Evangtermine_Upgrade {
 	 * @param array[] $rows Alternatives.
 	 * @return string
 	 */
-	private static function describe( array $rows ) {
+	public static function describe( array $rows ) {
 		$names = array(
 			/* translators: %s: organizer IDs */
 			'vid'    => __( 'Organizer %s', 'evangtermine' ),
@@ -280,7 +283,7 @@ class Evangtermine_Upgrade {
 			$parts = array();
 			foreach ( $names as $name => $text ) {
 				if ( isset( $row[ $name ] ) ) {
-					$parts[] = sprintf( $text, str_replace( ',', ', ', $row[ $name ] ) );
+					$parts[] = 'region' === $name && 'all' === $row[ $name ] ? __( 'All deaneries', 'evangtermine' ) : sprintf( $text, str_replace( ',', ', ', $row[ $name ] ) );
 				}
 			}
 			$list[] = implode( ' + ', $parts );

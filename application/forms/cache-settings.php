@@ -283,6 +283,7 @@ add_action( 'admin_post_evangtermine_clear_cache', 'evangtermine_handle_clear_ca
  */
 function evangtermine_removable_query_args( $args ) {
 	$args[] = 'et_cache_cleared';
+	$args[] = 'et_scope_added';
 	return $args;
 }
 add_filter( 'removable_query_args', 'evangtermine_removable_query_args' );

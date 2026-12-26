@@ -324,7 +324,7 @@ class Evangtermine_Basepage {
 		if ( Evangtermine_Scope::from_options()->is_empty() ) {
 			echo '<div class="notice notice-warning" id="et_scope_empty"><p><strong>Evangelische Termine:</strong> '
 				. esc_html__( 'No event gets its own page yet, because it is not set which events belong to this site. The lists link to the calendar of Evangelische Termine. Enter your organizer ID or deanery ID.', 'evangtermine' )
-				. ' <a href="' . esc_url( admin_url( 'options-general.php?page=options.php#et_option_scope' ) ) . '">' . esc_html__( 'Open the setting', 'evangtermine' ) . '</a></p></div>';
+				. ' <a href="' . esc_url( admin_url( 'options-general.php?page=options.php#et_scope' ) ) . '">' . esc_html__( 'Open the setting', 'evangtermine' ) . '</a></p></div>';
 		}
 		$kind = get_option( self::OPTION_NOTICE );
 		if ( 'created' === $kind || 'adopted' === $kind ) {
