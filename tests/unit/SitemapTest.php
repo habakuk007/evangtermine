@@ -1,0 +1,211 @@
+<?php
+/**
+ * Tests for the sitemap of the event pages (issue #115).
+ *
+ * @package evangtermine
+ */
+
+use Brain\Monkey\Functions;
+
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_basepage.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_seo.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_sitemapseo.php';
+
+if ( ! class_exists( 'WP_Post' ) ) {
+	// phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound, Universal.Files.SeparateFunctionsFromOO.Mixed -- Stand-in for the WordPress class.
+	class WP_Post {
+		public $ID;
+		public $post_type    = 'page';
+		public $post_status  = 'publish';
+		public $post_parent  = 0;
+		public $post_content = '';
+	}
+}
+
+class SitemapTest extends Et_Data_Test_Case {
+
+	/**
+	 * Planned cron jobs.
+	 *
+	 * @var int
+	 */
+	private $scheduled = 0;
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->scheduled = 0;
+		$this->options   = array(
+			'evangtermine_mode'           => 'json',
+			'vid'                         => '952',
+			'permalink_structure'         => '/%postname%/',
+			Evangtermine_Basepage::OPTION_PAGE => 7,
+		);
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) {
+				return 'evangtermine_event_pages_enabled' === $hook ? true : $value;
+			}
+		);
+		Functions\when( 'absint' )->alias(
+			function ( $value ) {
+				return abs( (int) $value );
+			}
+		);
+		Functions\when( 'get_post' )->justReturn( new WP_Post() );
+		Functions\when( 'sanitize_title' )->alias(
+			function ( $title ) {
+				return trim( preg_replace( '/[^a-z0-9]+/', '-', strtolower( (string) $title ) ), '-' );
+			}
+		);
+		Functions\when( 'trailingslashit' )->alias(
+			function ( $value ) {
+				return rtrim( $value, '/' ) . '/';
+			}
+		);
+		Functions\when( 'is_admin' )->justReturn( false );
+		Functions\when( 'wp_next_scheduled' )->alias(
+			function () {
+				return $this->scheduled > 0;
+			}
+		);
+		Functions\when( 'wp_schedule_single_event' )->alias(
+			function () {
+				++$this->scheduled;
+				return true;
+			}
+		);
+		Evangtermine_Sitemap::reset();
+	}
+
+	/**
+	 * An event so many days from today.
+	 */
+	private function event_in( int $days, string $id, array $more = array() ): array {
+		$date = ( new DateTimeImmutable( 'today', new DateTimeZone( 'Europe/Berlin' ) ) )->modify( $days . ' days' )->format( 'Y-m-d' );
+		return $this->raw_event(
+			array_merge(
+				array(
+					'ID'        => $id,
+					'START'     => $date . ' 19:30:00',
+					'START_RFC' => $date . 'T19:30:00.000+01:00',
+					'END_RFC'   => $date . 'T21:30:00.000+01:00',
+				),
+				$more
+			)
+		);
+	}
+
+	/**
+	 * Layer that answers the request of the horizon and the one for later highlights.
+	 */
+	private function layer( array $near, array $far = array() ): Et_Test_Datalayer {
+		$layer = $this->make_layer();
+		$start = function ( $days ) {
+			return 'start=' . ( new DateTimeImmutable( 'today', new DateTimeZone( 'Europe/Berlin' ) ) )->modify( $days . ' days' )->format( 'Y-m-d' );
+		};
+		$layer->answers[ $start( '+0' ) ]   = array( 200, $this->list_body( $near ) );
+		$layer->answers[ $start( '+366' ) ] = array( 200, $this->list_body( $far ) );
+		return $layer;
+	}
+
+	public function test_the_set_has_upcoming_events_and_later_highlights_in_order(): void {
+		$layer = $this->layer(
+			array(
+				$this->event_in( 20, '12' ),
+				$this->event_in( 5, '11' ),
+				$this->event_in( -2, '10' ),
+				$this->event_in( 6, '13', array( '_event_STATUS' => 'locked' ) ),
+			),
+			array(
+				$this->event_in( 400, '21' ),
+				$this->event_in( 410, '22', array( '_event_HIGHLIGHT' => 'rhigh' ) ),
+				$this->event_in( 420, '23', array( '_event_HIGHLIGHT' => 'high' ) ),
+			)
+		);
+		$this->assertTrue( Evangtermine_Sitemap::build( $layer ) );
+		$urls = Evangtermine_Sitemap::urls();
+		$ids  = array_map(
+			function ( $url ) {
+				return preg_match( '#-(\d+)/$#', $url['loc'], $m ) ? $m[1] : '';
+			},
+			$urls
+		);
+		$this->assertSame( array( '11', '12', '22', '23' ), $ids );
+		$this->assertStringStartsWith( 'https://example.test/termine/', $urls[0]['loc'] );
+		$this->assertSame( '2026-07-16T13:49:00+00:00', gmdate( DATE_W3C, $urls[0]['time'] ), 'The calendar writes German time.' );
+
+		foreach ( $layer->rounds as $round ) {
+			$url = $round['list']['url'];
+			foreach ( array( 'vid=952', 'own=all', 'dest=extern', 'highlight=all', 'end=' ) as $part ) {
+				$this->assertStringContainsString( $part, $url );
+			}
+		}
+		$this->assertSame( 2, $layer->count_requests() );
+	}
+
+	public function test_a_failed_request_keeps_the_old_set(): void {
+		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) ) );
+		$this->assertFalse( Evangtermine_Sitemap::build( $this->make_layer() ) );
+		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
+	}
+
+	public function test_a_sitemap_request_only_plans_the_job(): void {
+		$this->assertSame( array(), Evangtermine_Sitemap::urls() );
+		$this->assertSame( 1, $this->scheduled );
+
+		$this->scheduled = 0;
+		Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) );
+		Evangtermine_Sitemap::urls();
+		$this->assertSame( 0, $this->scheduled, 'The set is fresh.' );
+
+		$this->options[ Evangtermine_Sitemap::STATE_OPTION ]['next'] = time() - 1;
+		$this->assertCount( 1, Evangtermine_Sitemap::urls(), 'The old set is served.' );
+		$this->assertSame( 1, $this->scheduled );
+	}
+
+	public function test_another_scope_makes_the_set_invalid(): void {
+		Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) );
+		$this->options['vid'] = '777';
+		Evangtermine_Sitemap::reset();
+		$this->assertSame( array(), Evangtermine_Sitemap::urls() );
+		$this->assertSame( 1, $this->scheduled );
+	}
+
+	public function test_events_of_the_set_are_known(): void {
+		Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) );
+		$this->assertMatchesRegularExpression( '/^\d{4}-\d{2}-\d{2}$/', Evangtermine_Sitemap::known_event_date( '11' ) );
+		$this->assertSame( '', Evangtermine_Sitemap::known_event_date( '12' ) );
+	}
+
+	public function test_files_of_the_seo_plugins(): void {
+		$events = array();
+		for ( $i = 1; $i <= 5; $i++ ) {
+			$events[] = $this->event_in( $i, (string) $i );
+		}
+		Evangtermine_Sitemap::build( $this->layer( $events ) );
+		$provider = new Evangtermine_Sitemapseo(
+			function ( $file ) {
+				return 'https://example.test/' . $file;
+			}
+		);
+		$this->assertTrue( $provider->handles_type( 'evangtermine-events' ) );
+		$this->assertFalse( $provider->handles_type( 'page' ) );
+		$this->assertSame(
+			array( 'https://example.test/evangtermine-events-sitemap.xml', 'https://example.test/evangtermine-events-sitemap2.xml', 'https://example.test/evangtermine-events-sitemap3.xml' ),
+			array_column( $provider->get_index_links( 2 ), 'loc' )
+		);
+		$this->assertCount( 2, $provider->get_sitemap_links( 'evangtermine-events', 2, 1 ) );
+		$this->assertCount( 1, $provider->get_sitemap_links( 'evangtermine-events', 2, 3 ) );
+		$this->assertSame( array(), $provider->get_sitemap_links( 'evangtermine-events', 2, 4 ) );
+	}
+
+	public function test_the_base_page_is_left_out(): void {
+		$this->assertSame( array( 3, 7 ), Evangtermine_Sitemap::exclude_core( array( 'post__not_in' => array( 3 ) ), 'page' )['post__not_in'] );
+		$this->assertSame( array(), Evangtermine_Sitemap::exclude_core( array(), 'post' ) );
+		$this->assertSame( array( 7 ), Evangtermine_Sitemap::exclude_yoast( array() ) );
+		$url = array( 'loc' => 'x' );
+		$this->assertFalse( Evangtermine_Sitemap::exclude_rank_math( $url, 'post', (object) array( 'ID' => '7' ) ) );
+		$this->assertSame( $url, Evangtermine_Sitemap::exclude_rank_math( $url, 'post', (object) array( 'ID' => '8' ) ) );
+		$this->assertSame( $url, Evangtermine_Sitemap::exclude_rank_math( $url, 'term', (object) array( 'ID' => '7' ) ) );
+	}
+}

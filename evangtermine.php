@@ -112,6 +112,8 @@ class evangtermine {
 		Evangtermine_Eventpage::register();
 		// Meta-Angaben und strukturierte Daten der Veranstaltungsseiten, noindex (#113, #114).
 		Evangtermine_Seo::register();
+		// Sitemap der Veranstaltungsseiten (#115).
+		Evangtermine_Sitemap::register();
 
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
@@ -133,6 +135,7 @@ function evangtermine_register_widget() { // phpcs:ignore Universal.Files.Separa
 // Aufräum-Job der Bilder beim Deaktivieren entfernen (Issue #121).
 register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
 register_deactivation_hook( __FILE__, array( 'Evangtermine_Basepage', 'on_deactivation' ) );
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Sitemap', 'unschedule' ) );
 
 new evangtermine();
 

@@ -29,6 +29,7 @@ require_once ET_BASE_PATH . '/application/models/class.evangtermine_eventmodel.p
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_datalayer.php';
 require_once ET_BASE_PATH . '/application/views/class.evangtermine_listview.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_scope.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_sitemap.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_filters.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_mode.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_modenotice.php';
