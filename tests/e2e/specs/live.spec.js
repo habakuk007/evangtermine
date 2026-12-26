@@ -125,3 +125,36 @@ test.describe( 'live calendar host', () => {
 		expect( panels[ 0 ].host ).toBe( ALT_HOST );
 	} );
 } );
+
+// JSON mode and event pages (4.0) with the real interface of every known calendar host.
+test.describe( 'live: event pages', () => {
+	test.setTimeout( 180000 );
+
+	const HOSTS = [ 'www.evangelische-termine.de', 'termine.ekir.de', 'ekbo-termine.de', 'termine.ekhn.de', 'kalender.evlks.de', 'veranstaltungen-ekvw.de', 'termine.kirche-oldenburg.de' ];
+	const isCore = ( href ) => 'secure.gravatar.com' === new URL( href ).hostname;
+
+	for ( const host of HOSTS ) {
+		test( `${ host }: list, event page and images without the calendar in the browser`, async ( { page, site } ) => {
+			// An organiser with events now: the scope of a site is never the whole calendar.
+			const events = await ( await page.request.get( `https://${ host }/json?vid=all&itemsPerPage=1` ) ).json();
+			const vid = String( events[ 0 ].Veranstaltung._user_ID );
+			expect( vid ).toMatch( /^\d+$/ );
+			await site.reset( { mode: 'live', options: { ethost: host, evangtermine_mode: 'json', vid, region: '' } } );
+			await site.call( 'event-page' );
+			await site.call( 'page', { slug: 'et-live', content: '[et_veranstalter]' } );
+
+			await visit( page, '/et-live/' );
+			await expect( page.locator( '.et_veranstalter' ) ).not.toContainText( UNAVAILABLE );
+			const href = await page.locator( '.et_content_row a.et_link_title' ).first().getAttribute( 'href' );
+			expect( new URL( href ).pathname ).toMatch( /^\/veranstaltung\/\d{4}-\d{2}-\d{2}-/ );
+			await visit( page, href );
+			await expect( page.locator( 'article.et_event .et_event_when' ) ).toBeVisible();
+			await expect( page.locator( 'script[type="application/ld+json"]' ).first() ).toBeAttached();
+			for ( const image of await page.locator( 'article.et_event img' ).all() ) {
+				await image.scrollIntoViewIfNeeded();
+				await expect.poll( () => image.evaluate( ( element ) => element.naturalWidth ) ).toBeGreaterThan( 0 );
+			}
+			expect( page.externalRequests.filter( ( url ) => ! isCore( url ) ) ).toEqual( [] );
+		} );
+	}
+} );
