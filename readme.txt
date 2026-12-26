@@ -29,18 +29,28 @@ The widget "Evangelische Termine" shows the next events in a widget area. Shortc
 
 To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`. In the JSON mode the "Load more events" button of `[et_panels]` has the class `et_loadbutton` (it loads the next tiles from your own site, and is a link to the next page without JavaScript).
 
+= A page for every event =
+
+Every event gets its own page on your site, for example `/veranstaltung/2026-11-23-orgelkonzert-8160643/`, with structured data for search engines and an entry in the sitemap. The plugin creates one page, "Veranstaltung", with the placeholder `[et_detail]`; you can add your own text to it. The pages of the events are generated from the calendar data and cannot be edited in WordPress.
+
+* **Which events:** those of the organiser ID and deanery ID in the settings, or of the table "Events with their own page". Other events keep the link to the calendar.
+* **Popup:** on wide screens an event opens in a popup above the list, on phones its page opens. The setting "Popup" changes that.
+* **SEO plugins:** Yoast SEO and Rank Math are supported. With any other SEO plugin the event pages work but are `noindex`.
+* **Requirements:** the JSON mode and pretty permalinks.
+
 = Output mode =
 
-Under "Settings" > "Evangelische Termine" > "Output mode" you choose between the JSON mode and the compatibility mode (the HTML of the calendar server, as in the versions up to 3.6). A new install starts in the JSON mode; a site updated from 3.6.x keeps the compatibility mode until you switch. In the JSON mode the plugin builds the lists of `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` and the widget itself from the JSON data of the calendar; the detail view and `[et_minical]` still show the output of the calendar server. The shortcode attribute `mode` and the widget field "Output mode" override the setting for one place.
+In the JSON mode the plugin builds the lists, tiles and event pages itself from the data of the calendar. The compatibility mode shows the HTML of the calendar server, as in the versions up to 3.6; it has no event pages and will be removed in version 5.0. An update from 3.x switches to the JSON mode unless you chose the compatibility mode before; a notice leads back. The shortcode attribute `mode` and the widget field "Output mode" override the setting for one place.
 
 == External service ==
 
 This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
 
-* **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The event lists of the JSON mode are cached for the duration set under "Cache" in the settings (default 15 minutes), the output of `[et_teaser]` and of the widget for 5 minutes, so the service is not asked on every view. `[et_minical]` loads its data from your own site: its JavaScript calls public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/`). In the JSON mode the "Load more events" button of `[et_panels]` (`/wp-json/evangtermine/v1/panels`) and the event popups of `[et_teaser]`, `[et_panels]` and the widget (`/wp-json/evangtermine/v1/minical/detail`) do the same. Your server fetches the data from the host in the settings (cached for 5 minutes too).
-* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for `[et_minical]` and the event popups) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For `[et_minical]` only known filters, the first and last day of the month and the ID of an event are passed on, for the event popups only the ID of the event.
-* **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin, not from the service.
-* **What the visitor's browser loads directly:** the images of events in the detail view and in the event popups (of `[et_minical]`, and in the JSON mode of `[et_teaser]`, `[et_panels]` and the widget), and in the compatibility mode in `[et_panels]`. They come from a server of the calendar host in the settings, which receives the IP address and the user agent of the visitor. In the JSON mode your server downloads the images of the lists once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
+* **When:** when a page shows events and the data stored by the plugin has expired. In the JSON mode lists are kept for 15 minutes and single events for 60 minutes (see "Cache" in the settings), in the compatibility mode `[et_teaser]` and the widget for 5 minutes. The data of `[et_minical]` and the popups of events without their own page are always kept for 5 minutes. A background job fetches the upcoming events for the sitemap about every six hours. `[et_minical]`, the event popups and "Load more events" call public REST routes of your own site (`/wp-json/evangtermine/v1/`); your server then asks the calendar.
+* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (`?etID=`) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
+* **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (`?etID=`) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
+* **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
+* **Links:** an event page can link to the place on OpenStreetMap. Nothing is loaded from there before a visitor clicks the link.
 * **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
 * **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
@@ -84,11 +94,19 @@ The request to the calendar failed or took too long. Check that your server may 
 
 = New events do not show up in the widget immediately. =
 
-Event lists from the JSON interface are cached for the duration set in the "Cache" section of "Settings" > "Evangelische Termine" (default 15 minutes). The output of the widget, of `[et_teaser]` and of `[et_minical]` is cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
+In the JSON mode, lists are cached for the duration set in the "Cache" section of "Settings" > "Evangelische Termine" (default 15 minutes). `[et_minical]`, and in the compatibility mode also `[et_teaser]` and the widget, are cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
 
 = How do I clear the cache, for example after an update? =
 
 Go to "Settings" > "Evangelische Termine", find the "Cache" section and click "Clear cache". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach.
+
+= Why does an event link to the calendar and not to a page on my site? =
+
+It is not one of the "Events with their own page" in the settings, or it was entered as internal in the calendar. The settings page names the pages and widgets with such events.
+
+= Can I go back to the output of version 3? =
+
+Yes. Choose "Compatibility mode" under "Settings" > "Evangelische Termine" > "Output mode". The event pages are then switched off.
 
 = How do I use my own styles? =
 
@@ -146,7 +164,11 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 = Filters for developers =
 
 * `evangtermine_http_timeout`: request timeout in seconds (default 15, 1 to 30).
-* `evangtermine_cache_ttl`: cache lifetime of `[et_teaser]`, `[et_minical]` and the widget in seconds (default 300, 0 = off).
+* `evangtermine_event_fields`: sections of the event page (add, remove, reorder).
+* `evangtermine_event_head`: title, description, meta tags and structured data of the event page.
+* `evangtermine_cold_miss_limit`, `evangtermine_known_event_limit`: page views per minute that may ask the calendar (default 120, and 600 for events the plugin already knows).
+* `evangtermine_cache_cleared` (action): runs after "Clear cache".
+* `evangtermine_cache_ttl`: cache lifetime of `[et_minical]`, and in the compatibility mode of `[et_teaser]` and the widget, in seconds (default 300, 0 = off).
 
 = Credits =
 

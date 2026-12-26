@@ -6,25 +6,28 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
-| Ausgabemodus | `evangtermine_mode` | JSON bei einer Neuinstallation, Kompatibilitätsmodus nach einem Update | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
+| Ausgabemodus | `evangtermine_mode` | JSON | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
 | Veranstalter-ID | `vid` | leer | eine ID, mehrere IDs mit Komma getrennt, oder `all` zusammen mit einer Dekanats-ID |
 | Dekanats-ID | `region` | leer | eine dreistellige Dekanatsnummer, mehrere mit Komma getrennt |
 | Termine bis zu ihrem Ende anzeigen | `until` | ja | `yes` (ja) oder `no` (nein) |
 | CSS-Datei | `css` | leer | leer, eine Adresse (URL) oder `nocss` |
 | Zeichenkodierung | `encoding` | UTF-8 | `utf8` (UTF-8) oder `latin1` (ISO-8859-1) |
+| Veranstaltungsseite | `evangtermine_page_id` | die vom Plugin angelegte Seite „Veranstaltung“ | eine Seite mit dem Platzhalter `[et_detail]` |
+| Popup | `evangtermine_popup` | nur auf breiten Bildschirmen | `auto`, `always` (immer) oder `never` (nie) |
+| Termine mit eigener Seite | `evangtermine_scope` | leer, das heißt Veranstalter-ID und Dekanats-ID von oben | bis zu zehn Zeilen |
 | Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
 | Host des Kalenderbetreibers | `ethost` | leer, das heißt `www.evangelische-termine.de` | ein Hostname, optional mit Port |
 
-Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neue Option `evangtermine_mode` hat eines.
+Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neueren beginnen mit `evangtermine_`.
 
 ## Ausgabemodus
 
 Das Plugin kennt zwei Arten, die Termine auszugeben:
 
-- **JSON (neu):** Die Listen werden aus den Daten der Evangelischen Termine mit den Vorlagen des Plugins aufgebaut. `[et_veranstalter]`, `[et_teaser]` und das Widget werden mit den Vorlagen des Plugins ausgegeben (Aufbau und `.et_`-Klassen wie bisher, die Links führen zum selben Ziel wie bisher). `[et_panels]` zeigt die Kacheln mit Bild (Bilder werden einmal auf Ihren Server geladen und von dort ausgeliefert), ohne Skripte des Kalenderservers; ein Klick auf „Details“ öffnet den Termin wie bisher beim Kalender. Die Detailansicht (`?etID=`) kommt in Version 3.7.0 noch vom Kalenderserver, die Filter folgen in einer späteren Version des 3.7-Zweigs. Die Listen zeigen keine Bilder; beim Aufbau einer Liste wird nie ein Bild geladen.
-- **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6.
+- **JSON:** Das Plugin baut die Listen, Kacheln und Veranstaltungsseiten mit eigenen Vorlagen aus den Daten der Evangelischen Termine auf. Jeder Termin hat eine [eigene Seite](veranstaltungsseiten.md) auf Ihrer Website. Bilder lädt Ihr Server einmal herunter und liefert sie selbst aus.
+- **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6. Es gibt keine Veranstaltungsseiten. Dieser Modus entfällt mit Version 5.0.
 
-Eine **Neuinstallation** startet im JSON-Modus. Wenn Sie **von 3.6.x aktualisieren**, bleibt der Kompatibilitätsmodus eingestellt, bis Sie selbst wechseln; nach dem Update weist ein einmaliger Hinweis im Administrationsbereich darauf hin (er lässt sich schließen). Speichern Sie die Einstellungen, ohne den Modus zu ändern, gilt der Modus weiter als nicht gewählt.
+Eine **Neuinstallation** startet im JSON-Modus. Beim **Update von 3.x auf 4.0** wechselt Ihre Website in den JSON-Modus, außer Sie haben den Kompatibilitätsmodus gespeichert oder den Hinweis auf den neuen Modus geschlossen. Einzelheiten: [Update auf 4.0](installation.md#update-von-3x-auf-40).
 
 Für einzelne Stellen überschreiben Sie den Modus mit dem Shortcode-Attribut `mode="json"` oder `mode="compat"` und im Widget mit dem Feld „Ausgabemodus“ (global / JSON / Kompatibilität). Ein ungültiger Wert im Attribut gilt als nicht gesetzt.
 
@@ -46,9 +49,13 @@ Bei „ja“ bleibt ein Termin in der Liste, bis er zu Ende ist. Bei „nein“ 
 
 Die Adresse einer eigenen CSS-Datei. Sie wird anstelle des Stylesheets von Evangelische Termine verwendet. Mit dem Wert `nocss` wird gar kein Stylesheet geladen, zum Beispiel wenn Ihr Theme die Gestaltung schon enthält. Mehr dazu in [Eigenes CSS](eigenes-css.md).
 
+## Veranstaltungsseite, Popup, Termine mit eigener Seite
+
+Diese drei Einstellungen gibt es nur im JSON-Modus. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
+
 ## Zeichenkodierung
 
-Die Kodierung Ihrer Website. Die Evangelischen Termine liefern die Daten in dieser Kodierung. UTF-8 stimmt für fast alle WordPress-Websites; ändern Sie den Wert nur, wenn Umlaute falsch angezeigt werden.
+Nur im Kompatibilitätsmodus sichtbar; der JSON-Modus verwendet immer UTF-8. Die Kodierung Ihrer Website. Die Evangelischen Termine liefern die Daten in dieser Kodierung. UTF-8 stimmt für fast alle WordPress-Websites; ändern Sie den Wert nur, wenn Umlaute falsch angezeigt werden.
 
 ## Protokoll
 
@@ -83,7 +90,7 @@ Aus Sicherheitsgründen gelten diese Einschränkungen:
 
 Die Prüfung wird bei jedem Abruf wiederholt. Wird ein unzulässiger Host erkannt, erscheint „Der Veranstaltungskalender ist derzeit nicht verfügbar.“ statt der Termine.
 
-Das HTML, das der Kalenderserver liefert, wird ungefiltert auf Ihrer Website ausgegeben. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
+Im Kompatibilitätsmodus und bei Terminen ohne eigene Seite wird das HTML des Kalenderservers ungefiltert auf Ihrer Website ausgegeben; im JSON-Modus wird es gefiltert. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
 
 ## Cache
 

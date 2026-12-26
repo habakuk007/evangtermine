@@ -134,6 +134,19 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringNotContainsString( '<dt>Leer</dt>', $html );
 	}
 
+	public function test_images_in_the_text_do_not_contact_the_calendar(): void {
+		$event = Evangtermine_Eventmodel::normalise(
+			array(
+				'ID'           => '5',
+				'_event_TITLE' => 'Titel',
+			),
+			array( 'Weitere Informationen' => 'Zugang: <img class="equipicon" alt="Rollstuhlgeeignet" src="//termine.example.org/x.png" /><img src="//termine.example.org/y.png">' )
+		);
+		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );
+		$this->assertStringContainsString( 'Zugang: Rollstuhlgeeignet', $html );
+		$this->assertStringNotContainsString( 'termine.example.org', $html );
+	}
+
 	public function test_openstreetmap_link_without_google(): void {
 		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
 

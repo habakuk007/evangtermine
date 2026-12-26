@@ -52,10 +52,11 @@ evangtermine.php          <- Plugin entry: constants, shortcodes, widget registr
 autoloader.php            <- Evangtermine_Autoloader: application/{controllers,models,views,helper,forms}/class.<name>.php
 application/
   configs/defaults.php    <- ET_DEFAULT_HOST, ET_DEFAULT_PROTOCOL, ET_OPTION_* defaults
-  controllers/            <- Evangtermine_ShortcodeVeranstalter/Teaser/Panels/Minical, EtWidget
+  controllers/            <- Evangtermine_ShortcodeVeranstalter/Teaser/Panels/Minical, EtWidget, Evangtermine_Eventpage/Eventpopup/Seo/Sitemap*
+  models/class.evangtermine_datalayer.php, _scope.php <- JSON mode: cached JSON/XML, events with their own page
   models/class.evangtermine_query.php <- Evangtermine_Query: query string + wp_remote_get + HTML post-processing
   views/class.evangtermine_view.php  <- Evangtermine_View: <div> wrapper
-  helper/                 <- Evangtermine_IncludeCSS (wp_head), Evangtermine_Debugging
+  helper/                 <- Evangtermine_IncludeCSS (wp_head), Evangtermine_Basepage, Evangtermine_Upgrade, Evangtermine_Debugging, …
   forms/                  <- options.php (Settings API, et_group), widget form
 assets/                   <- bundled Bootstrap 3.3.7, jQuery, Font Awesome 4.7.0, CSS
 languages/readme-translations/   <- readme.txt translations (de, de formal) for translate.wordpress.org (not in the release)
@@ -78,9 +79,9 @@ readme.txt                <- WordPress.org plugin listing
 
 **Filter state:** the user's filters travel in the URL only, the plugin does not use a PHP session. `Evangtermine_ShortcodeVeranstalter` reads the filter values from the request (`getRequestValue()`) and passes them to `Evangtermine_Query::setEtParameter()`; `filterStream()` rewrites the links in the remote HTML to the permalink plus the current query string. `reset=1` returns to the shortcode defaults.
 
-**Admin settings** (`application/forms/options.php`): Seven options registered under `et_group` via Settings API. Shortcode attributes and widget fields override these defaults per call.
+**Admin settings** (`application/forms/options.php`): Options registered under `et_group` via Settings API (the seven of 3.x without a prefix, newer ones `evangtermine_*`). Shortcode attributes and widget fields override these defaults per call.
 
-**4.0.0 (planned, epic #107):** every event gets its own page on the WordPress site, data from the JSON interface, own templates. Design and decisions: [docs/specs/4.0-event-pages.md](docs/specs/4.0-event-pages.md). Read it before working on any 4.0 issue; change decisions only through a PR against that file.
+**JSON mode (default since 4.0.0, epic #107):** data from the JSON interface (`Evangtermine_Datalayer`), own templates (`application/views/templates/`), and every event has a virtual page below one real base page (`Evangtermine_Eventpage`, `Evangtermine_Scope` decides which events). The data flow above is the compatibility mode. Design and decisions: [docs/specs/4.0-event-pages.md](docs/specs/4.0-event-pages.md). Read it before working on any 4.0 issue; change decisions only through a PR against that file.
 
 **Security-critical spots:** request data that reaches the remote URL or the returned HTML (`Evangtermine_ShortcodeVeranstalter`, `Evangtermine_Query::getQuerystring`, `Evangtermine_Query::filterStream`) and printed option values (`options.php`, `Evangtermine_IncludeCSS`).
 

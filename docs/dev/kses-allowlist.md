@@ -66,7 +66,7 @@ The allowlist is wider than today's real data (links, lists, headings, tables) o
 - An empty list from the protocols filter is treated like a wrong type (defaults), because `wp_kses()` would otherwise fall back to the wider `wp_allowed_protocols()`.
 
 - `id` on `div` and `span` is allowed because the place image block uses it together with `aria-describedby` (caption). A remote `id` could clash with an id on the page; for the same reason templates should render the block once per page, or rewrite the ids.
-- `img` is allowed because the hosts deliver the pictograms and the place image as `<img>`. A visitor's browser then contacts the calendar host (see the image proxy issue #121); a template that must avoid that has to rewrite or drop the `src` after filtering, or remove `img` with the filter.
+- `img` is allowed because the hosts deliver the pictograms and the place image as `<img>`. The event detail replaces them with their alternative text after filtering, so that a visitor's browser does not contact the calendar host (D44).
 - `a` has no `target`; the template may add `rel="noopener"` and `target` itself.
 
 ## Tests

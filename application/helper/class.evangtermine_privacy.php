@@ -103,19 +103,29 @@ class Evangtermine_Privacy {
 			$host_html = '<code>' . esc_html( $host ) . '</code>';
 		}
 
+		$pages = Evangtermine_Eventpage::is_enabled();
 		$html  = '<h2>' . esc_html__( 'Evangelische Termine (event calendar)', 'evangtermine' ) . '</h2>';
-		$html .= '<p class="privacy-policy-tutorial">' . esc_html__( 'This suggested text describes what the plugin "Evangelische Termine" transmits. Check it against your own set-up (for example a caching plugin, a CDN or your own stylesheet) and adapt it before you publish it.', 'evangtermine' ) . '</p>';
+		$html .= '<p class="privacy-policy-tutorial">' . esc_html__( 'This suggested text describes what the plugin "Evangelische Termine" transmits. Check it against your own set-up (for example a caching plugin, a CDN, your own stylesheet, or shortcodes and widgets that use the compatibility mode) and adapt it before you publish it.', 'evangtermine' ) . '</p>';
 		$html .= '<strong class="privacy-policy-text">' . esc_html__( 'Suggested text:', 'evangtermine' ) . '</strong> ';
 
 		$html .= '<p>' . sprintf(
 			/* translators: %s: host name of the event calendar, for example www.evangelische-termine.de */
-			esc_html__( 'This website shows events from the event calendar "Evangelische Termine". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar and the event popups, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests.', 'evangtermine' ),
+			esc_html__( 'This website shows events from the event calendar "Evangelische Termine". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin.', 'evangtermine' ),
 			$host_html
-		) . '</p>';
+		);
+		$html .= ' ' . (
+			$pages
+				? esc_html__( 'In the detail view of an event that has no page on this website, it also sends the address of the page you are viewing (Referer).', 'evangtermine' )
+				: esc_html__( 'Except for the mini calendar and the event popups, it also sends the address of the page you are viewing (Referer).', 'evangtermine' )
+		);
+		$html .= ' ' . esc_html__( 'Your IP address is not passed on in these requests.', 'evangtermine' ) . '</p>';
 
 		$html .= '<p>' . sprintf(
-			/* translators: %s: host name of the event calendar */
-			esc_html__( 'Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the event popups (mini calendar, teaser, widget and panels). These images are stored on %s (or its "www." variant) or at its hosting provider.', 'evangtermine' ),
+			$pages
+				/* translators: %s: host name of the event calendar */
+				? esc_html__( 'Our web server stores the images of the events and delivers them itself. In the popup and the detail view of an event that has no page on this website, your browser loads images directly from the servers of the calendar. These images are stored on %s (or its "www." variant) or at its hosting provider.', 'evangtermine' )
+				/* translators: %s: host name of the event calendar */
+				: esc_html__( 'Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the event popups (mini calendar, teaser, widget and panels). These images are stored on %s (or its "www." variant) or at its hosting provider.', 'evangtermine' ),
 			$host_html
 		);
 		if ( ET_DEFAULT_HOST === $host ) {
@@ -137,7 +147,7 @@ class Evangtermine_Privacy {
 			) . '</p>';
 		}
 
-		$html .= '<p>' . esc_html__( 'The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a short time, by default 5 minutes.', 'evangtermine' ) . '</p>';
+		$html .= '<p>' . esc_html__( 'The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a limited time.', 'evangtermine' ) . '</p>';
 
 		return $html;
 	}

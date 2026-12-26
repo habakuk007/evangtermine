@@ -35,12 +35,23 @@ Updates installieren Sie wie bei jedem Plugin unter „Plugins“ oder „Dashbo
 2. Leeren Sie den Cache eines Cache-Plugins, Ihres Hosters oder eines CDN. Sonst sehen Besucher noch eine Weile die alte Ausgabe. Der Zwischenspeicher des Plugins selbst wird nach einem Update automatisch neu aufgebaut. Einzelheiten: [Zwischenspeicher leeren](faq.md#zwischenspeicher-leeren-zum-beispiel-nach-einem-update).
 3. Prüfen Sie eine Seite mit den Terminen. Beim Mini-Kalender öffnen Sie auch das Pop-up eines Termins.
 
+### Update von 3.x auf 4.0
+
+Nach dem Update auf 4.0 geschieht beim ersten Aufruf der Verwaltung durch einen Administrator (oder im Hintergrund durch WP-Cron) einmalig Folgendes:
+
+- Ihre Website wechselt in den [JSON-Modus](einstellungen.md#ausgabemodus). Haben Sie früher den Kompatibilitätsmodus gespeichert oder den Hinweis auf den neuen Modus geschlossen, bleibt alles, wie es ist.
+- Das Plugin legt die Seite „Veranstaltung“ an, und Ihre Termine erhalten [eigene Seiten](veranstaltungsseiten.md).
+- Fehlen in den Einstellungen Veranstalter-ID und Dekanats-ID, übernimmt das Plugin die Werte aus Ihren Shortcodes und Widgets.
+
+Ein Hinweis in der Verwaltung nennt das Ergebnis. Prüfen Sie danach die Seiten mit Ihren Terminen, vor allem wenn Sie eigenes CSS verwenden. Gefällt Ihnen die neue Ausgabe nicht, führt der Link „Zurück zum Kompatibilitätsmodus“ in diesem Hinweis zur bisherigen zurück.
+
 ## Deinstallieren
 
-Beim Löschen des Plugins unter „Plugins“ entfernt WordPress auch die Einstellungen, die Widget-Einstellungen und den Zwischenspeicher des Plugins. Bei einer Multisite-Installation gilt das für alle Websites des Netzwerks.
+Beim Löschen des Plugins unter „Plugins“ entfernt WordPress auch die Einstellungen, die Widget-Einstellungen und den Zwischenspeicher des Plugins. Die Seite „Veranstaltung“ bleibt erhalten, weil sie eigenen Text enthalten kann. Bei einer Multisite-Installation gilt das für alle Websites des Netzwerks.
 
 ## Nächste Schritte
 
 - [Einstellungen](einstellungen.md)
+- [Veranstaltungsseiten](veranstaltungsseiten.md)
 - [Shortcodes](shortcodes.md)
 - [Widget](widget.md)
