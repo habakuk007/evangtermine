@@ -43,7 +43,7 @@ Eine einfache Terminliste ohne Suchformular und ohne Detailansicht auf Ihrer Web
 
 Solange Sie in den Einstellungen keine eigene CSS-Datei eintragen, liefert der Teaser das Standard-Stylesheet von Evangelische Termine mit.
 
-Ein Klick auf einen Termin öffnet die Detailansicht in einem Pop-up auf der Seite (im JSON-Modus ein Dialog, den Esc oder „Schließen“ beendet; die Daten holt Ihr Server, nicht der Browser). Mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet sich die Detailseite des Kalenders in einem neuen Fenster. Das Widget verhält sich genauso.
+Ein Klick auf einen Termin öffnet die Detailansicht in einem Pop-up auf der Seite (im JSON-Modus ein Dialog, den Esc oder „Schließen“ beendet; die Daten holt Ihr Server, nicht der Browser). In der Titelzeile des Dialogs stehen „In neuem Fenster öffnen“ und „Link kopieren“ (die Adresse der Detailseite). Mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet sich die Detailseite des Kalenders in einem neuen Fenster. Das Widget verhält sich genauso.
 
 ## `[et_panels]`
 

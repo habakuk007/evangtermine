@@ -69,7 +69,8 @@
 	display: none;
 }
 
-.et_popup_external {
+.et_popup_external,
+.et_popup .et_popup_copy {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4em;
@@ -82,9 +83,45 @@
 	text-decoration: underline;
 }
 
-/* Decorative icon (#244), drawn for the plugin; the mask takes the colour of the link. */
+/* A button that looks like the link next to it. `!important`: themes colour every button with long selectors, for example `button:not(:hover):not(:active)` in Twenty Twenty-One (#245). */
+.et_popup .et_popup_copy {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: none !important;
+	box-shadow: none;
+	color: var(--et-accent, #0b5cad) !important;
+	font: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	cursor: pointer;
+}
+
+.et_popup_status {
+	font-size: 0.875rem;
+	font-weight: bold;
+}
+
+.et_popup_copyfield {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+}
+
+/* Decorative icons (#244), drawn for the plugin; the mask takes the colour of the link. */
+.et_popup_copy::before {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9h11v11H9zM15 9V4H4v11h5'/%3E%3C/svg%3E");
+}
+
 .et_popup_external::before {
 	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'/%3E%3C/svg%3E");
+}
+
+.et_popup_external::before,
+.et_popup_copy::before {
 	content: "";
 	flex: none;
 	width: 1.1em;
@@ -99,6 +136,11 @@
 	.et_popup_external::before {
 		forced-color-adjust: none;
 		background-color: LinkText;
+	}
+
+	.et_popup_copy::before {
+		forced-color-adjust: none;
+		background-color: ButtonText;
 	}
 }
 
@@ -122,6 +164,7 @@
 }
 
 .et_popup_external:focus-visible,
+.et_popup .et_popup_copy:focus-visible,
 .et_popup_close:focus-visible {
 	outline: 2px solid var(--et-accent, #0b5cad);
 	outline-offset: 2px;
