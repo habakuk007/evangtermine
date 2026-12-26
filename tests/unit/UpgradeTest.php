@@ -30,6 +30,7 @@ class UpgradeTest extends Et_Data_Test_Case {
 
 	protected function setUp(): void {
 		parent::setUp();
+		Functions\when( 'delete_option' )->justReturn( true );
 		$this->version = '4.0.0';
 		$this->options = array();
 		Functions\when( 'apply_filters' )->alias(
@@ -176,7 +177,7 @@ class UpgradeTest extends Et_Data_Test_Case {
 			return array( 'params' => $params );
 		};
 		$this->assertSame(
-			array( array( 'vid' => '777,952' ), array( 'region' => '407' ) ),
+			array( array( 'vid' => '555,777,952' ), array( 'region' => '407' ) ),
 			Evangtermine_Upgrade::scope_of(
 				array(
 					$place( array( 'vid' => '952' ) ),
@@ -244,7 +245,7 @@ class UpgradeTest extends Et_Data_Test_Case {
 		);
 		$this->assertSame( array( array( 'vid' => '777,952' ), $both ), $result['scope']->alternatives() );
 		$this->assertSame( array( array( 'vid' => '777' ), $both ), $result['added'] );
-		$this->assertSame( array( 'whole', 'internal', 'broken' ), array_column( $result['left'], 'label' ) );
+		$this->assertSame( array( 'whole', 'broken' ), array_column( $result['left'], 'label' ) );
 	}
 
 	public function test_extend_adds_no_row_for_a_place_that_a_wider_one_covers(): void {

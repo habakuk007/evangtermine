@@ -160,6 +160,42 @@ class SitemapTest extends Et_Data_Test_Case {
 		$this->assertSame( 2, $layer->count_requests() );
 	}
 
+	public function test_internal_events_only_if_search_engines_may_index_them(): void {
+		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) ) );
+		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
+
+		$this->options[ Evangtermine_Seo::INTERNAL_OPTION ] = 'index';
+		Evangtermine_Sitemap::reset();
+		$this->assertCount( 0, Evangtermine_Sitemap::urls(), 'The set was built for the other setting.' );
+		$layer = $this->layer( array( $this->event_in( 5, '11' ) ) );
+		$this->assertTrue( Evangtermine_Sitemap::build( $layer ) );
+		foreach ( $layer->rounds as $round ) {
+			$this->assertStringContainsString( 'dest=all', $round['list']['url'] );
+		}
+	}
+
+	public function test_an_internal_event_is_skipped_even_if_the_calendar_sends_it(): void {
+		$internal = array( $this->event_in( 5, '11' ), $this->event_in( 6, '12', array( '_event_DESTINATION' => 'intern' ) ) );
+		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( $internal ) ) );
+		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
+		$this->options[ Evangtermine_Seo::INTERNAL_OPTION ] = 'index';
+		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( $internal ) ) );
+		$this->assertCount( 2, Evangtermine_Sitemap::urls() );
+	}
+
+	/**
+	 * Rank Math serves its stored file without asking for the events: it must go with the setting, not with the next job.
+	 */
+	public function test_the_setting_clears_the_sitemaps_of_seo_plugins_at_once(): void {
+		if ( ! class_exists( 'WPSEO_Sitemaps_Cache', false ) ) {
+			// phpcs:ignore Squiz.PHP.Eval.Discouraged -- Stand-in for the class of Yoast SEO.
+			eval( 'class WPSEO_Sitemaps_Cache { public static $cleared = 0; public static function clear( $types ) { self::$cleared++; } }' );
+		}
+		$before = WPSEO_Sitemaps_Cache::$cleared;
+		Evangtermine_Sitemap::change_internal();
+		$this->assertSame( $before + 1, WPSEO_Sitemaps_Cache::$cleared );
+	}
+
 	public function test_a_failed_request_keeps_the_old_set(): void {
 		$this->assertTrue( Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ) ) ) ) );
 		$this->assertEqualsWithDelta( time() + Evangtermine_Sitemap::REFRESH, $this->scheduled, 5, 'Every job plans the next one.' );

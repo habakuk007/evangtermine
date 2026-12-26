@@ -21,6 +21,11 @@ class Evangtermine_Seo {
 	const DISMISS_ACTION = 'et_dismiss_seo_notice';
 	const NOTICE_OPTION  = 'evangtermine_seo_notice_dismissed';
 
+	// Setting: whether search engines may index the pages of internal events (D49).
+	const INTERNAL_OPTION  = 'evangtermine_internal_robots';
+	const INTERNAL_NOINDEX = 'noindex';
+	const INTERNAL_INDEX   = 'index';
+
 	const YOAST     = 'yoast';
 	const RANK_MATH = 'rankmath';
 
@@ -105,8 +110,18 @@ class Evangtermine_Seo {
 	}
 
 	/**
+	 * Whether search engines may index the pages of events entered as internal. Any value but `index` means no.
+	 *
+	 * @return bool
+	 */
+	public static function index_internal() {
+		return self::INTERNAL_INDEX === get_option( self::INTERNAL_OPTION );
+	}
+
+	/**
 	 * Whether the current page must not be indexed: the base page without an event, a list with an active filter or search,
-	 * and every event page while an unsupported SEO plugin is active (it prints the canonical of the base page).
+	 * the page of an internal event (setting), and every event page while an unsupported SEO plugin is active (it prints the
+	 * canonical of the base page).
 	 *
 	 * @return bool
 	 */
@@ -115,6 +130,9 @@ class Evangtermine_Seo {
 			return true;
 		}
 		$current = Evangtermine_Eventpage::get_current();
+		if ( null !== $current && ! empty( $current['event']['internal'] ) && ! self::index_internal() ) {
+			return true;
+		}
 		// Without a title there are no values for the head (see on_event_page()), so an SEO plugin would describe the base page.
 		return null !== $current && ( ! empty( self::unsupported_plugins() ) || '' === (string) $current['event']['title'] );
 	}
@@ -243,8 +261,8 @@ class Evangtermine_Seo {
 	}
 
 	/**
-	 * Breadcrumb before the event: home and the parent pages of the base page (D15). The base page itself is left out, it
-	 * has no content without an event.
+	 * Breadcrumb before the event: home and the parent pages of the base page (D15). The base page itself is left out:
+	 * without an event it is `noindex`.
 	 *
 	 * @return array[] Each: array( 'name' => string, 'url' => string ).
 	 */

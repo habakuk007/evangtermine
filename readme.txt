@@ -102,7 +102,7 @@ Go to "Settings" > "Evangelische Termine", find the "Cache" section and click "C
 
 = Why does an event link to the calendar and not to a page on my site? =
 
-It is not one of the "Events with their own page" in the settings, or it was entered as internal in the calendar. The settings page names the pages and widgets with such events.
+It is not one of the "Events with their own page" in the settings. The settings page names the pages and widgets with such events.
 
 = Can I go back to the output of version 3? =
 
@@ -187,6 +187,8 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 = 4.0.0 =
 * Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.
 * Added: the setting "Events with their own page" for sites with several organisers or deaneries. Other events keep the link to the calendar; a button in the settings includes them.
+* Added: events entered as internal have a page too. Search engines are asked not to list it (setting "Internal events").
+* Added: the links to all events lead to the page with your list, found by the plugin or chosen in the setting "Page with all events".
 * Added: after every update of the plugin, and after a change of its settings, the page cache of a detected caching plugin is emptied.
 * Added: on wide screens events open in a popup above the list, on phones their page opens (setting "Popup"). The address bar shows the address of the event, and the event `evangtermine:pageview` lets your statistics count it.
 * Added: support for Yoast SEO and Rank Math. With another SEO plugin the event pages are `noindex`, and a notice says so.

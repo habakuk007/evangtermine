@@ -465,6 +465,7 @@ class Evangtermine_Eventpage {
 		header( 'Content-Type: text/calendar; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="event-' . absint( $context['event']['id'] ) . '.ics"' );
 		header( 'X-Content-Type-Options: nosniff' );
+		header( 'X-Robots-Tag: noindex' ); // A file for the calendar of the visitor, not a search result.
 		echo $ics; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Calendar text, escaped by Evangtermine_Ical.
 		exit;
 	}
@@ -522,7 +523,7 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
-	 * Whether the current page is the base page without an event: a thin page that must not be indexed (Evangtermine_Seo).
+	 * Whether the current page is the base page without an event: only a list of the next events, not to be indexed (Evangtermine_Seo).
 	 *
 	 * @return bool
 	 */
@@ -561,10 +562,19 @@ class Evangtermine_Eventpage {
 		if ( 404 === $status ) {
 			return '';
 		}
-		$html = '<p class="et_event_notice">' . esc_html( self::notice_text( $status ) ) . '</p><p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">'
-			. esc_html__( 'Show the upcoming events', 'evangtermine' ) . '</a></p>';
+		// The base page without an event: the next events, so that the page is of use when somebody opens it.
+		$list = 0 === $status ? Evangtermine_Listview::render_upcoming() : '';
+		if ( null !== $list && '' !== $list ) {
+			$html  = '<h2 class="et_upcoming_title">' . esc_html__( 'Upcoming events', 'evangtermine' ) . '</h2>' . $list;
+			$label = __( 'Show all events', 'evangtermine' );
+		} else {
+			// Null: the calendar does not answer.
+			$html  = '<p class="et_event_notice">' . esc_html( self::notice_text( null === $list ? 503 : $status ) ) . '</p>';
+			$label = __( 'Show the upcoming events', 'evangtermine' );
+		}
+		$html .= '<p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">' . esc_html( $label ) . '</a></p>';
 		/**
-		 * Filters the note that the placeholder prints when there is no event to show.
+		 * Filters what the placeholder prints when there is no event to show: the next events (status 0) or a note.
 		 *
 		 * @param string $html   HTML.
 		 * @param int    $status HTTP status of the request (0: not an event request).

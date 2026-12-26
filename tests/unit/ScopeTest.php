@@ -150,7 +150,7 @@ class ScopeTest extends Et_Data_Test_Case {
 
 		// Known only from the sitemap.
 		$this->options[ Evangtermine_Sitemap::SET_OPTION ] = array(
-			'name'    => md5( Evangtermine_Scope::from_options()->key() . '|' ),
+			'name'    => md5( Evangtermine_Scope::from_options()->key() . '||extern' ),
 			'entries' => array( 555 => array( '2026-11-25-fest-555', 0, PHP_INT_MAX ) ),
 		);
 		Evangtermine_Sitemap::reset();
@@ -589,13 +589,14 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertCount( 200, explode( ',', $this->make_layer()->normalise_params( $day )['vid'] ), 'the whole scope fits' );
 	}
 
-	public function test_only_public_events_are_covered(): void {
+	public function test_public_and_internal_events_are_covered(): void {
 		$scope = new Evangtermine_Scope( array( 'vid' => '952' ) );
 		foreach ( array(
 			''       => true,
 			'extern' => true,
-			'intern' => false,
-			'all'    => false,
+			'intern' => true,
+			'all'    => true,
+			'x'      => false,
 		) as $dest => $covered ) {
 			$this->assertSame(
 				$covered,
@@ -608,7 +609,7 @@ class ScopeTest extends Et_Data_Test_Case {
 				'dest=' . $dest
 			);
 		}
-		$this->assertSame( 'extern', Evangtermine_Datalayer::build_day_params( array( 'vid' => '952' ), '2026-11-23' )['dest'] );
+		$this->assertSame( 'all', Evangtermine_Datalayer::build_day_params( array( 'vid' => '952' ), '2026-11-23' )['dest'] );
 	}
 
 	public function test_rows_with_too_many_ids_for_one_request_stay_apart(): void {
@@ -621,5 +622,46 @@ class ScopeTest extends Et_Data_Test_Case {
 		$this->assertCount( 2, $scope->alternatives() );
 		$this->assertTrue( $scope->covers( array( 'vid' => '1000' ) ) );
 		$this->assertTrue( $scope->covers( array( 'vid' => '2149' ) ) );
+	}
+
+	/**
+	 * List of the base page without an event (#296): all alternatives in one round, each event once, in order.
+	 */
+	public function test_upcoming_events_of_all_alternatives(): void {
+		$this->options['evangtermine_scope'] = array( array( 'vid' => '3123' ), array( 'region' => '407' ) );
+		$event = function ( $id, $start ) {
+			return $this->raw_event(
+				array(
+					'ID'        => $id,
+					'START'     => $start . ' 19:30:00',
+					'START_RFC' => $start . 'T19:30:00.000+01:00',
+				)
+			);
+		};
+		$layer                        = $this->make_layer();
+		$layer->answers['vid=3123']   = array( 200, $this->list_body( array( $event( '1', '2026-12-03' ), $event( '2', '2026-12-05' ) ) ) );
+		$layer->answers['region=407'] = array( 200, $this->list_body( array( $event( '3', '2026-12-04' ), $event( '1', '2026-12-03' ) ) ) );
+		$params                       = array(
+			'vid'          => '99',
+			'dest'         => 'extern',
+			'itemsPerPage' => 2,
+		);
+
+		$result = Evangtermine_Listview::upcoming_events( $layer, $params, 2 );
+		$this->assertSame( array( '1', '3' ), array_map( 'strval', array_column( $result['events'], 'id' ) ) );
+		$this->assertFalse( $result['failed'] );
+		$this->assertCount( 1, $layer->rounds, 'All lists at the same time.' );
+		$this->assertCount( 2, $layer->rounds[0] );
+		foreach ( $layer->rounds[0] as $request ) {
+			$this->assertStringContainsString( 'dest=extern', $request['url'] );
+			$this->assertStringNotContainsString( 'vid=99', $request['url'] );
+		}
+
+		$layer                        = $this->make_layer();
+		$layer->answers['vid=3123']   = 'timeout';
+		$layer->answers['region=407'] = 'timeout';
+		$result                       = Evangtermine_Listview::upcoming_events( $layer, array( 'itemsPerPage' => 3 ), 3 );
+		$this->assertSame( array(), $result['events'] );
+		$this->assertTrue( $result['failed'] );
 	}
 }

@@ -284,6 +284,51 @@ function evangtermine_show_popup() {
 }
 
 /**
+ * Seite mit allen Terminen: Ziel der Links „Alle Termine anzeigen“ (#296).
+ *
+ * @return void
+ */
+function evangtermine_show_calendar_page() {
+	echo wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the markup of its own dropdown.
+		array(
+			'name'              => esc_attr( Evangtermine_Basepage::OPTION_CALENDAR ),
+			'id'                => 'et_option_calendar_page',
+			'selected'          => absint( get_option( Evangtermine_Basepage::OPTION_CALENDAR ) ),
+			'exclude'           => array( Evangtermine_Basepage::page_id() ),
+			'show_option_none'  => esc_html__( '— Automatic —', 'evangtermine' ),
+			'option_none_value' => '0',
+			'echo'              => false,
+		)
+	);
+	/* translators: %s: address of a page */
+	evangtermine_show_description( 'et_option_calendar_page', sprintf( __( 'The links to all events lead here. “Automatic” takes the parent page of the event page or the first page with a list of events. At the moment: %s', 'evangtermine' ), Evangtermine_Basepage::calendar_url() ) );
+}
+
+/**
+ * Auswahl: ob Suchmaschinen die Seiten interner Termine aufnehmen dürfen (#297).
+ *
+ * @return void
+ */
+function evangtermine_show_internal() {
+	$choices = array(
+		Evangtermine_Seo::INTERNAL_NOINDEX => __( 'Do not show in search engines (default)', 'evangtermine' ),
+		Evangtermine_Seo::INTERNAL_INDEX   => __( 'Show in search engines', 'evangtermine' ),
+	);
+	evangtermine_show_select( 'et_option_internal', Evangtermine_Seo::INTERNAL_OPTION, $choices, Evangtermine_Seo::index_internal() ? Evangtermine_Seo::INTERNAL_INDEX : Evangtermine_Seo::INTERNAL_NOINDEX );
+	evangtermine_show_description( 'et_option_internal', __( 'Events that were entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only tells search engines not to list these pages (noindex).', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_internal_robots.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_internal( $value ) {
+	return evangtermine_sanitize_choice( $value, array( Evangtermine_Seo::INTERNAL_NOINDEX, Evangtermine_Seo::INTERNAL_INDEX ), Evangtermine_Seo::INTERNAL_NOINDEX );
+}
+
+/**
  * Bereinigt die Option evangtermine_popup.
  *
  * @param mixed $value Wert aus dem Formular.
@@ -377,7 +422,11 @@ function evangtermine_admin_init() {
 	if ( Evangtermine_Eventpage::is_enabled( true ) ) {
 		add_settings_field( Evangtermine_Basepage::OPTION_PAGE, __( 'Event page', 'evangtermine' ), 'evangtermine_show_page', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_page' ) );
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_PAGE, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_setting' ) ) );
+		add_settings_field( Evangtermine_Basepage::OPTION_CALENDAR, __( 'Page with all events', 'evangtermine' ), 'evangtermine_show_calendar_page', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_calendar_page' ) );
+		register_setting( 'et_group', Evangtermine_Basepage::OPTION_CALENDAR, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_calendar' ) ) );
 		add_settings_field( Evangtermine_Scope::OPTION, __( 'Events with their own page', 'evangtermine' ), 'evangtermine_show_scope', 'et_menu_slug', 'et_section' );
+		add_settings_field( Evangtermine_Seo::INTERNAL_OPTION, __( 'Internal events', 'evangtermine' ), 'evangtermine_show_internal', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_internal' ) );
+		register_setting( 'et_group', Evangtermine_Seo::INTERNAL_OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_internal' ) );
 		add_settings_field( Evangtermine_Eventpopup::OPTION, __( 'Popup', 'evangtermine' ), 'evangtermine_show_popup', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_popup' ) );
 		register_setting( 'et_group', Evangtermine_Eventpopup::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_popup' ) );
 		register_setting( 'et_group', Evangtermine_Scope::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_scope' ) );

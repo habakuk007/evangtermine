@@ -17,7 +17,7 @@ class Evangtermine_Cachepurge {
 	/**
 	 * Options that change the output of the lists and pages; `evangtermine_base_path` is the address of the event pages.
 	 */
-	const OUTPUT_OPTIONS = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_popup', 'evangtermine_scope' );
+	const OUTPUT_OPTIONS = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_popup', 'evangtermine_scope', 'evangtermine_calendar_page', 'evangtermine_internal_robots' );
 
 	/**
 	 * Version of the plugin at the last request.

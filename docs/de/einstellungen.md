@@ -13,6 +13,8 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 | CSS-Datei | `css` | leer | leer, eine Adresse (URL) oder `nocss` |
 | Zeichenkodierung | `encoding` | UTF-8 | `utf8` (UTF-8) oder `latin1` (ISO-8859-1) |
 | Veranstaltungsseite | `evangtermine_page_id` | die vom Plugin angelegte Seite „Veranstaltung“ | eine Seite mit dem Platzhalter `[et_detail]` |
+| Seite mit allen Terminen | `evangtermine_calendar_page` | automatisch | eine veröffentlichte Seite |
+| Interne Termine | `evangtermine_internal_robots` | nicht in Suchmaschinen anzeigen | `noindex` oder `index` (anzeigen) |
 | Popup | `evangtermine_popup` | nur auf breiten Bildschirmen | `auto`, `always` (immer) oder `never` (nie) |
 | Termine mit eigener Seite | `evangtermine_scope` | leer, das heißt Veranstalter-ID und Dekanats-ID von oben | bis zu zehn Zeilen |
 | Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
@@ -49,9 +51,9 @@ Bei „ja“ bleibt ein Termin in der Liste, bis er zu Ende ist. Bei „nein“ 
 
 Die Adresse einer eigenen CSS-Datei. Sie wird anstelle des Stylesheets von Evangelische Termine verwendet. Mit dem Wert `nocss` wird gar kein Stylesheet geladen, zum Beispiel wenn Ihr Theme die Gestaltung schon enthält. Mehr dazu in [Eigenes CSS](eigenes-css.md).
 
-## Veranstaltungsseite, Popup, Termine mit eigener Seite
+## Veranstaltungsseite, Seite mit allen Terminen, Termine mit eigener Seite, interne Termine, Popup
 
-Diese drei Einstellungen gibt es nur im JSON-Modus. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
+Diese Einstellungen gibt es nur im JSON-Modus. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
 
 ## Zeichenkodierung
 

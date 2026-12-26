@@ -268,6 +268,27 @@ class SeoTest extends Et_Test_Case {
 		$this->assertTrue( Evangtermine_Seo::is_noindex() );
 	}
 
+	public function test_internal_events_are_not_indexed_unless_the_setting_allows_it() {
+		Functions\when( 'is_singular' )->justReturn( false );
+		$this->plugins( array() );
+		$this->set(
+			Evangtermine_Eventpage::class,
+			'context',
+			array(
+				'status' => 200,
+				'event'  => array(
+					'title'    => 'Konzert',
+					'internal' => true,
+				),
+			)
+		);
+		$this->assertTrue( Evangtermine_Seo::is_noindex() );
+		$this->options[ Evangtermine_Seo::INTERNAL_OPTION ] = 'broken';
+		$this->assertTrue( Evangtermine_Seo::is_noindex() );
+		$this->options[ Evangtermine_Seo::INTERNAL_OPTION ] = 'index';
+		$this->assertFalse( Evangtermine_Seo::is_noindex() );
+	}
+
 	public function test_a_title_with_markup_is_text_in_the_breadcrumb_and_in_the_structured_data() {
 		$title = 'Kaffee & Kuchen <img src=x onerror=alert(1)>';
 		$this->head( array( 'title' => $title ) );

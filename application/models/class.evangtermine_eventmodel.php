@@ -45,6 +45,7 @@ class Evangtermine_Eventmodel {
 			'subtitle'          => self::str( $raw, 'SUBTITLE' ),
 			'status'            => self::str( $raw, '_event_STATUS' ),
 			'highlight'         => self::str( $raw, '_event_HIGHLIGHT' ),
+			'internal'          => 0 === stripos( self::str( $raw, '_event_DESTINATION' ), 'intern' ), // The calendar sends "intern" or "öffentlich" (checked 2026-12-26).
 			'mode'              => 'jeweils' === $mode ? 'jeweils' : 'vonbis',
 			'all_day'           => '' !== self::str( $raw, 'allDay' ) && '0' !== self::str( $raw, 'allDay' ),
 			'start'             => self::str( $raw, 'START' ),

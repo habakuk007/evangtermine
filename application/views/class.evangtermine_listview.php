@@ -269,6 +269,84 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * The next events of the scope of the site, for the base page without an event (#296). Only public events.
+	 *
+	 * @param int $limit Highest number of events.
+	 * @return string|null HTML, empty if there are no events, null if the calendar does not answer.
+	 */
+	public static function render_upcoming( $limit = 10 ) {
+		$query = new Evangtermine_Query( ET_TEMPLATE_TEASER_SHORTCODE );
+		$query->setEtParameters( array( 'itemsPerPage' => $limit ) );
+		$result = self::upcoming_events( new Evangtermine_Datalayer(), self::build_params( $query ), $limit );
+		$events = $result['events'];
+		if ( $result['failed'] ) {
+			// Temporary output: an incomplete list or a note.
+			Evangtermine_Cachepurge::prevent_page_cache();
+		}
+		if ( empty( $events ) ) {
+			return $result['failed'] ? null : '';
+		}
+		self::maybe_enqueue_style( self::KIND_TEASER, $query );
+		self::maybe_enqueue_popup( '', 'page' );
+		$view = new Evangtermine_View( 'et_teaser' );
+		return $view->buildView(
+			self::template(
+				'list',
+				array(
+					'kind'        => self::KIND_TEASER,
+					'events'      => $events,
+					'show'        => self::shown_fields( $events, array() ),
+					'per_page'    => $limit,
+					'total'       => 0,
+					'page'        => 1,
+					'link_args'   => array(),
+					'compact'     => false,
+					'remote'      => $query->getRemoteBaseUrl(),
+					'link_target' => 'page',
+					'popup_url'   => '',
+				)
+			)
+		);
+	}
+
+	/**
+	 * The next events of all alternatives of the scope: each event once, in the order of their start.
+	 *
+	 * @param Evangtermine_Datalayer $layer  Data layer.
+	 * @param array                  $params Query parameters; the scope replaces organizer, region and church district.
+	 * @param int                    $limit  Highest number of events.
+	 * @return array array( 'events' => normalised events, 'failed' => bool, whether a request failed ).
+	 */
+	public static function upcoming_events( Evangtermine_Datalayer $layer, array $params, $limit ) {
+		$base   = array_diff_key( $params, array_flip( array( 'vid', 'region', 'kk' ) ) );
+		$lists  = array();
+		$events = array();
+		$failed = false;
+		foreach ( Evangtermine_Scope::from_options()->alternatives() as $alternative ) {
+			$lists[] = array_merge( $base, $alternative );
+		}
+		foreach ( $layer->get_lists( $lists ) as $list ) {
+			if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+				$failed = true;
+				continue;
+			}
+			foreach ( $list['data'] as $event ) {
+				$events[ (string) $event['id'] ] = $event;
+			}
+		}
+		usort(
+			$events,
+			static function ( $a, $b ) {
+				return strcmp( (string) $a['start'], (string) $b['start'] );
+			}
+		);
+		return array(
+			'events' => array_slice( $events, 0, $limit ),
+			'failed' => $failed,
+		);
+	}
+
+	/**
 	 * List and total of one page. A visitor can put any page number into the address, so for a page above 1 the total is read
 	 * first (one cached entry for all pages), and a page behind the last one is empty without a request for the list.
 	 *

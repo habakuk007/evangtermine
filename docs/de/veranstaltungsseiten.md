@@ -15,10 +15,16 @@ Diese Seiten gibt es nur im [JSON-Modus](einstellungen.md#ausgabemodus). Außerd
 Das Plugin legt **eine** Seite an: „Veranstaltung“. Sie enthält den Platzhalter `[et_detail]`, an dessen Stelle der Termin erscheint.
 
 - **Diese Seite können Sie bearbeiten.** Text vor oder nach dem Platzhalter erscheint auf jeder Veranstaltungsseite. Sie können die Seite umbenennen oder verschieben; alte Adressen werden weitergeleitet.
-- **Tipp:** Wählen Sie bei „Veranstaltung“ Ihre Kalenderseite als übergeordnete Seite. Der Link „Alle Termine anzeigen“ bei vergangenen und gelöschten Terminen führt dann dorthin, sonst zur Startseite. Am besten gleich nach der Installation, denn die Adressen der Termine ändern sich dadurch.
+- **Tipp:** Wählen Sie bei „Veranstaltung“ Ihre Kalenderseite als übergeordnete Seite. Dann führen auch die Links zu allen Terminen dorthin, siehe unten. Am besten gleich nach der Installation, denn die Adressen der Termine ändern sich dadurch.
 - **Die Seiten der einzelnen Termine können Sie nicht bearbeiten.** Sie stehen nicht in der Seitenübersicht von WordPress. Das Plugin erzeugt sie beim Aufruf aus den Daten der Evangelischen Termine. Änderungen nehmen Sie dort vor.
 
 Eine andere Seite wählen Sie in den Einstellungen unter „Veranstaltungsseite“. Liegt die Seite im Papierkorb, sind die Adressen der Termine nicht erreichbar, bis Sie sie wiederherstellen. Beim Löschen des Plugins bleibt die Seite erhalten, weil sie eigenen Text enthalten kann; löschen Sie sie bei Bedarf von Hand.
+
+Rufen Besucher die Seite ohne einen Termin auf, sehen sie die nächsten zehn öffentlichen Termine.
+
+### Seite mit allen Terminen
+
+„Alle Termine anzeigen“ und „Die nächsten Veranstaltungen anzeigen“ führen zu Ihrer Seite mit der Terminliste. Das Plugin findet sie selbst: Es nimmt die übergeordnete Seite der Veranstaltungsseite, sonst die erste Seite mit `[et_veranstalter]` oder `[et_teaser]`, sonst die Startseite. Eine andere Seite wählen Sie in den Einstellungen unter „Seite mit allen Terminen“. Dort steht auch, wohin die Links gerade führen.
 
 ## Welche Termine eine Seite erhalten
 
@@ -26,7 +32,7 @@ Nur Termine, die zu Ihrer Website gehören. Sonst könnte jemand beliebige fremd
 
 Meist müssen Sie nichts weiter einstellen. Welche Termine gerade eine eigene Seite haben, steht in den Einstellungen unter „Termine mit eigener Seite“.
 
-Zeigt eine Seite oder ein Widget auch andere Termine, nennt das Plugin dort die Stelle. Die Links dieser Termine führen wie bisher zum Kalender. Mit **Diese Termine auch aufnehmen** erhalten auch sie eine eigene Seite; die bisherigen behalten ihre. Interne Termine und der ganze Kalender lassen sich nicht aufnehmen.
+Zeigt eine Seite oder ein Widget auch andere Termine, nennt das Plugin dort die Stelle. Die Links dieser Termine führen wie bisher zum Kalender. Mit **Diese Termine auch aufnehmen** erhalten auch sie eine eigene Seite; die bisherigen behalten ihre. Der ganze Kalender lässt sich nicht aufnehmen.
 
 ### Selbst festlegen (für Experten)
 
@@ -42,7 +48,11 @@ Klappen Sie „Veranstalter und Dekanate selbst festlegen“ auf und füllen Sie
 
 „Kirchenkreise“ (1 bis 6) entspricht dem Parameter `kk` der Shortcodes. Die meisten Websites brauchen das Feld nicht.
 
-Termine, die intern erfasst sind, erhalten nie eine Seite.
+### Interne Termine
+
+Auch Termine, die im Kalender als „intern“ erfasst sind, haben eine eigene Seite. Suchmaschinen sollen diese Seiten nicht aufnehmen (`noindex`), und sie fehlen in der Sitemap. Das ändern Sie mit der Einstellung „Interne Termine“.
+
+Die Seiten sind **nicht geschützt**: Wer die Adresse kennt, kann sie öffnen, so wie im Kalender von Evangelische Termine auch. Vertrauliches gehört nicht in einen Termin.
 
 ## Popup
 
