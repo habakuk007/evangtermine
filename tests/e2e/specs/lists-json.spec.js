@@ -1,6 +1,6 @@
 // JSON mode (issue #116): et_veranstalter, et_teaser and the widget render from the JSON interface with the own
 // templates. The click target is the one of 3.x (D29), the images are never downloaded while a list is rendered.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
 // Without event pages: the links are those of 3.x. The links to the event pages are tested in scope.spec.js.
 test.use( { setup: { event_pages: false, options: { evangtermine_mode: 'json' } } } );
@@ -493,7 +493,7 @@ test.describe( 'images and stylesheet', () => {
 		await expect( page.locator( '.et_veranstalter img, .et_sidebar img' ) ).toHaveCount( 0 );
 		expect( await site.requests( page, { module: 'image' } ) ).toHaveLength( 0 );
 		// Only WordPress core's own avatar requests (admin bar of the logged-in test user) are allowed.
-		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
+		expect( page.externalRequests.filter( ( href ) => ! isAvatar( href ) ) ).toEqual( [] );
 	} );
 
 	test( 'the bundled stylesheet of 3.x is loaded, unless the site has its own', async ( { page, site } ) => {

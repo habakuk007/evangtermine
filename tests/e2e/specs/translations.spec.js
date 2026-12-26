@@ -1,6 +1,6 @@
 // Translations on a German site (issue #227): the language pack of WordPress.org can be older than the plugin. The
 // bundled languages/*.mo fills the gaps, the pack wins for the strings it has.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, wpBefore } = require( '../helpers' );
 
 const LIST = '/et-filters-all/';
 const UNAVAILABLE = 'The events are currently not available. Please try again later.';
@@ -20,7 +20,8 @@ async function expectGermanForm( page, searchLabel ) {
 
 for ( const { locale, format, unavailable } of [
 	{ locale: 'de_DE', format: 'mo', unavailable: 'Bitte versuche es später erneut.' },
-	{ locale: 'de_DE_formal', format: 'php', unavailable: 'Bitte versuchen Sie es später erneut.' },
+	// Language packs as .php files exist since WordPress 6.5.
+	{ locale: 'de_DE_formal', format: wpBefore( 6, 5 ) ? 'mo' : 'php', unavailable: 'Bitte versuchen Sie es später erneut.' },
 ] ) {
 	test.describe( locale, () => {
 		test.use( { setup: { locale, options: { evangtermine_mode: 'json' } } } );

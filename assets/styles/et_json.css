@@ -136,7 +136,6 @@
  * One line per field (#229): the fields are <div>s, the template prints nothing for empty ones; only the spacing is set
  * here. No "display" and low specificity (:where), so that site CSS can still hide or restyle a single field.
  */
-:where(#et_container) .et_content_subtitle,
 :where(#et_container) .et_description,
 :where(#et_container) .et_placeline,
 :where(#et_container) .et_personname,
@@ -144,8 +143,9 @@
 	margin: 0.0625rem 0 0;
 }
 
-/* The subtitle stands out from the text below it, but stays weaker than the title (#276). Event page and popup: et_event.css. */
-:where(#et_container) .et_content_subtitle {
+/* The subtitle stands out from the text below it, but stays weaker than the title (#276). Event page and popup: et_event.css.
+   Without any weight: WordPress before 6.9 prints this file after the CSS of the site, and one class there has to win. */
+:where(#et_container .et_content_subtitle) {
 	margin: 0.125rem 0 0.375rem;
 	font-size: 1.0625em;
 	font-weight: 600;

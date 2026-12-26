@@ -2,11 +2,11 @@
 // The server fetches "json" and "detail-bt" from the calendar host (host and protocol from the settings).
 // The routes only answer requests the shortcode created (issue #147): a signed parameter set, d=0, a month near today,
 // and event IDs signed by the events route.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
 const HOST = 'www.evangelische-termine.de';
 // WordPress core, not the plugin: the admin bar of the logged-in test user shows a Gravatar.
-const isCore = ( href ) => 'secure.gravatar.com' === new URL( href ).hostname;
+const isCore = ( href ) => isAvatar( href );
 const ROUTE = '/?rest_route=/evangtermine/v1/minical/';
 
 // Month as "M.YY", relative to the current month (the routes accept 12 months back and 24 ahead).
