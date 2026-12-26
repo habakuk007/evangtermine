@@ -212,6 +212,19 @@ function et_e2e_events() {
 }
 
 /**
+ * Setting "theme": another installed theme for the requests of a test (issue #233), without switching it in the database.
+ *
+ * @param string $theme Active theme.
+ * @return string
+ */
+function et_e2e_theme( $theme ) {
+	$config = et_e2e_config();
+	return empty( $config['theme'] ) ? $theme : $config['theme'];
+}
+add_filter( 'pre_option_stylesheet', 'et_e2e_theme' );
+add_filter( 'pre_option_template', 'et_e2e_theme' );
+
+/**
  * Events that are not in any list (issue #110): 2001 is locked (`standby`, answers 410), 3001 belongs to another
  * organiser (`ok`, but in no day list of the test scope, answers 404), 4001 has a title with umlauts and more than
  * 60 characters (slug), 4002 a title without any ASCII character.

@@ -143,7 +143,7 @@
 	z-index: 2;
 }
 
-/* Touch target and focus (#122): the button is at least 44 px high and the focus ring is visible. The colour is literal: the custom properties of et_json.css are not loaded with the panels. */
+/* Touch target and focus (#122): the button is at least 44 px high and the focus ring is visible. The colour is that of the theme or the blue of et_json.css; the custom properties of et_json.css are not loaded with the panels. */
 .et_panel .detailbutton {
 	display: inline-flex;
 	align-items: center;
@@ -152,7 +152,7 @@
 	overflow-wrap: anywhere;
 }
 .et_panel .detailbutton:focus-visible {
-	outline: 3px solid #0b5cad;
+	outline: 3px solid var(--et-accent, var(--wp--preset--color--primary, #0b5cad));
 	outline-offset: 2px;
 }
 @media (prefers-contrast: more) {

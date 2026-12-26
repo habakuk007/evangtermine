@@ -132,6 +132,55 @@ test.describe( 'list layout', () => {
 	} );
 } );
 
+// Colours of the theme (issue #233).
+test.describe( 'accent colour, button and month headings', () => {
+	const bar = ( page ) => page.locator( '.et_veranstalter .et_highlight' ).first().evaluate( ( el ) => getComputedStyle( el ).borderLeftColor );
+
+	test( 'blue without a theme colour, the primary colour of a block theme if there is one, the value of the site wins', async ( { page } ) => {
+		await visit( page, LIST );
+		expect( await bar( page ) ).toBe( 'rgb(11, 92, 173)' );
+		// What a block theme with a "primary" preset prints.
+		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>:root { --wp--preset--color--primary: rgb(90, 20, 120); }</style>' ) );
+		expect( await bar( page ) ).toBe( 'rgb(90, 20, 120)' );
+		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'background-color', 'rgb(90, 20, 120)' );
+		// The site CSS stands before the stylesheet of the plugin and wins all the same.
+		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>#et_container { --et-accent: rgb(1, 2, 3); }</style>' ) );
+		expect( await bar( page ) ).toBe( 'rgb(1, 2, 3)' );
+		// More contrast: accent and its text change as a pair, also if the site has set only one of them.
+		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>#et_container { --et-accent-text: rgb(0, 0, 0); }</style>' ) );
+		await page.emulateMedia( { contrast: 'more' } );
+		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'background-color', 'rgb(0, 61, 128)' );
+		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
+	} );
+
+	for ( const theme of [ 'twentytwentyone', 'twentytwentyfive' ] ) {
+		test( `only highlights have the accent bar, and the button looks like a button of the theme (${ theme })`, async ( { page, site } ) => {
+			await site.config( { theme } );
+			await page.setViewportSize( DESKTOP );
+			await visit( page, LIST );
+			// The page really has this theme.
+			expect( await page.content() ).toContain( `/themes/${ theme }/` );
+			await expect( page.locator( '.et_veranstalter .monthbar' ).first() ).toHaveCSS( 'border-left-width', '0px' );
+			const button = page.locator( '.et_veranstalter .et_filter_submit' );
+			await expect( button ).toHaveClass( /wp-element-button/ );
+			const look = ( el ) => {
+				const style = getComputedStyle( el );
+				return [ style.color, style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderTopLeftRadius, style.fontFamily, style.fontSize, style.fontWeight ];
+			};
+			const reference = await page.evaluateHandle( () => {
+				const other = document.createElement( 'button' );
+				other.type = 'submit';
+				other.className = 'wp-element-button';
+				other.textContent = 'Other button';
+				document.querySelector( '.et_veranstalter' ).after( other );
+				return other;
+			} );
+			expect( await button.evaluate( look ) ).toEqual( await reference.evaluate( look ) );
+			expect( ( await button.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+		} );
+	}
+} );
+
 // Density and the compact list (issue #236).
 test.describe( 'dense and compact lists', () => {
 	const SCOPE = 'vid="all" region="407" itemsperpage="5"';

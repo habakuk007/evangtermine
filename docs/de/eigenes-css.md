@@ -51,6 +51,29 @@ Das Standard-Stylesheet des Teasers blendet einige Angaben aus, zum Beispiel den
 }
 ```
 
+## Farben im JSON-Modus
+
+Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schaltfläche „Veranstaltungen anzeigen“ sieht aus wie die anderen Schaltflächen des Themes. Die übrigen Farben sind CSS-Variablen, die Sie am Container `#et_container` ändern:
+
+| Variable | Verwendung | Standard |
+|----------|------------|----------|
+| `--et-accent` | Balken der Highlights, aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
+| `--et-accent-text` | Schrift auf der Akzentfarbe | Weiß |
+| `--et-border` | Rahmen der Felder und Schaltflächen | aus der Schriftfarbe abgeleitet |
+| `--et-surface` | Hintergrund der ungeraden Zeilen, der Monatszeile und des Filters | aus der Schriftfarbe abgeleitet |
+| `--et-muted` | Nebenangaben, zum Beispiel der Veranstalter | aus der Schriftfarbe abgeleitet |
+| `--et-tap` | Mindestgröße der Schaltflächen und Seitenzahlen | `2.75rem` (44 px) |
+| `--et-gap` | Abstände im Filter | `0.75rem` |
+| `--et-radius` | Rundung der Ecken | `4px` |
+
+```css
+#et_container {
+    --et-accent: #6a1b7a;
+}
+```
+
+Achten Sie auf den Kontrast: Die Akzentfarbe braucht zum Hintergrund mindestens 3:1, als Schriftfarbe und mit der Schrift darauf 4,5:1 (WCAG AA). Das Blau des Plugins erfüllt das auf hellem Grund; für die Farbe Ihres Themes und eigene Werte sind Sie verantwortlich. Hat Ihr Theme eine helle Farbe `primary`, setzen Sie `--et-accent` oder `--et-accent-text`. Prüfen Sie beide Werte immer zusammen. Für Besucher, die im Betriebssystem mehr Kontrast eingestellt haben, verwendet das Plugin eigene Farben (Dunkelblau mit weißer Schrift).
+
 ## Das Feld „Mehr laden“ ausblenden
 
 Im Kompatibilitätsmodus zeigt `[et_panels]` unter den Kacheln ein Feld „Mehr laden“. Es hat die ID `load1`. (Im JSON-Modus gibt es stattdessen die Schaltfläche mit der Klasse `et_loadbutton` im Block `et_loadmore`; sie lässt sich genauso ausblenden, die Kacheln zeigen dann nur die erste Seite.) Zum Ausblenden fügen Sie in Ihr CSS ein:

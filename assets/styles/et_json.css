@@ -7,8 +7,9 @@
  * - Class names are those of 3.x (`.et_`). Do not rename them: sites have custom CSS for them.
  * - The interim popup of teaser, widget and panels has its own stylesheet (et_popup.css); the popup of 4.0 (#118) can reuse the custom properties and the `.et_button` / `.et_hide_mobile` classes.
  *
- * Custom properties (set them on `:root` or `#et_container` in the theme to restyle):
- *   --et-accent       links, focus ring, current page
+ * Custom properties (set them on `#et_container`, on event pages on `.et_event`, to restyle; docs/de/eigenes-css.md lists them):
+ *   --et-accent       links, focus ring, highlight bar, current page: the primary colour of a block theme, else blue
+ *   --et-accent-text  text on the accent colour
  *   --et-border       borders of inputs, buttons and the filter box
  *   --et-surface      background of the filter box, odd rows, month bar
  *   --et-muted        secondary text (organiser, captions)
@@ -16,9 +17,13 @@
  *   --et-gap          basic spacing
  */
 
-#et_container,
-.et_event {
-	--et-accent: #0b5cad;
+/*
+ * `:where()`: this file loads late, a plain `#et_container { --et-accent: ... }` of the site has to win.
+ * The blue has a contrast of 6.7:1 on white and 5.7:1 on the odd rows; the colour of a theme is the responsibility of the site.
+ */
+:where(#et_container, .et_event) {
+	--et-accent: var(--wp--preset--color--primary, #0b5cad);
+	--et-accent-text: #fff;
 	--et-border: #767676;
 	--et-surface: rgba(0, 0, 0, 0.05);
 	--et-muted: #595959;
@@ -31,8 +36,7 @@
 
 /* Newer browsers follow the text colour of the theme (dark themes); the values above are the fallbacks. */
 @supports (color: color-mix(in srgb, red 10%, blue)) {
-	#et_container,
-	.et_event {
+	:where(#et_container, .et_event) {
 		--et-border: color-mix(in srgb, currentColor 60%, transparent);
 		--et-surface: color-mix(in srgb, currentColor 7%, transparent);
 		--et-muted: color-mix(in srgb, currentColor 75%, transparent);
@@ -168,7 +172,6 @@
 /* Month bar: a solid, theme-neutral bar instead of the grey gradient of 3.x (text contrast on the dark end was too low). */
 #et_container .monthbar {
 	background: var(--et-surface);
-	border-inline-start: 4px solid var(--et-accent);
 	padding: 0.25rem 0.5rem;
 	font-weight: bold;
 	color: inherit;
@@ -284,7 +287,12 @@
 	gap: var(--et-gap);
 }
 
-#et_container .et_filter_submit,
+/* The look of the button comes from the theme (class wp-element-button), only the touch target is ours (#233). */
+#et_container .et_filter_submit {
+	min-block-size: var(--et-tap);
+	cursor: pointer;
+}
+
 .et_button {
 	display: inline-flex;
 	align-items: center;
@@ -296,7 +304,7 @@
 	font: inherit;
 	font-weight: bold;
 	line-height: 1.2;
-	color: #fff;
+	color: var(--et-accent-text);
 	background-color: var(--et-accent);
 	border: 2px solid var(--et-accent);
 	border-radius: var(--et-radius);
@@ -304,7 +312,6 @@
 	cursor: pointer;
 }
 
-#et_container .et_filter_submit:hover,
 .et_button:hover {
 	filter: brightness(0.9);
 }
@@ -396,7 +403,7 @@
 
 /* The current page is not only a colour: it is filled and bold. */
 #et_container .light-theme .current {
-	color: #fff;
+	color: var(--et-accent-text);
 	background: var(--et-accent);
 	border-color: var(--et-accent);
 	font-weight: bold;
@@ -505,7 +512,7 @@
 }
 
 .et_event .et_ical {
-	color: #fff;
+	color: var(--et-accent-text);
 	background-color: var(--et-accent);
 	border: 2px solid var(--et-accent);
 }
@@ -569,12 +576,14 @@
 	}
 }
 
+/* Not in `:where()`: for visitors who ask for more contrast these values win over the colours of the site, accent and its text as a pair. */
 @media (prefers-contrast: more) {
 	#et_container,
 	.et_event {
 		--et-border: currentColor;
 		--et-muted: currentColor;
 		--et-accent: #003d80;
+		--et-accent-text: #fff;
 	}
 
 	#et_container .et_content_title a.et_link_title:hover {
@@ -584,15 +593,13 @@
 }
 
 @media (forced-colors: active) {
-	#et_container .et_filter_submit,
 	.et_button,
 	.et_event .et_ical,
 	#et_container .light-theme .current {
 		border-color: ButtonText;
 	}
 
-	#et_container .et_highlight,
-	#et_container .monthbar {
+	#et_container .et_highlight {
 		border-inline-start-color: Highlight;
 	}
 }
