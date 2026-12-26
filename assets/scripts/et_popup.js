@@ -53,17 +53,12 @@
 	// The event shown from the REST route: { id, date, url, title, listUrl, listTitle }.
 	var current = null;
 
-	// Setting "on wide screens only": narrow screens follow the links.
+	// Setting "on wide screens only": narrow screens follow the links to the event pages. Links to the calendar keep the
+	// popup there: without it the browser would contact the calendar server (D42).
 	var wide = l10n.wideOnly ? window.matchMedia( '(min-width: 48em)' ) : { matches: true };
 
 	// With the script the links open the dialog, not a new window: hide the screen reader hint "(opens in a new window)".
-	function markLinks() {
-		document.documentElement.classList.toggle( 'et_js_popup', wide.matches );
-	}
-	markLinks();
-	if ( wide.addEventListener ) {
-		wide.addEventListener( 'change', markLinks );
-	}
+	document.documentElement.classList.add( 'et_js_popup' );
 
 	// Copying needs the clipboard API (only on HTTPS pages) or the old command; without both there is no button (#245).
 	function canCopy() {
@@ -431,7 +426,7 @@
 			return;
 		}
 		var link = event.target.closest ? event.target.closest( 'a[data-et-popup]' ) : null;
-		if ( ! link || ! l10n.detailUrl || ! wide.matches ) {
+		if ( ! link || ! l10n.detailUrl ) {
 			return;
 		}
 		var src = popupUrl( link );
