@@ -46,6 +46,9 @@ npm run test:e2e:report
 ```bash
 # Uninstall in a multisite (starts a separate test site as a network on port 80, see below)
 npm run test:e2e:multisite
+
+# Event pages with Yoast SEO, Rank Math and All in One SEO (own site, installs the plugins from WordPress.org)
+npm run test:e2e:seo
 ```
 
 ```bash

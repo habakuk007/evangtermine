@@ -121,7 +121,7 @@ class Evangtermine_Jsonld {
 	}
 
 	/**
-	 * BreadcrumbList node: the trail (home, parent page of the base page, base page) and the event as last item.
+	 * BreadcrumbList node: the trail (home and the parent pages of the base page) and the event as last item.
 	 *
 	 * @param array  $trail Crumbs in order, each `array( 'name' => string, 'url' => string )`. Crumbs without name or
 	 *                      usable URL are skipped.

@@ -10,21 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Entry point for the SEO output of one event. Takes the normalised event (Evangtermine_Eventmodel) and the page
- * context and returns the values or the finished markup. It is inert: nothing in 3.x calls it and it registers no hook.
- *
- * Intended use by the event route (#110), only when the request is an event URL (every filter returns its input
- * unchanged otherwise, spec section 9):
- *
- *     $head = Evangtermine_Eventhead::build( $event, $context );
- *     add_filter( 'pre_get_document_title', fn() => $head['title'] );
- *     add_action( 'wp_head', fn() => print Evangtermine_Eventhead::render( $event, $context ), 1 ); // phpcs: markup is escaped in render().
- *
- * With Yoast SEO or Rank Math (#114) the integration takes the same values (`title`, `description`, `meta`,
- * `jsonld`) and feeds them into the SEO plugin instead of calling render().
+ * Builds the SEO values of one event from the normalised event (Evangtermine_Eventmodel) and the page context. It
+ * registers no hook: Evangtermine_Seo prints render() without an SEO plugin and hands the values of build() to Yoast SEO or
+ * Rank Math.
  *
  * Context keys: `url` (own URL of the event page, required for og:url and JSON-LD), `site_name`, `trail` (breadcrumb
- * crumbs before the event: list of `array( 'name', 'url' )`: home, parent page of the base page, base page),
+ * crumbs before the event: list of `array( 'name', 'url' )`: home and the parent pages of the base page),
  * `cancelled` (bool, #126).
  *
  * Escaping: text goes through esc_attr(), URLs through esc_url() (http/https only), JSON-LD through

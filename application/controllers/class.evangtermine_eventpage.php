@@ -61,7 +61,6 @@ class Evangtermine_Eventpage {
 		add_filter( 'document_title_parts', array( __CLASS__, 'document_title_parts' ) );
 		add_filter( 'the_title', array( __CLASS__, 'the_title' ), 10, 2 );
 		add_filter( 'get_canonical_url', array( __CLASS__, 'canonical_url' ) );
-		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 	}
 
 	/**
@@ -494,17 +493,12 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
-	 * The base page without an event is a thin page: no index (the links on it are still followed).
+	 * Whether the current page is the base page without an event: a thin page that must not be indexed (Evangtermine_Seo).
 	 *
-	 * @param array $robots Directives.
-	 * @return array
+	 * @return bool
 	 */
-	public static function robots( $robots ) {
-		if ( self::is_enabled() && self::is_base_page() && null === self::$context ) {
-			$robots['noindex'] = true;
-			unset( $robots['index'], $robots['max-image-preview'] );
-		}
-		return $robots;
+	public static function is_empty_base_page() {
+		return null === self::$context && self::is_enabled() && self::is_base_page();
 	}
 
 	/**
