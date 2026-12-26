@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Rank Math.
  *
  * Context keys: `url` (own URL of the event page, required for og:url and JSON-LD), `site_name`, `trail` (breadcrumb
- * crumbs before the event: list of `array( 'name', 'url' )`: home, parent page of the base page, base page),
+ * crumbs before the event: list of `array( 'name', 'url' )`: home and the parent pages of the base page),
  * `cancelled` (bool, #126).
  *
  * Escaping: text goes through esc_attr(), URLs through esc_url() (http/https only), JSON-LD through

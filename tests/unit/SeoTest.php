@@ -59,8 +59,15 @@ class SeoTest extends Et_Test_Case {
 	/**
 	 * Makes the current request an event page that answers 200.
 	 */
-	private function on_event_page(): void {
-		$this->set( Evangtermine_Eventpage::class, 'context', array( 'status' => 200 ) );
+	private function on_event_page( string $title = 'Konzert' ): void {
+		$this->set(
+			Evangtermine_Eventpage::class,
+			'context',
+			array(
+				'status' => 200,
+				'event'  => array( 'title' => $title ),
+			)
+		);
 	}
 
 	private function plugins( array $plugins ): void {
@@ -70,6 +77,11 @@ class SeoTest extends Et_Test_Case {
 	protected function setUp(): void {
 		parent::setUp();
 		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'esc_html' )->alias(
+			function ( $text ) {
+				return htmlspecialchars( (string) $text, ENT_QUOTES );
+			}
+		);
 	}
 
 	protected function tearDown(): void {
@@ -208,6 +220,54 @@ class SeoTest extends Et_Test_Case {
 		$rank_math = Evangtermine_Seo::rank_math_breadcrumb( array( array( 'Start', 'https://example.test/' ), array( 'Veranstaltung', self::BASE ) ) );
 		$this->assertSame( array( 'Konzert', self::URL ), $rank_math[1] );
 		$this->assertCount( 2, $rank_math );
+	}
+
+	public function test_an_event_without_title_is_not_indexed() {
+		Functions\when( 'is_singular' )->justReturn( false );
+		$this->plugins( array( 'yoast' => 'Yoast SEO' ) );
+		$this->on_event_page();
+		$this->assertFalse( Evangtermine_Seo::is_noindex() );
+		$this->on_event_page( '' );
+		$this->assertTrue( Evangtermine_Seo::is_noindex() );
+	}
+
+	public function test_a_title_with_markup_is_escaped_in_the_breadcrumb_and_plain_in_the_structured_data() {
+		$title = 'Kaffee & Kuchen <img src=x onerror=alert(1)>';
+		$this->head( array( 'title' => $title ) );
+		$links = Evangtermine_Seo::yoast_breadcrumb(
+			array(
+				array(
+					'url'  => self::BASE,
+					'text' => 'Veranstaltung',
+				),
+			)
+		);
+		$this->assertStringNotContainsString( '<', $links[0]['text'] );
+		$this->assertStringContainsString( '&amp;', $links[0]['text'] );
+
+		Functions\when( 'doing_filter' )->justReturn( false );
+		$graph = Evangtermine_Seo::schema_graph(
+			array(
+				'yoast'        => array(
+					'@type'           => 'BreadcrumbList',
+					'itemListElement' => array( array( 'name' => 'Start' ), array( 'name' => 'Kaffee &amp; Kuchen' ) ),
+				),
+				'rank_math'    => array(
+					'@type'           => 'BreadcrumbList',
+					'itemListElement' => array( array( 'item' => array( 'name' => 'x' ) ) ),
+				),
+				'primaryImage' => array( '@type' => 'ImageObject' ),
+				'image'        => array(
+					'@type' => 'ImageObject',
+					'@id'   => self::BASE . '#primaryimage',
+				),
+			)
+		);
+		$this->assertSame( 'Start', $graph['yoast']['itemListElement'][0]['name'] );
+		$this->assertSame( $title, $graph['yoast']['itemListElement'][1]['name'] );
+		$this->assertSame( $title, $graph['rank_math']['itemListElement'][0]['item']['name'] );
+		$this->assertArrayNotHasKey( 'primaryImage', $graph );
+		$this->assertArrayNotHasKey( 'image', $graph );
 	}
 
 	public function test_the_images_and_dates_of_the_base_page_are_removed() {

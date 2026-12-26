@@ -52,7 +52,7 @@ class Evangtermine_Seo {
 	 */
 	public static function register() {
 		add_action( 'evangtermine_event_page', array( __CLASS__, 'on_event_page' ), 10, 2 );
-		// After the redirects and the status of the event pages (priority 10).
+		// After the redirects and the status of the event pages (priority 1).
 		add_action( 'template_redirect', array( __CLASS__, 'send_noindex_header' ), 20 );
 
 		// WordPress core and the plugins that build on its filter. All in One SEO and Rank Math remove its callbacks, so
@@ -114,7 +114,9 @@ class Evangtermine_Seo {
 		if ( Evangtermine_Eventpage::is_empty_base_page() || Evangtermine_Filters::is_filtered_list() ) {
 			return true;
 		}
-		return null !== Evangtermine_Eventpage::get_current() && ! empty( self::unsupported_plugins() );
+		$current = Evangtermine_Eventpage::get_current();
+		// Without a title there are no values for the head (see on_event_page()), so an SEO plugin would describe the base page.
+		return null !== $current && ( ! empty( self::unsupported_plugins() ) || '' === (string) $current['event']['title'] );
 	}
 
 	/**
@@ -124,7 +126,8 @@ class Evangtermine_Seo {
 	 */
 	public static function send_noindex_header() {
 		if ( ! headers_sent() && self::is_noindex() ) {
-			header( 'X-Robots-Tag: noindex, follow' );
+			// Added to a header that is already there, which can be stricter (`nofollow`).
+			header( 'X-Robots-Tag: noindex, follow', false );
 		}
 	}
 
@@ -218,6 +221,13 @@ class Evangtermine_Seo {
 			return;
 		}
 		self::$head = array_merge(
+			// The filter `evangtermine_event_head` can leave out entries.
+			array(
+				'title'       => (string) $event['title'],
+				'description' => '',
+				'meta'        => array(),
+				'jsonld'      => array(),
+			),
 			Evangtermine_Eventhead::build( $event, $args ),
 			array(
 				'url'  => $context['url'],
@@ -249,7 +259,7 @@ class Evangtermine_Seo {
 			$url = get_permalink( (int) $id );
 			if ( is_string( $url ) && 'publish' === get_post_status( (int) $id ) ) {
 				$trail[] = array(
-					'name' => wp_strip_all_tags( get_the_title( (int) $id ) ),
+					'name' => Evangtermine_Jsonld::plain( get_the_title( (int) $id ) ),
 					'url'  => $url,
 				);
 			}
@@ -345,7 +355,8 @@ class Evangtermine_Seo {
 	}
 
 	/**
-	 * Breadcrumb of Yoast SEO: the event takes the place of the base page.
+	 * Breadcrumb of Yoast SEO: the event takes the place of the base page. Yoast SEO prints the text as HTML, so the title is
+	 * escaped here; schema_graph() puts the plain title into the structured data.
 	 *
 	 * @param array $links Crumbs, each with `url` and `text`.
 	 * @return array
@@ -357,7 +368,7 @@ class Evangtermine_Seo {
 		array_pop( $links );
 		$links[] = array(
 			'url'  => self::$head['url'],
-			'text' => self::$head['title'],
+			'text' => esc_html( self::$head['title'] ),
 		);
 		return $links;
 	}
@@ -437,8 +448,16 @@ class Evangtermine_Seo {
 				unset( $graph[ $key ] );
 				continue;
 			}
-			$breadcrumb = $breadcrumb || in_array( 'BreadcrumbList', $types, true );
-			$node       = self::move_ids( $node );
+			// The featured image of the base page (Yoast SEO: `...#primaryimage`, Rank Math: the entry `primaryImage`).
+			if ( 'primaryImage' === $key || ( isset( $node['@id'] ) && is_string( $node['@id'] ) && '#primaryimage' === substr( $node['@id'], -13 ) ) ) {
+				unset( $graph[ $key ] );
+				continue;
+			}
+			$node = self::move_ids( $node );
+			if ( in_array( 'BreadcrumbList', $types, true ) ) {
+				$breadcrumb = true;
+				$node       = self::plain_last_crumb( $node );
+			}
 			if ( in_array( 'WebPage', $types, true ) ) {
 				unset( $node['datePublished'], $node['dateModified'], $node['primaryImageOfPage'], $node['image'], $node['thumbnailUrl'], $node['author'] );
 				$node['name']        = self::$head['title'];
@@ -455,6 +474,25 @@ class Evangtermine_Seo {
 		}
 		// Yoast SEO expects a list, Rank Math reads the values only.
 		return doing_filter( 'wpseo_schema_graph' ) ? array_values( $graph ) : $graph;
+	}
+
+	/**
+	 * Sets the name of the last crumb, the event, to the plain title: the text of the visible breadcrumb is HTML.
+	 *
+	 * @param array $node BreadcrumbList.
+	 * @return array
+	 */
+	private static function plain_last_crumb( array $node ) {
+		if ( ! empty( $node['itemListElement'] ) && is_array( $node['itemListElement'] ) ) {
+			$keys = array_keys( $node['itemListElement'] );
+			$last = end( $keys );
+			if ( isset( $node['itemListElement'][ $last ]['item'] ) && is_array( $node['itemListElement'][ $last ]['item'] ) ) {
+				$node['itemListElement'][ $last ]['item']['name'] = self::$head['title'];
+			} elseif ( is_array( $node['itemListElement'][ $last ] ) ) {
+				$node['itemListElement'][ $last ]['name'] = self::$head['title'];
+			}
+		}
+		return $node;
 	}
 
 	/**
