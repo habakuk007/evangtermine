@@ -50,7 +50,7 @@ test.describe( 'setting', () => {
 		await expect( page.locator( '#evangtermine_mode_notice' ) ).toHaveCount( 1 );
 	} );
 
-	test( 'the field is labelled and described, the encoding stays in both modes and keeps its value', async ( { page, site } ) => {
+	test( 'the field is labelled and described, the encoding is hidden in the JSON mode and keeps its value', async ( { page, site } ) => {
 		await site.reset( { options: { encoding: 'latin1' } } );
 		await visit( page, OPTIONS_PAGE );
 
@@ -62,8 +62,8 @@ test.describe( 'setting', () => {
 		await page.locator( '#et_option_mode' ).selectOption( 'json' );
 		await save( page );
 		expect( await modeOption( page ) ).toBe( 'json' );
-		// In 3.7.0 the encoding stays in both modes: the detail view still uses the remote HTML.
-		await expect( page.locator( 'select[name="encoding"]' ) ).toHaveValue( 'latin1' );
+		// The JSON data is always UTF-8 (#123).
+		await expect( page.locator( 'select[name="encoding"]' ) ).toHaveCount( 0 );
 
 		// Switching back loses nothing.
 		await page.locator( '#et_option_mode' ).selectOption( 'compat' );
