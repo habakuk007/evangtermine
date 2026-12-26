@@ -266,7 +266,7 @@ test.describe( 'et_teaser and widget', () => {
 	test( 'a plain left click opens the event in a popup dialog, the link stays for a new window', async ( { page } ) => {
 		await visit( page, '/et-teaser/' );
 		const link = page.locator( '.et_teaser a.et_link_title' ).first();
-		await expect( link ).toHaveAttribute( 'data-et-popup', /\/minical\/detail\?ID=1001&sig=[0-9a-f]{16}$/ );
+		await expect( link ).toHaveAttribute( 'data-et-popup', /\/minical\/detail\?et_v=[^&]+&ID=1001&sig=[0-9a-f]{16}$/ );
 		// With the script the hint "(opens in a new window)" is hidden: the link opens the dialog.
 		await expect( link.locator( '.et_newwindow' ) ).toBeHidden();
 
