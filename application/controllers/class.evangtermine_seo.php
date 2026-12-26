@@ -463,17 +463,40 @@ class Evangtermine_Seo {
 				$node['name']        = self::$head['title'];
 				$node['description'] = self::$head['description'];
 			}
+			// The SEO plugin can use the title of the page in other nodes too, for example an ItemPage.
+			foreach ( array( 'name', 'headline', 'description' ) as $field ) {
+				if ( isset( $node[ $field ] ) ) {
+					$node[ $field ] = self::schema_text( $node[ $field ] );
+				}
+			}
 			$graph[ $key ] = $node;
 		}
 		if ( ! empty( self::$head['jsonld']['event'] ) ) {
-			$graph['evangtermine_event'] = array_merge( array( '@id' => self::$head['url'] . '#event' ), self::$head['jsonld']['event'] );
+			$graph['evangtermine_event'] = self::schema_text( array_merge( array( '@id' => self::$head['url'] . '#event' ), self::$head['jsonld']['event'] ) );
 		}
 		// The SEO plugin prints a breadcrumb only if the feature is on.
 		if ( ! $breadcrumb && ! empty( self::$head['jsonld']['breadcrumb'] ) ) {
-			$graph['evangtermine_breadcrumb'] = self::$head['jsonld']['breadcrumb'];
+			$graph['evangtermine_breadcrumb'] = self::schema_text( self::$head['jsonld']['breadcrumb'] );
 		}
 		// Yoast SEO expects a list, Rank Math reads the values only.
 		return doing_filter( 'wpseo_schema_graph' ) ? array_values( $graph ) : $graph;
+	}
+
+	/**
+	 * Remote text for the structured data of an SEO plugin: no `<` and `>`.
+	 *
+	 * The SEO plugin encodes the graph itself. Yoast SEO before 27.3 leaves `</script>` as it is, so a title could close the
+	 * block and start its own script; later versions still leave `<!--`. The own output does not need this, see
+	 * Evangtermine_Jsonld::encode().
+	 *
+	 * @param mixed $value Text, or an array of them (nested).
+	 * @return mixed
+	 */
+	private static function schema_text( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( array( __CLASS__, 'schema_text' ), $value );
+		}
+		return is_string( $value ) ? str_replace( array( '<', '>' ), array( '&lt;', '&gt;' ), $value ) : $value;
 	}
 
 	/**
@@ -487,9 +510,9 @@ class Evangtermine_Seo {
 			$keys = array_keys( $node['itemListElement'] );
 			$last = end( $keys );
 			if ( isset( $node['itemListElement'][ $last ]['item'] ) && is_array( $node['itemListElement'][ $last ]['item'] ) ) {
-				$node['itemListElement'][ $last ]['item']['name'] = self::$head['title'];
+				$node['itemListElement'][ $last ]['item']['name'] = self::schema_text( self::$head['title'] );
 			} elseif ( is_array( $node['itemListElement'][ $last ] ) ) {
-				$node['itemListElement'][ $last ]['name'] = self::$head['title'];
+				$node['itemListElement'][ $last ]['name'] = self::schema_text( self::$head['title'] );
 			}
 		}
 		return $node;

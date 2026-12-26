@@ -193,6 +193,43 @@ class SeoTest extends Et_Test_Case {
 		$this->assertSame( self::URL . '#event', $graph[2]['@id'] );
 	}
 
+	public function test_remote_text_cannot_leave_the_script_block_of_an_seo_plugin() {
+		$evil = 'x</script><script>alert(1)</script><!--';
+		$this->head(
+			array(
+				'title'       => $evil,
+				'description' => $evil,
+				'jsonld'      => array(
+					'event'      => array(
+						'@type'    => 'Event',
+						'name'     => $evil,
+						'location' => array( array( 'name' => $evil ) ),
+					),
+					'breadcrumb' => array( 'itemListElement' => array( array( 'name' => $evil ) ) ),
+				),
+			)
+		);
+		Functions\when( 'doing_filter' )->justReturn( true );
+		$graphs = array(
+			Evangtermine_Seo::schema_graph( array( array( '@type' => 'WebPage' ) ) ),
+		);
+		foreach ( array( array( 'name' => 'a' ), array( 'item' => array( 'name' => 'a' ) ) ) as $crumb ) {
+			$list     = array(
+				'@type'           => 'BreadcrumbList',
+				'itemListElement' => array( $crumb ),
+			);
+			$graphs[] = Evangtermine_Seo::schema_graph( array( $list ) );
+		}
+		foreach ( $graphs as $graph ) {
+			$this->assertNotEmpty( $graph );
+		}
+		// Encoded as in Yoast SEO before 27.3.
+		$json = json_encode( $graphs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$this->assertStringContainsString( 'alert(1)', $json );
+		$this->assertStringContainsString( '"location"', $json, 'nested values keep their keys' );
+		$this->assertStringNotContainsString( '<', $json );
+	}
+
 	public function test_a_breadcrumb_of_the_seo_plugin_is_not_doubled() {
 		$this->head();
 		Functions\when( 'doing_filter' )->justReturn( false );
@@ -231,7 +268,7 @@ class SeoTest extends Et_Test_Case {
 		$this->assertTrue( Evangtermine_Seo::is_noindex() );
 	}
 
-	public function test_a_title_with_markup_is_escaped_in_the_breadcrumb_and_plain_in_the_structured_data() {
+	public function test_a_title_with_markup_is_text_in_the_breadcrumb_and_in_the_structured_data() {
 		$title = 'Kaffee & Kuchen <img src=x onerror=alert(1)>';
 		$this->head( array( 'title' => $title ) );
 		$links = Evangtermine_Seo::yoast_breadcrumb(
@@ -264,8 +301,9 @@ class SeoTest extends Et_Test_Case {
 			)
 		);
 		$this->assertSame( 'Start', $graph['yoast']['itemListElement'][0]['name'] );
-		$this->assertSame( $title, $graph['yoast']['itemListElement'][1]['name'] );
-		$this->assertSame( $title, $graph['rank_math']['itemListElement'][0]['item']['name'] );
+		$text = 'Kaffee & Kuchen &lt;img src=x onerror=alert(1)&gt;';
+		$this->assertSame( $text, $graph['yoast']['itemListElement'][1]['name'] );
+		$this->assertSame( $text, $graph['rank_math']['itemListElement'][0]['item']['name'] );
 		$this->assertArrayNotHasKey( 'primaryImage', $graph );
 		$this->assertArrayNotHasKey( 'image', $graph );
 	}

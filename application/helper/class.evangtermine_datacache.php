@@ -177,7 +177,8 @@ class Evangtermine_Datacache {
 	}
 
 	/**
-	 * Stores data as fresh entry and, optionally, as stale copy.
+	 * Stores data as fresh entry and, optionally, as stale copy. A stale copy that lasts longer keeps its expiry: a request
+	 * with a made-up address must not shorten the copy of a real event (D45).
 	 *
 	 * @param string $type      Entry type.
 	 * @param string $id        Identifier.
@@ -195,9 +196,27 @@ class Evangtermine_Datacache {
 		$fresh    = self::jitter( $ttl );
 		set_transient( $key, $envelope, $fresh );
 		if ( $stale_ttl > 0 ) {
+			$old               = self::get_stale( $type, $id );
+			$stale_ttl         = max( $stale_ttl, isset( $old['until'] ) ? (int) $old['until'] - time() : 0 );
+			$envelope['until'] = time() + $stale_ttl;
 			set_transient( self::key( self::TRANSIENT_STALE, $type, $id ), $envelope, $stale_ttl );
 		}
 		Evangtermine_Cachestats::stored( $key, $type, $fresh, $stale_ttl, strlen( maybe_serialize( $envelope ) ) );
+	}
+
+	/**
+	 * Keeps an existing stale copy for STALE_TTL from now on.
+	 *
+	 * @param string $type Entry type.
+	 * @param string $id   Identifier.
+	 * @return void
+	 */
+	public static function keep_stale( $type, $id ) {
+		$envelope = self::get_stale( $type, $id );
+		if ( null !== $envelope ) {
+			$envelope['until'] = time() + self::STALE_TTL;
+			set_transient( self::key( self::TRANSIENT_STALE, $type, $id ), $envelope, self::STALE_TTL );
+		}
 	}
 
 	/**

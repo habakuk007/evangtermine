@@ -367,6 +367,7 @@ class Evangtermine_Scope {
 		if ( null !== $day_results ) {
 			$verdict = $this->in_day_lists( $day_results, $id );
 			if ( true === $verdict ) {
+				$this->keep( $layer, $id, $date_matches ? $day_params : array(), array_merge( array( $event_result ), $day_results ) );
 				return $this->decision( self::ALLOW, $event, $date_matches );
 			}
 			if ( null === $verdict ) {
@@ -382,6 +383,7 @@ class Evangtermine_Scope {
 			$results = $layer->get_event_and_days( $id, $real_params, $opts );
 			$verdict = $this->in_day_lists( $results['days'], $id );
 			if ( true === $verdict ) {
+				$this->keep( $layer, $id, $real_params, array_merge( array( $event_result ), $results['days'] ) );
 				return $this->decision( self::ALLOW, $event, false );
 			}
 			if ( null === $verdict ) {
@@ -395,8 +397,26 @@ class Evangtermine_Scope {
 		// Nothing was checked when neither the URL nor the event gave a usable date: no negative entry then.
 		if ( ! $stale && $checked ) {
 			Evangtermine_Datacache::store_negative( self::NEGATIVE_TYPE, $neg_id, self::NEGATIVE_OUT_OF_SCOPE );
+			// The calendar answers for every event of all organisers: nothing of the others stays in the database.
+			$layer->forget_event( $id );
 		}
 		return $this->decision( self::NOT_FOUND );
+	}
+
+	/**
+	 * Keeps the data of an allowed event for the full time, so that its page survives an outage of the calendar (D45). Only
+	 * after a remote fetch: a page view from the cache writes nothing.
+	 *
+	 * @param Evangtermine_Datalayer $layer      Data layer.
+	 * @param string                 $id         Event ID.
+	 * @param array[]                $day_params Parameters of the day lists of the real start date.
+	 * @param array[]                $results    Data layer results of this check.
+	 * @return void
+	 */
+	private function keep( $layer, $id, array $day_params, array $results ) {
+		if ( in_array( false, array_column( $results, 'cached' ), true ) ) {
+			$layer->keep_event( $id, $day_params );
+		}
 	}
 
 	/**
