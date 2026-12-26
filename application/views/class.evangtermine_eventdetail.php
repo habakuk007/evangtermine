@@ -455,7 +455,7 @@ class Evangtermine_Eventdetail {
 		return (string) preg_replace_callback(
 			'/<img\b[^>]*>/i',
 			static function ( $tag ) {
-				return preg_match( '/\salt=(["\'])(.*?)\1/is', $tag[0], $alt ) ? $alt[2] : '';
+				return preg_match( '/\salt=(["\'])(.*?)\1/is', $tag[0], $alt ) ? esc_html( $alt[2] ) : '';
 			},
 			Evangtermine_Kses::filter( $value )
 		);

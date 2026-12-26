@@ -49,7 +49,7 @@ add_filter( 'evangtermine_cache_ttl', '__return_zero' );
 
 Wenn Sie zusätzlich ein Cache-Plugin oder einen Cache Ihres Hosters verwenden, wird die ganze Seite oft noch länger zwischengespeichert. Leeren Sie dann auch diesen Cache.
 
-Das gilt für den Kompatibilitätsmodus; `[et_veranstalter]` und `[et_panels]` werden dort nicht zwischengespeichert. Im JSON-Modus gelten die Zeiten aus den [Einstellungen](einstellungen.md#cache) (Listen 15 Minuten, einzelne Termine 60 Minuten).
+Das gilt für den Kompatibilitätsmodus; `[et_veranstalter]` und `[et_panels]` werden dort nicht zwischengespeichert. Im JSON-Modus gelten die Zeiten aus den [Einstellungen](einstellungen.md#cache) (Listen 15 Minuten, einzelne Termine 60 Minuten); nur `[et_minical]` bleibt bei 5 Minuten.
 
 ## Zwischenspeicher leeren, zum Beispiel nach einem Update
 

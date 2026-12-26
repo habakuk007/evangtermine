@@ -15,6 +15,7 @@ Diese Seiten gibt es nur im [JSON-Modus](einstellungen.md#ausgabemodus). Außerd
 Das Plugin legt **eine** Seite an: „Veranstaltung“. Sie enthält den Platzhalter `[et_detail]`, an dessen Stelle der Termin erscheint.
 
 - **Diese Seite können Sie bearbeiten.** Text vor oder nach dem Platzhalter erscheint auf jeder Veranstaltungsseite. Sie können die Seite umbenennen oder verschieben; alte Adressen werden weitergeleitet.
+- **Tipp:** Wählen Sie bei „Veranstaltung“ Ihre Kalenderseite als übergeordnete Seite. Der Link „Alle Termine anzeigen“ bei vergangenen und gelöschten Terminen führt dann dorthin, sonst zur Startseite. Am besten gleich nach der Installation, denn die Adressen der Termine ändern sich dadurch.
 - **Die Seiten der einzelnen Termine können Sie nicht bearbeiten.** Sie stehen nicht in der Seitenübersicht von WordPress. Das Plugin erzeugt sie beim Aufruf aus den Daten der Evangelischen Termine. Änderungen nehmen Sie dort vor.
 
 Eine andere Seite wählen Sie in den Einstellungen unter „Veranstaltungsseite“. Liegt die Seite im Papierkorb, sind die Adressen der Termine nicht erreichbar, bis Sie sie wiederherstellen. Beim Löschen des Plugins bleibt die Seite erhalten, weil sie eigenen Text enthalten kann; löschen Sie sie bei Bedarf von Hand.
@@ -28,10 +29,12 @@ Brauchen Sie mehr, füllen Sie die Tabelle „Termine mit eigener Seite“ aus (
 - Ein Termin erhält eine Seite, wenn **mindestens eine Zeile** auf ihn zutrifft.
 - Die Werte **innerhalb einer Zeile** schränken sich gegenseitig ein.
 
-| Zeile | Veranstalter-IDs | Dekanats-IDs | Ergebnis |
-|-------|------------------|--------------|----------|
-| 1 | `952` | | alle Termine des Veranstalters 952 |
-| 2 | | `407` | zusätzlich alle Termine des Dekanats 407 |
+| Zeile | Veranstalter-IDs | Dekanats-IDs | Kirchenkreise | Ergebnis |
+|-------|------------------|--------------|---------------|----------|
+| 1 | `952` | | | alle Termine des Veranstalters 952 |
+| 2 | | `407` | | zusätzlich alle Termine des Dekanats 407 |
+
+„Kirchenkreise“ (1 bis 6) entspricht dem Parameter `kk` der Shortcodes. Die meisten Websites brauchen das Feld nicht.
 
 Termine, die intern erfasst sind, erhalten nie eine Seite. Unter der Tabelle nennt das Plugin Seiten und Widgets, die andere Termine zeigen. Deren Links führen wie bisher zum Kalender.
 
@@ -45,7 +48,7 @@ Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup �
 | Immer | Popup auf jedem Gerät |
 | Nie | immer die Seite |
 
-Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup, außer bei „Nie“.
+Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
 
 ## Vergangene, verschobene und gelöschte Termine
 
@@ -53,7 +56,7 @@ Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zur
 |------|--------------------|
 | Der Termin ist vorbei | die Seite mit einem Hinweis |
 | Titel oder Datum wurde geändert | Weiterleitung auf die neue Adresse |
-| Der Termin wurde gelöscht oder gesperrt | einen Hinweis und einen Link zum Kalender |
+| Der Termin wurde gelöscht oder gesperrt | einen Hinweis und den Link „Alle Termine anzeigen“ |
 | Der Termin gehört nicht zu Ihrer Website | „Seite nicht gefunden“ |
 | Der Kalenderserver ist nicht erreichbar | die zuletzt gespeicherte Fassung, sonst einen Hinweis |
 
@@ -77,13 +80,13 @@ Veranstaltungsseiten sind normale Seiten Ihres Themes; Ihre Statistik zählt sie
 
 ```js
 document.addEventListener( 'evangtermine:pageview', function ( event ) {
-    if ( 'open' !== event.detail.type ) {
-        return; // Beim Schließen wird die Liste noch einmal gemeldet.
-    }
     window._paq = window._paq || [];
     window._paq.push( [ 'setCustomUrl', event.detail.url ] );
     window._paq.push( [ 'setDocumentTitle', event.detail.title ] );
-    window._paq.push( [ 'trackPageView' ] );
+    // Beim Schließen wird die Liste gemeldet; sie ist schon gezählt.
+    if ( 'open' === event.detail.type ) {
+        window._paq.push( [ 'trackPageView' ] );
+    }
 } );
 ```
 

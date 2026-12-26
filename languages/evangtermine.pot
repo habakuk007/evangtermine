@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T04:47:53+00:00\n"
+"POT-Creation-Date: 2026-12-26T05:01:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -1001,54 +1001,66 @@ msgstr ""
 msgid "(no permitted host set)"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:106
+#: application/helper/class.evangtermine_privacy.php:107
 msgid "Evangelische Termine (event calendar)"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:107
-msgid "This suggested text describes what the plugin \"Evangelische Termine\" transmits. Check it against your own set-up (for example a caching plugin, a CDN or your own stylesheet) and adapt it before you publish it."
+#: application/helper/class.evangtermine_privacy.php:108
+msgid "This suggested text describes what the plugin \"Evangelische Termine\" transmits. Check it against your own set-up (for example a caching plugin, a CDN, your own stylesheet, or shortcodes and widgets that use the compatibility mode) and adapt it before you publish it."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:108
+#: application/helper/class.evangtermine_privacy.php:109
 msgid "Suggested text:"
 msgstr ""
 
 #. translators: %s: host name of the event calendar, for example www.evangelische-termine.de
-#: application/helper/class.evangtermine_privacy.php:112
+#: application/helper/class.evangtermine_privacy.php:113
 #, php-format
-msgid "This website shows events from the event calendar \"Evangelische Termine\". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin. Except for the mini calendar and the event popups, it also sends the address of the page you are viewing (Referer). Your IP address is not passed on in these requests."
+msgid "This website shows events from the event calendar \"Evangelische Termine\". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin."
 msgstr ""
 
-#. translators: %s: host name of the event calendar
+#: application/helper/class.evangtermine_privacy.php:118
+msgid "In the detail view of an event that has no page on this website, it also sends the address of the page you are viewing (Referer)."
+msgstr ""
+
 #: application/helper/class.evangtermine_privacy.php:119
-#, php-format
-msgid "Our web server stores the images of the events and delivers them itself. Only in the popup of an event that has no page on this website does your browser load images directly from the servers of the calendar. These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
+msgid "Except for the mini calendar and the event popups, it also sends the address of the page you are viewing (Referer)."
+msgstr ""
+
+#: application/helper/class.evangtermine_privacy.php:121
+msgid "Your IP address is not passed on in these requests."
 msgstr ""
 
 #. translators: %s: host name of the event calendar
-#: application/helper/class.evangtermine_privacy.php:121
+#: application/helper/class.evangtermine_privacy.php:126
+#, php-format
+msgid "Our web server stores the images of the events and delivers them itself. In the popup and the detail view of an event that has no page on this website, your browser loads images directly from the servers of the calendar. These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
+msgstr ""
+
+#. translators: %s: host name of the event calendar
+#: application/helper/class.evangtermine_privacy.php:128
 #, php-format
 msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the event popups (mini calendar, teaser, widget and panels). These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
 msgstr ""
 
 #. translators: %s: host name of the image hosting provider
-#: application/helper/class.evangtermine_privacy.php:127
+#: application/helper/class.evangtermine_privacy.php:134
 #, php-format
 msgid "At present, the hosting provider is %s."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:131
+#: application/helper/class.evangtermine_privacy.php:138
 msgid "These servers receive your IP address and the technical data your browser sends with every request, for example the browser and the page address. The calendar lists, the teaser, the widget and the mini calendar itself load nothing from other servers: the mini calendar only calls this website, and scripts, stylesheets and fonts come from WordPress and from the plugin."
 msgstr ""
 
 #. translators: %s: link to the privacy policy of the operator of the event calendar
-#: application/helper/class.evangtermine_privacy.php:138
+#: application/helper/class.evangtermine_privacy.php:145
 #, php-format
 msgid "The operator of the event calendar processes data on its own servers. You can find more information in its privacy policy: %s"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:143
-msgid "The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a short time, by default 5 minutes."
+#: application/helper/class.evangtermine_privacy.php:150
+msgid "The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a limited time."
 msgstr ""
 
 #: application/helper/class.evangtermine_upgrade.php:227

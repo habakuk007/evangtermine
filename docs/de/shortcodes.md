@@ -35,7 +35,7 @@ Hinweise:
 
 ## `[et_teaser]`
 
-Eine einfache Terminliste ohne Suchformular. Die Ausgabe wird 5 Minuten zwischengespeichert, neue Termine erscheinen also mit etwas Verzögerung (siehe [FAQ](faq.md#neue-termine-erscheinen-im-widget-nicht-sofort)).
+Eine einfache Terminliste ohne Suchformular. Die Ausgabe wird zwischengespeichert (im JSON-Modus 15 Minuten, im Kompatibilitätsmodus 5), neue Termine erscheinen also mit etwas Verzögerung (siehe [FAQ](faq.md#neue-termine-erscheinen-im-widget-nicht-sofort)).
 
 ```text
 [et_teaser vid="952,988" itemsperpage="5"]
@@ -45,7 +45,7 @@ Solange Sie in den Einstellungen keine eigene CSS-Datei eintragen, liefert der T
 
 Im JSON-Modus führen die Links zur [Veranstaltungsseite](veranstaltungsseiten.md) des Termins, auf breiten Bildschirmen öffnet sie sich im Popup. Das Widget, `[et_panels]` und `[et_minical]` verhalten sich genauso.
 
-Für Termine ohne eigene Seite gilt: Ein Klick auf einen Termin öffnet die Detailansicht in einem Pop-up auf der Seite (im JSON-Modus ein Dialog, den Esc oder „Schließen“ beendet; die Daten holt Ihr Server, nicht der Browser). In der Titelzeile des Dialogs stehen „In neuem Fenster öffnen“ und „Link kopieren“ (die Adresse der Detailseite). Mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet sich die Detailseite des Kalenders in einem neuen Fenster. Das Widget verhält sich genauso.
+Für Termine ohne eigene Seite gilt: Ein Klick auf einen Termin öffnet die Detailansicht in einem Pop-up auf der Seite (im JSON-Modus ein Dialog, den Esc oder „Schließen“ beendet; die Daten holt Ihr Server, nicht der Browser). In der Titelzeile des Dialogs stehen „In neuem Fenster öffnen“ und „Link kopieren“ (die Adresse der Detailseite). Mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet sich die Detailseite des Kalenders in einem neuen Fenster.
 
 ## `[et_panels]`
 

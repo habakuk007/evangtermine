@@ -65,7 +65,7 @@ add_action(
 
 ## Popup and REST route
 
-`GET /wp-json/evangtermine/v1/event/<ID>?date=YYYY-MM-DD` answers with `{ "title", "url", "html" }`. It is public and read only, and it takes the same decision as the event page (scope, negative cache, limits). `date` only helps to find the event faster; another value is ignored. Errors have the status of the event page (404, 410, 429, 503), a `message` and `Cache-Control: no-store`.
+`GET /wp-json/evangtermine/v1/event/<ID>?date=YYYY-MM-DD` answers with `{ "id", "title", "url", "html" }`. It is public and read only, and it takes the same decision as the event page (scope, negative cache, limits). `date` only helps to find the event faster; another value is ignored. Errors have the status of the event page (404, 410, 429, 503), a `message` and `Cache-Control: no-store`.
 
 `assets/scripts/et_popup.js` dispatches `evangtermine:pageview` on `document` whenever the address changes: `detail: { url, title, id, type }`. `type` is `open` for the event and `close` for the list that is visible again, so a listener that counts both reports the list twice. `title` has no site name. The plugin has no bridge to a tracking service (D37).
 

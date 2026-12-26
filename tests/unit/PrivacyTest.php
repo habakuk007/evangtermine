@@ -115,7 +115,8 @@ class PrivacyTest extends Et_Test_Case {
 		);
 		$html = Evangtermine_Privacy::getContent();
 		$this->assertStringContainsString( 'delivers them itself', $html );
-		$this->assertStringNotContainsString( 'in the detail view of an event', $html );
+		$this->assertStringContainsString( 'the detail view of an event that has no page', $html );
+		$this->assertStringNotContainsString( 'Except for the mini calendar', $html );
 	}
 
 	public function test_registers_the_text_with_the_privacy_guide() {

@@ -46,10 +46,10 @@ In the JSON mode the plugin builds the lists, tiles and event pages itself from 
 
 This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
 
-* **When:** when a page shows events and the data stored by the plugin has expired. In the JSON mode lists are kept for 15 minutes and single events for 60 minutes (see "Cache" in the settings), in the compatibility mode `[et_teaser]` and the widget for 5 minutes. A background job fetches the upcoming events for the sitemap about every six hours. `[et_minical]`, the event popups and "Load more events" call public REST routes of your own site (`/wp-json/evangtermine/v1/`); your server then asks the calendar.
-* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
-* **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
-* **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode and in the popup of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
+* **When:** when a page shows events and the data stored by the plugin has expired. In the JSON mode lists are kept for 15 minutes and single events for 60 minutes (see "Cache" in the settings), in the compatibility mode `[et_teaser]` and the widget for 5 minutes. The data of `[et_minical]` and the popups of events without their own page are always kept for 5 minutes. A background job fetches the upcoming events for the sitemap about every six hours. `[et_minical]`, the event popups and "Load more events" call public REST routes of your own site (`/wp-json/evangtermine/v1/`); your server then asks the calendar.
+* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (`?etID=`) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
+* **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (`?etID=`) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
+* **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
 * **Links:** an event page can link to the place on OpenStreetMap. Nothing is loaded from there before a visitor clicks the link.
 * **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
@@ -94,7 +94,7 @@ The request to the calendar failed or took too long. Check that your server may 
 
 = New events do not show up in the widget immediately. =
 
-Event lists from the JSON interface are cached for the duration set in the "Cache" section of "Settings" > "Evangelische Termine" (default 15 minutes). The output of the widget, of `[et_teaser]` and of `[et_minical]` is cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
+In the JSON mode, lists are cached for the duration set in the "Cache" section of "Settings" > "Evangelische Termine" (default 15 minutes). `[et_minical]`, and in the compatibility mode also `[et_teaser]` and the widget, are cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
 
 = How do I clear the cache, for example after an update? =
 
@@ -168,7 +168,7 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 * `evangtermine_event_head`: title, description, meta tags and structured data of the event page.
 * `evangtermine_cold_miss_limit`, `evangtermine_known_event_limit`: page views per minute that may ask the calendar (default 120, and 600 for events the plugin already knows).
 * `evangtermine_cache_cleared` (action): runs after "Clear cache".
-* `evangtermine_cache_ttl`: cache lifetime of `[et_teaser]`, `[et_minical]` and the widget in seconds (default 300, 0 = off).
+* `evangtermine_cache_ttl`: cache lifetime of `[et_minical]`, and in the compatibility mode of `[et_teaser]` and the widget, in seconds (default 300, 0 = off).
 
 = Credits =
 

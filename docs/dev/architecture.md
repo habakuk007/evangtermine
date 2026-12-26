@@ -91,7 +91,7 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 
 ## Settings
 
-`application/forms/options.php` registers the options in the group `et_group`, each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_popup` and `evangtermine_scope`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite.
+`application/forms/options.php` registers the options in the group `et_group`, each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_popup` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite.
 
 ## Filters and constants
 

@@ -90,7 +90,7 @@ Aus Sicherheitsgründen gelten diese Einschränkungen:
 
 Die Prüfung wird bei jedem Abruf wiederholt. Wird ein unzulässiger Host erkannt, erscheint „Der Veranstaltungskalender ist derzeit nicht verfügbar.“ statt der Termine.
 
-Das HTML, das der Kalenderserver liefert, wird ungefiltert auf Ihrer Website ausgegeben. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
+Im Kompatibilitätsmodus und bei Terminen ohne eigene Seite wird das HTML des Kalenderservers ungefiltert auf Ihrer Website ausgegeben; im JSON-Modus wird es gefiltert. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
 
 ## Cache
 
