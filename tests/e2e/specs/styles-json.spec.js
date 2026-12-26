@@ -1,5 +1,5 @@
 // Mobile-first stylesheet of the JSON mode (issue #122): only loaded in the right mode, and the key computed styles at a
-// phone and a desktop viewport. The popup (#118) does not exist yet, so it is not covered.
+// phone and a desktop viewport. The event page and the popup have their own stylesheet (et_event.css, #118).
 const { test, expect, visit } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
@@ -43,12 +43,13 @@ test.describe( 'which pages load the stylesheet', () => {
 		await expect( page.locator( SHEET ) ).toHaveCount( 0 );
 	} );
 
-	test( 'the event page loads it', async ( { page, site } ) => {
+	test( 'the event page loads its own stylesheet instead', async ( { page, site } ) => {
 		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } );
 		await site.call( 'event-page' );
 		const response = await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
 		expect( response.status() ).toBe( 200 );
-		await expect( page.locator( SHEET ) ).toHaveCount( 1 );
+		await expect( page.locator( 'link[href*="/assets/styles/et_event.css"]' ) ).toHaveCount( 1 );
+		await expect( page.locator( SHEET ) ).toHaveCount( 0 );
 	} );
 } );
 

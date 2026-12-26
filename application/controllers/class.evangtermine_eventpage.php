@@ -295,21 +295,10 @@ class Evangtermine_Eventpage {
 		$scope  = Evangtermine_Scope::from_options();
 		$result = $scope->check_event( $m[3], $m[1] );
 
-		switch ( $result['decision'] ) {
-			case Evangtermine_Scope::GONE:
-			case Evangtermine_Scope::DELETED:
-				$context['status'] = 410;
-				return $context;
-			case Evangtermine_Scope::RATE_LIMITED:
-				$context['status'] = 429;
-				return $context;
-			case Evangtermine_Scope::UNAVAILABLE:
-				$context['status'] = 503;
-				return $context;
-			case Evangtermine_Scope::ALLOW:
-				break;
-			default:
-				return $context;
+		$status = self::status_of( $result['decision'] );
+		if ( 200 !== $status ) {
+			$context['status'] = $status;
+			return $context;
 		}
 
 		$event = $result['event'];
@@ -328,6 +317,46 @@ class Evangtermine_Eventpage {
 		$context['url']      = $url;
 		$context['ical_url'] = $url . 'ical/';
 		return $context;
+	}
+
+	/**
+	 * HTTP status for a decision of the scope check.
+	 *
+	 * @param string $decision Decision, see Evangtermine_Scope::check_event().
+	 * @return int 200, 404, 410, 429 or 503.
+	 */
+	public static function status_of( $decision ) {
+		switch ( $decision ) {
+			case Evangtermine_Scope::ALLOW:
+				return 200;
+			case Evangtermine_Scope::GONE:
+			case Evangtermine_Scope::DELETED:
+				return 410;
+			case Evangtermine_Scope::RATE_LIMITED:
+				return 429;
+			case Evangtermine_Scope::UNAVAILABLE:
+				return 503;
+		}
+		return 404;
+	}
+
+	/**
+	 * Text for a request without an event to show, for the page and the popup.
+	 *
+	 * @param int $status HTTP status (0: the base page without an event).
+	 * @return string
+	 */
+	public static function notice_text( $status ) {
+		switch ( $status ) {
+			case 404:
+			case 410:
+				return __( 'This event is no longer available.', 'evangtermine' );
+			case 429:
+				return __( 'Too many requests. Please try again in a minute.', 'evangtermine' );
+			case 503:
+				return __( 'The events are currently not available. Please try again later.', 'evangtermine' );
+		}
+		return __( 'Please choose an event from the calendar.', 'evangtermine' );
 	}
 
 	/**
@@ -512,35 +541,27 @@ class Evangtermine_Eventpage {
 			return '';
 		}
 		$status = self::get_status();
-		// The mobile-first stylesheet of the JSON mode is loaded for the event and the notices below (#122).
-		Evangtermine_Listview::enqueue_json_style();
+		Evangtermine_Listview::enqueue_event_style();
+		if ( $status > 0 ) {
+			// Print button, and going back to the list after a reload of the address that the popup had set.
+			Evangtermine_Listview::enqueue_popup_script();
+		}
 		if ( 200 === $status ) {
 			$context = self::get_current();
 			return Evangtermine_Eventdetail::render(
 				$context['event'],
 				array(
-					'title_level' => 1,
-					'show_title'  => false,
-					'ical_url'    => $context['ical_url'],
+					'title_level'  => 1,
+					'show_title'   => false,
+					'ical_url'     => $context['ical_url'],
+					'calendar_url' => Evangtermine_Basepage::calendar_url(),
 				)
 			);
 		}
-		switch ( $status ) {
-			case 410:
-				$text = __( 'This event is no longer available.', 'evangtermine' );
-				break;
-			case 429:
-				$text = __( 'Too many requests. Please try again in a minute.', 'evangtermine' );
-				break;
-			case 503:
-				$text = __( 'The events are currently not available. Please try again later.', 'evangtermine' );
-				break;
-			case 404:
-				return '';
-			default:
-				$text = __( 'Please choose an event from the calendar.', 'evangtermine' );
+		if ( 404 === $status ) {
+			return '';
 		}
-		$html = '<p class="et_event_notice">' . esc_html( $text ) . '</p><p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">'
+		$html = '<p class="et_event_notice">' . esc_html( self::notice_text( $status ) ) . '</p><p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">'
 			. esc_html__( 'Show the upcoming events', 'evangtermine' ) . '</a></p>';
 		/**
 		 * Filters the note that the placeholder prints when there is no event to show.

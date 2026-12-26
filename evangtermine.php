@@ -110,6 +110,8 @@ class evangtermine {
 		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
 		Evangtermine_Basepage::register();
 		Evangtermine_Eventpage::register();
+		// Popup der Veranstaltungsseiten (#118).
+		Evangtermine_Eventpopup::register();
 		// Meta-Angaben und strukturierte Daten der Veranstaltungsseiten, noindex (#113, #114).
 		Evangtermine_Seo::register();
 		// Sitemap der Veranstaltungsseiten (#115).

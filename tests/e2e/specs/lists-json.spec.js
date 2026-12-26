@@ -161,13 +161,13 @@ test.describe( 'et_veranstalter', () => {
 		const list = page.locator( '.et_veranstalter' );
 		await expect( list.locator( '.et_content_title br' ) ).toHaveCount( 1 ); // Only the line break inside one description.
 
-		// Subtitle and description follow each other with the small CSS margin only.
+		// Subtitle and description follow each other with the small CSS margin only (6 px since #276).
 		const row = list.locator( '.et_content_row' ).nth( 2 );
 		const subtitle = await row.locator( '.et_content_subtitle' ).boundingBox();
 		const description = await row.locator( '.et_description' ).boundingBox();
 		const gap = description.y - ( subtitle.y + subtitle.height );
 		expect( gap ).toBeGreaterThanOrEqual( 0 );
-		expect( gap ).toBeLessThan( 5 );
+		expect( gap ).toBeLessThan( 8 );
 
 		// Event 1007 has neither description nor place.
 		await visit( page, `${ await site.page( 'et-show-organiser', `[et_veranstalter ${ SCOPE } show_organiser="show"]` ) }?et_page=2` );
@@ -386,7 +386,7 @@ test.describe( 'et_teaser and widget', () => {
 		await visit( page, '/et-teaser/' );
 		const dialog = page.locator( 'dialog.et_popup' );
 		const copy = dialog.getByRole( 'button', { name: 'Copy link' } );
-		const status = dialog.getByRole( 'status' );
+		const status = dialog.locator( '.et_popup_status' );
 		const clipboard = () => page.evaluate( () => navigator.clipboard.readText() );
 		await page.locator( '.et_teaser a.et_link_title' ).first().click();
 		await expect( status ).toHaveText( '' );

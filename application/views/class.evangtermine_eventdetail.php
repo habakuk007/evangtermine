@@ -47,7 +47,8 @@ class Evangtermine_Eventdetail {
 	 * Arguments: `title_level` (heading level of the title, default 1: the event page has the h1; the popup passes 2),
 	 * `show_title` (default true; false when the page heading already shows the title, as on the event page: the article
 	 * is then labelled with the title and the subtitle stays),
-	 * `ical_url` (URL that serves the local .ics, empty = no link; the route is part of #110), `print` (show the print
+	 * `ical_url` (URL that serves the local .ics, empty = no link), `calendar_url` (page with
+	 * the upcoming events, linked in the note for past events, empty = no link), `print` (show the print
 	 * button, default true), `now` (time stamp used for the past-event note, default now).
 	 *
 	 * @param array $event Normalised event, see Evangtermine_Eventmodel::normalise().
@@ -60,11 +61,12 @@ class Evangtermine_Eventdetail {
 		}
 		$args = array_merge(
 			array(
-				'title_level' => 1,
-				'show_title'  => true,
-				'ical_url'    => '',
-				'print'       => true,
-				'now'         => null,
+				'title_level'  => 1,
+				'show_title'   => true,
+				'ical_url'     => '',
+				'calendar_url' => '',
+				'print'        => true,
+				'now'          => null,
 			),
 			$args
 		);
@@ -282,7 +284,8 @@ class Evangtermine_Eventdetail {
 		if ( $moment->getTimestamp() >= $now ) {
 			return '';
 		}
-		return '<p class="et_event_past" role="note">' . esc_html__( 'This event has already taken place.', 'evangtermine' ) . '</p>';
+		return '<p class="et_event_past" role="note">' . esc_html__( 'This event has already taken place.', 'evangtermine' )
+			. ( '' !== (string) $args['calendar_url'] ? ' <a href="' . esc_url( $args['calendar_url'] ) . '">' . esc_html__( 'Show the upcoming events', 'evangtermine' ) . '</a>' : '' ) . '</p>';
 	}
 
 	/**

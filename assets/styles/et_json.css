@@ -7,7 +7,7 @@
  * - Class names are those of 3.x (`.et_`). Do not rename them: sites have custom CSS for them.
  * - The interim popup of teaser, widget, panels and mini calendar has its own stylesheet (et_popup.css); the popup of 4.0 (#118) can reuse the custom properties and the `.et_button` / `.et_hide_mobile` classes.
  *
- * Custom properties (set them on `#et_container`, on event pages on `.et_event`, to restyle; docs/de/eigenes-css.md lists them):
+ * Custom properties (set them on `#et_container`, on event pages and in the popup on `.et_event`, to restyle; docs/de/eigenes-css.md lists them):
  *   --et-accent       links, focus ring, highlight bar, current page: the primary colour of a block theme, else blue
  *   --et-accent-text  text on the accent colour
  *   --et-border       borders of inputs, buttons and the filter box
@@ -21,7 +21,7 @@
  * `:where()`: this file loads late, a plain `#et_container { --et-accent: ... }` of the site has to win.
  * The blue has a contrast of 6.7:1 on white and 5.7:1 on the odd rows; the colour of a theme is the responsibility of the site.
  */
-:where(#et_container, .et_event) {
+:where(#et_container) {
 	--et-accent: var(--wp--preset--color--primary, #0b5cad);
 	--et-accent-text: #fff;
 	--et-border: #767676;
@@ -36,7 +36,7 @@
 
 /* Newer browsers follow the text colour of the theme (dark themes); the values above are the fallbacks. */
 @supports (color: color-mix(in srgb, red 10%, blue)) {
-	:where(#et_container, .et_event) {
+	:where(#et_container) {
 		--et-border: color-mix(in srgb, currentColor 60%, transparent);
 		--et-surface: color-mix(in srgb, currentColor 7%, transparent);
 		--et-muted: color-mix(in srgb, currentColor 75%, transparent);
@@ -48,16 +48,13 @@
 #et_container button:focus-visible,
 #et_container summary:focus-visible,
 #et_container input:focus-visible,
-#et_container select:focus-visible,
-.et_event a:focus-visible,
-.et_event button:focus-visible {
+#et_container select:focus-visible {
 	outline: 3px solid var(--et-accent);
 	outline-offset: 2px;
 }
 
 /* Some themes do not ship .screen-reader-text. */
-#et_container .screen-reader-text,
-.et_event .screen-reader-text {
+#et_container .screen-reader-text {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -145,6 +142,14 @@
 :where(#et_container) .et_personname,
 :where(#et_container) .et_content_user {
 	margin: 0.0625rem 0 0;
+}
+
+/* The subtitle stands out from the text below it, but stays weaker than the title (#276). Event page and popup: et_event.css. */
+:where(#et_container) .et_content_subtitle {
+	margin: 0.125rem 0 0.375rem;
+	font-size: 1.0625em;
+	font-weight: 600;
+	line-height: 1.35;
 }
 
 #et_container .et_litname,
@@ -414,162 +419,18 @@
 	display: contents;
 }
 
-/* ---------------------------------------------------------- Event detail */
-
-.et_event {
-	max-inline-size: 100%;
-	box-sizing: border-box;
-	line-height: 1.5;
-}
-
-.et_event img {
-	display: block;
-	max-inline-size: 100%;
-	block-size: auto;
-}
-
-.et_event .et_event_image,
-.et_event figure {
-	margin: 0 0 var(--et-gap);
-}
-
-/* The proxy gives no image size, so a fixed ratio reserves the space (no layout shift). "contain" shows portrait flyers whole. */
-.et_event .et_event_image img {
-	inline-size: 100%;
-	aspect-ratio: 3 / 2;
-	object-fit: contain;
-	background: var(--et-surface);
-}
-
-.et_event figcaption,
-.et_event .et_caption {
-	font-size: 0.8125rem;
-	color: var(--et-muted);
-}
-
-.et_event .et_event_title {
-	margin-block: 0 0.25rem;
-	overflow-wrap: anywhere;
-	hyphens: auto;
-}
-
-.et_event .et_label {
-	font-weight: bold;
-}
-
-/* Long URLs and e-mail addresses wrap instead of pushing the page wider than the screen. */
-.et_event a,
-.et_event p,
-.et_event dd,
-.et_event dt {
-	overflow-wrap: anywhere;
-}
-
-.et_event dl {
-	margin: 0 0 var(--et-gap);
-}
-
-.et_event dt {
-	font-weight: bold;
-}
-
-.et_event dd {
-	margin: 0 0 0.5rem;
-}
-
-/* Links in the text (e-mail, web address, map) are touch targets. */
-.et_event .et_contact_email a,
-.et_event .et_event_link a,
-.et_event .et_place_map a {
-	display: inline-flex;
-	align-items: center;
-	min-block-size: var(--et-tap);
-	text-decoration: underline;
-	text-underline-offset: 0.15em;
-}
-
-.et_event .et_event_actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--et-gap);
-	margin: var(--et-gap) 0;
-}
-
-.et_event .et_ical,
-.et_event .et_print {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	box-sizing: border-box;
-	min-block-size: var(--et-tap);
-	padding: 0.375rem 1rem;
-	font: inherit;
-	font-weight: bold;
-	line-height: 1.2;
-	border-radius: var(--et-radius);
-	text-decoration: none;
-	cursor: pointer;
-}
-
-.et_event .et_ical {
-	color: var(--et-accent-text);
-	background-color: var(--et-accent);
-	border: 2px solid var(--et-accent);
-}
-
-.et_event .et_print {
-	color: inherit;
-	background-color: transparent;
-	border: 2px solid var(--et-border);
-}
-
-.et_event .et_event_past {
-	padding: 0.5rem 0.75rem;
-	border-inline-start: 4px solid var(--et-border);
-	background: var(--et-surface);
-}
-
-/* Narrow screens: the buttons use the full width. */
-@media (max-width: 35.99rem) {
-	.et_event .et_event_actions > * {
-		flex: 1 1 100%;
-	}
-}
-
-/* Print is only offered where it is useful: on narrow screens it is hidden (the button carries no content). */
-@media (max-width: 47.99rem) {
-	.et_hide_mobile {
-		display: none !important;
-	}
-}
-
-@media (min-width: 48rem) {
-	.et_event .et_event_image {
-		float: inline-end;
-		inline-size: min(40%, 22rem);
-		margin-inline-start: 1.5rem;
-	}
-}
-
-/* Print: no buttons, no filter, no pager; the URL of a link is added after it. */
+/* Print: no buttons, no filter, no pager. */
 @media print {
 	#et_container .et_filter_toggle,
-	#et_container .et_pager_container,
-	.et_event .et_event_actions {
+	#et_container .et_pager_container {
 		display: none !important;
-	}
-
-	.et_event a[href^="http"]:after {
-		content: " (" attr(href) ")";
-		font-size: 0.85em;
 	}
 }
 
 /* ------------------------------------------------ User preferences */
 
 @media (prefers-reduced-motion: reduce) {
-	#et_container *,
-	.et_event * {
+	#et_container * {
 		transition: none !important;
 		animation: none !important;
 		scroll-behavior: auto !important;
@@ -578,8 +439,7 @@
 
 /* Not in `:where()`: for visitors who ask for more contrast these values win over the colours of the site, accent and its text as a pair. */
 @media (prefers-contrast: more) {
-	#et_container,
-	.et_event {
+	#et_container {
 		--et-border: currentColor;
 		--et-muted: currentColor;
 		--et-accent: #003d80;
@@ -594,7 +454,6 @@
 
 @media (forced-colors: active) {
 	.et_button,
-	.et_event .et_ical,
 	#et_container .light-theme .current {
 		border-color: ButtonText;
 	}
