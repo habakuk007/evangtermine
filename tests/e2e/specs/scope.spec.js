@@ -62,7 +62,9 @@ test.describe( 'links of the lists', () => {
 	test( 'request parameters do not change the links', async ( { page, site } ) => {
 		await start( site, { evangtermine_scope: [ { vid: '777' } ] } );
 		await visit( page, '/et-veranstalter/?et_organiser=777&kk=1' );
-		for ( const href of await page.locator( '.et_content_row a.et_link_title' ).evaluateAll( ( links ) => links.map( ( link ) => link.href ) ) ) {
+		const hrefs = await page.locator( '.et_content_row a.et_link_title' ).evaluateAll( ( links ) => links.map( ( link ) => link.href ) );
+		expect( hrefs.length ).toBeGreaterThan( 0 );
+		for ( const href of hrefs ) {
 			expect( href ).toMatch( REMOTE );
 		}
 	} );

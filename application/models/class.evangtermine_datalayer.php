@@ -185,7 +185,7 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Parameters of the day list for the scope check: `json?<scope>&date=DD.MM.YYYY&past=2&highlight=all&own=all&itemsPerPage=3000`.
+	 * Parameters of the day list for the scope check: `json?<scope>&date=DD.MM.YYYY&past=2&highlight=all&own=all&dest=extern&itemsPerPage=3000`.
 	 *
 	 * @param array  $scope Scope parameters (vid, region, kk).
 	 * @param string $date  Date as YYYY-MM-DD.
@@ -202,6 +202,8 @@ class Evangtermine_Datalayer {
 				'past'         => 2,
 				'highlight'    => 'all',
 				'own'          => 'all',
+				// Events entered as internal never get a page (also the default of the calendar).
+				'dest'         => 'extern',
 				'itemsPerPage' => self::MAX_ITEMS_PER_PAGE,
 			)
 		);
@@ -228,7 +230,8 @@ class Evangtermine_Datalayer {
 			// Lists of organisers and regions can be long. They are only cut between two entries: a cut number would be another one.
 			$is_list = in_array( $key, array( 'vid', 'region' ), true );
 			$max     = $is_list ? self::MAX_LIST_LENGTH : 200;
-			if ( strlen( $value ) > $max ) {
+			// A long value without a comma is broken: it is sent as it is, without it the request would lose its restriction.
+			if ( strlen( $value ) > $max && ! ( $is_list && false === strpos( substr( $value, 0, $max + 1 ), ',' ) ) ) {
 				$value = substr( $value, 0, $max + ( $is_list ? 1 : 0 ) );
 				$value = $is_list ? (string) substr( $value, 0, (int) strrpos( $value, ',' ) ) : $value;
 			}
@@ -597,7 +600,8 @@ class Evangtermine_Datalayer {
 	/**
 	 * Fetches several URLs, in parallel if possible: `WpOrg\Requests\Requests::request_multiple()` (WordPress 6.2+),
 	 * `Requests::request_multiple()` (Requests 1.x, WordPress 5.8-6.1), sequential `wp_remote_get()` as last fallback
-	 * and for every request that failed in the parallel round.
+	 * and for every request that failed in the parallel round. A timeout is not repeated: the host is slow, and each further
+	 * try would block the page again.
 	 *
 	 * @param array $requests Requests by name: array( 'url' => string, 'timeout' => int ).
 	 * @return array Responses by name: array( 'code' => int, 'body' => string, 'error' => string ).
@@ -608,7 +612,7 @@ class Evangtermine_Datalayer {
 			$responses = $this->request_multiple( $requests );
 		}
 		foreach ( $requests as $name => $request ) {
-			if ( isset( $responses[ $name ] ) && '' === $responses[ $name ]['error'] ) {
+			if ( isset( $responses[ $name ] ) && ( '' === $responses[ $name ]['error'] || preg_match( '/timed out|cURL error 28/i', $responses[ $name ]['error'] ) ) ) {
 				continue;
 			}
 			$responses[ $name ] = $this->request_single( $request );
@@ -645,8 +649,8 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Parallel requests with the Requests library bundled with WordPress. Returns what succeeded; anything missing
-	 * or failed is repeated sequentially by the caller. Never throws.
+	 * Parallel requests with the Requests library bundled with WordPress. Anything that is missing or has an
+	 * error is repeated sequentially by the caller, except a timeout. Never throws.
 	 *
 	 * @param array $requests Requests by name.
 	 * @return array Responses by name.
@@ -698,6 +702,12 @@ class Evangtermine_Datalayer {
 						'code'  => $code,
 						'body'  => (string) $response->body,
 						'error' => ( $code >= 300 && $code < 400 ) ? 'redirect' : '',
+					);
+				} elseif ( $response instanceof Throwable ) {
+					$responses[ $name ] = array(
+						'code'  => 0,
+						'body'  => '',
+						'error' => 'request failed: ' . $response->getMessage(),
 					);
 				}
 			}

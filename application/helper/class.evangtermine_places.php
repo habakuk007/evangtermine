@@ -39,6 +39,22 @@ class Evangtermine_Places {
 	}
 
 	/**
+	 * Whether the site has more pages with shortcodes than MAX_POSTS, so find() may miss places.
+	 *
+	 * @var bool
+	 */
+	private static $incomplete = false;
+
+	/**
+	 * Whether the last search did not read all pages.
+	 *
+	 * @return bool
+	 */
+	public static function is_incomplete() {
+		return self::$incomplete;
+	}
+
+	/**
 	 * Places whose links should go to event pages but cannot, because their list is not inside the scope.
 	 *
 	 * @param Evangtermine_Scope $scope Scope.
@@ -49,7 +65,8 @@ class Evangtermine_Places {
 			array_filter(
 				self::find(),
 				static function ( $place ) use ( $scope ) {
-					return Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $place['attributes'] ) ) && ! $scope->covers( $place['params'] );
+					// The links of the mini calendar never lead to event pages yet (#119).
+					return 'et_minical' !== $place['source'] && Evangtermine_Mode::is_json( Evangtermine_Mode::override_from( $place['attributes'] ) ) && ! $scope->covers( $place['params'] );
 				}
 			)
 		);
@@ -104,7 +121,7 @@ class Evangtermine_Places {
 		foreach ( self::SHORTCODES as $name ) {
 			$like[] = '%' . $wpdb->esc_like( '[' . $name ) . '%';
 		}
-		$like[] = self::MAX_POSTS;
+		$like[] = self::MAX_POSTS + 1;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Search for several texts at once, administration only; $like holds the five values.
 		$posts = $wpdb->get_results(
 			$wpdb->prepare(
@@ -113,8 +130,10 @@ class Evangtermine_Places {
 			)
 		);
 		// phpcs:enable
-		$places = array();
-		foreach ( (array) $posts as $post ) {
+		$posts            = (array) $posts;
+		self::$incomplete = count( $posts ) > self::MAX_POSTS;
+		$places           = array();
+		foreach ( array_slice( $posts, 0, self::MAX_POSTS ) as $post ) {
 			$title = '' !== trim( (string) $post->post_title ) ? (string) $post->post_title : '#' . (int) $post->ID;
 			foreach ( self::shortcodes_in( $post->post_content ) as $found ) {
 				$places[] = self::place( $title, (string) get_edit_post_link( (int) $post->ID, 'raw' ), $found['source'], $found['attributes'] );

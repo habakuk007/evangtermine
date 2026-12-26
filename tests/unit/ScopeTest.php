@@ -458,4 +458,38 @@ class ScopeTest extends Et_Data_Test_Case {
 		$day   = Evangtermine_Datalayer::build_day_params( $scope->alternatives()[0], '2026-11-23' );
 		$this->assertCount( 200, explode( ',', $this->make_layer()->normalise_params( $day )['vid'] ), 'the whole scope fits' );
 	}
+
+	public function test_only_public_events_are_covered(): void {
+		$scope = new Evangtermine_Scope( array( 'vid' => '952' ) );
+		foreach ( array(
+			''       => true,
+			'extern' => true,
+			'intern' => false,
+			'all'    => false,
+		) as $dest => $covered ) {
+			$this->assertSame(
+				$covered,
+				$scope->covers(
+					array(
+						'vid'  => '952',
+						'dest' => $dest,
+					)
+				),
+				'dest=' . $dest
+			);
+		}
+		$this->assertSame( 'extern', Evangtermine_Datalayer::build_day_params( array( 'vid' => '952' ), '2026-11-23' )['dest'] );
+	}
+
+	public function test_rows_with_too_many_ids_for_one_request_stay_apart(): void {
+		$scope = new Evangtermine_Scope(
+			array(
+				array( 'vid' => implode( ',', range( 1000, 1149 ) ) ),
+				array( 'vid' => implode( ',', range( 2000, 2149 ) ) ),
+			)
+		);
+		$this->assertCount( 2, $scope->alternatives() );
+		$this->assertTrue( $scope->covers( array( 'vid' => '1000' ) ) );
+		$this->assertTrue( $scope->covers( array( 'vid' => '2149' ) ) );
+	}
 }

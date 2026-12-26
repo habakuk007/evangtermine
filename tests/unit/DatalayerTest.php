@@ -203,7 +203,7 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$this->assertSame( 'ok', $results['event']['status'] );
 		$this->assertSame( 'ok', $results['days'][0]['status'] );
 		$this->assertSame(
-			'https://calendar.example.test/json?date=23.11.2026&highlight=all&itemsPerPage=3000&own=all&past=2&vid=3123',
+			'https://calendar.example.test/json?date=23.11.2026&dest=extern&highlight=all&itemsPerPage=3000&own=all&past=2&vid=3123',
 			$layer->rounds[0]['day0']['url']
 		);
 		$this->assertSame( 3, $layer->rounds[0]['day0']['timeout'] );
@@ -544,6 +544,45 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$this->assertSame( array( 'https://calendar.example.test/xml?b=1' ), $calls );
 		$this->assertSame( 'A', $responses['a']['body'] );
 		$this->assertSame( 'timeout', $responses['b']['error'] );
+		Requests::$answer = array();
+	}
+	public function test_a_timeout_in_the_parallel_round_is_not_repeated(): void {
+		Functions\when( 'wp_http_validate_url' )->justReturn( true );
+		Functions\when( 'is_wp_error' )->alias(
+			function ( $thing ) {
+				return $thing instanceof WP_Error;
+			}
+		);
+		$calls = array();
+		Functions\when( 'wp_remote_get' )->alias(
+			function ( $url ) use ( &$calls ) {
+				$calls[] = $url;
+				return new WP_Error( 'http_request_failed', 'timeout' );
+			}
+		);
+		Requests::$answer = array(
+			'a' => (object) array(
+				'status_code' => 200,
+				'body'        => 'A',
+			),
+			'b' => new RuntimeException( 'cURL error 28: Operation timed out' ),
+		);
+		$layer            = $this->make_layer();
+		$responses        = $layer->real_http_get_many(
+			array(
+				'a' => array(
+					'url'     => 'https://calendar.example.test/json?a=1',
+					'timeout' => 5,
+				),
+				'b' => array(
+					'url'     => 'https://calendar.example.test/xml?b=1',
+					'timeout' => 3,
+				),
+			)
+		);
+		$this->assertSame( array(), $calls );
+		$this->assertSame( 'A', $responses['a']['body'] );
+		$this->assertStringContainsString( 'timed out', $responses['b']['error'] );
 		Requests::$answer = array();
 	}
 

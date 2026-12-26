@@ -43,7 +43,7 @@ function evangtermine_show_scope() {
 	}
 	echo '</tbody></table>';
 
-	evangtermine_show_description( 'et_option_scope', __( 'Only these events get their own page on this site. An event is included if at least one row matches it; the values inside a row restrict each other. Example: organizer 952 in the first row and deanery 407 in the second row include all events of both. Separate several IDs with commas. If the table is empty, the organizer ID and the deanery ID above apply. Save to get another empty row.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_scope', __( 'Only these events get their own page on this site. An event is included if at least one row matches it; the values inside a row restrict each other. Example: organizer 952 in the first row and deanery 407 in the second row include all events of both. Separate several IDs with commas. If the table is empty, the organizer ID and the deanery ID above apply. Events that were entered as internal never get a page. Save to get another empty row (10 rows at most).', 'evangtermine' ) );
 
 	$scope = Evangtermine_Scope::from_options();
 	if ( $scope->is_truncated() ) {
@@ -68,7 +68,12 @@ function evangtermine_show_scope() {
 		}
 		echo ' (' . esc_html( $source ) . ')</li>';
 	}
-	echo '</ul></div>';
+	echo '</ul>';
+	if ( Evangtermine_Places::is_incomplete() ) {
+		/* translators: %d: number of pages */
+		echo '<p>' . esc_html( sprintf( __( 'Only the first %d pages with a shortcode were checked.', 'evangtermine' ), Evangtermine_Places::MAX_POSTS ) ) . '</p>';
+	}
+	echo '</div>';
 }
 
 /**
@@ -84,6 +89,7 @@ function evangtermine_sanitize_scope( $value ) {
 	}
 	$rows    = array();
 	$invalid = array();
+	$surplus = false;
 	foreach ( $value as $raw ) {
 		if ( ! is_array( $raw ) ) {
 			continue;
@@ -94,7 +100,11 @@ function evangtermine_sanitize_scope( $value ) {
 			$kept  = isset( $clean[ $name ] ) ? explode( ',', $clean[ $name ] ) : array();
 			foreach ( array_filter( array_map( 'trim', explode( ',', $given ) ), 'strlen' ) as $entry ) {
 				if ( ! in_array( $entry, $kept, true ) && array( 'all' ) !== $kept ) {
-					$invalid[] = $entry;
+					if ( Evangtermine_Scope::is_valid_entry( $name, $entry ) ) {
+						$surplus = true;
+					} else {
+						$invalid[] = $entry;
+					}
 				}
 			}
 		}
@@ -107,7 +117,16 @@ function evangtermine_sanitize_scope( $value ) {
 			'et_group',
 			'et_scope_invalid',
 			/* translators: %s: list of the values */
-			sprintf( __( 'Events with their own page: these values are not valid IDs and were left out: %s', 'evangtermine' ), implode( ', ', array_unique( $invalid ) ) ),
+			esc_html( sprintf( __( 'Events with their own page: these values are not valid IDs and were left out: %s', 'evangtermine' ), implode( ', ', array_unique( $invalid ) ) ) ),
+			'warning'
+		);
+	}
+	if ( $surplus ) {
+		add_settings_error(
+			'et_group',
+			'et_scope_surplus',
+			/* translators: %d: highest number of IDs in a field */
+			esc_html( sprintf( __( 'Events with their own page: a field can hold %d IDs, the others were left out. Please use another row for them.', 'evangtermine' ), Evangtermine_Scope::MAX_TOKENS ) ),
 			'warning'
 		);
 	}

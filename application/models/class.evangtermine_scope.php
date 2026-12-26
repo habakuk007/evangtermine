@@ -129,8 +129,14 @@ class Evangtermine_Scope {
 			$names = array_keys( $params );
 			$key   = in_array( $names, array( array( 'vid' ), array( 'region' ) ), true ) ? $names[0] : http_build_query( $params );
 			if ( isset( $merged[ $key ] ) && 1 === count( $names ) ) {
-				$name   = $names[0];
-				$params = self::normalise( array( $name => $merged[ $key ][ $name ] . ',' . $params[ $name ] ) );
+				$name    = $names[0];
+				$entries = array_unique( array_merge( explode( ',', $merged[ $key ][ $name ] ), explode( ',', $params[ $name ] ) ) );
+				if ( count( $entries ) > self::MAX_TOKENS ) {
+					// Too many for one request: the rows stay apart, no entry is lost.
+					$key = http_build_query( $params );
+				} else {
+					$params = self::normalise( array( $name => implode( ',', $entries ) ) );
+				}
 			}
 			$merged[ $key ] = $params;
 		}
@@ -148,6 +154,18 @@ class Evangtermine_Scope {
 			'region' => '/^(?:[0-9]{3}|all)$/',
 			'kk'     => '/^[1-6]$/',
 		);
+	}
+
+	/**
+	 * Whether a single value is a valid entry of a dimension.
+	 *
+	 * @param string $name  Dimension: vid, region or kk.
+	 * @param string $entry Value.
+	 * @return bool
+	 */
+	public static function is_valid_entry( $name, $entry ) {
+		$dimensions = self::dimensions();
+		return isset( $dimensions[ $name ] ) && 1 === preg_match( $dimensions[ $name ], $entry );
 	}
 
 	/**
@@ -223,6 +241,10 @@ class Evangtermine_Scope {
 	 * @return bool
 	 */
 	public function covers( array $params ) {
+		// Only public events get a page (the day lists ask for `dest=extern`), so a list with internal ones is not covered.
+		if ( isset( $params['dest'] ) && ! in_array( $params['dest'], array( '', 'extern' ), true ) ) {
+			return false;
+		}
 		$list = array();
 		foreach ( self::dimensions() as $name => $pattern ) {
 			$value = isset( $params[ $name ] ) && is_scalar( $params[ $name ] ) ? trim( (string) $params[ $name ] ) : '';
