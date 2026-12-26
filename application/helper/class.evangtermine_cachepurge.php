@@ -20,9 +20,14 @@ class Evangtermine_Cachepurge {
 	const OUTPUT_OPTIONS = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_popup', 'evangtermine_scope', 'evangtermine_calendar_page', 'evangtermine_internal_robots' );
 
 	/**
-	 * Version of the plugin at the last request.
+	 * Version and installation of the plugin at the last request, see stamp().
 	 */
 	const OPTION_VERSION = 'evangtermine_version';
+
+	/**
+	 * Time of the last installation through WordPress; one value for all sites of a network.
+	 */
+	const OPTION_INSTALLED = 'evangtermine_installed';
 
 	/**
 	 * Registers the hooks: a changed setting empties the page caches, otherwise visitors keep the old output.
@@ -32,6 +37,7 @@ class Evangtermine_Cachepurge {
 	public static function register() {
 		// Late: after the upgrade to 4.0, whose result the new pages show.
 		add_action( 'init', array( __CLASS__, 'check_version' ), 30 );
+		add_action( 'upgrader_process_complete', array( __CLASS__, 'on_install' ), 10, 2 );
 		foreach ( self::OUTPUT_OPTIONS as $name ) {
 			add_action( 'add_option_' . $name, array( __CLASS__, 'purge_later' ), 10, 0 );
 			add_action( 'update_option_' . $name, array( __CLASS__, 'on_update' ), 10, 2 );
@@ -39,17 +45,51 @@ class Evangtermine_Cachepurge {
 	}
 
 	/**
-	 * First request after an update of the plugin: clears everything, like the button. The request that installs the update
-	 * still runs the old code, and WordPress does not call the activation hook for an update.
+	 * WordPress has installed or updated plugins (upload, update, WP-CLI). A ZIP can have the same version number as before
+	 * (#305), so the time is stored, and the next request of every site clears its caches with the new code.
+	 *
+	 * @param object $upgrader Upgrader; `result` names the folder of an installed plugin.
+	 * @param array  $extra    `type`, `action`, and for an update `plugin` or `plugins`.
+	 * @return void
+	 */
+	public static function on_install( $upgrader, $extra ) {
+		if ( ! is_array( $extra ) || ! isset( $extra['type'] ) || 'plugin' !== $extra['type'] ) {
+			return;
+		}
+		$plugin  = plugin_basename( ET_BASE_PATH . '/evangtermine.php' );
+		$updated = isset( $extra['plugins'] ) ? (array) $extra['plugins'] : array();
+		if ( isset( $extra['plugin'] ) ) {
+			$updated[] = $extra['plugin'];
+		}
+		$folder = is_object( $upgrader ) && isset( $upgrader->result ) && is_array( $upgrader->result ) && isset( $upgrader->result['destination_name'] ) ? $upgrader->result['destination_name'] : '';
+		if ( in_array( $plugin, $updated, true ) || dirname( $plugin ) === $folder ) {
+			update_site_option( self::OPTION_INSTALLED, time() );
+		}
+	}
+
+	/**
+	 * Identifies the installed code: version and time of the installation. Not the time of the files: with several servers it
+	 * can differ from server to server.
+	 *
+	 * @return string
+	 */
+	private static function stamp() {
+		return ET_VERSION . '|' . (int) get_site_option( self::OPTION_INSTALLED );
+	}
+
+	/**
+	 * First request after an installation or update of the plugin: clears everything, like the button. The request that
+	 * installs it still runs the old code, and WordPress does not call the activation hook for an update.
 	 *
 	 * @return void
 	 */
 	public static function check_version() {
-		if ( ET_VERSION === get_option( self::OPTION_VERSION ) ) {
+		$stamp = self::stamp();
+		if ( get_option( self::OPTION_VERSION ) === $stamp ) {
 			return;
 		}
 		// Stored first and only once: another request at the same time does not clear again.
-		if ( update_option( self::OPTION_VERSION, ET_VERSION ) ) {
+		if ( update_option( self::OPTION_VERSION, $stamp ) ) {
 			self::clear_all();
 		}
 	}

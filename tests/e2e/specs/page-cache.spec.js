@@ -73,6 +73,21 @@ for ( const version of [ '3.8.0', '' ] ) {
 	} );
 }
 
+test( 'a ZIP with the same version number empties the page cache once, another plugin does not (#305)', async ( { page, site } ) => {
+	await page.goto( '/wp-admin/' );
+	await store( PATH );
+	await site.call( 'installed', { folder: 'other-plugin' } );
+	await page.goto( '/wp-admin/' );
+	expect( ( await get( PATH ) ).text ).toContain( 'Cache Enabler' );
+
+	await site.call( 'installed', { folder: 'evangtermine' } );
+	await page.goto( '/wp-admin/' );
+	expect( ( await get( PATH ) ).text ).not.toContain( 'Cache Enabler' );
+	await store( PATH );
+	await page.goto( '/wp-admin/' );
+	expect( ( await get( PATH ) ).text ).toContain( 'Cache Enabler' );
+} );
+
 test( 'errors are not cached', async ( { site } ) => {
 	// 503 while the calendar is down: the page works again at once.
 	await site.config( { fail: 'http500' } );

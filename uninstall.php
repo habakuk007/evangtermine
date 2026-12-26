@@ -78,6 +78,9 @@ function evangtermine_uninstall_site() {
 	}
 }
 
+// Zeitpunkt der letzten Installation, ein Wert für alle Websites eines Netzwerks (#305).
+delete_site_option( 'evangtermine_installed' );
+
 if ( is_multisite() ) {
 	$evangtermine_site_ids = get_sites(
 		array(
