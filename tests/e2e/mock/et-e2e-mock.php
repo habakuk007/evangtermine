@@ -49,6 +49,8 @@ function et_e2e_config() {
 			'cold_limit' => null,
 			// false: the event pages stay off in the JSON mode too (links and popup of 3.x).
 			'event_pages' => true,
+			// IDs of events that the organiser has locked since the start of the test.
+			'locked' => array(),
 			// true: the site is updated to 4.0.0 (issue #123).
 			'upgrade' => false,
 		),
@@ -366,6 +368,9 @@ function et_e2e_extra_events() {
 function et_e2e_event_json( $id ) {
 	foreach ( array_merge( et_e2e_events(), et_e2e_extra_events() ) as $fields ) {
 		if ( $id === $fields['ID'] ) {
+			if ( in_array( $id, array_map( 'strval', (array) et_e2e_config()['locked'] ), true ) ) {
+				$fields['_event_STATUS'] = 'standby';
+			}
 			return wp_json_encode(
 				array(
 					'detail' => array( 'Zielgruppe' => '<p>Alle Interessierten</p>' ),
@@ -1379,10 +1384,10 @@ function et_e2e_control() {
 			break;
 
 		case 'plugins':
-			// Activates exactly these of the installed SEO plugins (files below wp-content/plugins).
+			// Activates exactly these of the installed SEO and cache plugins (files below wp-content/plugins).
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			$wanted = isset( $input['active'] ) ? (array) $input['active'] : array();
-			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php' );
+			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php', 'cache-enabler/cache-enabler.php' );
 			deactivate_plugins( array_diff( $known, $wanted ), true );
 			// Rank Math works only after its setup, or if the registration was skipped there.
 			update_option( 'rank_math_registration_skip', empty( $input['rank_math_setup'] ) ? 0 : 1 );
@@ -1400,6 +1405,42 @@ function et_e2e_control() {
 		case 'clear-all':
 			Evangtermine_Cachepurge::clear_all();
 			et_e2e_send( array( 'cleared' => true ) );
+			break;
+
+		// Switches the theme (it must be installed).
+		case 'theme':
+			switch_theme( $input['slug'] );
+			// Without this, WordPress puts its default widgets back on the first page view.
+			delete_option( 'theme_switched' );
+			et_e2e_send( array( 'theme' => get_stylesheet(), 'block' => function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) );
+			break;
+
+		// Upgrade to 4.0 on both sites of a network with different settings (issues #123, #124).
+		case 'upgrade-multisite':
+			if ( ! is_multisite() ) {
+				et_e2e_send( array( 'multisite' => false ) );
+			}
+			$et_e2e_ids = array( get_current_blog_id(), wpmu_create_blog( get_network()->domain, get_network()->path . 'et-upgrade/', 'Upgrade site', 1, array( 'public' => 1 ), get_current_network_id() ) );
+			$et_e2e_set = array( array( 'vid' => '952' ), array( 'vid' => '777', 'evangtermine_mode' => 'compat' ) );
+			update_option( ET_E2E_CONFIG, array_merge( et_e2e_config(), array( 'upgrade' => true ) ), false );
+			$et_e2e_modes = array();
+			foreach ( $et_e2e_ids as $et_e2e_index => $et_e2e_id ) {
+				switch_to_blog( $et_e2e_id );
+				update_option( ET_E2E_CONFIG, array( 'mode' => 'mock', 'upgrade' => true ), false );
+				foreach ( array( 'evangtermine_mode', 'evangtermine_upgrade', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope' ) as $et_e2e_name ) {
+					delete_option( $et_e2e_name );
+				}
+				foreach ( $et_e2e_set[ $et_e2e_index ] as $et_e2e_name => $et_e2e_value ) {
+					if ( ! add_option( $et_e2e_name, $et_e2e_value ) ) {
+						update_option( $et_e2e_name, $et_e2e_value );
+					}
+				}
+				Evangtermine_Upgrade::maybe_run();
+				$et_e2e_modes[] = array( 'mode' => get_option( 'evangtermine_mode' ), 'page' => Evangtermine_Basepage::state() );
+				restore_current_blog();
+			}
+			wpmu_delete_blog( $et_e2e_ids[1], true );
+			et_e2e_send( array( 'multisite' => true, 'sites' => $et_e2e_modes ) );
 			break;
 
 		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.

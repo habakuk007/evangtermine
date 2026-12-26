@@ -24,11 +24,16 @@ blueprint.preferredVersions = { php, wp };
 if ( multisiteRun ) {
 	blueprint.steps.push( { step: 'enableMultisite' } );
 }
-// SEO run (npm run test:e2e:seo): the real SEO plugins from WordPress.org, installed but not active.
+// Plugin Check needs a current WordPress; the tests do not use it.
+if ( 'latest' !== wp && parseFloat( wp ) < 6.3 ) {
+	blueprint.plugins = blueprint.plugins.filter( ( slug ) => 'plugin-check' !== slug );
+}
+// SEO run (npm run test:e2e:seo): the real SEO and page cache plugins and a block theme from WordPress.org, not active.
 if ( '1' === process.env.ET_E2E_SEO ) {
-	for ( const slug of [ 'wordpress-seo', 'seo-by-rank-math', 'all-in-one-seo-pack' ] ) {
+	for ( const slug of [ 'wordpress-seo', 'seo-by-rank-math', 'all-in-one-seo-pack', 'cache-enabler' ] ) {
 		blueprint.steps.push( { step: 'installPlugin', pluginData: { resource: 'wordpress.org/plugins', slug }, options: { activate: false } } );
 	}
+	blueprint.steps.push( { step: 'installTheme', themeData: { resource: 'wordpress.org/themes', slug: 'twentytwentyfive' }, options: { activate: false } } );
 }
 fs.mkdirSync( tmpDir, { recursive: true } );
 fs.writeFileSync( path.join( tmpDir, 'blueprint.json' ), JSON.stringify( blueprint, null, '	' ) );
@@ -60,7 +65,7 @@ module.exports = defineConfig( {
 		{
 			// Default: the calendar host is replaced by the fixtures in tests/e2e/fixtures.
 			name: 'mock',
-			testIgnore: /(live|multisite|seo-plugins)\.spec\.js$/,
+			testIgnore: /(live|multisite|seo-plugins|page-cache|block-theme)\.spec\.js$/,
 			use: { ...devices[ 'Desktop Chrome' ] },
 		},
 		{
@@ -70,9 +75,9 @@ module.exports = defineConfig( {
 			use: { ...devices[ 'Desktop Chrome' ] },
 		},
 		{
-			// The real SEO plugins (npm run test:e2e:seo).
+			// The real SEO and page cache plugins, block theme (npm run test:e2e:seo).
 			name: 'seo',
-			testMatch: /seo-plugins\.spec\.js$/,
+			testMatch: /(seo-plugins|page-cache|block-theme)\.spec\.js$/,
 			use: { ...devices[ 'Desktop Chrome' ] },
 		},
 		{
