@@ -2,7 +2,7 @@
 
 Diese Seite listet die Parameter, die das Plugin kennt. Was die Werte bedeuten (zum Beispiel welche Nummer welche Kategorie oder Zielgruppe ist), steht in [Werte der Parameter](parameter-werte.md) und im [Handbuch von Evangelische Termine](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter).
 
-Die Angaben auf dieser Seite wurden gegen den Code des Plugins geprüft (Version 3.5; laut Änderungsprotokoll haben sich die Parameter bis Version 3.6.1 nicht geändert; das Attribut `filters` und die `et_`-Parameter des JSON-Modus gibt es seit Version 3.7.0). Wie der Kalenderserver einen Wert auswertet, entscheidet der Server.
+Die Angaben auf dieser Seite wurden gegen den Code des Plugins geprüft (Version 3.5; laut Änderungsprotokoll haben sich die Parameter bis Version 3.6.1 nicht geändert; das Attribut `filters` und die `et_`-Parameter des JSON-Modus gibt es seit Version 3.7.0). Seit Version 3.8.0 gibt es `past` für `[et_minical]`, `show_organiser`, `show_city`, `show_person`, `compact` und den Filter `organiser`; `filters` legt seitdem auch die Reihenfolge der Felder fest, und Felder ohne Auswahlmöglichkeit entfallen.. Wie der Kalenderserver einen Wert auswertet, entscheidet der Server.
 
 ## Shortcode-Attribute
 

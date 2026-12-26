@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Evangelische Termine - Stable Readme (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-12-19 12:00:00+0000\n"
+"PO-Revision-Date: 2026-12-24 12:00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -108,8 +108,24 @@ msgid "<strong>auswahl</strong>: <code>eb</code> for adult education events in B
 msgstr "<strong>auswahl</strong>: <code>eb</code> für Veranstaltungen der Erwachsenenbildung in Bayern."
 
 #. Found in description paragraph.
-msgid "<strong>filters</strong>: filters of the visitor form of <code>[et_veranstalter]</code> in the JSON mode, separated by commas: <code>month</code>, <code>q</code>, <code>eventtype</code>, <code>people</code>, <code>highlight</code>, <code>place</code>, <code>bf</code>, <code>lang</code>, <code>zip</code>, <code>daterange</code>, <code>today</code>, <code>past</code>, <code>education</code>, <code>channel</code>; <code>none</code> hides the form."
-msgstr "<strong>filters</strong>: Filter des Besucherformulars von <code>[et_veranstalter]</code> im JSON-Modus, durch Kommas getrennt: <code>month</code>, <code>q</code>, <code>eventtype</code>, <code>people</code>, <code>highlight</code>, <code>place</code>, <code>bf</code>, <code>lang</code>, <code>zip</code>, <code>daterange</code>, <code>today</code>, <code>past</code>, <code>education</code>, <code>channel</code>; <code>none</code> blendet das Formular aus."
+msgid "<strong>filters</strong>: filters of the visitor form of <code>[et_veranstalter]</code> in the JSON mode, separated by commas, in the order of the form: <code>month</code>, <code>q</code>, <code>eventtype</code> (or <code>type</code>), <code>people</code>, <code>highlight</code>, <code>organiser</code> (these six are the default), <code>place</code>, <code>bf</code>, <code>lang</code>, <code>zip</code>, <code>daterange</code>, <code>today</code>, <code>past</code>, <code>education</code>, <code>channel</code>; <code>none</code> hides the form. Fields without a choice are left out (checked for up to 300 events)."
+msgstr "<strong>filters</strong>: Filter des Besucherformulars von <code>[et_veranstalter]</code> im JSON-Modus, durch Kommas getrennt, in der Reihenfolge des Formulars: <code>month</code>, <code>q</code>, <code>eventtype</code> (oder <code>type</code>), <code>people</code>, <code>highlight</code>, <code>organiser</code> (diese sechs sind der Standard), <code>place</code>, <code>bf</code>, <code>lang</code>, <code>zip</code>, <code>daterange</code>, <code>today</code>, <code>past</code>, <code>education</code>, <code>channel</code>; <code>none</code> blendet das Formular aus. Felder ohne Auswahlmöglichkeit entfallen (geprüft bei bis zu 300 Veranstaltungen)."
+
+#. Found in description paragraph.
+msgid "<strong>past</strong>: <code>[et_minical]</code> shows past events by default, up to 12 months back; <code>past=\"no\"</code> switches them off."
+msgstr "<strong>past</strong>: <code>[et_minical]</code> zeigt standardmäßig vergangene Veranstaltungen, bis zu 12 Monate zurück; <code>past=\"no\"</code> schaltet sie ab."
+
+#. Found in description paragraph.
+msgid "<strong>show_organiser</strong>, <strong>show_city</strong>: <code>auto</code>, <code>show</code> or <code>hide</code> the organiser and the city of each event in the lists of the JSON mode; <code>auto</code> (default) leaves them out if they are the same for all events of the page."
+msgstr "<strong>show_organiser</strong>, <strong>show_city</strong>: <code>auto</code>, <code>show</code> oder <code>hide</code> für Veranstalter und Ort jeder Veranstaltung in den Listen des JSON-Modus; <code>auto</code> (Standard) lässt sie weg, wenn sie bei allen Veranstaltungen der Seite gleich sind."
+
+#. Found in description paragraph.
+msgid "<strong>show_person</strong>: <code>show</code> or <code>hide</code> (default) the contact person of each event in the lists of the JSON mode."
+msgstr "<strong>show_person</strong>: <code>show</code> oder <code>hide</code> (Standard) für den Ansprechpartner jeder Veranstaltung in den Listen des JSON-Modus."
+
+#. Found in description paragraph.
+msgid "<strong>compact</strong>: <code>1</code> for a compact list in the JSON mode: smaller text, no description, one line per event where it fits."
+msgstr "<strong>compact</strong>: <code>1</code> für eine kompakte Liste im JSON-Modus: kleinere Schrift, keine Beschreibung, eine Zeile je Veranstaltung, wo der Platz reicht."
 
 #. Found in description paragraph.
 msgid "<strong>mode</strong>: <code>json</code> or <code>compat</code> (see \"Output mode\"): overrides the global setting \"Output mode\" for this one shortcode."
@@ -136,8 +152,8 @@ msgid "<strong>Privacy policy text:</strong> the plugin adds a suggested text ab
 msgstr "<strong>Text für die Datenschutzerklärung:</strong> Das Plugin fügt dem Datenschutz-Leitfaden von WordPress einen Textvorschlag zu diesem Datenfluss hinzu."
 
 #. Found in description list item.
-msgid "<strong>What is sent:</strong> the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for <code>[et_minical]</code> and the event popups) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For <code>[et_minical]</code> only known filters, the month and the ID of an event are passed on, for the event popups only the ID of the event."
-msgstr "<strong>Was gesendet wird:</strong> die Abfrageparameter (Veranstalter-ID, Regions-ID, Filter, Suchbegriff, Seitenzahl, ID der Veranstaltung), die URL der aufrufenden Seite als Referer (nicht bei <code>[et_minical]</code> und den Pop-ups der Veranstaltungen) und die Plugin-Version im User-Agent. Diese Anfrage stellt Ihr Server, daher enthält sie keine IP-Adressen von Besuchern. Bei <code>[et_minical]</code> werden nur bekannte Filter, der Monat und die ID einer Veranstaltung weitergegeben, bei den Pop-ups der Veranstaltungen nur deren ID."
+msgid "<strong>What is sent:</strong> the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for <code>[et_minical]</code> and the event popups) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For <code>[et_minical]</code> only known filters, the first and last day of the month and the ID of an event are passed on, for the event popups only the ID of the event."
+msgstr "<strong>Was gesendet wird:</strong> die Abfrageparameter (Veranstalter-ID, Regions-ID, Filter, Suchbegriff, Seitenzahl, ID der Veranstaltung), die URL der aufrufenden Seite als Referer (nicht bei <code>[et_minical]</code> und den Pop-ups der Veranstaltungen) und die Plugin-Version im User-Agent. Diese Anfrage stellt Ihr Server, daher enthält sie keine IP-Adressen von Besuchern. Bei <code>[et_minical]</code> werden nur bekannte Filter, der erste und letzte Tag des Monats und die ID einer Veranstaltung weitergegeben, bei den Pop-ups der Veranstaltungen nur deren ID."
 
 #. Found in faq header.
 msgid "The page shows \"The event calendar is currently unavailable\"."
@@ -220,8 +236,8 @@ msgid "The request to the calendar failed or took too long. Check that your serv
 msgstr "Die Anfrage an den Kalender ist fehlgeschlagen oder hat zu lange gedauert. Prüfen Sie, ob Ihr Server ausgehende HTTPS-Verbindungen zum Host aufbauen darf und ob die Einstellung „Host des Kalenderbetreibers“ stimmt. Das Plugin wartet bis zu 15 Sekunden; der Filter <code>evangtermine_http_timeout</code> ändert das (1 bis 30)."
 
 #. Found in faq paragraph.
-msgid "Yes. <code>[et_veranstalter]</code> always shows the filter form. Use <code>[et_teaser]</code> for a plain list."
-msgstr "Ja. <code>[et_veranstalter]</code> zeigt immer das Filterformular. Für eine einfache Liste verwenden Sie <code>[et_teaser]</code>."
+msgid "Yes. Use <code>[et_teaser]</code> for a plain list. In the JSON mode <code>[et_veranstalter filters=\"none\"]</code> hides the form too."
+msgstr "Ja. Verwenden Sie <code>[et_teaser]</code> für eine reine Liste. Im JSON-Modus blendet auch <code>[et_veranstalter filters=\"none\"]</code> das Formular aus."
 
 #. Found in faq header.
 msgid "How do I use my own styles?"
@@ -341,6 +357,96 @@ msgstr "Shortcodes"
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Fixed: the detail view of <code>[et_veranstalter]</code> is usable again and readable on phones. After a click on an event, a filter or a page number the page opens at the calendar, not at its top."
+msgstr "Behoben: Die Detailansicht von <code>[et_veranstalter]</code> ist wieder benutzbar und auf Smartphones lesbar. Nach einem Klick auf eine Veranstaltung, einen Filter oder eine Seitenzahl öffnet sich die Seite beim Kalender statt am Seitenanfang."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: <code>[et_minical]</code> shows past events, up to 12 months back; <code>past=\"no\"</code> switches them off. Every day of an event over several days is marked. The events of a day appear in a list that works with mouse, touch and keyboard. Months with more than 20 events are complete."
+msgstr "Hinzugefügt: <code>[et_minical]</code> zeigt vergangene Veranstaltungen, bis zu 12 Monate zurück; <code>past=\"no\"</code> schaltet sie ab. Bei mehrtägigen Veranstaltungen ist jeder Tag markiert. Die Veranstaltungen eines Tages erscheinen in einer Liste, die mit Maus, Touch und Tastatur bedienbar ist. Monate mit mehr als 20 Veranstaltungen sind vollständig."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Changed: <code>[et_minical]</code> opens events in the same popup as the lists. The Colorbox library is gone; your own CSS for <code>#colorbox</code> or <code>.ui-tooltip</code> no longer has an effect. The stylesheet of the mini calendar no longer changes other tables of the page."
+msgstr "Geändert: <code>[et_minical]</code> öffnet Veranstaltungen im selben Pop-up wie die Listen. Die Bibliothek Colorbox ist entfernt; eigenes CSS für <code>#colorbox</code> oder <code>.ui-tooltip</code> hat keine Wirkung mehr. Das Stylesheet des Mini-Kalenders verändert keine anderen Tabellen der Seite mehr."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: \"Copy link\" in the event popup."
+msgstr "Hinzugefügt: „Link kopieren“ im Pop-up der Veranstaltungen."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Changed: in the JSON mode the lists show organiser and city only if they differ between the events, and no contact person. The attributes <code>show_organiser</code>, <code>show_city</code> and <code>show_person</code> and new widget fields change that."
+msgstr "Geändert: Im JSON-Modus zeigen die Listen Veranstalter und Ort nur, wenn die Veranstaltungen sich darin unterscheiden, und keinen Ansprechpartner. Die Attribute <code>show_organiser</code>, <code>show_city</code> und <code>show_person</code> und neue Felder des Widgets ändern das."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Changed: the lists of the JSON mode need less space. <code>compact=\"1\"</code> and a widget field make them smaller still."
+msgstr "Geändert: Die Listen des JSON-Modus brauchen weniger Platz. <code>compact=\"1\"</code> und ein Feld des Widgets machen sie noch kleiner."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Changed: in the JSON mode the whole tile of <code>[et_panels]</code> can be clicked, and all images are square. The subtitle is no longer inside an <code>h5</code>: use <code>.et_subtitle</code> instead of <code>h5 .et_subtitle</code> in your own CSS."
+msgstr "Geändert: Im JSON-Modus ist die ganze Kachel von <code>[et_panels]</code> anklickbar, und alle Bilder sind quadratisch. Der Untertitel steht nicht mehr in einem <code>h5</code>: Verwenden Sie in Ihrem eigenen CSS <code>.et_subtitle</code> statt <code>h5 .et_subtitle</code>."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: in the JSON mode <code>[et_veranstalter]</code> shows the number of events. The page numbers are only below the list, with \"Previous\" and \"Next\"."
+msgstr "Hinzugefügt: Im JSON-Modus zeigt <code>[et_veranstalter]</code> die Anzahl der Veranstaltungen. Die Seitenzahlen stehen nur noch unter der Liste, mit „Zurück“ und „Weiter“."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables <code>--et-accent</code> and <code>--et-accent-text</code> set your own accent colour (highlights, current page, focus)."
+msgstr "Geändert: Schaltflächen, Links und Monatsüberschriften des JSON-Modus folgen den Farben des Themes. Mit den CSS-Variablen <code>--et-accent</code> und <code>--et-accent-text</code> legen Sie eine eigene Akzentfarbe fest (Hervorhebungen, aktuelle Seite, Fokus)."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: a field for the organiser in the filter form of the JSON mode. <code>filters</code> now also sets the order of the fields; fields without a choice are left out."
+msgstr "Hinzugefügt: Ein Feld für den Veranstalter im Filterformular des JSON-Modus. <code>filters</code> legt jetzt auch die Reihenfolge der Felder fest; Felder ohne Auswahlmöglichkeit entfallen."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: on smartphones the event popup could be cut off at the top, and its close button moved to a second row. The \"Open in a new window\" link of the popup is also easier to tap."
+msgstr "Behoben: Auf Smartphones konnte das Pop-up der Veranstaltungen oben abgeschnitten sein, und die Schaltfläche zum Schließen rutschte in eine zweite Zeile. Auch der Link „In neuem Fenster öffnen“ des Pop-ups lässt sich leichter antippen."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: on German sites parts of the interface were English when the language pack of WordPress.org was older than the plugin. Missing texts now come from the translations of the plugin."
+msgstr "Behoben: Auf deutschen Websites waren Teile der Oberfläche englisch, wenn das Sprachpaket von WordPress.org älter war als das Plugin. Fehlende Texte kommen jetzt aus den Übersetzungen des Plugins."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: the contact person was shown with the surname twice. Lists are corrected as soon as the cached data expires."
+msgstr "Behoben: Beim Ansprechpartner stand der Nachname doppelt. Die Listen sind korrigiert, sobald die zwischengespeicherten Daten ablaufen."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: lists in the JSON mode showed blank lines between subtitle and description and for empty fields. The contact person now has its own line. If your own CSS uses <code>span.et_...</code> selectors, change them: subtitle, description, person and organiser are now <code>div</code> elements."
+msgstr "Behoben: Listen im JSON-Modus zeigten Leerzeilen zwischen Untertitel und Beschreibung und bei leeren Feldern. Der Ansprechpartner hat jetzt eine eigene Zeile. Wenn Ihr eigenes CSS Selektoren wie <code>span.et_...</code> verwendet, ändern Sie sie: Untertitel, Beschreibung, Person und Veranstalter sind jetzt <code>div</code>-Elemente."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: a stray comma before the town in the event popup when the place has no street."
+msgstr "Behoben: Ein überflüssiges Komma vor dem Ort im Pop-up der Veranstaltungen, wenn der Veranstaltungsort keine Straße hat."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: the suggested privacy text now says that the event popups, like the mini calendar, send no address of the viewed page."
+msgstr "Behoben: Der Textvorschlag für die Datenschutzerklärung sagt jetzt, dass die Pop-ups der Veranstaltungen, wie der Mini-Kalender, keine Adresse der angezeigten Seite senden."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: after \"Clear cache\" the notice no longer shows again when the settings page is reloaded or saved."
+msgstr "Behoben: Nach „Cache leeren“ erscheint der Hinweis nicht mehr erneut, wenn die Einstellungsseite neu geladen oder gespeichert wird."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: icons for the calendar, e-mail and \"Open in a new window\" links of the event popup."
+msgstr "Hinzugefügt: Icons für die Links zu Kalender, E-Mail und „In neuem Fenster öffnen“ im Pop-up der Veranstaltungen."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Fixed: in the JSON mode a click on an event of <code>[et_teaser]</code>, <code>[et_panels]</code> or the widget opened a new window. It now opens the detail view in a popup on the page; right click, middle click and visitors without JavaScript still get the page of the calendar in a new window. The suggested privacy text names these popups."
 msgstr "Behoben: Im JSON-Modus öffnete ein Klick auf eine Veranstaltung von <code>[et_teaser]</code>, <code>[et_panels]</code> oder dem Widget ein neues Fenster. Jetzt öffnet er die Detailansicht in einem Pop-up auf der Seite; mit Rechtsklick, mittlerer Maustaste und für Besucher ohne JavaScript öffnet sich weiterhin die Seite des Kalenders in einem neuen Fenster. Der Textvorschlag für die Datenschutzerklärung nennt diese Pop-ups."
 
@@ -372,7 +478,7 @@ msgstr "Hinzugefügt: Ein Filterformular und nummerierte Seiten für <code>[et_v
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Added: the \"Load more events\" button of <code>[et_panels]</code> in the JSON mode loads the next tiles from your own site; without JavaScript it is a link to the next page."
-msgstr "Hinzugefügt: Die Schaltfläche „Mehr Veranstaltungen laden“ von <code>[et_panels]</code> lädt im JSON-Modus die nächsten Kacheln von Ihrer eigenen Website; ohne JavaScript ist sie ein Link zur nächsten Seite."
+msgstr "Hinzugefügt: Die Schaltfläche „Weitere Veranstaltungen laden“ von <code>[et_panels]</code> lädt im JSON-Modus die nächsten Kacheln von Ihrer eigenen Website; ohne JavaScript ist sie ein Link zur nächsten Seite."
 
 #. Found in changelog list item.
 #, gp-priority: low
