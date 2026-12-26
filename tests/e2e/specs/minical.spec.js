@@ -55,7 +55,7 @@ async function allRemoteRequests( site ) {
 }
 
 test.describe( 'et_minical with event pages (#119)', () => {
-	const PAGE = /\/veranstaltung\/\d{4}-\d{2}-05-mock-event-1001\/$/;
+	const PAGE = /\/veranstaltung\/\d{4}-\d{2}-05-mock-event-1001-1001\/$/;
 
 	async function openDay( page ) {
 		await visit( page, '/et-minical/' );
