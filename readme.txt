@@ -100,6 +100,19 @@ In the JSON mode, lists are cached for the duration set in the "Cache" section o
 
 Go to "Settings" > "Evangelische Termine", find the "Cache" section and click "Clear cache". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach.
 
+= How do the event pages help my site in search engines? =
+
+Without them an event links to the calendar, or to a detail view that search engines take for your list page. With them each event is a page of your own site:
+
+* **More ways in:** a search for a concert in your town can lead straight to the page of that concert, with your menu and your other offers around it.
+* **Own title and description** for every event; the description starts with date, place and organiser.
+* **Structured data** (schema.org Event) with date, place, organiser and image, so search engines can recognise the event.
+* **Sitemap:** upcoming events are listed automatically. Yoast SEO and Rank Math are supported.
+* **Lasting links:** links from newspapers, newsletters and social media lead to your site, also after the title or the date has changed.
+* **Preview:** messengers and social networks get the title, text and image of the event.
+
+There is no guarantee: the same events are also in the calendar and often on regional portals, and search engines decide which version they show. Own text on the page "Veranstaltung" helps. [More about search engines (German)](https://habakuk007.github.io/evangtermine/de/suchmaschinen/)
+
 = Why does an event link to the calendar and not to a page on my site? =
 
 It is not one of the "Events with their own page" in the settings. The settings page names the pages and widgets with such events.

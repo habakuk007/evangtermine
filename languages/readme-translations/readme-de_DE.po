@@ -435,6 +435,42 @@ msgid "In the JSON mode, lists are cached for the duration set in the \"Cache\" 
 msgstr "Im JSON-Modus werden Listen für die im Abschnitt „Cache“ unter „Einstellungen“ &gt; „Evangelische Termine“ eingestellte Dauer zwischengespeichert (Standard: 15 Minuten). <code>[et_minical]</code> und im Kompatibilitätsmodus auch <code>[et_teaser]</code> und das Widget werden 5 Minuten zwischengespeichert; der Filter <code>evangtermine_cache_ttl</code> ändert diese Dauer in Sekunden, 0 schaltet sie ab. „Cache leeren“ leert beides."
 
 #. Found in faq header.
+msgid "How do the event pages help my site in search engines?"
+msgstr "Wie helfen die Veranstaltungsseiten meiner Website bei Suchmaschinen?"
+
+#. Found in faq paragraph.
+msgid "Without them an event links to the calendar, or to a detail view that search engines take for your list page. With them each event is a page of your own site:"
+msgstr "Ohne sie führt eine Veranstaltung zum Kalender oder zu einer Detailansicht, die Suchmaschinen für deine Terminliste halten. Mit ihnen ist jede Veranstaltung eine Seite deiner eigenen Website:"
+
+#. Found in faq list item.
+msgid "<strong>More ways in:</strong> a search for a concert in your town can lead straight to the page of that concert, with your menu and your other offers around it."
+msgstr "<strong>Mehr Einstiege:</strong> Die Suche nach einem Konzert in deinem Ort kann direkt auf die Seite dieses Konzerts führen, mit deinem Menü und deinen anderen Angeboten."
+
+#. Found in faq list item.
+msgid "<strong>Own title and description</strong> for every event; the description starts with date, place and organiser."
+msgstr "<strong>Eigener Titel und eigene Beschreibung</strong> für jede Veranstaltung; die Beschreibung beginnt mit Datum, Ort und Veranstalter."
+
+#. Found in faq list item.
+msgid "<strong>Structured data</strong> (schema.org Event) with date, place, organiser and image, so search engines can recognise the event."
+msgstr "<strong>Strukturierte Daten</strong> (schema.org Event) mit Datum, Ort, Veranstalter und Bild, damit Suchmaschinen die Veranstaltung erkennen können."
+
+#. Found in faq list item.
+msgid "<strong>Sitemap:</strong> upcoming events are listed automatically. Yoast SEO and Rank Math are supported."
+msgstr "<strong>Sitemap:</strong> Kommende Veranstaltungen stehen automatisch darin. Yoast SEO und Rank Math werden unterstützt."
+
+#. Found in faq list item.
+msgid "<strong>Lasting links:</strong> links from newspapers, newsletters and social media lead to your site, also after the title or the date has changed."
+msgstr "<strong>Dauerhafte Links:</strong> Links aus Zeitungen, Newslettern und sozialen Netzwerken führen zu deiner Website, auch wenn sich Titel oder Datum geändert haben."
+
+#. Found in faq list item.
+msgid "<strong>Preview:</strong> messengers and social networks get the title, text and image of the event."
+msgstr "<strong>Vorschau:</strong> Messenger und soziale Netzwerke erhalten Titel, Text und Bild der Veranstaltung."
+
+#. Found in faq paragraph.
+msgid "There is no guarantee: the same events are also in the calendar and often on regional portals, and search engines decide which version they show. Own text on the page \"Veranstaltung\" helps. <a href=\"https://habakuk007.github.io/evangtermine/de/suchmaschinen/\">More about search engines (German)</a>"
+msgstr "Eine Garantie gibt es nicht: Dieselben Veranstaltungen stehen auch im Kalender und oft auf regionalen Portalen, und Suchmaschinen entscheiden, welche Fassung sie zeigen. Eigener Text auf der Seite „Veranstaltung“ hilft. <a href=\"https://habakuk007.github.io/evangtermine/de/suchmaschinen/\">Mehr über Suchmaschinen</a>"
+
+#. Found in faq header.
 msgid "Why does an event link to the calendar and not to a page on my site?"
 msgstr "Warum führt der Link einer Veranstaltung zum Kalender und nicht zu einer Seite auf meiner Website?"
 

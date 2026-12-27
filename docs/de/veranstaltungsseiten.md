@@ -115,16 +115,9 @@ Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zur
 
 Jede Veranstaltungsseite hat einen eigenen Titel, eine Beschreibung, Angaben für die Vorschau in sozialen Netzwerken und strukturierte Daten für Veranstaltungen (schema.org). Die Kontaktperson steht nicht in den strukturierten Daten. Die kommenden Termine stehen in der Sitemap Ihrer Website; das Plugin erneuert sie im Hintergrund etwa alle sechs Stunden.
 
-| SEO-Plugin | Verhalten |
-|------------|-----------|
-| keines | Das Plugin gibt alle Angaben selbst aus. |
-| Yoast SEO, Rank Math | Die Angaben und die Sitemap laufen über das SEO-Plugin. |
-| Yoast SEO oder Rank Math ohne deren strukturierte Daten, zum Beispiel mit „Schema & Structured Data for WP“ | Wie oben; die strukturierten Daten der Veranstaltung gibt das Plugin selbst aus. |
-| ein anderes, zum Beispiel All in One SEO | Die Veranstaltungsseiten funktionieren, werden Suchmaschinen aber nicht angeboten (`noindex`). Ein Hinweis in der Verwaltung nennt das Plugin. |
+Mit Yoast SEO und Rank Math laufen die Angaben über das SEO-Plugin. Mit einem anderen SEO-Plugin funktionieren die Seiten, werden Suchmaschinen aber nicht angeboten.
 
-Der Grund für die letzte Zeile: Ein nicht unterstütztes SEO-Plugin würde jeden Termin als Kopie derselben Seite ausweisen.
-
-**Doppelte Inhalte:** Dieselben Termine stehen auch im Kalender der Evangelischen Termine und oft auf regionalen Portalen. Suchmaschinen entscheiden selbst, welche Fassung sie zeigen. Das Plugin kann das nicht erzwingen. Ob Ihre Seiten aufgenommen werden, sehen Sie in der Google Search Console: Anteil der indexierten Adressen unter `/veranstaltung/`, Klicks und die Meldung „Duplikat – Google hat eine andere Seite als der Nutzer als kanonische Seite bestimmt“. Eigener Text auf der Seite „Veranstaltung“ hilft, die Fassungen zu unterscheiden.
+Welche Vorteile das bringt, was Sie selbst beitragen können und wo die Grenzen liegen, steht unter [Suchmaschinen (SEO)](suchmaschinen.md).
 
 ## Statistik mit Matomo und anderen Diensten
 
