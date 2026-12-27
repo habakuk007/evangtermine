@@ -35,7 +35,7 @@ The package contains the plugin code, `application/`, `assets/`, `languages/` (`
 
 ## Documentation
 
-`docs/` is not part of the release. It is published with GitHub Pages at <https://habakuk007.github.io/evangtermine/>, built with MkDocs Material from `mkdocs.yml`. The site is deployed when a change to `docs/` or `mkdocs.yml` lands on `master`, so the public docs match the released state and reach readers with the release merge. Pull requests that change behaviour should update the pages in `docs/de/` and `readme.txt` together. CI checks the Markdown (markdownlint) and the relative links in `docs/` and `README.md`.
+`docs/` is not part of the release. It is published with GitHub Pages at <https://habakuk007.github.io/evangtermine/>, built with MkDocs Material from `mkdocs.yml`. The root shows the released state (`master`), [`/next/`](https://habakuk007.github.io/evangtermine/next/) the next version (`develop`) with a banner and `noindex`; the picker in the header switches between them. The site is deployed when a change to the docs lands on one of the two branches. Pull requests that change behaviour should update the pages in `docs/de/` and `readme.txt` together. CI checks the Markdown (markdownlint) and the relative links in `docs/` and `README.md`.
 
 ### Build the docs
 
@@ -49,5 +49,6 @@ mkdocs build --strict # the check CI runs; warnings (broken links, pages missing
 
 - `docs/specs/` is excluded from the site (`exclude_docs`). Links from published pages to files outside `docs/` and to `docs/specs/` are absolute GitHub URLs, otherwise the strict build fails.
 - A new page must be added to `nav` in `mkdocs.yml`.
-- Workflow `.github/workflows/docs.yml`: on pull requests that touch `docs/**` or `mkdocs.yml` it runs the strict build; on a push to `master` it builds and deploys to Pages. The repository setting Settings -> Pages -> Source must be "GitHub Actions".
+- Workflow `.github/workflows/docs.yml`: on pull requests that touch `docs/**` or `mkdocs.yml` it runs the strict build; on a push to `master` or `develop` it builds both versions and deploys them together. Two repository settings are needed: Settings -> Pages -> Source is "GitHub Actions", and Settings -> Environments -> `github-pages` allows the branches `master` and `develop`.
+- `.github/docs-site/` holds the build script, the version picker and the banner. They come from `develop` for both versions, so a fix does not wait for a release. `mkdocs serve` shows the docs without them. Build the whole site: `bash .github/docs-site/build.sh <checkout of master> . <output folder>`.
 - `mkdocs.yml` and `docs/requirements.txt` are not shipped: `.distignore` excludes `mkdocs.yml` and the whole `docs/` folder (the release file check in CI fails if `mkdocs.yml` gets in).

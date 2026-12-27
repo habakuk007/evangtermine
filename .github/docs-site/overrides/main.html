@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+	{{ super() }}
+	{% if config.extra.channel == "next" %}
+		<meta name="robots" content="noindex">
+	{% endif %}
+{% endblock %}
+
+{#- The dashes: only spaces would already make an empty banner. -#}
+{% block announce -%}
+	{%- if config.extra.channel == "next" -%}
+		Diese Seiten beschreiben die <strong>nächste, noch nicht veröffentlichte</strong> Version.
+		<a href="{{ config.extra.released }}">Zur Dokumentation der veröffentlichten Version</a>
+	{%- endif -%}
+{%- endblock %}

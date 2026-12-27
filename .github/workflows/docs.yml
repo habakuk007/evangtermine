@@ -1,21 +1,26 @@
 name: Docs
 
 # Builds the documentation (mkdocs.yml, docs/) with MkDocs Material.
+#   /       released version (master)
+#   /next/  next version (develop): banner and noindex
+# Both are built in one run and deployed together (.github/docs-site/build.sh), with a version picker in the header.
 # Pull requests: strict build only, as a check (broken links fail it).
-# Push to master: build and deploy to GitHub Pages, so the public docs match the released state.
-# Needs the repo setting Settings -> Pages -> Source = GitHub Actions.
+# Needs two repo settings: Pages -> Source = GitHub Actions, and Environments -> github-pages allows master and develop.
 on:
   pull_request:
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - '.github/docs-site/**'
       - '.github/workflows/docs.yml'
   push:
     branches:
       - master
+      - develop
     paths:
       - 'docs/**'
       - 'mkdocs.yml'
+      - '.github/docs-site/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -23,7 +28,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: docs-${{ github.ref }}
+  # One deployment at a time, whichever branch started it.
+  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'docs-pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -32,9 +38,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout the next version (in a pull request its own state)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'pull_request' && github.ref || 'develop' }}
+          path: next
+          persist-credentials: false
+
+      - name: Checkout the released version
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          path: released
           persist-credentials: false
 
       - name: Setup Python
@@ -42,13 +57,13 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: docs/requirements.txt
+          cache-dependency-path: next/docs/requirements.txt
 
       - name: Install MkDocs
-        run: pip install -r docs/requirements.txt
+        run: pip install -r next/docs/requirements.txt
 
       - name: Build
-        run: mkdocs build --strict --site-dir site
+        run: bash next/.github/docs-site/build.sh released next site
 
       - name: Upload the Pages artifact
         if: github.event_name != 'pull_request'
@@ -59,7 +74,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request' && ( github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' )
     runs-on: ubuntu-latest
     permissions:
       pages: write
