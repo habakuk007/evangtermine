@@ -46,8 +46,17 @@ YAML
 	cp -R "$dir/site/." "$out/$3"
 }
 
+# The theme ignores a missing override without a warning: banner, noindex and picker would be gone unnoticed.
+check() {
+	grep -q 'assets/versions.js' "$1" || { echo "No version picker in $1"; exit 1; }
+	if grep -q 'name="robots" content="noindex"' "$1"; then found=yes; else found=no; fi
+	[ "$found" = "$2" ] || { echo "noindex in $1: $found, expected: $2"; exit 1; }
+}
+
 build "$released" released ""
 build "$next" next "next/"
+check "$out/index.html" no
+check "$out/next/index.html" yes
 
 version="$(version_of "$released")"
 [ -n "$version" ] || { echo "No version in evangtermine.php"; exit 1; }

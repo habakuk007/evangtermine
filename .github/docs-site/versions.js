@@ -1,4 +1,4 @@
-// Version picker of the documentation site. Reads versions.json from the root of the site, written by .github/workflows/docs.yml.
+// Version picker of the documentation site. Reads versions.json from the root of the site, written by build.sh.
 // Root = released version, /next/ = develop. The site has only these two, so no tool like "mike" is needed.
 ( function () {
 	var script = document.currentScript;
@@ -12,11 +12,12 @@
 	var siteRoot = isNext ? new URL( '../', versionRoot ) : versionRoot;
 
 	function show( versions ) {
-		var label = document.createElement( 'label' );
-		label.className = 'et-version';
+		var picker = document.createElement( 'div' );
+		picker.className = 'et-version';
 		var text = document.createElement( 'span' );
 		text.className = 'et-version-label';
 		text.textContent = 'Version:';
+		text.setAttribute( 'aria-hidden', 'true' ); // The field has a longer name of its own.
 		var select = document.createElement( 'select' );
 		select.setAttribute( 'aria-label', 'Version der Dokumentation' );
 		versions.forEach( function ( version ) {
@@ -30,9 +31,11 @@
 		var open = document.createElement( 'button' );
 		open.type = 'button';
 		open.textContent = 'Öffnen';
+		open.setAttribute( 'aria-label', 'Öffnen: gewählte Version der Dokumentation' );
 		open.addEventListener( 'click', function () {
 			var start = new URL( select.value, siteRoot );
-			var page = new URL( location.href.slice( versionRoot.href.length ), start );
+			// "./": an address in the path ("/evangtermine/https://example.org/") must not lead to another site.
+			var page = new URL( './' + location.href.slice( versionRoot.href.length ), start );
 			// The page can be missing in the other version.
 			fetch( page, { method: 'HEAD' } )
 				.then( function ( response ) {
@@ -42,10 +45,10 @@
 					location.href = start.href;
 				} );
 		} );
-		label.appendChild( text );
-		label.appendChild( select );
-		label.appendChild( open );
-		title.after( label );
+		picker.appendChild( text );
+		picker.appendChild( select );
+		picker.appendChild( open );
+		title.after( picker );
 	}
 
 	fetch( new URL( 'versions.json', siteRoot ) )
