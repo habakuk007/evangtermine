@@ -152,17 +152,23 @@ class Evangtermine_Eventdetail {
 			);
 		}
 		$html  = '';
-		$intro = false;
-		foreach ( $blocks as $index => $block ) {
-			$part = '' === $block['group'] ? $block['html'] : '<div class="et_event_' . $block['group'] . '">' . $block['html'] . '</div>';
-			if ( 'summary' === $block['group'] && isset( $blocks[ $index + 1 ] ) && 'image' === $blocks[ $index + 1 ]['name'] ) {
-				$part  = '<div class="et_event_intro">' . $part;
-				$intro = true;
-			} elseif ( $intro && ( 'image' !== $block['name'] || ! isset( $blocks[ $index + 1 ] ) || 'body' !== $blocks[ $index + 1 ]['group'] ) ) {
-				$part .= '</div>';
-				$intro = false;
+		$total = count( $blocks );
+		$wrap  = static function ( array $block ) {
+			return '' === $block['group'] ? $block['html'] : '<div class="et_event_' . $block['group'] . '">' . $block['html'] . '</div>';
+		};
+		for ( $index = 0; $index < $total; $index++ ) {
+			if ( 'summary' !== $blocks[ $index ]['group'] || ! isset( $blocks[ $index + 1 ] ) || 'image' !== $blocks[ $index + 1 ]['name'] ) {
+				$html .= $wrap( $blocks[ $index ] );
+				continue;
 			}
-			$html .= $part;
+			// The image comes first, so that summary and texts can flow around it; in one column the stylesheet puts the summary above it.
+			$html .= '<div class="et_event_intro">' . $wrap( $blocks[ $index + 1 ] ) . $wrap( $blocks[ $index ] );
+			++$index;
+			if ( isset( $blocks[ $index + 1 ] ) && 'body' === $blocks[ $index + 1 ]['group'] ) {
+				++$index;
+				$html .= $wrap( $blocks[ $index ] );
+			}
+			$html .= '</div>';
 		}
 		return $html;
 	}

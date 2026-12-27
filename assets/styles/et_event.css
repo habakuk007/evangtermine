@@ -138,19 +138,33 @@
 	margin: var(--et-gap) 0 var(--et-gap);
 }
 
+/* One column: summary, image, texts. In a wide container the rule at the end of this file lets summary and texts flow around the image. */
+.et_event_intro {
+	display: flex;
+	flex-direction: column;
+}
+
+.et_event_intro > .et_event_summary {
+	order: -1;
+	margin-block-start: 0;
+}
+
 .et_event .et_event_image {
+	float: var(--et-image-float, none);
+	max-inline-size: var(--et-image-width, 100%);
 	margin: var(--et-image-margin, var(--et-gap) 0 var(--et-gap));
 }
 
-/* Columns of the grid at the end of this file; without the grid they do nothing. */
-.et_event_intro > .et_event_summary,
-.et_event_intro > .et_event_body {
-	grid-column: 1;
+/* A long credit wraps below the image instead of making it a wide column. */
+.et_event .et_event_image figcaption {
+	inline-size: 0;
+	min-inline-size: 100%;
 }
 
-.et_event_intro > .et_event_image {
-	grid-column: 2;
-	grid-row: 1 / span 2;
+/* Boxes stay beside or below the image: without this their background would lie under it. */
+.et_event .et_event_facts,
+.et_event .et_event_dates {
+	display: flow-root;
 }
 
 /* The size attributes reserve the space (no layout shift). Portrait flyers stay whole, but not higher than the screen. */
@@ -755,17 +769,16 @@ html:not(.et_js_share) .et_event .et_share {
 
 /* ------------------------------------------------ Wide content area */
 
-/* The image beside the summary and the texts. Browsers without container queries show it between them. */
+/* Summary and texts flow around the image. Browsers without container queries show it between them. */
 /*
  * Keep this block last, with one rule: the CSS parser of the AMP plugin does not know @container. It drops the first rule, keeps
  * further ones without their condition and swallows the next at-rule, for example @media print (#315, AmpStylesTest).
  */
 @container (min-width: 40rem) {
 	.et_event_intro {
-		--et-image-margin: 0;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) fit-content(min(22rem, 42%));
-		grid-template-rows: auto 1fr;
-		column-gap: 2rem;
+		--et-image-float: right;
+		--et-image-width: min(22rem, 42%);
+		--et-image-margin: 0 0 1rem 2rem;
+		display: flow-root;
 	}
 }

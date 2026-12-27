@@ -206,6 +206,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: the settings page shows the version of the plugin, and the build number if you installed the ZIP file from GitHub.
 * Changed: the detail view of an event no longer shows its channels.
 * Changed: the detail view of an event sorts the further fields of the calendar: price, bad weather and families under "Good to know", meeting point at the place, person in charge and parish office at the contact. Fields that are only for the work with the calendar are left out.
+* Changed: on event pages the text flows around the image and uses the whole width below it.
 * Added: in the JSON mode dates on a Sunday show its name in the church year, for example "7. Sonntag nach Trinitatis".
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.

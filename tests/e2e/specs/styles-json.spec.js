@@ -285,17 +285,31 @@ test.describe( 'event page layout', () => {
 		// The layout follows the width of the event, not of the window.
 		const place = () => event.evaluate( ( element ) => {
 			const rect = ( selector ) => element.querySelector( selector ).getBoundingClientRect();
-			return { beside: rect( '.et_event_image' ).left >= rect( '.et_event_body' ).right, above: rect( '.et_event_image' ).bottom <= rect( '.et_event_body' ).top };
+			const image = rect( '.et_event_image' );
+			// Lines of a long text: the first beside the image, the last below it over the whole width.
+			const range = document.createRange();
+			range.selectNodeContents( element.querySelector( '.et_event_text p:last-child' ) );
+			const lines = Array.from( range.getClientRects() );
+			return {
+				beside: image.left >= lines[ 0 ].right && rect( '.et_event_when' ).top < image.bottom && rect( '.et_event_when time' ).right <= image.left,
+				below: lines.some( ( line ) => line.top >= image.bottom && line.right > image.left ),
+				above: image.top >= rect( '.et_event_summary' ).bottom && image.bottom <= rect( '.et_event_body' ).top,
+			};
 		} );
 		await event.evaluate( ( element ) => {
+			const text = document.createElement( 'div' );
+			text.className = 'et_event_text';
+			text.innerHTML = `<p>${ 'Ein langer Text, der um das Bild fließt. '.repeat( 60 ) }</p>`;
+			element.querySelectorAll( '.et_event_text' ).forEach( ( node ) => node.remove() );
+			element.querySelector( '.et_event_body' ).prepend( text );
 			element.parentElement.style.cssText = 'display:block;width:800px;max-width:none';
 			element.style.cssText = 'max-width:none;width:800px';
 		} );
-		expect( await place() ).toEqual( { beside: true, above: false } );
+		expect( await place() ).toEqual( { beside: true, below: true, above: false } );
 		await event.evaluate( ( element ) => {
 			element.style.width = '500px';
 		} );
-		expect( await place() ).toEqual( { beside: false, above: true } );
+		expect( await place() ).toMatchObject( { beside: false, above: true } );
 	} );
 
 	for ( const [ name, size ] of [ [ 'phone', { width: 320, height: 800 } ], [ 'desktop', { width: 1280, height: 900 } ] ] ) {

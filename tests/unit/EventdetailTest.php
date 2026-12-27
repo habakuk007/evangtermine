@@ -625,14 +625,14 @@ class EventdetailTest extends Et_Test_Case {
 
 	public static function section_orders(): array {
 		return array(
-			'all'                  => array( array( 'when', 'form', 'image', 'description', 'dates', 'place', 'actions', 'back' ), '[intro [summary when form] image [body description dates]][columns place][footer actions back]' ),
-			'no text'              => array( array( 'when', 'image', 'place' ), '[intro [summary when] image][columns place]' ),
-			'only summary, image'  => array( array( 'when', 'image' ), '[intro [summary when] image]' ),
+			'all'                  => array( array( 'when', 'form', 'image', 'description', 'dates', 'place', 'actions', 'back' ), '[intro image [summary when form][body description dates]][columns place][footer actions back]' ),
+			'no text'              => array( array( 'when', 'image', 'place' ), '[intro image [summary when]][columns place]' ),
+			'only summary, image'  => array( array( 'when', 'image' ), '[intro image [summary when]]' ),
 			'no image'             => array( array( 'when', 'description', 'place' ), '[summary when][body description][columns place]' ),
 			'no summary'           => array( array( 'image', 'description' ), 'image [body description]' ),
 			'text before image'    => array( array( 'when', 'description', 'image', 'link' ), '[summary when][body description] image [body link]' ),
-			'own section between'  => array( array( 'when', 'image', 'own', 'description' ), '[intro [summary when] image] own [body description]' ),
-			'summary split'        => array( array( 'when', 'image', 'where', 'link' ), '[intro [summary when] image][summary where][body link]' ),
+			'own section between'  => array( array( 'when', 'image', 'own', 'description' ), '[intro image [summary when]] own [body description]' ),
+			'summary split'        => array( array( 'when', 'image', 'where', 'link' ), '[intro image [summary when]][summary where][body link]' ),
 		);
 	}
 
