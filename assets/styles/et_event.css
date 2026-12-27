@@ -151,11 +151,12 @@
 
 .et_event .et_event_image {
 	float: var(--et-image-float, none);
+	min-inline-size: min(10rem, 100%);
 	max-inline-size: var(--et-image-width, 100%);
 	margin: var(--et-image-margin, var(--et-gap) 0 var(--et-gap));
 }
 
-/* A long credit wraps below the image instead of making it a wide column. */
+/* A long credit wraps below the image instead of making it a wide column; below a tiny image it has the minimum width of the figure. */
 .et_event .et_event_image figcaption {
 	inline-size: 0;
 	min-inline-size: 100%;
@@ -431,7 +432,8 @@ html:not(.et_js_share) .et_event .et_share {
 /* The name of the Sunday belongs to the date: in line with its text, not with the icon. */
 .et_event .et_event_sunday {
 	margin-block: 0;
-	padding-inline-start: 1.95rem;
+	/* Icon of the date (1.25em of 1.0625em, here in the smaller font) and its gap. */
+	padding-inline-start: calc(1.4167em + 0.625rem);
 	color: var(--et-muted);
 	font-size: 0.9375em;
 }

@@ -301,6 +301,12 @@ test.describe( 'event page layout', () => {
 			text.className = 'et_event_text';
 			text.innerHTML = `<p>${ 'Ein langer Text, der um das Bild fließt. '.repeat( 60 ) }</p>`;
 			element.querySelectorAll( '.et_event_text' ).forEach( ( node ) => node.remove() );
+			// The image of the mock has one pixel: the credit still has room for words.
+			const credit = element.querySelector( '.et_event_image figcaption' );
+			if ( credit.getBoundingClientRect().width < 150 ) {
+				throw new Error( 'The credit is too narrow.' );
+			}
+			element.querySelector( '.et_event_image img' ).style.cssText = 'width:240px;height:400px;max-height:none';
 			element.querySelector( '.et_event_body' ).prepend( text );
 			element.parentElement.style.cssText = 'display:block;width:800px;max-width:none';
 			element.style.cssText = 'max-width:none;width:800px';
