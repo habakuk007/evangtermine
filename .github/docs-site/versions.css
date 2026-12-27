@@ -1,0 +1,58 @@
+/* Version picker and banner of the documentation site. 1rem is 20px in this theme. */
+.et-version {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.25rem;
+	margin-inline: 0.5rem;
+	font-size: 0.7rem;
+	white-space: nowrap;
+}
+
+.et-version select,
+.et-version button {
+	box-sizing: border-box;
+	min-height: 1.4rem;
+	padding: 0.1rem 0.35rem;
+	border: 1px solid currentcolor;
+	border-radius: 0.2rem;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+.et-version button {
+	cursor: pointer;
+}
+
+.et-version select:focus-visible,
+.et-version button:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.et-version option {
+	background: #fff;
+	color: #000;
+}
+
+.md-banner a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+/* Phones: room for the title. The field keeps its name for screen readers. */
+@media screen and (max-width: 44.9844em) {
+	.et-version {
+		margin-inline: 0;
+	}
+
+	.et-version-label {
+		display: none;
+	}
+
+	.et-version select {
+		width: 4.5rem;
+		text-overflow: ellipsis;
+	}
+}

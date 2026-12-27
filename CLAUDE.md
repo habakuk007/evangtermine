@@ -38,7 +38,7 @@ npm run test:e2e:live
 # Start the test site for manual testing: http://127.0.0.1:8881
 npm run playground
 
-# Docs site (MkDocs Material, versions pinned in docs/requirements.txt); the strict build is the CI check, master deploys to GitHub Pages
+# Docs site (MkDocs Material, versions pinned in docs/requirements.txt); the strict build is the CI check, master (root) and develop (/next/) deploy to GitHub Pages
 pip install -r docs/requirements.txt && mkdocs build --strict
 
 # Generate translations (WP-CLI comes from Composer)

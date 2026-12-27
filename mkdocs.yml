@@ -21,6 +21,7 @@ theme:
     - search.highlight
 
 # Cookieless Matomo statistics (self-hosted, Site ID 30), explained in de/datenschutz.md.
+# The published site replaces this list and extra_css: enter a new file in .github/docs-site/build.sh too.
 extra_javascript:
   - assets/matomo.js
 
