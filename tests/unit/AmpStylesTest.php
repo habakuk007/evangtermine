@@ -1,6 +1,7 @@
 <?php
 /**
  * The stylesheets as the AMP plugin reads them (#315): its CSS parser does not know @container and mixes up the rules after it.
+ * composer.json pins the version that the AMP plugin ships (8.5.1 in 2.5.5); raise it together with the plugin.
  *
  * @package evangtermine
  */

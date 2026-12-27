@@ -11,7 +11,7 @@
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
     "phpcompatibility/phpcompatibility-wp": "^2.1",
     "phpunit/phpunit": "^9.6 || ^10.5 || ^11.0",
-    "sabberworm/php-css-parser": "^8.5",
+    "sabberworm/php-css-parser": "8.5.1",
     "wp-cli/i18n-command": "^2.7",
     "wp-coding-standards/wpcs": "^3.0"
   },

@@ -5,7 +5,7 @@
 const { test, expect } = require( '../helpers' );
 
 const PATH = '/veranstaltung/2026-11-12-offener-kreis-1001/';
-const GONE = '/veranstaltung/2026-12-09-x-3001/';
+const GONE = '/veranstaltung/2026-12-09-x-30010/';
 const FILE = 'cache-enabler/cache-enabler.php';
 
 test.use( { setup: { options: { evangtermine_mode: 'json', vid: '', region: '407' } } } );

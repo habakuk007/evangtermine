@@ -135,7 +135,8 @@ class EventpageTest extends Et_Test_Case {
 			'start_date' => '2026-12-01',
 		);
 		$this->assertSame( 'https://example.test/kalender/veranstaltung/2026-12-01-kirchenfuehrung-5/', Evangtermine_Eventpage::url_for( $event ) );
-		// The short address needs four digits: /<page>/5/ is the fifth part of a page.
+		// The short address needs five digits: /<page>/5/ is the fifth part of a page, /<page>/2026/ can be a year archive.
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '2026' ) ) );
 		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( $event ) );
 		$this->assertSame( 'https://example.test/kalender/veranstaltung/8160643/', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643' ) ) );
 		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643/x' ) ) );

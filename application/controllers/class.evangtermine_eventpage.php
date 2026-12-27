@@ -46,9 +46,10 @@ class Evangtermine_Eventpage {
 	const RULES_VERSION = 2;
 
 	/**
-	 * Pattern of the short address: the ID alone. At least four digits, because WordPress uses `/<page>/2/` for the parts of a page.
+	 * Pattern of the short address: the ID alone. At least five digits: `/<page>/2/` is a part of a page and `/<page>/2026/` can be a year archive.
+	 * The IDs of the calendar have seven.
 	 */
-	const SHORT_PATTERN = '/^[0-9]{4,12}$/D';
+	const SHORT_PATTERN = '/^[0-9]{5,12}$/D';
 
 	/**
 	 * Context of the current request, null while no event page request was resolved.
@@ -126,7 +127,7 @@ class Evangtermine_Eventpage {
 			$prefix = '^(?i)' . preg_quote( $base, '#' ) . '/' . $segment;
 			add_rewrite_rule( $prefix . '/ical/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]&' . self::QUERY_ICAL . '=1', 'top' );
 			add_rewrite_rule( $prefix . '/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]', 'top' );
-			add_rewrite_rule( '^(?i)' . preg_quote( $base, '#' ) . '/([0-9]{4,12})/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]', 'top' );
+			add_rewrite_rule( '^(?i)' . preg_quote( $base, '#' ) . '/([0-9]{5,12})/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]', 'top' );
 		}
 	}
 

@@ -2,8 +2,8 @@
 //
 // The event pages need the JSON mode; the helper switches them on although the plugin is below 4.0.0 (see
 // Evangtermine_Eventpage::is_enabled()). The mock answers `json?ID=` and the day lists of the scope check like the
-// calendar host: events 1001 to 1008 are in the scope (organiser 952, region 407), 2001 is locked, 3001 belongs to
-// another organiser, 4001 and 4002 have titles for the slug rules, any other ID does not exist.
+// calendar host: events 1001 to 1008 are in the scope (organiser 952, region 407), 2001 is locked, 30010 belongs to
+// another organiser, 4001 and 40020 have titles for the slug rules, any other ID does not exist.
 const { test, expect, expectNoPhpMessages } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } } );
@@ -143,11 +143,11 @@ test.describe( 'event page (200)', () => {
 	} );
 
 	test( 'an event of another organiser stays a 404, whatever the URL parameters say', async ( { request, page, site } ) => {
-		for ( const query of [ '', '?vid=all&region=all&own=all', '?vid=3001&region=000' ] ) {
-			const response = await noFollow( request, `/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-3001/${ query }` );
+		for ( const query of [ '', '?vid=all&region=all&own=all', '?vid=30010&region=000' ] ) {
+			const response = await noFollow( request, `/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-30010/${ query }` );
 			expect( response.status(), query ).toBe( 404 );
 		}
-		await page.goto( '/veranstaltung/2026-12-09-x-3001/?vid=all' );
+		await page.goto( '/veranstaltung/2026-12-09-x-30010/?vid=all' );
 		const requests = await site.requests( page, { module: 'json' } );
 		for ( const entry of requests.filter( ( item ) => item.query.date ) ) {
 			expect( entry.query.vid ).toBe( '952' );
@@ -176,7 +176,7 @@ test.describe( 'event page (200)', () => {
 		const moved = await noFollow( request, '/veranstaltung/2026-11-13-offener-kreis-1001/ical/' );
 		expect( moved.status() ).toBe( 301 );
 		expect( moved.headers().location ).toMatch( new RegExp( `/veranstaltung/${ E1001 }/ical/$` ) );
-		const foreign = await request.get( '/veranstaltung/2026-12-09-x-3001/ical/' );
+		const foreign = await request.get( '/veranstaltung/2026-12-09-x-30010/ical/' );
 		expect( foreign.status() ).toBe( 404 );
 		expect( await foreign.text() ).not.toContain( 'BEGIN:VCALENDAR' );
 		expect( ( await site.info() ).plugin ).toBeTruthy();
@@ -189,8 +189,8 @@ test.describe( 'redirects (301)', () => {
 		'wrong title': [ '/veranstaltung/2026-11-12-ganz-anderer-titel-1001/', E1001 ],
 		'made-up URL with only the ID': [ '/veranstaltung/2000-01-01-egal-1001/', E1001 ],
 		'no title part': [ '/veranstaltung/2026-11-12-1001/', E1001 ],
-		'short address': [ '/veranstaltung/1001/', E1001 ],
-		'short address without a slash': [ '/veranstaltung/1001', E1001 ],
+		'short address': [ '/veranstaltung/40020/', '2026-12-11-40020' ],
+		'short address without a slash': [ '/veranstaltung/40020', '2026-12-11-40020' ],
 		'upper case': [ '/veranstaltung/2026-11-12-OFFENER-KREIS-1001/', E1001 ],
 		'no trailing slash': [ `/veranstaltung/${ E1001 }`, E1001 ],
 	};
@@ -216,16 +216,16 @@ test.describe( 'redirects (301)', () => {
 	} );
 
 	test( 'a redirect never reveals an event that is out of the scope or locked', async ( { request } ) => {
-		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-3001/' ) ).status() ).toBe( 404 );
+		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-30010/' ) ).status() ).toBe( 404 );
 		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-2001/' ) ).status() ).toBe( 410 );
-		expect( ( await noFollow( request, '/veranstaltung/3001/' ) ).status() ).toBe( 404 );
-		expect( ( await noFollow( request, '/veranstaltung/2001/' ) ).status() ).toBe( 410 );
+		expect( ( await noFollow( request, '/veranstaltung/30010/' ) ).status() ).toBe( 404 );
+		expect( ( await noFollow( request, '/veranstaltung/99999/' ) ).status() ).toBe( 410 );
 	} );
 
 	test( 'the short link of an event page is its short address, in the page and in the header (#316)', async ( { request } ) => {
-		const response = await request.get( `/veranstaltung/${ E1001 }/` );
-		expect( await response.text() ).toMatch( /<link rel='shortlink' href='[^']*\/veranstaltung\/1001\/'/ );
-		expect( response.headers().link ).toMatch( /\/veranstaltung\/1001\/>; rel=shortlink/ );
+		const response = await request.get( '/veranstaltung/2026-12-11-40020/' );
+		expect( await response.text() ).toMatch( /<link rel='shortlink' href='[^']*\/veranstaltung\/40020\/'/ );
+		expect( response.headers().link ).toMatch( /\/veranstaltung\/40020\/>; rel=shortlink/ );
 	} );
 
 	test( 'slugs: umlauts are spelled out, at most 60 characters, no ASCII at all gives no title part', async ( { request } ) => {
@@ -235,9 +235,9 @@ test.describe( 'redirects (301)', () => {
 		expect( slug.startsWith( 'groesse-aepfel-oel' ) ).toBe( true );
 		expect( slug.length ).toBeLessThanOrEqual( 60 );
 		expect( slug ).toMatch( /^[a-z0-9]+(-[a-z0-9]+)*$/ );
-		const bare = await noFollow( request, '/veranstaltung/2026-12-11-x-4002/' );
-		expect( new URL( bare.headers().location ).pathname ).toBe( '/veranstaltung/2026-12-11-4002/' );
-		expect( ( await request.get( '/veranstaltung/2026-12-11-4002/' ) ).status() ).toBe( 200 );
+		const bare = await noFollow( request, '/veranstaltung/2026-12-11-x-40020/' );
+		expect( new URL( bare.headers().location ).pathname ).toBe( '/veranstaltung/2026-12-11-40020/' );
+		expect( ( await request.get( '/veranstaltung/2026-12-11-40020/' ) ).status() ).toBe( 200 );
 	} );
 
 	test( '3.x links (?etID=) go to the event page, but only for events with a page', async ( { request } ) => {
@@ -245,7 +245,7 @@ test.describe( 'redirects (301)', () => {
 		expect( moved.status() ).toBe( 301 );
 		expect( new URL( moved.headers().location ).pathname ).toBe( `/veranstaltung/${ E1001 }/` );
 		// Another organiser: no redirect, the list page answers as in 3.x.
-		const foreign = await noFollow( request, '/et-veranstalter/?etID=3001' );
+		const foreign = await noFollow( request, '/et-veranstalter/?etID=30010' );
 		expect( foreign.status() ).toBe( 200 );
 		// Not an ID: nothing happens.
 		expect( ( await noFollow( request, '/et-veranstalter/?etID=abc' ) ).status() ).toBe( 200 );
@@ -297,7 +297,7 @@ test.describe( 'status codes', () => {
 	} );
 
 	test( 'out of scope and made-up IDs answer 404 with the theme\'s 404 page', async ( { page } ) => {
-		const response = await page.goto( '/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-3001/' );
+		const response = await page.goto( '/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-30010/' );
 		expect( response.status() ).toBe( 404 );
 		await expect( page.locator( 'body.error404' ) ).toHaveCount( 1 );
 		expect( ( await page.request.get( '/veranstaltung/not-an-event/' ) ).status() ).toBe( 404 );
@@ -348,8 +348,9 @@ test.describe( 'renaming and moving the base page', () => {
 		const moved = await noFollow( request, `/veranstaltung/${ E1001 }/` );
 		expect( moved.status() ).toBe( 301 );
 		expect( new URL( moved.headers().location ).pathname ).toBe( `/termin/${ E1001 }/` );
-		const short = await noFollow( request, '/veranstaltung/1001/' );
-		expect( new URL( short.headers().location ).pathname ).toBe( `/termin/${ E1001 }/` );
+		const short = await noFollow( request, '/veranstaltung/40020/' );
+		expect( short.status() ).toBe( 301 );
+		expect( new URL( short.headers().location ).pathname ).toBe( '/termin/2026-12-11-40020/' );
 		const after = await site.call( 'rewrite-state' );
 		expect( after.flag ).toBe( '' );
 		expect( ( await request.get( `/termin/${ E1001 }/` ) ).status() ).toBe( 200 );

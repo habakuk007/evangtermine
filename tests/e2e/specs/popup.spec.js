@@ -145,7 +145,7 @@ test( 'the route answers like the event page', async ( { request, page, site } )
 	expect( data.html ).not.toMatch( /<script|onerror=/i );
 	expect( ( await request.get( `${ ROUTE }1001` ) ).status() ).toBe( 200 );
 
-	const outside = await request.get( `${ ROUTE }3001?date=2026-12-09` );
+	const outside = await request.get( `${ ROUTE }30010?date=2026-12-09` );
 	expect( outside.status() ).toBe( 404 );
 	expect( outside.headers()[ 'cache-control' ] ).toContain( 'no-store' );
 	expect( await outside.json() ).not.toHaveProperty( 'html' );

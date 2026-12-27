@@ -117,6 +117,16 @@ class EventdetailTest extends Et_Test_Case {
 	}
 
 	/**
+	 * Issue #315: AMP removes JavaScript, so the print button would do nothing; iCal is a link and stays.
+	 */
+	public function test_no_print_button_on_amp_pages(): void {
+		\Brain\Monkey\Filters\expectApplied( 'evangtermine_is_amp' )->andReturn( true );
+		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1, 'ical_url' => 'https://example.org/ical/' ) );
+		$this->assertStringNotContainsString( 'data-et-print', $html );
+		$this->assertStringContainsString( 'class="et_ical"', $html );
+	}
+
+	/**
 	 * Issue #294: the `detail` block repeats texts with labels that differ per input mask.
 	 */
 	public function test_detail_values_that_are_already_shown_are_skipped(): void {

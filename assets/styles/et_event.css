@@ -132,8 +132,11 @@
 	block-size: auto;
 }
 
-.et_event .et_event_image,
 .et_event figure {
+	margin: var(--et-gap) 0 var(--et-gap);
+}
+
+.et_event .et_event_image {
 	margin: var(--et-image-margin, var(--et-gap) 0 var(--et-gap));
 }
 
