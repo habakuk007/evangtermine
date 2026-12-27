@@ -547,6 +547,11 @@ msgstr "Hinzugefügt: weitere Termine derselben Veranstaltung auf ihrer Seite un
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Added: a short permanent address for every event, for example <code>/veranstaltung/8160643/</code>. It stays the same when title or date change."
+msgstr "Hinzugefügt: kurze, feste Adresse für jede Veranstaltung, zum Beispiel <code>/veranstaltung/8160643/</code>. Sie bleibt gleich, wenn sich Titel oder Datum ändern."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Added: a share button for events on phones and tablets."
 msgstr "Hinzugefügt: Schaltfläche zum Teilen von Veranstaltungen auf Smartphones und Tablets."
 

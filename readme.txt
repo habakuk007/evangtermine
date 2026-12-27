@@ -200,6 +200,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: a button to the web form of an event, for example the registration, on its page and in the popup.
 * Added: tiles of `[et_panels]` without an event image show the image of the place or a placeholder.
 * Added: further dates of the same event on its page and in the popup.
+* Added: a short permanent address for every event, for example `/veranstaltung/8160643/`. It stays the same when title or date change.
 * Added: a share button for events on phones and tablets.
 * Changed: tiles of `[et_panels]` show the date below the image; the credits are in the popup and on the event page.
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.

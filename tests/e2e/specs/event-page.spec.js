@@ -189,6 +189,8 @@ test.describe( 'redirects (301)', () => {
 		'wrong title': [ '/veranstaltung/2026-11-12-ganz-anderer-titel-1001/', E1001 ],
 		'made-up URL with only the ID': [ '/veranstaltung/2000-01-01-egal-1001/', E1001 ],
 		'no title part': [ '/veranstaltung/2026-11-12-1001/', E1001 ],
+		'short address': [ '/veranstaltung/1001/', E1001 ],
+		'short address without a slash': [ '/veranstaltung/1001', E1001 ],
 		'upper case': [ '/veranstaltung/2026-11-12-OFFENER-KREIS-1001/', E1001 ],
 		'no trailing slash': [ `/veranstaltung/${ E1001 }`, E1001 ],
 	};
@@ -216,6 +218,14 @@ test.describe( 'redirects (301)', () => {
 	test( 'a redirect never reveals an event that is out of the scope or locked', async ( { request } ) => {
 		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-3001/' ) ).status() ).toBe( 404 );
 		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-2001/' ) ).status() ).toBe( 410 );
+		expect( ( await noFollow( request, '/veranstaltung/3001/' ) ).status() ).toBe( 404 );
+		expect( ( await noFollow( request, '/veranstaltung/2001/' ) ).status() ).toBe( 410 );
+	} );
+
+	test( 'the short link of an event page is its short address, in the page and in the header (#316)', async ( { request } ) => {
+		const response = await request.get( `/veranstaltung/${ E1001 }/` );
+		expect( await response.text() ).toMatch( /<link rel='shortlink' href='[^']*\/veranstaltung\/1001\/'/ );
+		expect( response.headers().link ).toMatch( /\/veranstaltung\/1001\/>; rel=shortlink/ );
 	} );
 
 	test( 'slugs: umlauts are spelled out, at most 60 characters, no ASCII at all gives no title part', async ( { request } ) => {
@@ -338,6 +348,8 @@ test.describe( 'renaming and moving the base page', () => {
 		const moved = await noFollow( request, `/veranstaltung/${ E1001 }/` );
 		expect( moved.status() ).toBe( 301 );
 		expect( new URL( moved.headers().location ).pathname ).toBe( `/termin/${ E1001 }/` );
+		const short = await noFollow( request, '/veranstaltung/1001/' );
+		expect( new URL( short.headers().location ).pathname ).toBe( `/termin/${ E1001 }/` );
 		const after = await site.call( 'rewrite-state' );
 		expect( after.flag ).toBe( '' );
 		expect( ( await request.get( `/termin/${ E1001 }/` ) ).status() ).toBe( 200 );

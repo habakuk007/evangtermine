@@ -41,6 +41,16 @@ class Evangtermine_Eventpage {
 	const SEGMENT_PATTERN = '/^(\d{4}-\d{2}-\d{2})-(?:([a-z0-9-]*?)-)?([0-9]{1,12})$/iD';
 
 	/**
+	 * Raise it when add_rules() changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
+	 */
+	const RULES_VERSION = 2;
+
+	/**
+	 * Pattern of the short address: the ID alone. At least four digits, because WordPress uses `/<page>/2/` for the parts of a page.
+	 */
+	const SHORT_PATTERN = '/^[0-9]{4,12}$/D';
+
+	/**
 	 * Context of the current request, null while no event page request was resolved.
 	 *
 	 * @var array|null
@@ -61,6 +71,7 @@ class Evangtermine_Eventpage {
 		add_filter( 'document_title_parts', array( __CLASS__, 'document_title_parts' ) );
 		add_filter( 'the_title', array( __CLASS__, 'the_title' ), 10, 2 );
 		add_filter( 'get_canonical_url', array( __CLASS__, 'canonical_url' ) );
+		add_filter( 'get_shortlink', array( __CLASS__, 'shortlink' ), 10, 2 );
 	}
 
 	/**
@@ -99,7 +110,8 @@ class Evangtermine_Eventpage {
 
 	/**
 	 * Registers the rewrite rules: below the current base path and below the previous base paths (those only to redirect).
-	 * Only the specific form date-title-ID matches, so real child pages of the base page keep working.
+	 * Only the form date-title-ID and the ID alone match, so real child pages of the base page keep working (WordPress gives no
+	 * page a slug of digits only).
 	 *
 	 * @return void
 	 */
@@ -114,6 +126,7 @@ class Evangtermine_Eventpage {
 			$prefix = '^(?i)' . preg_quote( $base, '#' ) . '/' . $segment;
 			add_rewrite_rule( $prefix . '/ical/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]&' . self::QUERY_ICAL . '=1', 'top' );
 			add_rewrite_rule( $prefix . '/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]', 'top' );
+			add_rewrite_rule( '^(?i)' . preg_quote( $base, '#' ) . '/([0-9]{4,12})/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]', 'top' );
 		}
 	}
 
@@ -183,6 +196,22 @@ class Evangtermine_Eventpage {
 		}
 		$base = get_permalink( $page );
 		return is_string( $base ) && '' !== $base ? trailingslashit( $base ) . $segment . '/' : '';
+	}
+
+	/**
+	 * Short address of an event, which stays the same when its title or date changes. It redirects to the event page.
+	 *
+	 * @param array $event Normalised event.
+	 * @return string Empty if there is no base page or the ID is too short (SHORT_PATTERN).
+	 */
+	public static function short_url_for( array $event ) {
+		$id   = isset( $event['id'] ) ? (string) $event['id'] : '';
+		$page = Evangtermine_Basepage::page_id();
+		if ( 0 === $page || ! preg_match( self::SHORT_PATTERN, $id ) ) {
+			return '';
+		}
+		$base = get_permalink( $page );
+		return is_string( $base ) && '' !== $base ? trailingslashit( $base ) . $id . '/' : '';
 	}
 
 	/**
@@ -289,11 +318,17 @@ class Evangtermine_Eventpage {
 			'ical_url' => '',
 			'ical'     => $ical,
 		);
-		if ( ! preg_match( self::SEGMENT_PATTERN, $segment, $m ) ) {
+		if ( preg_match( self::SHORT_PATTERN, $segment ) ) {
+			$id   = $segment;
+			$date = '';
+		} elseif ( preg_match( self::SEGMENT_PATTERN, $segment, $m ) ) {
+			$id   = $m[3];
+			$date = $m[1];
+		} else {
 			return $context;
 		}
 		$scope  = Evangtermine_Scope::from_options();
-		$result = $scope->check_event( $m[3], $m[1] );
+		$result = $scope->check_event( $id, $date );
 
 		$status = self::status_of( $result['decision'] );
 		if ( 200 !== $status ) {
@@ -520,6 +555,21 @@ class Evangtermine_Eventpage {
 	public static function canonical_url( $canonical ) {
 		$context = self::get_current();
 		return null === $context ? $canonical : $context['url'];
+	}
+
+	/**
+	 * Short link of an event page: core prints the one of the base page (`?p=`), which does not lead to the event.
+	 *
+	 * @param string $shortlink Short link.
+	 * @param int    $post_id   Post ID, 0 for the current page.
+	 * @return string
+	 */
+	public static function shortlink( $shortlink, $post_id = 0 ) {
+		$context = self::get_current();
+		if ( null === $context || ! in_array( (int) $post_id, array( 0, Evangtermine_Basepage::page_id() ), true ) ) {
+			return $shortlink;
+		}
+		return self::short_url_for( $context['event'] );
 	}
 
 	/**
