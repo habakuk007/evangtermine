@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-27T00:17:34+00:00\n"
+"PO-Revision-Date: 2026-12-27T00:59:25+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -44,35 +44,35 @@ msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:621
+#: application/controllers/class.evangtermine_eventpage.php:622
 #: application/views/class.evangtermine_listview.php:587
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
 
-#: application/controllers/class.evangtermine_eventpage.php:388
+#: application/controllers/class.evangtermine_eventpage.php:389
 msgid "This event is no longer available."
 msgstr "Diese Veranstaltung ist nicht mehr verfügbar."
 
-#: application/controllers/class.evangtermine_eventpage.php:390
+#: application/controllers/class.evangtermine_eventpage.php:391
 #: application/views/templates/list.php:43
 msgid "Too many requests. Please try again in a minute."
 msgstr "Zu viele Anfragen. Bitte versuche es in einer Minute erneut."
 
-#: application/controllers/class.evangtermine_eventpage.php:392
+#: application/controllers/class.evangtermine_eventpage.php:393
 msgid "The events are currently not available. Please try again later."
 msgstr "Die Veranstaltungen sind derzeit nicht verfügbar. Bitte versuche es später erneut."
 
-#: application/controllers/class.evangtermine_eventpage.php:394
+#: application/controllers/class.evangtermine_eventpage.php:395
 msgid "Please choose an event from the calendar."
 msgstr "Bitte wähle eine Veranstaltung aus dem Kalender aus."
 
-#: application/controllers/class.evangtermine_eventpage.php:622
+#: application/controllers/class.evangtermine_eventpage.php:623
 #: application/views/class.evangtermine_eventdetail.php:321
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
-#: application/controllers/class.evangtermine_eventpage.php:626
+#: application/controllers/class.evangtermine_eventpage.php:627
 #: application/views/class.evangtermine_eventdetail.php:425
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
@@ -594,109 +594,121 @@ msgstr "Der Cache wurde geleert."
 msgid "The events were included. They now have their own page on this site."
 msgstr "Die Termine wurden aufgenommen. Sie haben jetzt eine eigene Seite auf dieser Website."
 
-#: application/forms/options.php:278
+#. translators: %s: version number
+#: application/forms/options.php:220
+#, php-format
+msgid "Version %s"
+msgstr "Version %s"
+
+#. translators: 1: version number, 2: build number
+#: application/forms/options.php:223
+#, php-format
+msgid "Version %1$s (build %2$s)"
+msgstr "Version %1$s (Build %2$s)"
+
+#: application/forms/options.php:295
 msgid "On wide screens only (default)"
 msgstr "Nur auf breiten Bildschirmen (Standard)"
 
-#: application/forms/options.php:279
+#: application/forms/options.php:296
 msgid "Always"
 msgstr "Immer"
 
-#: application/forms/options.php:280
+#: application/forms/options.php:297
 msgid "Never"
 msgstr "Nie"
 
-#: application/forms/options.php:283
+#: application/forms/options.php:300
 msgid "A click on an event opens it in a popup above the list. Otherwise the page of the event opens. The links always lead to the page, for example in a new tab or from a search engine."
 msgstr "Ein Klick auf einen Termin öffnet ihn in einem Popup über der Liste. Sonst öffnet sich die Seite des Termins. Die Links führen immer zur Seite, zum Beispiel in einem neuen Tab oder aus einer Suchmaschine."
 
-#: application/forms/options.php:298
+#: application/forms/options.php:315
 msgid "— Automatic —"
 msgstr "— Automatisch —"
 
 #. translators: %s: address of a page
-#: application/forms/options.php:304
+#: application/forms/options.php:321
 #, php-format
 msgid "The links to all events lead here. “Automatic” takes the parent page of the event page or the first page with a list of events. At the moment: %s"
 msgstr "Die Links zu allen Terminen führen hierher. „Automatisch“ nimmt die übergeordnete Seite der Veranstaltungsseite oder die erste Seite mit einer Terminliste. Zurzeit: %s"
 
-#: application/forms/options.php:314
+#: application/forms/options.php:331
 msgid "Do not show in search engines (default)"
 msgstr "Nicht in Suchmaschinen anzeigen (Standard)"
 
-#: application/forms/options.php:315
+#: application/forms/options.php:332
 msgid "Show in search engines"
 msgstr "In Suchmaschinen anzeigen"
 
-#: application/forms/options.php:318
+#: application/forms/options.php:335
 msgid "Events that were entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only tells search engines not to list these pages (noindex)."
 msgstr "Termine, die im Kalender als intern erfasst sind, haben auch eine Seite. Wer die Adresse kennt, kann sie öffnen. Diese Einstellung bittet nur Suchmaschinen, die Seiten nicht aufzunehmen (noindex)."
 
-#: application/forms/options.php:370
+#: application/forms/options.php:387
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr "Warnung: Bei http:// ist die Verbindung zum Kalenderbetreiber unverschlüsselt. Ein Dritter im Netzwerk könnte die Termine verändern, die auf deiner Website angezeigt werden. Verwende https://, wenn der Kalenderbetreiber es anbietet."
 
-#: application/forms/options.php:392
+#: application/forms/options.php:409
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr "Der Host darf nur aus einem Domainnamen bestehen (ohne http://, ohne Pfad). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:396
+#: application/forms/options.php:413
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr "Dieser Host ist nicht erlaubt (lokale oder private Adresse bzw. nicht erreichbarer Port). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:406
+#: application/forms/options.php:423
 msgid "Basic settings"
 msgstr "Grundeinstellungen"
 
-#: application/forms/options.php:408
+#: application/forms/options.php:425
 msgid "Output mode"
 msgstr "Ausgabemodus"
 
-#: application/forms/options.php:409
+#: application/forms/options.php:426
 msgid "Organizer ID"
 msgstr "Veranstalter-ID"
 
-#: application/forms/options.php:410
+#: application/forms/options.php:427
 msgid "Deanery ID"
 msgstr "Dekanats-ID"
 
-#: application/forms/options.php:411
+#: application/forms/options.php:428
 msgid "Show events until they end"
 msgstr "Termine bis zu ihrem Ende anzeigen"
 
-#: application/forms/options.php:412
+#: application/forms/options.php:429
 msgid "CSS file"
 msgstr "CSS-Datei"
 
-#: application/forms/options.php:416
+#: application/forms/options.php:433
 msgid "Character encoding"
 msgstr "Zeichenkodierung"
 
-#: application/forms/options.php:419
+#: application/forms/options.php:436
 msgid "Protocol"
 msgstr "Protokoll"
 
-#: application/forms/options.php:420
+#: application/forms/options.php:437
 msgid "Calendar operator host"
 msgstr "Host des Kalenderbetreibers"
 
-#: application/forms/options.php:423
+#: application/forms/options.php:440
 msgid "Event page"
 msgstr "Veranstaltungsseite"
 
-#: application/forms/options.php:425
+#: application/forms/options.php:442
 msgid "Page with all events"
 msgstr "Seite mit allen Terminen"
 
-#: application/forms/options.php:427
+#: application/forms/options.php:444
 msgid "Events with their own page"
 msgstr "Termine mit eigener Seite"
 
-#: application/forms/options.php:428
+#: application/forms/options.php:445
 msgid "Internal events"
 msgstr "Interne Termine"
 
-#: application/forms/options.php:430
+#: application/forms/options.php:447
 msgid "Popup"
 msgstr "Popup"
 

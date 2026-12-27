@@ -202,8 +202,25 @@ function evangtermine_options() {
 	</form>
 	<?php evangtermine_show_scope_form(); ?>
 	<?php evangtermine_show_diagnostics(); ?>
+	<p class="description" id="et_version"><?php echo esc_html( evangtermine_version_text( ET_VERSION, ET_BUILD ) ); ?></p>
 </div>
 	<?php
+}
+
+/**
+ * Version und Build-Nummer für den Hinweis am Ende der Einstellungsseite.
+ *
+ * @param string $version Version des Plugins.
+ * @param string $build   Build-Nummer der ZIP-Datei, leer bei der Version von WordPress.org und bei einer Kopie aus Git.
+ * @return string
+ */
+function evangtermine_version_text( $version, $build ) {
+	if ( '' === $build ) {
+		/* translators: %s: version number */
+		return sprintf( __( 'Version %s', 'evangtermine' ), $version );
+	}
+	/* translators: 1: version number, 2: build number */
+	return sprintf( __( 'Version %1$s (build %2$s)', 'evangtermine' ), $version, $build );
 }
 
 /**
