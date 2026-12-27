@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T00:40:07+00:00\n"
+"POT-Creation-Date: 2026-12-27T00:59:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -594,109 +594,121 @@ msgstr ""
 msgid "The events were included. They now have their own page on this site."
 msgstr ""
 
-#: application/forms/options.php:278
+#. translators: %s: version number
+#: application/forms/options.php:220
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#. translators: 1: version number, 2: build number
+#: application/forms/options.php:223
+#, php-format
+msgid "Version %1$s (build %2$s)"
+msgstr ""
+
+#: application/forms/options.php:295
 msgid "On wide screens only (default)"
 msgstr ""
 
-#: application/forms/options.php:279
+#: application/forms/options.php:296
 msgid "Always"
 msgstr ""
 
-#: application/forms/options.php:280
+#: application/forms/options.php:297
 msgid "Never"
 msgstr ""
 
-#: application/forms/options.php:283
+#: application/forms/options.php:300
 msgid "A click on an event opens it in a popup above the list. Otherwise the page of the event opens. The links always lead to the page, for example in a new tab or from a search engine."
 msgstr ""
 
-#: application/forms/options.php:298
+#: application/forms/options.php:315
 msgid "— Automatic —"
 msgstr ""
 
 #. translators: %s: address of a page
-#: application/forms/options.php:304
+#: application/forms/options.php:321
 #, php-format
 msgid "The links to all events lead here. “Automatic” takes the parent page of the event page or the first page with a list of events. At the moment: %s"
 msgstr ""
 
-#: application/forms/options.php:314
+#: application/forms/options.php:331
 msgid "Do not show in search engines (default)"
 msgstr ""
 
-#: application/forms/options.php:315
+#: application/forms/options.php:332
 msgid "Show in search engines"
 msgstr ""
 
-#: application/forms/options.php:318
+#: application/forms/options.php:335
 msgid "Events that were entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only tells search engines not to list these pages (noindex)."
 msgstr ""
 
-#: application/forms/options.php:370
+#: application/forms/options.php:387
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr ""
 
-#: application/forms/options.php:392
+#: application/forms/options.php:409
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:396
+#: application/forms/options.php:413
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:406
+#: application/forms/options.php:423
 msgid "Basic settings"
 msgstr ""
 
-#: application/forms/options.php:408
+#: application/forms/options.php:425
 msgid "Output mode"
 msgstr ""
 
-#: application/forms/options.php:409
+#: application/forms/options.php:426
 msgid "Organizer ID"
 msgstr ""
 
-#: application/forms/options.php:410
+#: application/forms/options.php:427
 msgid "Deanery ID"
 msgstr ""
 
-#: application/forms/options.php:411
+#: application/forms/options.php:428
 msgid "Show events until they end"
 msgstr ""
 
-#: application/forms/options.php:412
+#: application/forms/options.php:429
 msgid "CSS file"
 msgstr ""
 
-#: application/forms/options.php:416
+#: application/forms/options.php:433
 msgid "Character encoding"
 msgstr ""
 
-#: application/forms/options.php:419
+#: application/forms/options.php:436
 msgid "Protocol"
 msgstr ""
 
-#: application/forms/options.php:420
+#: application/forms/options.php:437
 msgid "Calendar operator host"
 msgstr ""
 
-#: application/forms/options.php:423
+#: application/forms/options.php:440
 msgid "Event page"
 msgstr ""
 
-#: application/forms/options.php:425
+#: application/forms/options.php:442
 msgid "Page with all events"
 msgstr ""
 
-#: application/forms/options.php:427
+#: application/forms/options.php:444
 msgid "Events with their own page"
 msgstr ""
 
-#: application/forms/options.php:428
+#: application/forms/options.php:445
 msgid "Internal events"
 msgstr ""
 
-#: application/forms/options.php:430
+#: application/forms/options.php:447
 msgid "Popup"
 msgstr ""
 

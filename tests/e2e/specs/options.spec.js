@@ -38,6 +38,12 @@ test.describe( 'options page', () => {
 		}
 	} );
 
+	test( 'a note at the end names the version (#318)', async ( { page } ) => {
+		await visit( page, OPTIONS_PAGE );
+		// The build number is only in the ZIP.
+		await expect( page.locator( '.wrap > :last-child' ) ).toHaveText( /^Version \d+\.\d+\.\d+$/ );
+	} );
+
 	test( 'values with quotes and HTML are cleaned when saved and escaped when shown', async ( { page } ) => {
 		await visit( page, OPTIONS_PAGE );
 		await page.locator( 'input[name="vid"]' ).fill( '12" onfocus="window.__xss=1" autofocus="' );

@@ -562,6 +562,11 @@ msgstr "Geändert: Kacheln von <code>[et_panels]</code> zeigen das Datum unter d
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Added: the settings page shows the version and the build number of the plugin."
+msgstr "Hinzugefügt: Die Einstellungsseite zeigt die Version und die Build-Nummer des Plugins."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Changed: the detail view of an event no longer shows its channels."
 msgstr "Geändert: Die Detailansicht einer Veranstaltung zeigt deren Kanäle nicht mehr."
 

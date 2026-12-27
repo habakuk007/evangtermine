@@ -4,6 +4,8 @@ Die Einstellungen finden Sie unter „Einstellungen“ > „Evangelische Termine
 
 In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
+Ganz unten auf der Seite stehen die Version und die Build-Nummer des Plugins. Geben Sie beide an, wenn Sie einen Fehler melden.
+
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
 | Ausgabemodus | `evangtermine_mode` | JSON | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
