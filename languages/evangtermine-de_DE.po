@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-26T23:13:43+00:00\n"
+"PO-Revision-Date: 2026-12-27T00:02:25+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -1276,28 +1276,24 @@ msgid "Target group"
 msgstr "Zielgruppe"
 
 #: application/views/class.evangtermine_eventdetail.php:821
-msgid "Channels"
-msgstr "Kanäle"
-
-#: application/views/class.evangtermine_eventdetail.php:822
 #: application/views/class.evangtermine_listview.php:549
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:824
+#: application/views/class.evangtermine_eventdetail.php:823
 #: application/views/class.evangtermine_listview.php:555
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:847
+#: application/views/class.evangtermine_eventdetail.php:846
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:851
+#: application/views/class.evangtermine_eventdetail.php:850
 msgid "Share"
 msgstr "Teilen"
 
-#: application/views/class.evangtermine_eventdetail.php:854
+#: application/views/class.evangtermine_eventdetail.php:853
 msgid "Print"
 msgstr "Drucken"
 

@@ -808,7 +808,7 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Category, target group, channels, accessibility and language.
+	 * Category, target group, accessibility and language. Not the channels: they are keywords to filter events by, not for visitors.
 	 *
 	 * @param array $event Event.
 	 * @return string
@@ -818,7 +818,6 @@ class Evangtermine_Eventdetail {
 		$rows = array(
 			array( __( 'Category', 'evangtermine' ), self::val( $event, 'type' ) ),
 			array( __( 'Target group', 'evangtermine' ), self::val( $event, 'people' ) ),
-			array( __( 'Channels', 'evangtermine' ), isset( $event['channels'] ) && is_array( $event['channels'] ) ? implode( ', ', $event['channels'] ) : '' ),
 			array( __( 'Accessibility', 'evangtermine' ), self::val( $event, 'access' ) ),
 			// German is what a visitor expects.
 			array( __( 'Language', 'evangtermine' ), 'deutsch' === strtolower( self::val( $event, 'language' ) ) ? '' : self::val( $event, 'language' ) ),

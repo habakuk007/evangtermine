@@ -111,7 +111,8 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'href="mailto:anna@example.org"', $html );
 		$this->assertStringContainsString( '>example.org</a>', $html );
 		$this->assertStringContainsString( '<dt>Accessibility</dt><dd>Induktive Höranlage</dd>', $html );
-		$this->assertStringContainsString( '<dt>Channels</dt><dd>A, B</dd>', $html );
+		$this->assertStringNotContainsString( 'Channels', $html );
+		$this->assertStringNotContainsString( 'A, B', $html );
 		$this->assertStringContainsString( 'data-et-print', $html );
 	}
 
