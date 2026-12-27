@@ -48,7 +48,7 @@ Schön, dass Sie da sind! Das ist bei uns los:
 - Text **außerhalb** der Platzhalter erscheint weiterhin überall.
 - Ohne schließenden Platzhalter, oder wenn nichts dazwischen steht, bleibt es bei der Liste.
 
-**Weiterleitung:** Wählen Sie in den Einstellungen unter „Veranstaltungsseite ohne Termin“ die Weiterleitung. Besucher kommen dann auf die „Seite mit allen Terminen“, siehe unten. Die Seiten der Termine bleiben, wie sie sind.
+**Weiterleitung:** Wählen Sie in den Einstellungen unter „Veranstaltungsseite ohne Termin“ die Weiterleitung. Besucher kommen dann auf die „Seite mit allen Terminen“, siehe unten. Die Seiten der Termine bleiben, wie sie sind. Die Weiterleitung hat Vorrang vor eigenen Inhalten zwischen den Platzhaltern.
 
 ### Seite mit allen Terminen
 

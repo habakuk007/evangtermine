@@ -317,8 +317,7 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 		await site.call( 'event-page', { content: '[et_detail]\nErste Zeile\n\nZweiter Absatz\n[/et_detail]\n\nDanach' } );
 		await page.goto( '/veranstaltung/' );
 		const own = page.locator( '.et_base_content' );
-		await expect( own ).toContainText( 'Erste Zeile' );
-		await expect( own ).toContainText( 'Zweiter Absatz' );
+		await expect( own.locator( 'p' ) ).toHaveText( [ 'Erste Zeile', 'Zweiter Absatz' ] );
 		await expect( own ).not.toContainText( 'Danach' );
 		await expect( page.locator( 'body' ) ).toContainText( 'Danach' );
 
@@ -335,7 +334,7 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 		await page.locator( '#submit' ).click();
 		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'redirect' );
 
-		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer' );
+		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer&page_id=1' );
 		expect( moved.status() ).toBe( 302 );
 		const target = new URL( moved.headers().location );
 		expect( target.pathname + target.search ).toBe( '/et-panels/?utm_source=flyer' );

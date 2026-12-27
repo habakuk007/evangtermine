@@ -411,7 +411,7 @@ class Evangtermine_Eventpage {
 
 	/**
 	 * Adds the query string of the request (campaign parameters and the like) to a redirect target. The internal
-	 * variables and the 3.x parameter are removed.
+	 * variables, the 3.x parameter and the page variables of WordPress (they name the page that is left) are removed.
 	 *
 	 * @param string $url Target URL.
 	 * @return string
@@ -422,7 +422,7 @@ class Evangtermine_Eventpage {
 			return $url;
 		}
 		parse_str( $query, $args );
-		unset( $args[ self::QUERY_EVENT ], $args[ self::QUERY_ICAL ], $args['etID'] );
+		unset( $args[ self::QUERY_EVENT ], $args[ self::QUERY_ICAL ], $args['etID'], $args['p'], $args['page_id'], $args['pagename'] );
 		// Plain keys only: add_query_arg() does not encode keys, and a decoded key could carry a separator.
 		foreach ( array_keys( $args ) as $key ) {
 			if ( ! preg_match( '/^[A-Za-z0-9_-]+$/D', (string) $key ) ) {
@@ -465,7 +465,7 @@ class Evangtermine_Eventpage {
 	 * @return void
 	 */
 	private static function redirect_base_page() {
-		if ( ! self::is_base_page() || is_preview() || is_customize_preview() || is_feed() ) {
+		if ( ! self::is_base_page() || is_preview() || is_customize_preview() || is_feed() || is_embed() ) {
 			return;
 		}
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
@@ -608,8 +608,11 @@ class Evangtermine_Eventpage {
 	 * @return string Empty if there is nothing to show.
 	 */
 	public static function own_content( $content ) {
-		$content = (string) preg_replace( '#^(?:\s|</p>|<br\s*/?>)+|(?:\s|<p>|<br\s*/?>)+$#i', '', (string) $content );
-		// Text on the line of a placeholder: one half of a paragraph is left.
+		$content = (string) preg_replace( '#^(?:\s|&nbsp;|<p>(?:\s|&nbsp;)*</p>|</p>|<br\s*/?>)+|(?:\s|&nbsp;|<p>(?:\s|&nbsp;)*</p>|<p>|<br\s*/?>)+$#i', '', (string) $content );
+		// Text on the line of a placeholder: WordPress took away the start of the first paragraph, or the end of the last one.
+		if ( preg_match_all( '#<(/?)p(?:\s[^>]*)?>#i', $content, $tags ) ) {
+			$content = ( '/' === $tags[1][0] ? '<p>' : '' ) . $content . ( '' === end( $tags[1] ) ? '</p>' : '' );
+		}
 		return preg_match_all( '#<p[\s>]#i', $content ) === preg_match_all( '#</p>#i', $content ) ? $content : force_balance_tags( $content );
 	}
 

@@ -307,7 +307,11 @@ class EventpageTest extends Et_Test_Case {
 			'blocks'                => array( "</p>\n<p class=\"a\">Text</p>\n<ul><li>x</li></ul>\n<p>", "<p class=\"a\">Text</p>\n<ul><li>x</li></ul>" ),
 			'same line'             => array( 'Text', 'Text' ),
 			'pre is no paragraph'   => array( '<pre>x</pre>', '<pre>x</pre>' ),
-			'half of a paragraph'   => array( "<br />\nText</p>\n<p>More</p>\n<p>", "balanced:Text</p>\n<p>More</p>" ),
+			'only a hard space'     => array( "</p>\n<p>&nbsp;</p>\n<p>", '' ),
+			'first half missing'    => array( "<br />\nText</p>\n<p>More</p>\n<p>", "<p>Text</p>\n<p>More</p>" ),
+			'last half missing'     => array( "</p>\n<p>Text</p>\n<p>More<br />\n", "<p>Text</p>\n<p>More</p>" ),
+			'both halves missing'   => array( "<br />\nText</p>\n<p>More<br />\n", "<p>Text</p>\n<p>More</p>" ),
+			'broken in the middle'  => array( '<p>a<p>b</p>', 'balanced:<p>a<p>b</p>' ),
 		);
 	}
 
