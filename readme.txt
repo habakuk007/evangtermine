@@ -203,6 +203,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: a short permanent address for every event, for example `/veranstaltung/8160643/`. It stays the same when title or date change.
 * Added: a share button for events on phones and tablets.
 * Changed: tiles of `[et_panels]` show the date below the image; the credits are in the popup and on the event page.
+* Changed: the detail view of an event no longer shows its channels.
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
 * Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
