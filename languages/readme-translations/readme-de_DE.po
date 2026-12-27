@@ -584,6 +584,10 @@ msgid "Fixed: on some servers browsers kept the events of <code>[et_minical]</co
 msgstr "Behoben: Auf manchen Servern behielten Browser die Termine von <code>[et_minical]</code> und des Popups bis zu 30 Tage."
 
 #. Found in changelog list item.
+msgid "Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens."
+msgstr "Behoben: Mit dem Plugin wp-typography enthielten kopierte E-Mail-Adressen von Veranstaltungen besondere Bindestriche."
+
+#. Found in changelog list item.
 #, gp-priority: low
 msgid "Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles."
 msgstr "Behoben: Auf Seiten des Plugins „AMP“ fehlte der Detailansicht einer Veranstaltung ein Teil ihrer Gestaltung."

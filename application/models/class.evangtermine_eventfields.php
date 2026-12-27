@@ -98,6 +98,7 @@ class Evangtermine_Eventfields {
 			'Berufsgruppe',
 			'Dekanatsbezirk',
 			'Landkreis',
+			'Regierungsbezirk',
 		),
 		// Data for the work with the calendar.
 		self::HIDDEN    => array(

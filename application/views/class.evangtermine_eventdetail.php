@@ -652,7 +652,7 @@ class Evangtermine_Eventdetail {
 	private static function terms( array $fields ) {
 		$html = '';
 		foreach ( $fields as $field ) {
-			$html .= '<dt>' . esc_html( $field['label'] ) . '</dt><dd>' . $field['html'] . '</dd>';
+			$html .= '<dt>' . esc_html( ucfirst( $field['label'] ) ) . '</dt><dd>' . $field['html'] . '</dd>';
 		}
 		return $html;
 	}
@@ -680,12 +680,11 @@ class Evangtermine_Eventdetail {
 		$long  = ''; // After the short ones, which stand side by side.
 		foreach ( self::group_fields( $args, Evangtermine_Eventfields::FACTS ) as $field ) {
 			$class = 'et_fact et_fact_' . Evangtermine_Eventfields::icon( $field['label'] );
-			$label = $field['label'];
+			$label = ucfirst( $field['label'] );
 			$value = $field['html'];
 			if ( 'ja' === strtolower( $field['plain'] ) ) {
 				// The label says it: "Familienfreundlich".
 				$class .= ' et_fact_yes';
-				$label  = ucfirst( $label );
 				$value  = '<span class="screen-reader-text">' . $value . '</span>';
 			} elseif ( strlen( $field['plain'] ) > 60 ) {
 				$class .= ' et_fact_long';
@@ -755,6 +754,7 @@ class Evangtermine_Eventdetail {
 		foreach ( $fields as $field ) {
 			$plain = $field['plain'];
 			$class = 'et_field';
+			$typo  = ' noTypo'; // The plugin wp-typography would put special hyphens into addresses and numbers; copied, they do not work.
 			$value = $field['html'];
 			// The same rule as for the organiser: only plain addresses, see organiser_contact().
 			if ( is_email( $plain ) && preg_match( '/^[A-Za-z0-9._%+@-]+$/', $plain ) ) {
@@ -765,8 +765,10 @@ class Evangtermine_Eventdetail {
 				// "+49 (0)911 ...": the zero in brackets is not dialled after the country code.
 				$number = 0 === strpos( $plain, '+' ) ? str_replace( '(0)', '', $plain ) : $plain;
 				$value  = '<a href="' . esc_url( 'tel:' . preg_replace( '/[^0-9+]/', '', $number ), array( 'tel' ) ) . '">' . esc_html( $plain ) . '</a>';
+			} else {
+				$typo = '';
 			}
-			$html .= '<div class="' . $class . '"><span class="et_field_label">' . esc_html( rtrim( $field['label'], ': ' ) ) . ':</span> <span class="et_field_value">' . $value . '</span></div>';
+			$html .= '<div class="' . $class . '"><span class="et_field_label">' . esc_html( ucfirst( rtrim( $field['label'], ': ' ) ) ) . ':</span> <span class="et_field_value' . $typo . '">' . $value . '</span></div>';
 		}
 		return $html;
 	}
@@ -868,7 +870,7 @@ class Evangtermine_Eventdetail {
 			$html .= '<p class="et_contact_name">' . esc_html( $person['name'] ) . '</p>';
 		}
 		if ( ! empty( $person['email'] ) && is_email( $person['email'] ) ) {
-			$html .= '<p class="et_contact_email"><a href="' . esc_url( 'mailto:' . $person['email'], array( 'mailto' ) ) . '">' . esc_html( $person['email'] ) . '</a></p>';
+			$html .= '<p class="et_contact_email noTypo"><a href="' . esc_url( 'mailto:' . $person['email'], array( 'mailto' ) ) . '">' . esc_html( $person['email'] ) . '</a></p>';
 		}
 		if ( ! empty( $person['contact'] ) ) {
 			$html .= '<p class="et_contact_text">' . self::link_urls( self::text( $person['contact'] ) ) . '</p>';
@@ -941,7 +943,7 @@ class Evangtermine_Eventdetail {
 		$email = self::val( $org, 'email' );
 		// is_email() also allows characters (& and ') that antispambot() would hand on raw: keep to the plain ones.
 		if ( '' !== $email && is_email( $email ) && preg_match( '/^[A-Za-z0-9._%+@-]+$/', $email ) ) {
-			return '<a href="mailto:' . antispambot( $email, 1 ) . '">' . antispambot( $email ) . '</a>';
+			return '<a class="noTypo" href="mailto:' . antispambot( $email, 1 ) . '">' . antispambot( $email ) . '</a>';
 		}
 		$contact = self::val( $org, 'contact' );
 		return '' !== $contact ? self::text( $contact ) : '';

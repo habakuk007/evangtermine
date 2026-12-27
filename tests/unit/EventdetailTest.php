@@ -166,6 +166,8 @@ class EventdetailTest extends Et_Test_Case {
 				'people' => 'Alle Zielgruppen',
 				'detail' => array(
 					'Bereich'                                  => 'Gottesdienste im Freien',
+					'Regierungsbezirk'                         => 'Mittelfranken',
+					'musikalische Kategorie'                   => 'Gesang/Chormusik',
 					'Pfarramt'                                 => 'Dekanat Musterstadt',
 					'Telefon des Pfarramtes'                   => '0911 123456 0',
 					'Emailadresse des Pfarramts'               => 'amt@example.org',
@@ -194,14 +196,16 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'Am Brunnen', $this->part( $html, 'et_event_place' ) );
 		$contact = $this->part( $html, 'et_event_contact' );
 		$this->assertStringContainsString( 'Dekanat Musterstadt', $contact );
-		$this->assertStringContainsString( '<a href="tel:09111234560">0911 123456 0</a>', $contact );
+		$this->assertStringContainsString( '<span class="et_field_value noTypo"><a href="tel:09111234560">0911 123456 0</a>', $contact );
 		$this->assertStringContainsString( 'et_field_email', $contact );
 		$this->assertStringNotContainsString( 'amt@example.org', $html ); // antispambot().
 		$this->assertSame( 1, substr_count( $contact, 'Anna Muster' ) );  // The contact person is in charge: once.
 
 		$this->assertLessThan( strpos( $facts, 'Ausweichtermin' ), strpos( $facts, 'Familienfreundlich' ) ); // Short ones first.
 
-		$this->assertStringContainsString( '<dt>Bereich</dt>', $this->part( $html, 'et_event_meta' ) );
+		foreach ( array( 'Bereich', 'Regierungsbezirk', 'Musikalische Kategorie' ) as $label ) {
+			$this->assertStringContainsString( '<dt>' . $label . '</dt>', $this->part( $html, 'et_event_meta' ) );
+		}
 		// Not known, so it stays, also with "Nein".
 		$this->assertStringContainsString( '<dt>Anmeldung nötig</dt><dd>Nein</dd>', $this->part( $html, 'et_event_more' ) );
 		foreach ( array( 'Bergbahn', 'politische Gemeinde', 'Handlungsfeld', 'keine Angabe', 'Alle Zielgruppen' ) as $hidden ) {
@@ -498,7 +502,7 @@ class EventdetailTest extends Et_Test_Case {
 	public function test_organiser_email_fallback_is_obfuscated(): void {
 		$html = $this->organiser_html( array( 'name' => 'Gemeinde', 'url' => '', 'email' => 'info@example.org', 'contact' => 'Tel. 089 1' ) );
 
-		$this->assertStringContainsString( '<a href="mailto:&#x69;n&#x66;o&#x40;e', $html );
+		$this->assertStringContainsString( '<a class="noTypo" href="mailto:&#x69;n&#x66;o&#x40;e', $html );
 		$this->assertStringNotContainsString( 'info@example.org', $html );
 		$this->assertStringNotContainsString( 'Tel. 089', $html );
 	}
