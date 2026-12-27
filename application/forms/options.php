@@ -82,7 +82,7 @@ function evangtermine_show_page() {
 			'echo'              => false,
 		)
 	);
-	evangtermine_show_description( 'et_option_page', __( 'The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. If you rename or move the page, the old addresses forward to the new ones.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_page', __( 'The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. Text between [et_detail] and [/et_detail] appears only when somebody opens the page without an event, instead of the next events. If you rename or move the page, the old addresses forward to the new ones.', 'evangtermine' ) );
 }
 
 /**
@@ -322,6 +322,30 @@ function evangtermine_show_calendar_page() {
 }
 
 /**
+ * Auswahl: was geschieht, wenn jemand die Veranstaltungsseite ohne einen Termin aufruft (#324).
+ *
+ * @return void
+ */
+function evangtermine_show_base_view() {
+	$choices = array(
+		Evangtermine_Basepage::VIEW_PAGE     => __( 'Show the page (default)', 'evangtermine' ),
+		Evangtermine_Basepage::VIEW_REDIRECT => __( 'Redirect to the page with all events', 'evangtermine' ),
+	);
+	evangtermine_show_select( 'et_option_base_view', Evangtermine_Basepage::OPTION_VIEW, $choices, evangtermine_sanitize_base_view( get_option( Evangtermine_Basepage::OPTION_VIEW ) ) );
+	evangtermine_show_description( 'et_option_base_view', __( 'What visitors get who open the event page without an event. The page shows the next events, or your own content between [et_detail] and [/et_detail]. The pages of the events stay as they are.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_base_view.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_base_view( $value ) {
+	return evangtermine_sanitize_choice( $value, array( Evangtermine_Basepage::VIEW_PAGE, Evangtermine_Basepage::VIEW_REDIRECT ), Evangtermine_Basepage::VIEW_PAGE );
+}
+
+/**
  * Auswahl: ob Suchmaschinen die Seiten interner Termine aufnehmen dürfen (#297).
  *
  * @return void
@@ -441,6 +465,8 @@ function evangtermine_admin_init() {
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_PAGE, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_setting' ) ) );
 		add_settings_field( Evangtermine_Basepage::OPTION_CALENDAR, __( 'Page with all events', 'evangtermine' ), 'evangtermine_show_calendar_page', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_calendar_page' ) );
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_CALENDAR, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_calendar' ) ) );
+		add_settings_field( Evangtermine_Basepage::OPTION_VIEW, __( 'Event page without an event', 'evangtermine' ), 'evangtermine_show_base_view', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_base_view' ) );
+		register_setting( 'et_group', Evangtermine_Basepage::OPTION_VIEW, array( 'sanitize_callback' => 'evangtermine_sanitize_base_view' ) );
 		add_settings_field( Evangtermine_Scope::OPTION, __( 'Events with their own page', 'evangtermine' ), 'evangtermine_show_scope', 'et_menu_slug', 'et_section' );
 		add_settings_field( Evangtermine_Seo::INTERNAL_OPTION, __( 'Internal events', 'evangtermine' ), 'evangtermine_show_internal', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_internal' ) );
 		register_setting( 'et_group', Evangtermine_Seo::INTERNAL_OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_internal' ) );

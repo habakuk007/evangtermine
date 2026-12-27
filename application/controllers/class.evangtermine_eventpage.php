@@ -263,6 +263,7 @@ class Evangtermine_Eventpage {
 		$segment = (string) get_query_var( self::QUERY_EVENT );
 		if ( '' === $segment ) {
 			self::redirect_legacy_link();
+			self::redirect_base_page();
 			return;
 		}
 		if ( ! self::is_base_page() ) {
@@ -459,6 +460,23 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
+	 * The base page without an event goes to the page with all events, if the setting says so. A 302: the setting can change.
+	 *
+	 * @return void
+	 */
+	private static function redirect_base_page() {
+		if ( ! self::is_base_page() || is_preview() || is_customize_preview() || is_feed() ) {
+			return;
+		}
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
+		$url    = in_array( $method, array( 'GET', 'HEAD' ), true ) ? Evangtermine_Basepage::redirect_url() : '';
+		if ( '' !== $url ) {
+			wp_safe_redirect( self::keep_query( $url ), 302, 'Evangelische Termine' );
+			exit;
+		}
+	}
+
+	/**
 	 * Sends the status of the response and prepares the query for it. A real 404 sets the `is_404()` flag (the theme shows
 	 * its 404 page); 200, 410, 429 and 503 keep the base page, which shows a note through the placeholder.
 	 *
@@ -583,11 +601,27 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
-	 * Placeholder `[et_detail]`: the event, or a note for the status of the request.
+	 * Content between `[et_detail]` and `[/et_detail]`, without the halves of the paragraphs that WordPress puts around the two
+	 * placeholders ("<p>[et_detail]</p> ... <p>[/et_detail]</p>").
 	 *
+	 * @param string|null $content Content.
+	 * @return string Empty if there is nothing to show.
+	 */
+	public static function own_content( $content ) {
+		$content = (string) preg_replace( '#^(?:\s|</p>|<br\s*/?>)+|(?:\s|<p>|<br\s*/?>)+$#i', '', (string) $content );
+		// Text on the line of a placeholder: one half of a paragraph is left.
+		return preg_match_all( '#<p[\s>]#i', $content ) === preg_match_all( '#</p>#i', $content ) ? $content : force_balance_tags( $content );
+	}
+
+	/**
+	 * Placeholder `[et_detail]`: the event, or a note for the status of the request. `[et_detail]...[/et_detail]`: the content in
+	 * between is shown when the page is opened without an event, instead of the next events (D62).
+	 *
+	 * @param array|string $attributes Attributes, not used.
+	 * @param string|null  $content    Content of the enclosing form.
 	 * @return string HTML.
 	 */
-	public static function shortcode() {
+	public static function shortcode( $attributes = array(), $content = null ) {
 		// Only on the base page: elsewhere (another page, an excerpt) the placeholder prints nothing.
 		if ( ! self::is_enabled() || ! self::is_base_page() ) {
 			return '';
@@ -615,6 +649,12 @@ class Evangtermine_Eventpage {
 		}
 		if ( 404 === $status ) {
 			return '';
+		}
+		$own = 0 === $status ? self::own_content( $content ) : '';
+		if ( '' !== $own ) {
+			// WordPress took only the outer placeholder out of its paragraph, not the shortcodes in between.
+			/** This filter is documented at the end of this method. */
+			return (string) apply_filters( 'evangtermine_event_notice_html', '<div class="et_base_content">' . do_shortcode( shortcode_unautop( $own ) ) . '</div>', 0 );
 		}
 		// The base page without an event: the next events, so that the page is of use when somebody opens it.
 		$list = 0 === $status ? Evangtermine_Listview::render_upcoming() : '';

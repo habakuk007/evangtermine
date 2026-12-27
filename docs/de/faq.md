@@ -124,6 +124,10 @@ Ja, wenn die Landeskirche einen eigenen Kalender-Server mit derselben Schnittste
 
 Verwenden Sie `[et_teaser]` statt `[et_veranstalter]`. `[et_veranstalter]` zeigt immer das Filterformular.
 
+## Welche Vorteile haben die Veranstaltungsseiten für Suchmaschinen?
+
+Suchmaschinen können jeden Termin auf Ihrer Website finden statt nur im Kalender. Einzelheiten und Tipps stehen unter [Suchmaschinen (SEO)](suchmaschinen.md).
+
 ## Ein Termin hat keine eigene Seite, der Link führt zum Kalender
 
 Der Termin gehört nicht zu den „Terminen mit eigener Seite“. Die Einstellung nennt die betroffenen Seiten und Widgets und nimmt deren Termine auf Knopfdruck auf. Mehr dazu: [Welche Termine eine Seite erhalten](veranstaltungsseiten.md#welche-termine-eine-seite-erhalten).

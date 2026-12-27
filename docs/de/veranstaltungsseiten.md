@@ -30,7 +30,25 @@ Das Plugin legt **eine** Seite an: „Veranstaltung“. Sie enthält den Platzha
 
 Eine andere Seite wählen Sie in den Einstellungen unter „Veranstaltungsseite“. Liegt die Seite im Papierkorb, sind die Adressen der Termine nicht erreichbar, bis Sie sie wiederherstellen. Beim Löschen des Plugins bleibt die Seite erhalten, weil sie eigenen Text enthalten kann; löschen Sie sie bei Bedarf von Hand.
 
-Rufen Besucher die Seite ohne einen Termin auf, sehen sie die nächsten zehn öffentlichen Termine.
+### Aufruf ohne einen Termin
+
+Manche Besucher öffnen `/veranstaltung/` direkt, zum Beispiel weil sie eine Adresse gekürzt haben. Sie sehen dann die nächsten zehn öffentlichen Termine. Das können Sie ändern:
+
+**Eigener Inhalt:** Schreiben Sie auf der Seite „Veranstaltung“ zwischen einen öffnenden und einen schließenden Platzhalter, was Besucher sehen sollen:
+
+```text
+[et_detail]
+Schön, dass Sie da sind! Das ist bei uns los:
+[et_panels itemsperpage="6"]
+[/et_detail]
+```
+
+- Dieser Inhalt erscheint **nur** ohne einen Termin. Auf den Seiten der Termine ist er nicht zu sehen.
+- Möglich sind Texte, Bilder, Buttons und andere Shortcodes. Im Block-Editor fügen Sie `[et_detail]` und `[/et_detail]` als zwei Blöcke „Shortcode“ ein und Ihre Blöcke dazwischen. Beide Platzhalter müssen auf derselben Ebene stehen, also nicht einer davon in einer Spalte.
+- Text **außerhalb** der Platzhalter erscheint weiterhin überall.
+- Ohne schließenden Platzhalter, oder wenn nichts dazwischen steht, bleibt es bei der Liste.
+
+**Weiterleitung:** Wählen Sie in den Einstellungen unter „Veranstaltungsseite ohne Termin“ die Weiterleitung. Besucher kommen dann auf die „Seite mit allen Terminen“, siehe unten. Die Seiten der Termine bleiben, wie sie sind.
 
 ### Seite mit allen Terminen
 
@@ -115,16 +133,9 @@ Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zur
 
 Jede Veranstaltungsseite hat einen eigenen Titel, eine Beschreibung, Angaben für die Vorschau in sozialen Netzwerken und strukturierte Daten für Veranstaltungen (schema.org). Die Kontaktperson steht nicht in den strukturierten Daten. Die kommenden Termine stehen in der Sitemap Ihrer Website; das Plugin erneuert sie im Hintergrund etwa alle sechs Stunden.
 
-| SEO-Plugin | Verhalten |
-|------------|-----------|
-| keines | Das Plugin gibt alle Angaben selbst aus. |
-| Yoast SEO, Rank Math | Die Angaben und die Sitemap laufen über das SEO-Plugin. |
-| Yoast SEO oder Rank Math ohne deren strukturierte Daten, zum Beispiel mit „Schema & Structured Data for WP“ | Wie oben; die strukturierten Daten der Veranstaltung gibt das Plugin selbst aus. |
-| ein anderes, zum Beispiel All in One SEO | Die Veranstaltungsseiten funktionieren, werden Suchmaschinen aber nicht angeboten (`noindex`). Ein Hinweis in der Verwaltung nennt das Plugin. |
+Mit Yoast SEO und Rank Math laufen die Angaben über das SEO-Plugin. Mit einem anderen SEO-Plugin funktionieren die Seiten, werden Suchmaschinen aber nicht angeboten.
 
-Der Grund für die letzte Zeile: Ein nicht unterstütztes SEO-Plugin würde jeden Termin als Kopie derselben Seite ausweisen.
-
-**Doppelte Inhalte:** Dieselben Termine stehen auch im Kalender der Evangelischen Termine und oft auf regionalen Portalen. Suchmaschinen entscheiden selbst, welche Fassung sie zeigen. Das Plugin kann das nicht erzwingen. Ob Ihre Seiten aufgenommen werden, sehen Sie in der Google Search Console: Anteil der indexierten Adressen unter `/veranstaltung/`, Klicks und die Meldung „Duplikat – Google hat eine andere Seite als der Nutzer als kanonische Seite bestimmt“. Eigener Text auf der Seite „Veranstaltung“ hilft, die Fassungen zu unterscheiden.
+Welche Vorteile das bringt, was Sie selbst beitragen können und wo die Grenzen liegen, steht unter [Suchmaschinen (SEO)](suchmaschinen.md).
 
 ## Statistik mit Matomo und anderen Diensten
 
