@@ -42,14 +42,6 @@
 	color: inherit;
 }
 
-@container (min-width: 34rem) {
-	.et_remote_detail .et_content_row {
-		display: grid;
-		grid-template-columns: minmax(11em, 30%) minmax(0, 1fr);
-		column-gap: 1rem;
-	}
-}
-
 /* "Zurück" and the icons share one line and wrap as a whole. */
 .et_remote_detail .et_headlinks {
 	display: flex;
@@ -146,4 +138,17 @@
 
 .et_remote_detail .et_detail_litname {
 	font-size: 0.875em;
+}
+
+/* Label and value side by side. */
+/*
+ * Keep this block last, with one rule: the CSS parser of the AMP plugin does not know @container. It drops the first rule, keeps
+ * further ones without their condition and swallows the next at-rule, for example @media print (#315, AmpStylesTest).
+ */
+@container (min-width: 34rem) {
+	.et_remote_detail .et_content_row {
+		display: grid;
+		grid-template-columns: minmax(11em, 30%) minmax(0, 1fr);
+		column-gap: 1rem;
+	}
 }
