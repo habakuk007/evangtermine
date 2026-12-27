@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T22:49:29+00:00\n"
+"POT-Creation-Date: 2026-12-27T23:11:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -44,35 +44,35 @@ msgid "Shows a list of the upcoming events."
 msgstr ""
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:622
+#: application/controllers/class.evangtermine_eventpage.php:661
 #: application/views/class.evangtermine_listview.php:587
 msgid "Upcoming events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:389
+#: application/controllers/class.evangtermine_eventpage.php:390
 msgid "This event is no longer available."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:391
+#: application/controllers/class.evangtermine_eventpage.php:392
 #: application/views/templates/list.php:43
 msgid "Too many requests. Please try again in a minute."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:393
+#: application/controllers/class.evangtermine_eventpage.php:394
 msgid "The events are currently not available. Please try again later."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:395
+#: application/controllers/class.evangtermine_eventpage.php:396
 msgid "Please choose an event from the calendar."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:623
+#: application/controllers/class.evangtermine_eventpage.php:662
 #: application/views/class.evangtermine_eventdetail.php:340
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:627
+#: application/controllers/class.evangtermine_eventpage.php:666
 #: application/views/class.evangtermine_eventdetail.php:444
 msgid "Show the upcoming events"
 msgstr ""
@@ -96,7 +96,7 @@ msgid "The event pages do not support the SEO plugin %1$s yet. It would tell sea
 msgstr ""
 
 #: application/controllers/class.evangtermine_seo.php:632
-#: application/helper/class.evangtermine_basepage.php:421
+#: application/helper/class.evangtermine_basepage.php:438
 #: application/helper/class.evangtermine_modenotice.php:57
 #: application/helper/class.evangtermine_upgrade.php:253
 msgid "Dismiss this notice"
@@ -106,7 +106,7 @@ msgstr ""
 #: application/forms/cache-settings.php:268
 #: application/forms/options.php:181
 #: application/forms/scope-settings.php:152
-#: application/helper/class.evangtermine_basepage.php:432
+#: application/helper/class.evangtermine_basepage.php:449
 #: application/helper/class.evangtermine_modenotice.php:70
 #: application/helper/class.evangtermine_upgrade.php:329
 msgid "You do not have sufficient permissions to access this page."
@@ -547,7 +547,7 @@ msgid "— None —"
 msgstr ""
 
 #: application/forms/options.php:85
-msgid "The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. If you rename or move the page, the old addresses forward to the new ones."
+msgid "The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. Text between [et_detail] and [/et_detail] appears only when somebody opens the page without an event, instead of the next events. If you rename or move the page, the old addresses forward to the new ones."
 msgstr ""
 
 #: application/forms/options.php:95
@@ -633,82 +633,98 @@ msgid "The links to all events lead here. “Automatic” takes the parent page 
 msgstr ""
 
 #: application/forms/options.php:331
-msgid "Do not show in search engines (default)"
+msgid "Show the page (default)"
 msgstr ""
 
 #: application/forms/options.php:332
-msgid "Show in search engines"
+msgid "Redirect to the page with all events"
 msgstr ""
 
 #: application/forms/options.php:335
+msgid "What visitors get who open the event page without an event. The page shows the next events, or your own content between [et_detail] and [/et_detail]. The pages of the events stay as they are."
+msgstr ""
+
+#: application/forms/options.php:355
+msgid "Do not show in search engines (default)"
+msgstr ""
+
+#: application/forms/options.php:356
+msgid "Show in search engines"
+msgstr ""
+
+#: application/forms/options.php:359
 msgid "Events that were entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only tells search engines not to list these pages (noindex)."
 msgstr ""
 
-#: application/forms/options.php:387
+#: application/forms/options.php:411
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr ""
 
-#: application/forms/options.php:409
+#: application/forms/options.php:433
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:413
+#: application/forms/options.php:437
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:423
+#: application/forms/options.php:447
 msgid "Basic settings"
 msgstr ""
 
-#: application/forms/options.php:425
+#: application/forms/options.php:449
 msgid "Output mode"
 msgstr ""
 
-#: application/forms/options.php:426
+#: application/forms/options.php:450
 msgid "Organizer ID"
 msgstr ""
 
-#: application/forms/options.php:427
+#: application/forms/options.php:451
 msgid "Deanery ID"
 msgstr ""
 
-#: application/forms/options.php:428
+#: application/forms/options.php:452
 msgid "Show events until they end"
 msgstr ""
 
-#: application/forms/options.php:429
+#: application/forms/options.php:453
 msgid "CSS file"
 msgstr ""
 
-#: application/forms/options.php:433
+#: application/forms/options.php:457
 msgid "Character encoding"
 msgstr ""
 
-#: application/forms/options.php:436
+#: application/forms/options.php:460
 msgid "Protocol"
 msgstr ""
 
-#: application/forms/options.php:437
+#: application/forms/options.php:461
 msgid "Calendar operator host"
 msgstr ""
 
-#: application/forms/options.php:440
+#: application/forms/options.php:464
 msgid "Event page"
 msgstr ""
 
-#: application/forms/options.php:442
+#: application/forms/options.php:466
 msgid "Page with all events"
 msgstr ""
 
-#: application/forms/options.php:444
+#: application/forms/options.php:468
+msgid "Event page without an event"
+msgstr ""
+
+#: application/forms/options.php:470
 msgid "Events with their own page"
 msgstr ""
 
-#: application/forms/options.php:445
+#: application/forms/options.php:471
 msgid "Internal events"
 msgstr ""
 
-#: application/forms/options.php:447
+#: application/forms/options.php:473
 msgid "Popup"
 msgstr ""
 
@@ -817,51 +833,51 @@ msgstr ""
 msgid "Events with their own page: a field can hold %d IDs, the others were left out. Please use another row for them."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:159
+#: application/helper/class.evangtermine_basepage.php:162
 msgctxt "title of the base page"
 msgid "Event"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:394
+#: application/helper/class.evangtermine_basepage.php:411
 msgid "The event pages need pretty permalinks. Choose any structure other than “Plain” under Settings > Permalinks."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:398
+#: application/helper/class.evangtermine_basepage.php:415
 msgid "No page is set for the events yet. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:399
+#: application/helper/class.evangtermine_basepage.php:416
 msgid "The page for the events does not exist any more. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:400
+#: application/helper/class.evangtermine_basepage.php:417
 msgid "The page for the events is in the trash. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:401
+#: application/helper/class.evangtermine_basepage.php:418
 msgid "The page for the events is not published. Without it the events get no pages of their own."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:404
-#: application/helper/class.evangtermine_basepage.php:410
+#: application/helper/class.evangtermine_basepage.php:421
+#: application/helper/class.evangtermine_basepage.php:427
 #: application/helper/class.evangtermine_modenotice.php:55
 #: application/helper/class.evangtermine_upgrade.php:227
 msgid "Open the setting"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:409
+#: application/helper/class.evangtermine_basepage.php:426
 msgid "No event gets its own page yet, because it is not set which events belong to this site. The lists link to the calendar of Evangelische Termine. Enter your organizer ID or deanery ID."
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:417
+#: application/helper/class.evangtermine_basepage.php:434
 msgid "The page for the events was created. Every event now has an address below it:"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:418
+#: application/helper/class.evangtermine_basepage.php:435
 msgid "An existing page with the placeholder [et_detail] is used for the events. Every event now has an address below it:"
 msgstr ""
 
-#: application/helper/class.evangtermine_basepage.php:465
+#: application/helper/class.evangtermine_basepage.php:482
 msgid "This page cannot be used for the events. The previous page was kept."
 msgstr ""
 

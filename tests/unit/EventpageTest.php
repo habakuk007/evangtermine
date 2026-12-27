@@ -291,6 +291,52 @@ class EventpageTest extends Et_Test_Case {
 		$this->assertSame( 6, Evangtermine_Basepage::sanitize_calendar( '6' ) );
 	}
 
+	/**
+	 * @dataProvider own_contents
+	 */
+	public function test_own_content_has_no_halves_of_paragraphs( $content, string $expected ): void {
+		Functions\when( 'force_balance_tags' )->alias( fn( $html ) => 'balanced:' . $html );
+		$this->assertSame( $expected, Evangtermine_Eventpage::own_content( $content ) );
+	}
+
+	public static function own_contents(): array {
+		return array(
+			'plain placeholder'     => array( null, '' ),
+			'nothing in between'    => array( "</p>\n<p>", '' ),
+			'only line breaks'      => array( "<br />\n", '' ),
+			'blocks'                => array( "</p>\n<p class=\"a\">Text</p>\n<ul><li>x</li></ul>\n<p>", "<p class=\"a\">Text</p>\n<ul><li>x</li></ul>" ),
+			'same line'             => array( 'Text', 'Text' ),
+			'pre is no paragraph'   => array( '<pre>x</pre>', '<pre>x</pre>' ),
+			'half of a paragraph'   => array( "<br />\nText</p>\n<p>More</p>\n<p>", "balanced:Text</p>\n<p>More</p>" ),
+		);
+	}
+
+	public function test_redirect_of_the_base_page(): void {
+		$base                                  = $this->page( 7, 'publish' );
+		$this->options['evangtermine_page_id'] = '7';
+		$this->options['evangtermine_calendar_found'] = '0';
+		Functions\when( 'get_post_type' )->justReturn( 'page' );
+		Functions\when( 'get_post_status' )->justReturn( 'publish' );
+		Functions\when( 'untrailingslashit' )->alias( fn( $url ) => rtrim( $url, '/' ) );
+		Functions\when( 'wp_validate_redirect' )->alias( fn( $url, $fallback ) => 0 === strpos( $url, 'https://example.test/' ) ? $url : $fallback );
+		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
+		$front = false;
+		Functions\when( 'get_permalink' )->alias(
+			function ( $id ) use ( &$front ) {
+				return $front && 7 === $id ? 'https://example.test/' : 'https://example.test/' . $id . '/';
+			}
+		);
+
+		$this->options['evangtermine_calendar_page'] = '6';
+		$this->assertSame( '', Evangtermine_Basepage::redirect_url(), 'Off by default.' );
+		$this->options['evangtermine_base_view'] = 'redirect';
+		$this->assertSame( 'https://example.test/6/', Evangtermine_Basepage::redirect_url() );
+		unset( $this->options['evangtermine_calendar_page'] );
+		$this->assertSame( 'https://example.test/', Evangtermine_Basepage::redirect_url() );
+		$front = true;
+		$this->assertSame( '', Evangtermine_Basepage::redirect_url(), 'The base page is the home page: no loop.' );
+	}
+
 	public function test_setting_only_accepts_an_existing_page() {
 		Functions\when( 'add_settings_error' )->justReturn( null );
 		$this->options['evangtermine_page_id'] = '7';

@@ -30,7 +30,25 @@ Das Plugin legt **eine** Seite an: „Veranstaltung“. Sie enthält den Platzha
 
 Eine andere Seite wählen Sie in den Einstellungen unter „Veranstaltungsseite“. Liegt die Seite im Papierkorb, sind die Adressen der Termine nicht erreichbar, bis Sie sie wiederherstellen. Beim Löschen des Plugins bleibt die Seite erhalten, weil sie eigenen Text enthalten kann; löschen Sie sie bei Bedarf von Hand.
 
-Rufen Besucher die Seite ohne einen Termin auf, sehen sie die nächsten zehn öffentlichen Termine.
+### Aufruf ohne einen Termin
+
+Manche Besucher öffnen `/veranstaltung/` direkt, zum Beispiel weil sie eine Adresse gekürzt haben. Sie sehen dann die nächsten zehn öffentlichen Termine. Das können Sie ändern:
+
+**Eigener Inhalt:** Schreiben Sie auf der Seite „Veranstaltung“ zwischen einen öffnenden und einen schließenden Platzhalter, was Besucher sehen sollen:
+
+```text
+[et_detail]
+Schön, dass Sie da sind! Das ist bei uns los:
+[et_panels itemsperpage="6"]
+[/et_detail]
+```
+
+- Dieser Inhalt erscheint **nur** ohne einen Termin. Auf den Seiten der Termine ist er nicht zu sehen.
+- Möglich sind Texte, Bilder, Buttons und andere Shortcodes. Im Block-Editor fügen Sie `[et_detail]` und `[/et_detail]` als zwei Blöcke „Shortcode“ ein und Ihre Blöcke dazwischen. Beide Platzhalter müssen auf derselben Ebene stehen, also nicht einer davon in einer Spalte.
+- Text **außerhalb** der Platzhalter erscheint weiterhin überall.
+- Ohne schließenden Platzhalter, oder wenn nichts dazwischen steht, bleibt es bei der Liste.
+
+**Weiterleitung:** Wählen Sie in den Einstellungen unter „Veranstaltungsseite ohne Termin“ die Weiterleitung. Besucher kommen dann auf die „Seite mit allen Terminen“, siehe unten. Die Seiten der Termine bleiben, wie sie sind.
 
 ### Seite mit allen Terminen
 

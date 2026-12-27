@@ -16,6 +16,7 @@ Ganz unten auf der Seite steht die Version des Plugins, nach einer Installation 
 | Zeichenkodierung | `encoding` | UTF-8 | `utf8` (UTF-8) oder `latin1` (ISO-8859-1) |
 | Veranstaltungsseite | `evangtermine_page_id` | die vom Plugin angelegte Seite „Veranstaltung“ | eine Seite mit dem Platzhalter `[et_detail]` |
 | Seite mit allen Terminen | `evangtermine_calendar_page` | automatisch | eine veröffentlichte Seite |
+| Veranstaltungsseite ohne Termin | `evangtermine_base_view` | die Seite anzeigen | `page` (anzeigen) oder `redirect` (zur Seite mit allen Terminen weiterleiten) |
 | Interne Termine | `evangtermine_internal_robots` | nicht in Suchmaschinen anzeigen | `noindex` oder `index` (anzeigen) |
 | Popup | `evangtermine_popup` | nur auf breiten Bildschirmen | `auto`, `always` (immer) oder `never` (nie) |
 | Termine mit eigener Seite | `evangtermine_scope` | leer, das heißt Veranstalter-ID und Dekanats-ID von oben | bis zu zehn Zeilen |

@@ -28,6 +28,9 @@ class Evangtermine_Basepage {
 	const OPTION_VERSION   = 'evangtermine_pages_version';
 	const OPTION_NOTICE    = 'evangtermine_page_notice';
 	const OPTION_SIGNATURE = 'evangtermine_rules_signature';
+	const OPTION_VIEW      = 'evangtermine_base_view';
+	const VIEW_PAGE        = 'page';
+	const VIEW_REDIRECT    = 'redirect';
 	const SHORTCODE        = 'et_detail';
 	const MAX_OLD_PATHS    = 5;
 	const DEFAULT_SLUG     = 'veranstaltung';
@@ -303,6 +306,20 @@ class Evangtermine_Basepage {
 		}
 		$url = self::public_url( self::found_calendar() );
 		return '' !== $url ? $url : home_url( '/' );
+	}
+
+	/**
+	 * Target for visitors who open the base page without an event (D62): the page with all events, if the setting says so.
+	 *
+	 * @return string URL; empty = the base page is shown.
+	 */
+	public static function redirect_url() {
+		if ( self::VIEW_REDIRECT !== get_option( self::OPTION_VIEW ) ) {
+			return '';
+		}
+		$url = wp_validate_redirect( self::calendar_url(), '' );
+		// The base page can be the home page, which is the last resort of calendar_url(): that would be a loop.
+		return untrailingslashit( $url ) === untrailingslashit( (string) get_permalink( self::page_id() ) ) ? '' : $url;
 	}
 
 	/**

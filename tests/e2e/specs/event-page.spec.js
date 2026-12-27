@@ -282,6 +282,69 @@ test.describe( 'settings (issues #296, #297)', () => {
 	} );
 } );
 
+test.describe( 'base page without an event: own content or a redirect (#324)', () => {
+	const BLOCK = ( tag ) => `<!-- wp:shortcode -->\n${ tag }\n<!-- /wp:shortcode -->`;
+	const PARAGRAPH = '<!-- wp:paragraph -->\n<p class="et-own">Das ist bei uns los</p>\n<!-- /wp:paragraph -->';
+
+	test.afterEach( async ( { site } ) => {
+		await site.call( 'event-page', { content: BLOCK( '[et_detail]' ) } );
+	} );
+
+	test( 'blocks between the placeholders show without an event only', async ( { page, site } ) => {
+		const content = [ '<!-- wp:paragraph -->\n<p class="et-always">Immer</p>\n<!-- /wp:paragraph -->', BLOCK( '[et_detail]' ), PARAGRAPH, BLOCK( '[et_teaser itemsperpage="2"]' ), BLOCK( '[/et_detail]' ) ].join( '\n\n' );
+		await site.call( 'event-page', { content } );
+		await page.goto( '/veranstaltung/' );
+		const own = page.locator( '.et_base_content' );
+		await expect( own.locator( '.et-own' ) ).toHaveText( 'Das ist bei uns los' );
+		await expect( own.locator( '.et_teaser .et_content_row' ) ).toHaveCount( 2 );
+		await expect( page.locator( '.et-always' ) ).toHaveCount( 1 );
+		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 0 );
+		// No halves of paragraphs: neither empty ones nor the placeholder as text.
+		expect( await own.locator( 'p' ).evaluateAll( ( nodes ) => nodes.filter( ( node ) => ! node.textContent.trim() ).length ) ).toBe( 0 );
+		await expect( page.locator( 'body' ) ).not.toContainText( 'et_detail]' );
+		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
+		await expectNoPhpMessages( page );
+
+		await page.goto( `/veranstaltung/${ E1001 }/` );
+		await expect( page.locator( 'article.et_event' ) ).toHaveCount( 1 );
+		await expect( page.locator( '.et-always' ) ).toHaveCount( 1 );
+		await expect( page.locator( '.et-own, .et_base_content' ) ).toHaveCount( 0 );
+		await expect( page.locator( 'body' ) ).not.toContainText( 'et_detail]' );
+		await expectNoPhpMessages( page );
+	} );
+
+	test( 'text of the classic editor; nothing in between keeps the list', async ( { page, site } ) => {
+		await site.call( 'event-page', { content: '[et_detail]\nErste Zeile\n\nZweiter Absatz\n[/et_detail]\n\nDanach' } );
+		await page.goto( '/veranstaltung/' );
+		const own = page.locator( '.et_base_content' );
+		await expect( own ).toContainText( 'Erste Zeile' );
+		await expect( own ).toContainText( 'Zweiter Absatz' );
+		await expect( own ).not.toContainText( 'Danach' );
+		await expect( page.locator( 'body' ) ).toContainText( 'Danach' );
+
+		await site.call( 'event-page', { content: '[et_detail]\n\n[/et_detail]' } );
+		await page.goto( '/veranstaltung/' );
+		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 1 );
+	} );
+
+	test( 'the setting redirects to the page with all events, the pages of the events stay', async ( { page, request } ) => {
+		await page.goto( '/wp-admin/options-general.php?page=options.php' );
+		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'page' );
+		await page.locator( '#et_option_base_view' ).selectOption( 'redirect' );
+		await page.locator( '#et_option_calendar_page' ).selectOption( { label: 'et-panels' } );
+		await page.locator( '#submit' ).click();
+		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'redirect' );
+
+		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer' );
+		expect( moved.status() ).toBe( 302 );
+		const target = new URL( moved.headers().location );
+		expect( target.pathname + target.search ).toBe( '/et-panels/?utm_source=flyer' );
+		expect( ( await noFollow( request, `/veranstaltung/${ E1001 }/` ) ).status() ).toBe( 200 );
+		await page.goto( '/veranstaltung/?preview=true' );
+		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 1 );
+	} );
+} );
+
 test.describe( 'status codes', () => {
 	test( 'a locked event answers 410 with the page and a link to the calendar', async ( { page } ) => {
 		const response = await page.goto( '/veranstaltung/2026-12-08-gesperrte-veranstaltung-2001/' );

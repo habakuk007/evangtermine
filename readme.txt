@@ -220,6 +220,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: the detail view of an event no longer shows its channels.
 * Changed: the detail view of an event sorts the further fields of the calendar: price, bad weather and families under "Good to know", meeting point at the place, person in charge and parish office at the contact. Fields that are only for the work with the calendar are left out.
 * Changed: on event pages the text flows around the image and uses the whole width below it.
+* Added: own content for the event page without an event, between `[et_detail]` and `[/et_detail]`, or a redirect to the page with all events.
 * Added: dates on a Sunday show its name in the church year, for example "7. Sonntag nach Trinitatis"; in the compatibility mode only in the mini calendar.
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.

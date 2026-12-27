@@ -615,6 +615,10 @@ msgid "Changed: on event pages the text flows around the image and uses the whol
 msgstr "Geändert: Auf Veranstaltungsseiten fließt der Text um das Bild und nutzt darunter die ganze Breite."
 
 #. Found in changelog list item.
+msgid "Added: own content for the event page without an event, between <code>[et_detail]</code> and <code>[/et_detail]</code>, or a redirect to the page with all events."
+msgstr "Neu: Eigener Inhalt für die Veranstaltungsseite ohne Termin, zwischen <code>[et_detail]</code> und <code>[/et_detail]</code>, oder eine Weiterleitung zur Seite mit allen Terminen."
+
+#. Found in changelog list item.
 msgid "Added: dates on a Sunday show its name in the church year, for example \"7. Sonntag nach Trinitatis\"; in the compatibility mode only in the mini calendar."
 msgstr "Neu: Bei Terminen an einem Sonntag steht dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“; im Kompatibilitätsmodus nur im Mini-Kalender."
 
