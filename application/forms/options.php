@@ -211,7 +211,7 @@ function evangtermine_options() {
  * Version und Build-Nummer für den Hinweis am Ende der Einstellungsseite.
  *
  * @param string $version Version des Plugins.
- * @param string $build   Build-Nummer der ZIP-Datei, leer bei einer Kopie aus Git.
+ * @param string $build   Build-Nummer der ZIP-Datei, leer bei der Version von WordPress.org und bei einer Kopie aus Git.
  * @return string
  */
 function evangtermine_version_text( $version, $build ) {

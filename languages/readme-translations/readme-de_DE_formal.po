@@ -562,8 +562,8 @@ msgstr "Geändert: Kacheln von <code>[et_panels]</code> zeigen das Datum unter d
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Added: the settings page shows the version and the build number of the plugin."
-msgstr "Hinzugefügt: Die Einstellungsseite zeigt die Version und die Build-Nummer des Plugins."
+msgid "Added: the settings page shows the version of the plugin, and the build number if you installed the ZIP file from GitHub."
+msgstr "Hinzugefügt: Die Einstellungsseite zeigt die Version des Plugins und die Build-Nummer, wenn Sie die ZIP-Datei von GitHub installiert haben."
 
 #. Found in changelog list item.
 #, gp-priority: low

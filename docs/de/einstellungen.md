@@ -4,7 +4,7 @@ Die Einstellungen finden Sie unter „Einstellungen“ > „Evangelische Termine
 
 In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
-Ganz unten auf der Seite stehen die Version und die Build-Nummer des Plugins. Geben Sie beide an, wenn Sie einen Fehler melden.
+Ganz unten auf der Seite steht die Version des Plugins, nach einer Installation mit der ZIP-Datei von GitHub auch die Build-Nummer. Geben Sie diese Angaben an, wenn Sie einen Fehler melden.
 
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
