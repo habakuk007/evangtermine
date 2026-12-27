@@ -652,8 +652,9 @@ class Evangtermine_Eventpage {
 		}
 		$own = 0 === $status ? self::own_content( $content ) : '';
 		if ( '' !== $own ) {
+			// WordPress took only the outer placeholder out of its paragraph, not the shortcodes in between.
 			/** This filter is documented at the end of this method. */
-			return (string) apply_filters( 'evangtermine_event_notice_html', '<div class="et_base_content">' . do_shortcode( $own ) . '</div>', 0 );
+			return (string) apply_filters( 'evangtermine_event_notice_html', '<div class="et_base_content">' . do_shortcode( shortcode_unautop( $own ) ) . '</div>', 0 );
 		}
 		// The base page without an event: the next events, so that the page is of use when somebody opens it.
 		$list = 0 === $status ? Evangtermine_Listview::render_upcoming() : '';
