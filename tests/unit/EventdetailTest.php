@@ -196,7 +196,7 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'Am Brunnen', $this->part( $html, 'et_event_place' ) );
 		$contact = $this->part( $html, 'et_event_contact' );
 		$this->assertStringContainsString( 'Dekanat Musterstadt', $contact );
-		$this->assertStringContainsString( '<span class="et_field_value noTypo"><a href="tel:09111234560">0911 123456 0</a>', $contact );
+		$this->assertStringContainsString( '<div class="et_field_value noTypo"><a href="tel:09111234560">0911 123456 0</a>', $contact );
 		$this->assertStringContainsString( 'et_field_email', $contact );
 		$this->assertStringNotContainsString( 'amt@example.org', $html ); // antispambot().
 		$this->assertSame( 1, substr_count( $contact, 'Anna Muster' ) );  // The contact person is in charge: once.
@@ -249,6 +249,12 @@ class EventdetailTest extends Et_Test_Case {
 		return array(
 			'spaces'       => array( '08322 1015', 'tel:083221015' ),
 			'country code' => array( '+49 (0)911 / 12-34', 'tel:+499111234' ),
+			'00 as plus'   => array( '0049 (0)911 1234', 'tel:00499111234' ),
+			'slash'        => array( '0911 / 123456', 'tel:0911123456' ),
+			'zero inside'  => array( '0911 / 1234-0', 'tel:091112340' ),
+			'two numbers'  => array( '08322 1015 / 08322 1016', '' ),
+			'two, short'   => array( '0911 1234 0911 5678', '' ),
+			'too long'     => array( '0911 1234567890 123456', '' ),
 			'a text'       => array( '0911 1234 (nur vormittags)', '' ),
 		);
 	}
@@ -262,10 +268,25 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertMatchesRegularExpression( '#<a class="et_form_link" href="https://tickets\.example/7" rel="noopener noreferrer">Karten\s+kaufen</a>#', $html );
 		$this->assertStringNotContainsString( '<dt>Button</dt>', $html );
 
+		// Labels with a colon; "keine Angabe" is no text for the button.
+		$html = Evangtermine_Eventdetail::render( $this->event( array( 'detail' => array( 'Ticketshop:' => 'https://tickets.example/7', 'Button:' => 'keine Angabe' ) ) ), array( 'now' => 1 ) );
+		$this->assertStringContainsString( 'rel="noopener noreferrer">Tickets</a>', $html );
+		$this->assertStringNotContainsString( 'Ticketshop', $html );
+
 		// No address: an ordinary field.
 		$html = Evangtermine_Eventdetail::render( $this->event( array( 'detail' => array( 'Ticketshop' => 'javascript:alert(1)' ) ) ), array( 'now' => 1 ) );
 		$this->assertStringNotContainsString( 'et_event_tickets', $html );
 		$this->assertStringContainsString( '<dt>Ticketshop</dt>', $html );
+	}
+
+	public function test_target_group_everybody_is_left_out(): void {
+		foreach ( array( 'Alle', 'Alle Zielgruppen' ) as $everybody ) {
+			$html = Evangtermine_Eventdetail::render( $this->event( array( 'people' => $everybody, 'detail' => array( 'Zielgruppe' => 'Alle Zielgruppen' ) ) ), array( 'now' => 1 ) );
+			$this->assertStringNotContainsString( '<dd>Alle', $html );
+		}
+		$html = Evangtermine_Eventdetail::render( $this->event( array( 'detail' => array( 'Zielgruppe' => 'Alle Interessierten', 'übernachtung' => 'Zelt' ) ) ), array( 'now' => 1 ) );
+		$this->assertMatchesRegularExpression( '#<dl class="et_event_meta">.*<dd>Alle Interessierten</dd>#s', $html );
+		$this->assertStringContainsString( '<dt>Übernachtung</dt>', $html );
 	}
 
 	public function test_name_of_the_sunday_follows_the_date(): void {

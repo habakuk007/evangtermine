@@ -86,6 +86,7 @@ class Evangtermine_Eventfields {
 		),
 		// Classification, small at the end.
 		self::ABOUT     => array(
+			'Zielgruppe',
 			'Bereich',
 			'Region',
 			'Art der Veranstaltung',
@@ -155,7 +156,7 @@ class Evangtermine_Eventfields {
 	 */
 	public static function sort( array $fields, $group ) {
 		$sorted = array();
-		foreach ( self::LABELS[ $group ] as $label ) {
+		foreach ( isset( self::LABELS[ $group ] ) ? self::LABELS[ $group ] : array() as $label ) {
 			foreach ( $fields as $index => $field ) {
 				if ( self::is_one_of( $field['label'], array( $label ) ) ) {
 					$sorted[] = $field;
@@ -182,7 +183,7 @@ class Evangtermine_Eventfields {
 	}
 
 	/**
-	 * Whether a value tells the visitor nothing: "keine Angabe", or "Nein" where only "Ja" is worth a line.
+	 * Whether a value tells the visitor nothing: "keine Angabe", everybody as target group, or "Nein" where only "Ja" is worth a line.
 	 *
 	 * @param string $label Label.
 	 * @param string $value Plain text.
@@ -190,7 +191,35 @@ class Evangtermine_Eventfields {
 	 */
 	public static function is_empty( $label, $value ) {
 		$value = strtolower( trim( $value ) );
-		return in_array( $value, array( '', 'keine angabe' ), true ) || ( 'nein' === $value && self::is_one_of( $label, self::YES_ONLY ) );
+		return in_array( $value, array( '', 'keine angabe' ), true )
+			|| ( self::is_everybody( $value ) && self::is_one_of( $label, array( 'Zielgruppe' ) ) )
+			|| ( 'nein' === $value && self::is_one_of( $label, self::YES_ONLY ) );
+	}
+
+	/**
+	 * Whether a target group is everybody: "Alle" and "Alle Zielgruppen" are the same choice in the calendar.
+	 *
+	 * @param string $value Target group.
+	 * @return bool
+	 */
+	public static function is_everybody( $value ) {
+		return in_array( strtolower( trim( (string) $value ) ), array( 'alle', 'alle zielgruppen' ), true );
+	}
+
+	/**
+	 * Label with a capital letter at the start, also with an umlaut ("übernachtung").
+	 *
+	 * @param string $label Label.
+	 * @return string
+	 */
+	public static function title( $label ) {
+		$capitals = array(
+			'ä' => 'Ä',
+			'ö' => 'Ö',
+			'ü' => 'Ü',
+		);
+		$first    = substr( $label, 0, 2 ); // An umlaut has two bytes.
+		return isset( $capitals[ $first ] ) ? $capitals[ $first ] . substr( $label, 2 ) : ucfirst( $label );
 	}
 
 	/**

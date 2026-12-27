@@ -658,7 +658,7 @@ class Evangtermine_Eventdetail {
 	private static function terms( array $fields ) {
 		$html = '';
 		foreach ( $fields as $field ) {
-			$html .= '<dt>' . esc_html( ucfirst( $field['label'] ) ) . '</dt><dd>' . $field['html'] . '</dd>';
+			$html .= '<dt>' . esc_html( Evangtermine_Eventfields::title( $field['label'] ) ) . '</dt><dd>' . $field['html'] . '</dd>';
 		}
 		return $html;
 	}
@@ -686,13 +686,13 @@ class Evangtermine_Eventdetail {
 		$long  = ''; // After the short ones, which stand side by side.
 		foreach ( self::group_fields( $args, Evangtermine_Eventfields::FACTS ) as $field ) {
 			$class = 'et_fact et_fact_' . Evangtermine_Eventfields::icon( $field['label'] );
-			$label = ucfirst( $field['label'] );
+			$label = Evangtermine_Eventfields::title( $field['label'] );
 			$value = $field['html'];
 			if ( 'ja' === strtolower( $field['plain'] ) ) {
 				// The label says it: "Familienfreundlich".
 				$class .= ' et_fact_yes';
-				$value  = '<span class="screen-reader-text">' . $value . '</span>';
-			} elseif ( strlen( $field['plain'] ) > 60 ) {
+				$value  = '<span class="screen-reader-text">' . esc_html( $field['plain'] ) . '</span>';
+			} elseif ( mb_strlen( $field['plain'] ) > 60 ) {
 				$class .= ' et_fact_long';
 			}
 			$item = '<div class="' . esc_attr( $class ) . '"><dt>' . esc_html( $label ) . '</dt><dd>' . $value . '</dd></div>';
@@ -720,8 +720,13 @@ class Evangtermine_Eventdetail {
 	 */
 	private static function ticket_shop( array $event ) {
 		$text = static function ( $label ) use ( $event ) {
-			$value = isset( $event['detail'][ $label ] ) && is_scalar( $event['detail'][ $label ] ) ? (string) $event['detail'][ $label ] : '';
-			return trim( html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', $value ), ENT_QUOTES, 'UTF-8' ) );
+			foreach ( isset( $event['detail'] ) && is_array( $event['detail'] ) ? $event['detail'] : array() as $name => $value ) {
+				if ( is_scalar( $value ) && Evangtermine_Eventfields::is_one_of( $name, array( $label ) ) ) {
+					$value = trim( html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', (string) $value ), ENT_QUOTES, 'UTF-8' ) );
+					return Evangtermine_Eventfields::is_empty( $label, $value ) ? '' : $value;
+				}
+			}
+			return '';
 		};
 		$url  = $text( 'Ticketshop' );
 		return array(
@@ -766,17 +771,31 @@ class Evangtermine_Eventdetail {
 			if ( is_email( $plain ) && preg_match( '/^[A-Za-z0-9._%+@-]+$/', $plain ) ) {
 				$class .= ' et_field_email';
 				$value  = '<a href="mailto:' . antispambot( $plain, 1 ) . '">' . antispambot( $plain ) . '</a>';
-			} elseif ( preg_match( '#^(?:\+|0)[0-9 ()/.\-]{4,24}$#', $plain ) ) {
+			} elseif ( '' !== self::phone( $plain ) ) {
 				$class .= ' et_field_phone';
-				// "+49 (0)911 ...": the zero in brackets is not dialled after the country code.
-				$number = 0 === strpos( $plain, '+' ) ? str_replace( '(0)', '', $plain ) : $plain;
-				$value  = '<a href="' . esc_url( 'tel:' . preg_replace( '/[^0-9+]/', '', $number ), array( 'tel' ) ) . '">' . esc_html( $plain ) . '</a>';
+				$value  = '<a href="' . esc_url( 'tel:' . self::phone( $plain ), array( 'tel' ) ) . '">' . esc_html( $plain ) . '</a>';
 			} else {
 				$typo = '';
 			}
-			$html .= '<div class="' . $class . '"><span class="et_field_label">' . esc_html( ucfirst( rtrim( $field['label'], ': ' ) ) ) . ':</span> <span class="et_field_value' . $typo . '">' . $value . '</span></div>';
+			$html .= '<div class="' . $class . '"><span class="et_field_label">' . esc_html( Evangtermine_Eventfields::title( rtrim( $field['label'], ': ' ) ) ) . ':</span> <div class="et_field_value' . $typo . '">' . $value . '</div></div>';
 		}
 		return $html;
+	}
+
+	/**
+	 * Number to dial of a text that is nothing but one telephone number.
+	 *
+	 * @param string $text Text.
+	 * @return string Empty for any other text, also for two numbers ("08322 1015 / 08322 1016"): a link can only call one.
+	 */
+	private static function phone( $text ) {
+		if ( ! preg_match( '#^(?:\+|0)[0-9 ()/.\-]{4,24}$#', $text ) || preg_match( '#[0-9]{3,}\s*/\s*0[0-9]+.*[0-9]{3}|[0-9]\s+0[0-9]{2,}[ /\-]+[0-9]{3}#', $text ) ) {
+			return '';
+		}
+		// "+49 (0)911 ...": the zero in brackets is not dialled after the country code.
+		$number = preg_match( '/^(?:\+|00)/', $text ) ? str_replace( '(0)', '', $text ) : $text;
+		$number = (string) preg_replace( '/[^0-9+]/', '', $number );
+		return strlen( $number ) > 16 ? '' : $number; // At most 15 digits (E.164) and the plus.
 	}
 
 	/**
@@ -1006,7 +1025,7 @@ class Evangtermine_Eventdetail {
 		$people = self::val( $event, 'people' );
 		$rows   = array(
 			array( __( 'Category', 'evangtermine' ), self::val( $event, 'type' ) ),
-			array( __( 'Target group', 'evangtermine' ), 'alle zielgruppen' === strtolower( $people ) ? '' : $people ), // Everybody: nothing to say.
+			array( __( 'Target group', 'evangtermine' ), Evangtermine_Eventfields::is_everybody( $people ) ? '' : $people ), // Everybody: nothing to say.
 			array( __( 'Accessibility', 'evangtermine' ), self::val( $event, 'access' ) ),
 			// German is what a visitor expects.
 			array( __( 'Language', 'evangtermine' ), 'deutsch' === strtolower( self::val( $event, 'language' ) ) ? '' : self::val( $event, 'language' ) ),

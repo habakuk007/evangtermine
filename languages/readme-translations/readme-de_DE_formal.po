@@ -579,8 +579,8 @@ msgid "Changed: on event pages the text flows around the image and uses the whol
 msgstr "Geändert: Auf Veranstaltungsseiten fließt der Text um das Bild und nutzt darunter die ganze Breite."
 
 #. Found in changelog list item.
-msgid "Added: in the JSON mode dates on a Sunday show its name in the church year, for example \"7. Sonntag nach Trinitatis\"."
-msgstr "Neu: Im JSON-Modus steht bei Terminen an einem Sonntag dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“."
+msgid "Added: dates on a Sunday show its name in the church year, for example \"7. Sonntag nach Trinitatis\"; in the compatibility mode only in the mini calendar."
+msgstr "Neu: Bei Terminen an einem Sonntag steht dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“; im Kompatibilitätsmodus nur im Mini-Kalender."
 
 #. Found in changelog list item.
 #, gp-priority: low

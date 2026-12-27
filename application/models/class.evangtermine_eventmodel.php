@@ -145,10 +145,19 @@ class Evangtermine_Eventmodel {
 		if ( '' === $name || '' === $event['start_date'] || '0' !== gmdate( 'w', (int) strtotime( $event['start_date'] . ' 12:00:00 UTC' ) ) ) {
 			return '';
 		}
-		$start = strtotime( $event['start_rfc'] );
-		$end   = strtotime( $event['end_rfc'] );
-		// More than 24 hours: an event that lasts the whole day may be sent with the end 24:00.
-		return false !== $start && false !== $end && $end - $start > 86400 ? '' : $name;
+		if ( ! self::valid_rfc( $event['start_rfc'] ) || ! self::valid_rfc( $event['end_rfc'] ) ) {
+			return $name;
+		}
+		try {
+			// At most until the same time on Monday: an event that lasts the whole day may be sent with the end 24:00. By the clock,
+			// not in seconds: the Sunday on which summer time ends has 25 hours.
+			$zone  = new DateTimeZone( self::TIMEZONE );
+			$start = ( new DateTimeImmutable( $event['start_rfc'] ) )->setTimezone( $zone );
+			$end   = ( new DateTimeImmutable( $event['end_rfc'] ) )->setTimezone( $zone );
+			return $end > $start->modify( '+1 day' ) ? '' : $name;
+		} catch ( Exception $e ) {
+			return $name;
+		}
 	}
 
 	/**

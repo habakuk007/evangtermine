@@ -85,9 +85,9 @@ Je nach Eingabemaske hat ein Termin im Kalender weitere Felder. Seine Seite und 
 | „Kontakt“ | Verantwortlich, Pfarramt mit Telefon und E-Mail-Adresse |
 | klein am Ende | Kategorie, Zielgruppe, Bereich, Region |
 
-Nicht gezeigt werden Angaben für die Arbeit im Kalender (Handlungsfeld, Art der Veröffentlichung, Öffentlich oder Intern), „keine Angabe“, die Zielgruppe „Alle Zielgruppen“ und Wiederholungen. Bei „familienfreundlich“, „Bergbahn“ und „Orgelreiseweg“ erscheint nur ein „Ja“.
+Nicht gezeigt werden Angaben für die Arbeit im Kalender (Handlungsfeld, Art der Veröffentlichung, Öffentlich oder Intern), „keine Angabe“, die Zielgruppen „Alle“ und „Alle Zielgruppen“ und Wiederholungen. Bei „familienfreundlich“, „Bergbahn“ und „Orgelreiseweg“ erscheint nur ein „Ja“.
 
-Liegt ein Termin auf einem Sonntag, steht beim Datum dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“. Das gilt im JSON-Modus auch für Listen, Kacheln und die Tagesliste von `[et_minical]`, nicht aber für Termine über mehrere Tage. Der Name kommt aus den Evangelischen Terminen. Mit eigenem CSS blenden Sie ihn aus: `.et_sunday, .et_event_sunday, .et_minical_sunday { display: none; }`
+Liegt ein Termin auf einem Sonntag, steht beim Datum dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“. Das gilt im JSON-Modus auch für Listen und Kacheln und in beiden Modi für die Tagesliste von `[et_minical]`, nicht aber für Termine über mehrere Tage. Der Name kommt aus den Evangelischen Terminen. Mit eigenem CSS blenden Sie ihn aus: `.et_sunday, .et_event_sunday, .et_minical_sunday { display: none; }`
 
 ## Popup
 
