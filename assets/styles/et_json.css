@@ -187,6 +187,12 @@
 	padding: 0.5rem;
 }
 
+/* Name of the Sunday below the date. */
+#et_container .et_sunday {
+	font-size: 0.875em;
+	overflow-wrap: anywhere;
+}
+
 /* Number of results above the list (#231). */
 #et_container .et_count {
 	margin: 0 0 0.25rem;

@@ -64,7 +64,7 @@ class Evangtermine_MinicalProxy {
 	const FAILURE_TTL = 45;
 
 	// Angaben, die das Skript braucht. Alles andere (Beschreibung, Kontaktdaten ...) bleibt auf dem Server.
-	const EVENT_FIELDS = array( 'ID', 'START', 'END', 'END_RFC', 'MODE', 'allDay', 'START_UHRZEIT', 'END_UHRZEIT', '_event_TITLE', '_place_NAME' );
+	const EVENT_FIELDS = array( 'ID', 'START', 'END', 'END_RFC', 'MODE', 'allDay', 'START_UHRZEIT', 'END_UHRZEIT', 'LITURG_BEZ', '_event_TITLE', '_place_NAME' );
 
 	// Höchstlänge eines Parameterwerts.
 	const MAX_VALUE_LENGTH = 200;

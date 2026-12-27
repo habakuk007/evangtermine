@@ -118,6 +118,8 @@ class Evangtermine_Eventmodel {
 			'detail'            => null,
 		);
 
+		$event['sunday'] = self::sunday_name( $event, self::str( $raw, 'LITURG_BEZ' ) );
+
 		if ( null !== $detail ) {
 			$event['detail'] = array();
 			foreach ( $detail as $label => $html ) {
@@ -127,6 +129,26 @@ class Evangtermine_Eventmodel {
 			}
 		}
 		return $event;
+	}
+
+	/**
+	 * Name of the Sunday in the church year ("7. Sonntag nach Trinitatis"), which the calendar sends with the date.
+	 *
+	 * Not for weekdays, which the calendar names on some feasts, and not for an event of several days: the name belongs to the first
+	 * day only, beside a range of dates it would be wrong. A night until Monday morning still is one day.
+	 *
+	 * @param array  $event Event with `start_date`, `start_rfc` and `end_rfc`.
+	 * @param string $name  Name from the calendar.
+	 * @return string Empty if there is nothing to show.
+	 */
+	private static function sunday_name( array $event, $name ) {
+		if ( '' === $name || '' === $event['start_date'] || '0' !== gmdate( 'w', (int) strtotime( $event['start_date'] . ' 12:00:00 UTC' ) ) ) {
+			return '';
+		}
+		$start = strtotime( $event['start_rfc'] );
+		$end   = strtotime( $event['end_rfc'] );
+		// More than 24 hours: an event that lasts the whole day may be sent with the end 24:00.
+		return false !== $start && false !== $end && $end - $start > 86400 ? '' : $name;
 	}
 
 	/**

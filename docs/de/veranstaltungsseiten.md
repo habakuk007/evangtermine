@@ -72,6 +72,23 @@ Termine, die Sie im Kalender von einem anderen Veranstalter [übernommen](https:
 
 Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zeigen seine Seite und das Popup einen Button dazu. Die Beschriftung legen Sie im Kalender fest. Das Formular selbst öffnet sich bei den Evangelischen Terminen.
 
+## Welche Angaben erscheinen
+
+Je nach Eingabemaske hat ein Termin im Kalender weitere Felder. Seine Seite und das Popup ordnen sie so:
+
+| Stelle | Felder, zum Beispiel |
+|---|---|
+| nach der Beschreibung | Mitwirkende, Referent:innen, Prediger/in, aufgeführte Werke |
+| „Gut zu wissen“ | Eintritt, Kosten, Ausweichtermin, familienfreundlich, Altersgruppe; ein Ticketshop als Button |
+| „Weitere Angaben“ | alle Felder, die das Plugin nicht kennt, auch Ihre eigenen |
+| „Ort“ | Treffpunkt / Wegbeschreibung |
+| „Kontakt“ | Verantwortlich, Pfarramt mit Telefon und E-Mail-Adresse |
+| klein am Ende | Kategorie, Zielgruppe, Bereich, Region |
+
+Nicht gezeigt werden Angaben für die Arbeit im Kalender (Handlungsfeld, Art der Veröffentlichung, Öffentlich oder Intern), „keine Angabe“, die Zielgruppe „Alle Zielgruppen“ und Wiederholungen. Bei „familienfreundlich“, „Bergbahn“ und „Orgelreiseweg“ erscheint nur ein „Ja“.
+
+Liegt ein Termin auf einem Sonntag, steht beim Datum dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“. Das gilt im JSON-Modus auch für Listen, Kacheln und die Tagesliste von `[et_minical]`, nicht aber für Termine über mehrere Tage. Der Name kommt aus den Evangelischen Terminen. Mit eigenem CSS blenden Sie ihn aus: `.et_sunday, .et_event_sunday, .et_minical_sunday { display: none; }`
+
 ## Popup
 
 Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup über der Liste. Auf dem Smartphone öffnet sich die Seite des Termins. Das ändern Sie mit der Einstellung „Popup“:

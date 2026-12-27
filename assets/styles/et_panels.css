@@ -98,6 +98,12 @@
 	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
+/* Name of the Sunday, in line with the date. */
+.et_panel .et_sunday {
+	margin: -4px 0 6px;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+}
 /* The same decorative icon as on the event page. */
 .et_panel .et-datum::before {
 	content: "";

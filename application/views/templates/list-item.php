@@ -33,6 +33,9 @@ $et_user   = $view['show']['organiser'] ? $et_event['organiser']['name'] : '';
 				<br /><span class="et_uhrzeit"><?php echo esc_html( $et_date['time'] ); ?></span>
 			<?php endif; ?>
 		<?php endif; ?>
+		<?php if ( ! empty( $et_event['sunday'] ) ) : ?>
+			<div class="et_sunday"><?php echo esc_html( $et_event['sunday'] ); ?></div>
+		<?php endif; ?>
 	</div>
 	<div class="et_content_title">
 		<?php if ( '' !== $et_link['url'] ) : ?>

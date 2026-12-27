@@ -212,6 +212,7 @@ test.describe( 'et_veranstalter', () => {
 		await pager.first().getByRole( 'link', { name: '2', exact: true } ).click();
 		await expect( page ).toHaveURL( /[?&]et_page=2(&|#|$)/ );
 		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Seniorennachmittag', 'Taizé-Andacht', 'Gottesdienst zum 2. Advent' ] );
+		await expect( page.locator( '.et_veranstalter .et_content_date .et_sunday' ) ).toHaveText( [ '2. Advent' ] );
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '2' );
 		const requests = await site.requests( page, { module: 'json', pageID: '2' } );
 		expect( requests.length ).toBeGreaterThan( 0 );

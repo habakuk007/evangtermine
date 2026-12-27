@@ -205,6 +205,8 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: tiles of `[et_panels]` show the date below the image; the credits are in the popup and on the event page.
 * Added: the settings page shows the version of the plugin, and the build number if you installed the ZIP file from GitHub.
 * Changed: the detail view of an event no longer shows its channels.
+* Changed: the detail view of an event sorts the further fields of the calendar: price, bad weather and families under "Good to know", meeting point at the place, person in charge and parish office at the contact. Fields that are only for the work with the calendar are left out.
+* Added: in the JSON mode dates on a Sunday show its name in the church year, for example "7. Sonntag nach Trinitatis".
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
 * Changed: in the JSON mode the subtitle of an event is easier to tell from the description.

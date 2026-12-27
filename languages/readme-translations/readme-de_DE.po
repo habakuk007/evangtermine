@@ -571,6 +571,14 @@ msgid "Changed: the detail view of an event no longer shows its channels."
 msgstr "Geändert: Die Detailansicht einer Veranstaltung zeigt deren Kanäle nicht mehr."
 
 #. Found in changelog list item.
+msgid "Changed: the detail view of an event sorts the further fields of the calendar: price, bad weather and families under \"Good to know\", meeting point at the place, person in charge and parish office at the contact. Fields that are only for the work with the calendar are left out."
+msgstr "Geändert: Die Detailansicht einer Veranstaltung ordnet die weiteren Felder des Kalenders: Preis, schlechtes Wetter und Familien unter „Gut zu wissen“, Treffpunkt beim Ort, Verantwortliche und Pfarramt beim Kontakt. Felder, die nur für die Arbeit mit dem Kalender da sind, entfallen."
+
+#. Found in changelog list item.
+msgid "Added: in the JSON mode dates on a Sunday show its name in the church year, for example \"7. Sonntag nach Trinitatis\"."
+msgstr "Neu: Im JSON-Modus steht bei Terminen an einem Sonntag dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“."
+
+#. Found in changelog list item.
 #, gp-priority: low
 msgid "Fixed: on some servers browsers kept the events of <code>[et_minical]</code> and the popup for up to 30 days."
 msgstr "Behoben: Auf manchen Servern behielten Browser die Termine von <code>[et_minical]</code> und des Popups bis zu 30 Tage."

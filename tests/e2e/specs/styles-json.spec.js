@@ -298,6 +298,35 @@ test.describe( 'event page layout', () => {
 		expect( await place() ).toEqual( { beside: false, above: true } );
 	} );
 
+	for ( const [ name, size ] of [ [ 'phone', { width: 320, height: 800 } ], [ 'desktop', { width: 1280, height: 900 } ] ] ) {
+		test( `fields of the input mask, sorted for visitors: ${ name } (D59)`, async ( { page } ) => {
+			await page.setViewportSize( size );
+			await page.goto( '/veranstaltung/2026-12-13-waldweihnacht-4004/' );
+			const event = page.locator( 'article.et_event' );
+			const facts = event.locator( '.et_event_facts' );
+			await expect( facts.locator( '.et_fact' ) ).toHaveCount( 3 );
+			await expect( facts.locator( '.et_fact_yes dt' ) ).toHaveText( 'Familienfreundlich' );
+			await expect( event.locator( '.et_event_place' ) ).toContainText( 'Parkplatz am Waldrand' );
+			await expect( event.locator( '.et_event_contact' ) ).toContainText( 'Anna Muster' );
+			await expect( event.locator( '.et_event_more' ) ).toContainText( 'Bitte selbst mitbringen' );
+			await expect( event ).not.toContainText( 'Bergbahn' );
+
+			// The name of the Sunday stands below the date, in line with its text and beside the leaf.
+			const sunday = event.locator( '.et_event_sunday' );
+			await expect( sunday ).toHaveText( '3. Advent' );
+			const box = async ( selector ) => event.locator( selector ).boundingBox();
+			expect( Math.abs( ( await sunday.evaluate( ( node ) => node.getBoundingClientRect().left + parseFloat( getComputedStyle( node ).paddingLeft ) ) ) - ( await box( '.et_event_when time' ) ).x ) ).toBeLessThan( 3 );
+			expect( ( await box( '.et_event_sunday' ) ).y ).toBeGreaterThan( ( await box( '.et_event_when' ) ).y );
+			expect( ( await box( '.et_event_text' ) ).y ).toBeLessThan( ( await box( '.et_event_facts' ) ).y );
+
+			for ( const link of [ '.et_field_phone a', '.et_field_email a' ] ) {
+				expect( ( await box( link ) ).height, link ).toBeGreaterThanOrEqual( 44 );
+			}
+			await expect( event.locator( '.et_field_phone a' ) ).toHaveAttribute( 'href', 'tel:09111234560' );
+			expect( await noHorizontalScroll( page, '.et_event, .et_event *' ) ).toBe( true );
+		} );
+	}
+
 	test( 'calendar leaf, further dates and the share menu of a phone (#312)', async ( { page, site } ) => {
 		await page.addInitScript( () => {
 			const query = window.matchMedia.bind( window );
