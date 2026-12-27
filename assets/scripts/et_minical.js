@@ -103,6 +103,8 @@
 			daily: 'jeweils' === raw.MODE,
 			time: allDay ? '' : String( raw.START_UHRZEIT || '' ),
 			title: String( raw._event_TITLE || '' ),
+			// Name des Sonntags im Kirchenjahr; der Kalender benennt auch einige Feste an Wochentagen.
+			sunday: end === start && 0 === window.moment( start, DAY ).day() ? String( raw.LITURG_BEZ || '' ) : '',
 			place: String( raw._place_NAME || '' ),
 		};
 	}
@@ -110,6 +112,16 @@
 	// Hat der Termin schon stattgefunden? Ohne Endzeit entscheidet der letzte Tag.
 	function isOver( event ) {
 		return isNaN( event.endTime ) ? event.end < today() : event.endTime < Date.now();
+	}
+
+	// Name des Sonntags aus den Terminen dieses Tages.
+	function sundayName( events ) {
+		for ( var i = 0; i < events.length; i++ ) {
+			if ( events[ i ].sunday ) {
+				return events[ i ].sunday;
+			}
+		}
+		return '';
 	}
 
 	// Verteilt die Termine auf die Tage des Monats.
@@ -338,7 +350,11 @@
 			return;
 		}
 		if ( openDay !== day ) {
-			list.find( '.et_minical_day' ).text( longDate( day ) );
+			var sunday = sundayName( events );
+			var heading = list.find( '.et_minical_day' ).text( longDate( day ) );
+			if ( sunday ) {
+				heading.append( ' ', $( '<span class="et_minical_sunday"></span>' ).text( sunday ) );
+			}
 			list.find( '.et_minical_events' ).empty().append(
 				events.map( function ( event ) {
 					return buildEntry( event, day );

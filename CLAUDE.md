@@ -64,6 +64,7 @@ application/
   controllers/class.evangtermine_sitemap*.php         ← Evangtermine_Sitemap: event set built by WP-Cron; providers for core, Yoast SEO and Rank Math
   controllers/class.etwidget.php         ← EtWidget (WP_Widget)
   models/class.evangtermine_query.php               ← Evangtermine_Query: builds the query string, fetches and post-processes the remote HTML
+  models/class.evangtermine_eventfields.php        ← Evangtermine_Eventfields: which field of the calendar stands where on the event page (by label)
   views/class.evangtermine_view.php                 ← Evangtermine_View: wraps the content in a <div>
   views/class.evangtermine_listview.php             ← Evangtermine_Listview: JSON mode, renders et_veranstalter/et_teaser/widget lists from the data layer; event_url() is the one place that builds the click target
   views/templates/{list,list-item,pager}.php        ← list templates (markup and .et_ classes like 3.x)

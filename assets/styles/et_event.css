@@ -10,6 +10,7 @@
 	--et-border: #767676;
 	--et-surface: rgba(0, 0, 0, 0.05);
 	--et-line: rgba(0, 0, 0, 0.15);
+	--et-note: rgba(0, 0, 0, 0.05);
 	--et-muted: #595959;
 	--et-tap: 2.75rem;
 	--et-gap: 0.75rem;
@@ -24,6 +25,7 @@
 		--et-border: color-mix(in srgb, currentColor 60%, transparent);
 		--et-surface: color-mix(in srgb, currentColor 5%, transparent);
 		--et-line: color-mix(in srgb, currentColor 18%, transparent);
+		--et-note: color-mix(in srgb, var(--et-accent) 10%, transparent);
 		--et-muted: color-mix(in srgb, currentColor 75%, transparent);
 	}
 }
@@ -136,19 +138,34 @@
 	margin: var(--et-gap) 0 var(--et-gap);
 }
 
+/* One column: summary, image, texts. In a wide container the rule at the end of this file lets summary and texts flow around the image. */
+.et_event_intro {
+	display: flex;
+	flex-direction: column;
+}
+
+.et_event_intro > .et_event_summary {
+	order: -1;
+	margin-block-start: 0;
+}
+
 .et_event .et_event_image {
+	float: var(--et-image-float, none);
+	min-inline-size: min(10rem, 100%);
+	max-inline-size: var(--et-image-width, 100%);
 	margin: var(--et-image-margin, var(--et-gap) 0 var(--et-gap));
 }
 
-/* Columns of the grid at the end of this file; without the grid they do nothing. */
-.et_event_intro > .et_event_summary,
-.et_event_intro > .et_event_body {
-	grid-column: 1;
+/* A long credit wraps below the image instead of making it a wide column; below a tiny image it has the minimum width of the figure. */
+.et_event .et_event_image figcaption {
+	inline-size: 0;
+	min-inline-size: 100%;
 }
 
-.et_event_intro > .et_event_image {
-	grid-column: 2;
-	grid-row: 1 / span 2;
+/* Boxes stay beside or below the image: without this their background would lie under it. */
+.et_event .et_event_facts,
+.et_event .et_event_dates {
+	display: flow-root;
 }
 
 /* The size attributes reserve the space (no layout shift). Portrait flyers stay whole, but not higher than the screen. */
@@ -253,6 +270,9 @@
 .et_event .et_event_link::before,
 .et_event .et_contact_email::before,
 .et_event .et_place_map a::before,
+.et_event .et_fact::before,
+.et_event .et_field_phone .et_field_value::before,
+.et_event .et_field_email .et_field_value::before,
 .et_event .et_ical::before,
 .et_event .et_share::before,
 .et_event .et_print::before {
@@ -294,7 +314,9 @@
 @media screen {
 	.et_event .et_event_when .et_label,
 	.et_event .et_event_where .et_label,
-	.et_event .et_event_link .et_label {
+	.et_event .et_event_link .et_label,
+	.et_event .et_field_phone .et_field_label,
+	.et_event .et_field_email .et_field_label {
 		position: absolute;
 		inline-size: 1px;
 		block-size: 1px;
@@ -403,6 +425,126 @@ html:not(.et_js_share) .et_event .et_share {
 	background: var(--et-surface);
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
+}
+
+/* ------------------------------------------------ Fields of the input mask, sorted for visitors (D59) */
+
+/* The name of the Sunday belongs to the date: in line with its text, not with the icon. */
+.et_event .et_event_sunday {
+	margin-block: 0;
+	/* Icon of the date (1.25em of 1.0625em, here in the smaller font) and its gap. */
+	padding-inline-start: calc(1.4167em + 0.625rem);
+	color: var(--et-muted);
+	font-size: 0.9375em;
+}
+
+.et_event .et_event_leaf ~ .et_event_sunday {
+	margin-inline-start: 5.25rem;
+}
+
+/* What a visitor needs to know. */
+.et_event .et_event_facts {
+	margin-block-start: 1.25rem;
+	padding: 1rem 1.25rem;
+	border-radius: var(--et-radius);
+	background: var(--et-note);
+}
+
+.et_event .et_event_facts dl {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: 0.75rem 1.25rem;
+	margin: 0;
+}
+
+.et_event .et_fact {
+	position: relative;
+	min-block-size: 1.5em;
+	padding-inline-start: 2rem;
+}
+
+.et_event .et_fact_long {
+	grid-column: 1 / -1;
+}
+
+.et_event .et_event_facts dt,
+.et_event .et_field_label {
+	color: var(--et-muted);
+	font-size: 0.875em;
+	font-weight: normal;
+}
+
+.et_event .et_event_facts dd {
+	margin: 0;
+}
+
+.et_event .et_event_facts .et_fact_yes dt {
+	color: inherit;
+	font-size: inherit;
+}
+
+.et_event .et_event_tickets {
+	margin-block-start: 0.875rem;
+}
+
+.et_event .et_event_more {
+	margin-block-start: 1.25rem;
+}
+
+/* Lines of the cards for place and contact: a small label above the value. */
+.et_event .et_field_label {
+	display: block;
+}
+
+.et_event .et_field_phone .et_field_value,
+.et_event .et_field_email .et_field_value {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	min-block-size: var(--et-tap);
+}
+
+.et_event .et_field_phone a,
+.et_event .et_field_email a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--et-tap);
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+.et_event .et_fact {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 11v6M12 7.5h.01'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");
+}
+
+.et_event .et_fact_price {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16v3.5a1.5 1.5 0 0 0 0 3V17H4v-3.5a1.5 1.5 0 0 0 0-3zM14 7v10'/%3E%3C/svg%3E");
+}
+
+.et_event .et_fact_people {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.3a3 3 0 0 1 0 5.4M17.5 14a5.5 5.5 0 0 1 3 4.5V20'/%3E%3C/svg%3E");
+}
+
+.et_event .et_fact_weather {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v1M3 13a9 9 0 0 1 18 0zM12 13v6a2 2 0 0 0 4 0'/%3E%3C/svg%3E");
+}
+
+.et_event .et_fact_time {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+
+.et_event .et_field_phone .et_field_value {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z'/%3E%3C/svg%3E");
+}
+
+.et_event .et_field_email .et_field_value {
+	--et-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3.5 7l8.5 6 8.5-6'/%3E%3C/svg%3E");
+}
+
+.et_event .et_fact::before {
+	position: absolute;
+	inset-block-start: 0.125em;
+	inset-inline-start: 0;
 }
 
 /* The end of the event: calendar and print for those who look for them, and the way to all events. */
@@ -534,8 +676,14 @@ html:not(.et_js_share) .et_event .et_share {
 	}
 
 	.et_event .et_event_leaf ~ .et_event_when,
-	.et_event .et_event_leaf ~ .et_event_where {
+	.et_event .et_event_leaf ~ .et_event_where,
+	.et_event .et_event_leaf ~ .et_event_sunday {
 		margin-inline-start: 0;
+	}
+
+	.et_event .et_event_sunday,
+	.et_event .et_fact {
+		padding-inline-start: 0;
 	}
 
 	/* Browsers do not print the colour of the icons: no empty space instead. */
@@ -543,6 +691,9 @@ html:not(.et_js_share) .et_event .et_share {
 	.et_event .et_event_where::before,
 	.et_event .et_event_link::before,
 	.et_event .et_contact_email::before,
+	.et_event .et_fact::before,
+	.et_event .et_field_phone .et_field_value::before,
+	.et_event .et_field_email .et_field_value::before,
 	.et_event .et_place_map a::before {
 		content: none;
 	}
@@ -596,7 +747,8 @@ html:not(.et_js_share) .et_event .et_share {
 		border-color: ButtonText;
 	}
 
-	.et_event_columns > section {
+	.et_event_columns > section,
+	.et_event .et_event_facts {
 		border: 1px solid CanvasText;
 	}
 
@@ -606,6 +758,9 @@ html:not(.et_js_share) .et_event .et_share {
 	.et_event .et_event_link::before,
 	.et_event .et_contact_email::before,
 	.et_event .et_place_map a::before,
+	.et_event .et_fact::before,
+	.et_event .et_field_phone .et_field_value::before,
+	.et_event .et_field_email .et_field_value::before,
 	.et_event .et_ical::before,
 	.et_event .et_share::before,
 	.et_event .et_print::before {
@@ -616,17 +771,16 @@ html:not(.et_js_share) .et_event .et_share {
 
 /* ------------------------------------------------ Wide content area */
 
-/* The image beside the summary and the texts. Browsers without container queries show it between them. */
+/* Summary and texts flow around the image. Browsers without container queries show it between them. */
 /*
  * Keep this block last, with one rule: the CSS parser of the AMP plugin does not know @container. It drops the first rule, keeps
  * further ones without their condition and swallows the next at-rule, for example @media print (#315, AmpStylesTest).
  */
 @container (min-width: 40rem) {
 	.et_event_intro {
-		--et-image-margin: 0;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) fit-content(min(22rem, 42%));
-		grid-template-rows: auto 1fr;
-		column-gap: 2rem;
+		--et-image-float: right;
+		--et-image-width: min(22rem, 42%);
+		--et-image-margin: 0 0 1rem 2rem;
+		display: flow-root;
 	}
 }

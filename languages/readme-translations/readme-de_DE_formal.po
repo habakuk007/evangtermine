@@ -571,9 +571,25 @@ msgid "Changed: the detail view of an event no longer shows its channels."
 msgstr "Geändert: Die Detailansicht einer Veranstaltung zeigt deren Kanäle nicht mehr."
 
 #. Found in changelog list item.
+msgid "Changed: the detail view of an event sorts the further fields of the calendar: price, bad weather and families under \"Good to know\", meeting point at the place, person in charge and parish office at the contact. Fields that are only for the work with the calendar are left out."
+msgstr "Geändert: Die Detailansicht einer Veranstaltung ordnet die weiteren Felder des Kalenders: Preis, schlechtes Wetter und Familien unter „Gut zu wissen“, Treffpunkt beim Ort, Verantwortliche und Pfarramt beim Kontakt. Felder, die nur für die Arbeit mit dem Kalender da sind, entfallen."
+
+#. Found in changelog list item.
+msgid "Changed: on event pages the text flows around the image and uses the whole width below it."
+msgstr "Geändert: Auf Veranstaltungsseiten fließt der Text um das Bild und nutzt darunter die ganze Breite."
+
+#. Found in changelog list item.
+msgid "Added: dates on a Sunday show its name in the church year, for example \"7. Sonntag nach Trinitatis\"; in the compatibility mode only in the mini calendar."
+msgstr "Neu: Bei Terminen an einem Sonntag steht dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“; im Kompatibilitätsmodus nur im Mini-Kalender."
+
+#. Found in changelog list item.
 #, gp-priority: low
 msgid "Fixed: on some servers browsers kept the events of <code>[et_minical]</code> and the popup for up to 30 days."
 msgstr "Behoben: Auf manchen Servern behielten Browser die Termine von <code>[et_minical]</code> und des Popups bis zu 30 Tage."
+
+#. Found in changelog list item.
+msgid "Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens."
+msgstr "Behoben: Mit dem Plugin wp-typography enthielten kopierte E-Mail-Adressen von Veranstaltungen besondere Bindestriche."
 
 #. Found in changelog list item.
 #, gp-priority: low

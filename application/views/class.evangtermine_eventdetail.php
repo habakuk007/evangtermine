@@ -25,7 +25,7 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'image', 'description', 'link', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
+	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
 
 	/**
 	 * Neighbouring sections that share a container (class `et_event_<group>`), so that the stylesheet can place them side by side.
@@ -37,7 +37,9 @@ class Evangtermine_Eventdetail {
 		'past'        => 'summary',
 		'form'        => 'summary',
 		'description' => 'body',
+		'programme'   => 'body',
 		'link'        => 'body',
+		'facts'       => 'body',
 		'details'     => 'body',
 		'dates'       => 'body',
 		'place'       => 'columns',
@@ -56,6 +58,7 @@ class Evangtermine_Eventdetail {
 		'Ausführliche Beschreibung',
 		'Veranstaltungsort',
 		'Ort',
+		'Gottesdienstort',
 		'Ansprechperson',
 		'Ansprechpartner',
 		'Kontakt',
@@ -95,6 +98,8 @@ class Evangtermine_Eventdetail {
 			),
 			$args
 		);
+
+		$args['fields'] = self::fields( $event );
 
 		$sections = array();
 		foreach ( self::FIELDS as $name ) {
@@ -147,17 +152,23 @@ class Evangtermine_Eventdetail {
 			);
 		}
 		$html  = '';
-		$intro = false;
-		foreach ( $blocks as $index => $block ) {
-			$part = '' === $block['group'] ? $block['html'] : '<div class="et_event_' . $block['group'] . '">' . $block['html'] . '</div>';
-			if ( 'summary' === $block['group'] && isset( $blocks[ $index + 1 ] ) && 'image' === $blocks[ $index + 1 ]['name'] ) {
-				$part  = '<div class="et_event_intro">' . $part;
-				$intro = true;
-			} elseif ( $intro && ( 'image' !== $block['name'] || ! isset( $blocks[ $index + 1 ] ) || 'body' !== $blocks[ $index + 1 ]['group'] ) ) {
-				$part .= '</div>';
-				$intro = false;
+		$total = count( $blocks );
+		$wrap  = static function ( array $block ) {
+			return '' === $block['group'] ? $block['html'] : '<div class="et_event_' . $block['group'] . '">' . $block['html'] . '</div>';
+		};
+		for ( $index = 0; $index < $total; $index++ ) {
+			if ( 'summary' !== $blocks[ $index ]['group'] || ! isset( $blocks[ $index + 1 ] ) || 'image' !== $blocks[ $index + 1 ]['name'] ) {
+				$html .= $wrap( $blocks[ $index ] );
+				continue;
 			}
-			$html .= $part;
+			// The image comes first, so that summary and texts can flow around it; in one column the stylesheet puts the summary above it.
+			$html .= '<div class="et_event_intro">' . $wrap( $blocks[ $index + 1 ] ) . $wrap( $blocks[ $index ] );
+			++$index;
+			if ( isset( $blocks[ $index + 1 ] ) && 'body' === $blocks[ $index + 1 ]['group'] ) {
+				++$index;
+				$html .= $wrap( $blocks[ $index ] );
+			}
+			$html .= '</div>';
 		}
 		return $html;
 	}
@@ -187,7 +198,11 @@ class Evangtermine_Eventdetail {
 			case 'place':
 				return self::place( $event, $args );
 			case 'details':
-				return self::details( $event );
+				return self::details( $event, $args );
+			case 'programme':
+				return self::programme( $args );
+			case 'facts':
+				return self::facts( $event, $args );
 			case 'dates':
 				return self::dates( $event, $args );
 			case 'contact':
@@ -197,7 +212,7 @@ class Evangtermine_Eventdetail {
 			case 'link':
 				return self::link( $event );
 			case 'meta':
-				return self::meta( $event );
+				return self::meta( $event, $args );
 			case 'form':
 				return self::form( $event );
 			case 'actions':
@@ -249,7 +264,8 @@ class Evangtermine_Eventdetail {
 		$start = self::val( $event, 'start_rfc' );
 		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . esc_html( $text ) . '</time>' : esc_html( $text );
 
-		return self::leaf( $start ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>';
+		return self::leaf( $start ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
+			. ( '' === self::val( $event, 'sunday' ) ? '' : '<p class="et_event_sunday">' . esc_html( $event['sunday'] ) . '</p>' );
 	}
 
 	/**
@@ -288,6 +304,9 @@ class Evangtermine_Eventdetail {
 			if ( empty( $event['all_day'] ) && ( null === $own || self::format_berlin( $own, 'H:i' ) !== $time ) ) {
 				/* translators: %s: time of day, for example 18:00 */
 				$text .= ', ' . sprintf( __( '%s o\'clock', 'evangtermine' ), $time );
+			}
+			if ( '' !== self::val( $date, 'sunday' ) ) {
+				$text .= ' · ' . $date['sunday'];
 			}
 			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . esc_html( $text ) . '</time></a></li>';
 		}
@@ -529,6 +548,7 @@ class Evangtermine_Eventdetail {
 				$html .= '<p class="' . esc_attr( $class ) . '">' . self::link_urls( self::text( $place[ $key ] ) ) . '</p>';
 			}
 		}
+		$html .= self::card_lines( self::group_fields( $args, Evangtermine_Eventfields::PLACE ) );
 		if ( ! empty( $place['image'] ) && is_array( $place['image'] ) ) {
 			$html .= self::figure( $place['image'], 'scaled', $name, 'et_place_image' );
 		}
@@ -559,38 +579,223 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Fields of the `detail` block that are not shown elsewhere (labels differ per input mask).
+	 * Fields of the `detail` block that are not shown elsewhere, sorted by what a visitor wants to know (D59).
 	 *
 	 * @param array $event Event.
-	 * @return string
+	 * @return array[] Group (see Evangtermine_Eventfields) => list of array( 'label', 'html' (filtered), 'plain' ), in the order of the calendar.
 	 */
-	private static function details( array $event ) {
+	private static function fields( array $event ) {
+		$fields = array();
 		if ( empty( $event['detail'] ) || ! is_array( $event['detail'] ) ) {
-			return '';
+			return $fields;
 		}
+		$place  = isset( $event['place'] ) && is_array( $event['place'] ) ? $event['place'] : array();
+		$person = isset( $event['person'] ) && is_array( $event['person'] ) ? $event['person'] : array();
+		$values = static function ( array $data, array $keys ) {
+			$texts = array();
+			foreach ( $keys as $key ) {
+				$texts[] = self::comparable( esc_html( self::val( $data, $key ) ) );
+			}
+			return $texts;
+		};
 		// The labels differ per input mask, so repeated texts are found by their value.
-		$shown = array( 'Deutsch' ); // The language is not shown if it is German.
-		foreach ( array( 'title', 'subtitle', 'description_short', 'description', 'link', 'type', 'people', 'access', 'language' ) as $key ) {
-			$shown[] = self::comparable( esc_html( self::val( $event, $key ) ) );
-		}
-		foreach ( array( 'info', 'open', 'equip' ) as $key ) {
-			$shown[] = isset( $event['place'] ) && is_array( $event['place'] ) ? self::comparable( esc_html( self::val( $event['place'], $key ) ) ) : '';
-		}
-		$shown[] = isset( $event['person'] ) && is_array( $event['person'] ) ? self::comparable( esc_html( self::val( $event['person'], 'contact' ) ) ) : '';
-		$items   = '';
+		$shown = array_merge(
+			array( 'Deutsch' ), // The language is not shown if it is German.
+			$values( $event, array( 'title', 'subtitle', 'description_short', 'description', 'link', 'type', 'people', 'access', 'language' ) ),
+			$values( $place, array( 'info', 'open', 'equip' ) ),
+			$values( $person, array( 'contact' ) )
+		);
+		// Only a repetition within the same card: a preacher may also be the contact person.
+		$cards = array(
+			Evangtermine_Eventfields::PLACE   => $values( $place, array( 'name', 'street', 'city' ) ),
+			Evangtermine_Eventfields::CONTACT => $values( $person, array( 'name', 'email' ) ),
+		);
 		foreach ( $event['detail'] as $label => $value ) {
 			$label = trim( (string) $label );
-			if ( '' === $label || in_array( strtolower( rtrim( $label, ': ' ) ), array_map( 'strtolower', self::COVERED_DETAIL_LABELS ), true ) ) {
+			$group = Evangtermine_Eventfields::group( $label );
+			if ( '' === $label || Evangtermine_Eventfields::HIDDEN === $group || Evangtermine_Eventfields::is_one_of( $label, self::COVERED_DETAIL_LABELS ) ) {
 				continue;
 			}
-			$filtered = self::remote_html( $value );
-			$plain    = self::comparable( $filtered );
-			if ( '' === $plain || ( in_array( $plain, $shown, true ) && ! self::has_other_link( $filtered, $shown ) ) ) {
+			$html  = self::remote_html( $value );
+			$plain = self::comparable( $html );
+			$known = isset( $cards[ $group ] ) ? array_merge( $shown, $cards[ $group ] ) : $shown;
+			if ( '' === $plain || ( in_array( $plain, $known, true ) && ! self::has_other_link( $html, $known ) ) ) {
 				continue;
 			}
-			$items .= '<dt>' . esc_html( $label ) . '</dt><dd>' . self::link_remote( $filtered ) . '</dd>';
+			$text = trim( html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', $html ), ENT_QUOTES, 'UTF-8' ) );
+			if ( Evangtermine_Eventfields::is_empty( $label, $text ) ) {
+				continue;
+			}
+			$fields[ $group ][] = array(
+				'label' => $label,
+				'html'  => self::link_remote( $html ),
+				'plain' => $text,
+			);
+			if ( isset( $cards[ $group ] ) ) {
+				$cards[ $group ][] = $plain;
+			}
 		}
-		return '' === $items ? '' : '<dl class="et_event_details">' . $items . '</dl>';
+		return $fields;
+	}
+
+	/**
+	 * Fields of one group.
+	 *
+	 * @param array  $args  Arguments.
+	 * @param string $group Group, see Evangtermine_Eventfields.
+	 * @return array[]
+	 */
+	private static function group_fields( array $args, $group ) {
+		return isset( $args['fields'][ $group ] ) ? $args['fields'][ $group ] : array();
+	}
+
+	/**
+	 * Fields as terms and descriptions.
+	 *
+	 * @param array[] $fields Fields.
+	 * @return string
+	 */
+	private static function terms( array $fields ) {
+		$html = '';
+		foreach ( $fields as $field ) {
+			$html .= '<dt>' . esc_html( Evangtermine_Eventfields::title( $field['label'] ) ) . '</dt><dd>' . $field['html'] . '</dd>';
+		}
+		return $html;
+	}
+
+	/**
+	 * Who takes part and what is on: speakers, preacher, musicians, works.
+	 *
+	 * @param array $args Arguments.
+	 * @return string
+	 */
+	private static function programme( array $args ) {
+		$html = self::terms( self::group_fields( $args, Evangtermine_Eventfields::PROGRAMME ) );
+		return '' === $html ? '' : '<dl class="et_event_details et_event_programme">' . $html . '</dl>';
+	}
+
+	/**
+	 * What a visitor needs to decide and to prepare: price, bad weather, families, and the button to the ticket shop.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function facts( array $event, array $args ) {
+		$items = '';
+		$long  = ''; // After the short ones, which stand side by side.
+		foreach ( self::group_fields( $args, Evangtermine_Eventfields::FACTS ) as $field ) {
+			$class = 'et_fact et_fact_' . Evangtermine_Eventfields::icon( $field['label'] );
+			$label = Evangtermine_Eventfields::title( $field['label'] );
+			$value = $field['html'];
+			if ( 'ja' === strtolower( $field['plain'] ) ) {
+				// The label says it: "Familienfreundlich".
+				$class .= ' et_fact_yes';
+				$value  = '<span class="screen-reader-text">' . esc_html( $field['plain'] ) . '</span>';
+			} elseif ( mb_strlen( $field['plain'] ) > 60 ) {
+				$class .= ' et_fact_long';
+			}
+			$item = '<div class="' . esc_attr( $class ) . '"><dt>' . esc_html( $label ) . '</dt><dd>' . $value . '</dd></div>';
+			if ( false !== strpos( $class, 'et_fact_long' ) ) {
+				$long .= $item;
+			} else {
+				$items .= $item;
+			}
+		}
+		$items .= $long;
+		$html   = '' === $items ? '' : '<dl>' . $items . '</dl>';
+
+		$shop = self::ticket_shop( $event );
+		if ( '' !== $shop['url'] ) {
+			$html .= '<p class="et_event_tickets"><a class="et_form_link" href="' . $shop['url'] . '" rel="noopener noreferrer">' . esc_html( $shop['label'] ) . '</a></p>';
+		}
+		return '' === $html ? '' : self::section_wrap( 'et_event_facts', 'et_facts_h_', __( 'Good to know', 'evangtermine' ), $html, $event, $args );
+	}
+
+	/**
+	 * Ticket shop of the event (input masks for concerts): the fields "Ticketshop" (address) and "Button" (its text).
+	 *
+	 * @param array $event Event.
+	 * @return array array( 'url' => escaped address or empty, 'label' => text of the button )
+	 */
+	private static function ticket_shop( array $event ) {
+		$text = static function ( $label ) use ( $event ) {
+			foreach ( isset( $event['detail'] ) && is_array( $event['detail'] ) ? $event['detail'] : array() as $name => $value ) {
+				if ( is_scalar( $value ) && Evangtermine_Eventfields::is_one_of( $name, array( $label ) ) ) {
+					$value = trim( html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', (string) $value ), ENT_QUOTES, 'UTF-8' ) );
+					return Evangtermine_Eventfields::is_empty( $label, $value ) ? '' : $value;
+				}
+			}
+			return '';
+		};
+		$url  = $text( 'Ticketshop' );
+		return array(
+			'url'   => 1 === preg_match( '#^https?://\S+$#i', $url ) ? esc_url( $url, array( 'http', 'https' ) ) : '',
+			'label' => '' !== $text( 'Button' ) ? $text( 'Button' ) : __( 'Tickets', 'evangtermine' ),
+		);
+	}
+
+	/**
+	 * All fields the plugin does not know: organizers can name their own, so nothing is dropped.
+	 *
+	 * @param array $event Event.
+	 * @param array $args  Arguments.
+	 * @return string
+	 */
+	private static function details( array $event, array $args ) {
+		$shop   = '' !== self::ticket_shop( $event )['url'];
+		$fields = array();
+		foreach ( self::group_fields( $args, Evangtermine_Eventfields::OTHER ) as $field ) {
+			if ( ! $shop || ! Evangtermine_Eventfields::is_one_of( $field['label'], array( 'Ticketshop', 'Button' ) ) ) {
+				$fields[] = $field;
+			}
+		}
+		$html = self::terms( $fields );
+		return '' === $html ? '' : self::section_wrap( 'et_event_more', 'et_more_h_', __( 'Further information', 'evangtermine' ), '<dl class="et_event_details">' . $html . '</dl>', $event, $args );
+	}
+
+	/**
+	 * Lines of a card: a small label and the value. E-mail addresses and telephone numbers are links.
+	 *
+	 * @param array[] $fields Fields.
+	 * @return string
+	 */
+	private static function card_lines( array $fields ) {
+		$html = '';
+		foreach ( $fields as $field ) {
+			$plain = $field['plain'];
+			$class = 'et_field';
+			$typo  = ' noTypo'; // The plugin wp-typography would put special hyphens into addresses and numbers; copied, they do not work.
+			$value = $field['html'];
+			// The same rule as for the organiser: only plain addresses, see organiser_contact().
+			if ( is_email( $plain ) && preg_match( '/^[A-Za-z0-9._%+@-]+$/', $plain ) ) {
+				$class .= ' et_field_email';
+				$value  = '<a href="mailto:' . antispambot( $plain, 1 ) . '">' . antispambot( $plain ) . '</a>';
+			} elseif ( '' !== self::phone( $plain ) ) {
+				$class .= ' et_field_phone';
+				$value  = '<a href="' . esc_url( 'tel:' . self::phone( $plain ), array( 'tel' ) ) . '">' . esc_html( $plain ) . '</a>';
+			} else {
+				$typo = '';
+			}
+			$html .= '<div class="' . $class . '"><span class="et_field_label">' . esc_html( Evangtermine_Eventfields::title( rtrim( $field['label'], ': ' ) ) ) . ':</span> <div class="et_field_value' . $typo . '">' . $value . '</div></div>';
+		}
+		return $html;
+	}
+
+	/**
+	 * Number to dial of a text that is nothing but one telephone number.
+	 *
+	 * @param string $text Text.
+	 * @return string Empty for any other text, also for two numbers ("08322 1015 / 08322 1016"): a link can only call one.
+	 */
+	private static function phone( $text ) {
+		if ( ! preg_match( '#^(?:\+|0)[0-9 ()/.\-]{4,24}$#', $text ) || preg_match( '#[0-9]{3,}\s*/\s*0[0-9]+.*[0-9]{3}|[0-9]\s+0[0-9]{2,}[ /\-]+[0-9]{3}#', $text ) ) {
+			return '';
+		}
+		// "+49 (0)911 ...": the zero in brackets is not dialled after the country code.
+		$number = preg_match( '/^(?:\+|00)/', $text ) ? str_replace( '(0)', '', $text ) : $text;
+		$number = (string) preg_replace( '/[^0-9+]/', '', $number );
+		return strlen( $number ) > 16 ? '' : $number; // At most 15 digits (E.164) and the plus.
 	}
 
 	/**
@@ -677,7 +882,7 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Contact person with the e-mail address as mailto link.
+	 * Contact person with the e-mail address as mailto link, then the person in charge and the parish office.
 	 *
 	 * @param array $event Event.
 	 * @param array $args  Arguments.
@@ -690,11 +895,12 @@ class Evangtermine_Eventdetail {
 			$html .= '<p class="et_contact_name">' . esc_html( $person['name'] ) . '</p>';
 		}
 		if ( ! empty( $person['email'] ) && is_email( $person['email'] ) ) {
-			$html .= '<p class="et_contact_email"><a href="' . esc_url( 'mailto:' . $person['email'], array( 'mailto' ) ) . '">' . esc_html( $person['email'] ) . '</a></p>';
+			$html .= '<p class="et_contact_email noTypo"><a href="' . esc_url( 'mailto:' . $person['email'], array( 'mailto' ) ) . '">' . esc_html( $person['email'] ) . '</a></p>';
 		}
 		if ( ! empty( $person['contact'] ) ) {
 			$html .= '<p class="et_contact_text">' . self::link_urls( self::text( $person['contact'] ) ) . '</p>';
 		}
+		$html .= self::card_lines( Evangtermine_Eventfields::sort( self::group_fields( $args, Evangtermine_Eventfields::CONTACT ), Evangtermine_Eventfields::CONTACT ) );
 		if ( '' === $html ) {
 			return '';
 		}
@@ -762,7 +968,7 @@ class Evangtermine_Eventdetail {
 		$email = self::val( $org, 'email' );
 		// is_email() also allows characters (& and ') that antispambot() would hand on raw: keep to the plain ones.
 		if ( '' !== $email && is_email( $email ) && preg_match( '/^[A-Za-z0-9._%+@-]+$/', $email ) ) {
-			return '<a href="mailto:' . antispambot( $email, 1 ) . '">' . antispambot( $email ) . '</a>';
+			return '<a class="noTypo" href="mailto:' . antispambot( $email, 1 ) . '">' . antispambot( $email ) . '</a>';
 		}
 		$contact = self::val( $org, 'contact' );
 		return '' !== $contact ? self::text( $contact ) : '';
@@ -808,16 +1014,18 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Category, target group, accessibility and language. Not the channels: they are keywords to filter events by, not for visitors.
+	 * Category, target group, accessibility, language and the further classification of the input mask. Not the channels: they are keywords to filter events by, not for visitors.
 	 *
 	 * @param array $event Event.
+	 * @param array $args  Arguments.
 	 * @return string
 	 */
-	private static function meta( array $event ) {
+	private static function meta( array $event, array $args ) {
 		// A list of pairs, not label => value: two labels that translate to the same text must not collapse.
-		$rows = array(
+		$people = self::val( $event, 'people' );
+		$rows   = array(
 			array( __( 'Category', 'evangtermine' ), self::val( $event, 'type' ) ),
-			array( __( 'Target group', 'evangtermine' ), self::val( $event, 'people' ) ),
+			array( __( 'Target group', 'evangtermine' ), Evangtermine_Eventfields::is_everybody( $people ) ? '' : $people ), // Everybody: nothing to say.
 			array( __( 'Accessibility', 'evangtermine' ), self::val( $event, 'access' ) ),
 			// German is what a visitor expects.
 			array( __( 'Language', 'evangtermine' ), 'deutsch' === strtolower( self::val( $event, 'language' ) ) ? '' : self::val( $event, 'language' ) ),
@@ -829,6 +1037,7 @@ class Evangtermine_Eventdetail {
 				$html .= '<dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd>';
 			}
 		}
+		$html .= self::terms( self::group_fields( $args, Evangtermine_Eventfields::ABOUT ) );
 		return '' === $html ? '' : '<dl class="et_event_meta">' . $html . '</dl>';
 	}
 

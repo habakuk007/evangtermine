@@ -21,6 +21,7 @@ application/
   configs/defaults.php      <- ET_DEFAULT_HOST, ET_DEFAULT_PROTOCOL, ET_OPTION_* defaults
   controllers/              <- Evangtermine_ShortcodeVeranstalter/Teaser/Panels/Minical, EtWidget
   models/class.evangtermine_query.php  <- Evangtermine_Query: query string, wp_remote_get, HTML post-processing
+  models/class.evangtermine_eventfields.php  <- Evangtermine_Eventfields: which field of the calendar stands where on the event page (by label)
   views/class.evangtermine_view.php    <- Evangtermine_View: <div> wrapper
   helper/                   <- Evangtermine_IncludeCSS, Evangtermine_Debugging
   forms/                    <- options.php (Settings API), widget form

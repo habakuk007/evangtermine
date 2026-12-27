@@ -675,7 +675,7 @@ class Evangtermine_Datalayer {
 	private function parse_dates( $body ) {
 		$parsed = $this->parse_list( $body );
 		if ( 'ok' === $parsed['kind'] ) {
-			$fields = array_flip( array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date' ) );
+			$fields = array_flip( array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date', 'sunday' ) );
 			foreach ( $parsed['data'] as $index => $event ) {
 				$parsed['data'][ $index ] = array_map( 'strval', array_intersect_key( $event, $fields ) );
 			}

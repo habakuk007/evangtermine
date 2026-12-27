@@ -285,18 +285,67 @@ test.describe( 'event page layout', () => {
 		// The layout follows the width of the event, not of the window.
 		const place = () => event.evaluate( ( element ) => {
 			const rect = ( selector ) => element.querySelector( selector ).getBoundingClientRect();
-			return { beside: rect( '.et_event_image' ).left >= rect( '.et_event_body' ).right, above: rect( '.et_event_image' ).bottom <= rect( '.et_event_body' ).top };
+			const image = rect( '.et_event_image' );
+			// Lines of a long text: the first beside the image, the last below it over the whole width.
+			const range = document.createRange();
+			range.selectNodeContents( element.querySelector( '.et_event_text p:last-child' ) );
+			const lines = Array.from( range.getClientRects() );
+			return {
+				beside: image.left >= lines[ 0 ].right && rect( '.et_event_when' ).top < image.bottom && rect( '.et_event_when time' ).right <= image.left,
+				below: lines.some( ( line ) => line.top >= image.bottom && line.right > image.left ),
+				above: image.top >= rect( '.et_event_summary' ).bottom && image.bottom <= rect( '.et_event_body' ).top,
+			};
 		} );
 		await event.evaluate( ( element ) => {
+			const text = document.createElement( 'div' );
+			text.className = 'et_event_text';
+			text.innerHTML = `<p>${ 'Ein langer Text, der um das Bild fließt. '.repeat( 60 ) }</p>`;
+			element.querySelectorAll( '.et_event_text' ).forEach( ( node ) => node.remove() );
+			// The image of the mock has one pixel: the credit still has room for words.
+			const credit = element.querySelector( '.et_event_image figcaption' );
+			if ( credit.getBoundingClientRect().width < 150 ) {
+				throw new Error( 'The credit is too narrow.' );
+			}
+			element.querySelector( '.et_event_image img' ).style.cssText = 'width:240px;height:400px;max-height:none';
+			element.querySelector( '.et_event_body' ).prepend( text );
 			element.parentElement.style.cssText = 'display:block;width:800px;max-width:none';
 			element.style.cssText = 'max-width:none;width:800px';
 		} );
-		expect( await place() ).toEqual( { beside: true, above: false } );
+		expect( await place() ).toEqual( { beside: true, below: true, above: false } );
 		await event.evaluate( ( element ) => {
 			element.style.width = '500px';
 		} );
-		expect( await place() ).toEqual( { beside: false, above: true } );
+		expect( await place() ).toMatchObject( { beside: false, above: true } );
 	} );
+
+	for ( const [ name, size ] of [ [ 'phone', { width: 320, height: 800 } ], [ 'desktop', { width: 1280, height: 900 } ] ] ) {
+		test( `fields of the input mask, sorted for visitors: ${ name } (D59)`, async ( { page } ) => {
+			await page.setViewportSize( size );
+			await page.goto( '/veranstaltung/2026-12-13-waldweihnacht-4004/' );
+			const event = page.locator( 'article.et_event' );
+			const facts = event.locator( '.et_event_facts' );
+			await expect( facts.locator( '.et_fact' ) ).toHaveCount( 3 );
+			await expect( facts.locator( '.et_fact_yes dt' ) ).toHaveText( 'Familienfreundlich' );
+			await expect( event.locator( '.et_event_place' ) ).toContainText( 'Parkplatz am Waldrand' );
+			await expect( event.locator( '.et_event_contact' ) ).toContainText( 'Anna Muster' );
+			await expect( event.locator( '.et_event_more' ) ).toContainText( 'Bitte selbst mitbringen' );
+			await expect( event ).not.toContainText( 'Bergbahn' );
+
+			// The name of the Sunday stands below the date, in line with its text and beside the leaf.
+			const sunday = event.locator( '.et_event_sunday' );
+			await expect( sunday ).toHaveText( '3. Advent' );
+			const box = async ( selector ) => event.locator( selector ).boundingBox();
+			expect( Math.abs( ( await sunday.evaluate( ( node ) => node.getBoundingClientRect().left + parseFloat( getComputedStyle( node ).paddingLeft ) ) ) - ( await box( '.et_event_when time' ) ).x ) ).toBeLessThan( 3 );
+			expect( ( await box( '.et_event_sunday' ) ).y ).toBeGreaterThan( ( await box( '.et_event_when' ) ).y );
+			expect( ( await box( '.et_event_text' ) ).y ).toBeLessThan( ( await box( '.et_event_facts' ) ).y );
+
+			for ( const link of [ '.et_field_phone a', '.et_field_email a' ] ) {
+				expect( ( await box( link ) ).height, link ).toBeGreaterThanOrEqual( 44 );
+			}
+			await expect( event.locator( '.et_field_phone a' ) ).toHaveAttribute( 'href', 'tel:09111234560' );
+			expect( await noHorizontalScroll( page, '.et_event, .et_event *' ) ).toBe( true );
+		} );
+	}
 
 	test( 'calendar leaf, further dates and the share menu of a phone (#312)', async ( { page, site } ) => {
 		await page.addInitScript( () => {

@@ -244,6 +244,13 @@
 	line-height: 2rem;
 }
 
+.et_minical_list .et_minical_sunday {
+	display: block;
+	font-size: 0.9em;
+	font-weight: normal;
+	line-height: 1.4;
+}
+
 .et_minical_list .et_minical_close {
 	position: absolute;
 	inset-block-start: 0;

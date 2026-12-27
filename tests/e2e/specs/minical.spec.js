@@ -277,6 +277,19 @@ test.describe( 'et_minical in the browser', () => {
 		await expect( page.locator( '.et_minical_spinner' ) ).toBeHidden();
 	} );
 
+	test( 'the list of a Sunday names it, that of a weekday does not', async ( { page } ) => {
+		await page.clock.setFixedTime( new Date( '2027-02-01T12:00:00Z' ) );
+		await page.route( /minical(\/|%2F)events/, ( route ) => route.fulfill( { json: [ 7, 10 ].map( ( day ) => ( { Veranstaltung: {
+			ID: String( day ), START: `2027-02-${ String( day ).padStart( 2, '0' ) } 10:00:00`, START_UHRZEIT: '10:00', LITURG_BEZ: 7 === day ? 'Estomihi <b>' : 'Aschermittwoch', _event_TITLE: 'Andacht',
+		} } ) ) } ) );
+		await visit( page, '/et-minical/' );
+		const heading = page.locator( '.et_minical_list .et_minical_day' );
+		await page.locator( '#et_minicalendar td a', { hasText: /^7$/ } ).click();
+		await expect( heading ).toHaveText( '7. Februar 2027 Estomihi <b>' );
+		await page.locator( '#et_minicalendar td a', { hasText: /^10$/ } ).click();
+		await expect( heading ).toHaveText( '10. Februar 2027' );
+	} );
+
 	test.describe( 'marked days (#256)', () => {
 		// The mock has events around the 15th of the current month.
 		const at = ( day, offset = 0 ) => new Date( Date.UTC( NOW.getUTCFullYear(), NOW.getUTCMonth() + offset, day, 12 ) );

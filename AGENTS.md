@@ -55,6 +55,7 @@ application/
   controllers/            <- Evangtermine_ShortcodeVeranstalter/Teaser/Panels/Minical, EtWidget, Evangtermine_Eventpage/Eventpopup/Seo/Sitemap*
   models/class.evangtermine_datalayer.php, _scope.php <- JSON mode: cached JSON/XML, events with their own page
   models/class.evangtermine_query.php <- Evangtermine_Query: query string + wp_remote_get + HTML post-processing
+  models/class.evangtermine_eventfields.php <- Evangtermine_Eventfields: which field of the calendar stands where on the event page (by label)
   views/class.evangtermine_view.php  <- Evangtermine_View: <div> wrapper
   helper/                 <- Evangtermine_IncludeCSS (wp_head), Evangtermine_Basepage, Evangtermine_Upgrade, Evangtermine_Debugging, …
   forms/                  <- options.php (Settings API, et_group), widget form

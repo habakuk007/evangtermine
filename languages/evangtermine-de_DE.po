@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-27T00:59:25+00:00\n"
+"PO-Revision-Date: 2026-12-27T01:21:25+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -67,13 +67,13 @@ msgid "Please choose an event from the calendar."
 msgstr "Bitte wähle eine Veranstaltung aus dem Kalender aus."
 
 #: application/controllers/class.evangtermine_eventpage.php:623
-#: application/views/class.evangtermine_eventdetail.php:321
+#: application/views/class.evangtermine_eventdetail.php:334
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
 #: application/controllers/class.evangtermine_eventpage.php:627
-#: application/views/class.evangtermine_eventdetail.php:425
+#: application/views/class.evangtermine_eventdetail.php:438
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
 
@@ -117,10 +117,10 @@ msgstr "Du hast nicht die erforderlichen Rechte, um diese Seite aufzurufen."
 #. translators: 1: start time, 2: end time
 #. translators: 1: start date and time, 2: end date and time
 #: application/controllers/class.evangtermine_shortcodeminical.php:137
-#: application/views/class.evangtermine_eventdetail.php:352
-#: application/views/class.evangtermine_eventdetail.php:369
-#: application/views/class.evangtermine_eventdetail.php:377
-#: application/views/class.evangtermine_eventdetail.php:384
+#: application/views/class.evangtermine_eventdetail.php:365
+#: application/views/class.evangtermine_eventdetail.php:382
+#: application/views/class.evangtermine_eventdetail.php:390
+#: application/views/class.evangtermine_eventdetail.php:397
 #, php-format
 msgid "%1$s to %2$s"
 msgstr "%1$s bis %2$s"
@@ -144,13 +144,13 @@ msgid "already over"
 msgstr "bereits vorbei"
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:143
-#: application/views/templates/list-item.php:43
-#: application/views/templates/panels-tiles.php:47
+#: application/views/templates/list-item.php:46
+#: application/views/templates/panels-tiles.php:50
 msgid "(opens in a new window)"
 msgstr "(öffnet in einem neuen Fenster)"
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:144
-#: application/views/class.evangtermine_eventdetail.php:424
+#: application/views/class.evangtermine_eventdetail.php:437
 msgid "This event has already taken place."
 msgstr "Diese Veranstaltung hat bereits stattgefunden."
 
@@ -1227,85 +1227,97 @@ msgstr "Der Veranstaltungskalender ist derzeit nicht verfügbar."
 msgid "Error: plugin \"Evangelische Termine\": the organizer ID is not set."
 msgstr "Fehler: Plugin „Evangelische Termine“: Die Veranstalter-ID ist nicht gesetzt."
 
-#: application/views/class.evangtermine_eventdetail.php:252
+#: application/views/class.evangtermine_eventdetail.php:261
 msgid "When:"
 msgstr "Wann:"
 
 #. translators: %s: time of day, for example 18:00
-#: application/views/class.evangtermine_eventdetail.php:290
-#: application/views/class.evangtermine_eventdetail.php:343
+#: application/views/class.evangtermine_eventdetail.php:300
+#: application/views/class.evangtermine_eventdetail.php:356
 #, php-format
 msgid "%s o'clock"
 msgstr "%s Uhr"
 
-#: application/views/class.evangtermine_eventdetail.php:294
+#: application/views/class.evangtermine_eventdetail.php:307
 msgid "More dates"
 msgstr "Weitere Termine"
 
-#: application/views/class.evangtermine_eventdetail.php:311
+#: application/views/class.evangtermine_eventdetail.php:324
 msgid "Where:"
 msgstr "Wo:"
 
 #. translators: 1: start time, 2: end time, each day
-#: application/views/class.evangtermine_eventdetail.php:359
+#: application/views/class.evangtermine_eventdetail.php:372
 #, php-format
 msgid "each day %1$s to %2$s"
 msgstr "täglich %1$s bis %2$s"
 
-#: application/views/class.evangtermine_eventdetail.php:537
+#: application/views/class.evangtermine_eventdetail.php:551
 msgid "Show on OpenStreetMap"
 msgstr "Auf OpenStreetMap anzeigen"
 
-#: application/views/class.evangtermine_eventdetail.php:543
+#: application/views/class.evangtermine_eventdetail.php:557
 #: application/views/class.evangtermine_listview.php:533
 msgid "Place"
 msgstr "Ort"
 
-#: application/views/class.evangtermine_eventdetail.php:701
+#: application/views/class.evangtermine_eventdetail.php:700
+msgid "Good to know"
+msgstr "Gut zu wissen"
+
+#: application/views/class.evangtermine_eventdetail.php:717
+msgid "Tickets"
+msgstr "Tickets"
+
+#: application/views/class.evangtermine_eventdetail.php:737
+msgid "Further information"
+msgstr "Weitere Angaben"
+
+#: application/views/class.evangtermine_eventdetail.php:873
 msgid "Contact"
 msgstr "Kontakt"
 
-#: application/views/class.evangtermine_eventdetail.php:724
+#: application/views/class.evangtermine_eventdetail.php:896
 msgid "Published by:"
 msgstr "Veröffentlicht von:"
 
-#: application/views/class.evangtermine_eventdetail.php:784
+#: application/views/class.evangtermine_eventdetail.php:956
 msgid "Web:"
 msgstr "Web:"
 
-#: application/views/class.evangtermine_eventdetail.php:807
+#: application/views/class.evangtermine_eventdetail.php:979
 msgid "Open the web form"
 msgstr "Webformular öffnen"
 
-#: application/views/class.evangtermine_eventdetail.php:819
+#: application/views/class.evangtermine_eventdetail.php:993
 #: application/views/class.evangtermine_listview.php:515
 msgid "Category"
 msgstr "Kategorie"
 
-#: application/views/class.evangtermine_eventdetail.php:820
+#: application/views/class.evangtermine_eventdetail.php:994
 #: application/views/class.evangtermine_listview.php:518
 msgid "Target group"
 msgstr "Zielgruppe"
 
-#: application/views/class.evangtermine_eventdetail.php:821
+#: application/views/class.evangtermine_eventdetail.php:995
 #: application/views/class.evangtermine_listview.php:549
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:823
+#: application/views/class.evangtermine_eventdetail.php:997
 #: application/views/class.evangtermine_listview.php:555
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:846
+#: application/views/class.evangtermine_eventdetail.php:1021
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:850
+#: application/views/class.evangtermine_eventdetail.php:1025
 msgid "Share"
 msgstr "Teilen"
 
-#: application/views/class.evangtermine_eventdetail.php:854
+#: application/views/class.evangtermine_eventdetail.php:1029
 msgid "Print"
 msgstr "Drucken"
 
@@ -1500,7 +1512,7 @@ msgctxt "pager: next page"
 msgid "Next"
 msgstr "Weiter"
 
-#: application/views/templates/panels-tiles.php:47
+#: application/views/templates/panels-tiles.php:50
 msgid "Details"
 msgstr "Details"
 

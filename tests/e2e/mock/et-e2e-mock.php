@@ -275,6 +275,7 @@ function et_e2e_events() {
 			'START'        => '2026-12-06 10:00:00',
 			'START_RFC'    => '2026-12-06T10:00:00.000+01:00',
 			'DATUM'        => 'Sonntag, 6.12. 10 Uhr',
+			'LITURG_BEZ'   => '2. Advent',
 			'_event_TITLE' => 'Gottesdienst zum 2. Advent',
 		),
 	);
@@ -390,6 +391,23 @@ function et_e2e_extra_events() {
 				'_event_DESTINATION' => 'intern',
 			)
 		),
+		// Input mask with many fields of its own (D59), on a Sunday; the fields are in et_e2e_event_json().
+		array_merge(
+			$base,
+			array(
+				'ID'                      => '4004',
+				'START'                   => '2026-12-13 17:00:00',
+				'START_RFC'               => '2026-12-13T17:00:00.000+01:00',
+				'DATUM'                   => 'Sonntag, 13.12. 17 Uhr',
+				'LITURG_BEZ'              => '3. Advent',
+				'_event_TITLE'            => 'Waldweihnacht',
+				'_event_LONG_DESCRIPTION' => 'Wir gehen mit Laternen durch den Wald.',
+				'_event_PEOPLE'           => 'Alle Zielgruppen',
+				'_event_EVENTTYPE'        => 'Gottesdienste',
+				'_place_STREET_NR'        => 'Am Waldrand 1',
+				'_place_CITY'             => 'Musterstadt',
+			)
+		),
 	);
 }
 
@@ -413,9 +431,27 @@ function et_e2e_event_json( $id ) {
 			if ( isset( $config['titles'][ $id ] ) ) {
 				$fields['_event_TITLE'] = $config['titles'][ $id ];
 			}
+			$detail = array( 'Zielgruppe' => '<p>Alle Interessierten</p>' );
+			if ( '4004' === $id ) {
+				$detail = array(
+					'Bereich'                      => 'Gottesdienste im Freien',
+					'Pfarramt'                     => 'Pfarramt Musterstadt',
+					'Telefon des Pfarramtes'       => '0911 123456 0',
+					'Emailadresse des Pfarramts'   => 'pfarramt.musterstadt-am-langen-wald@example.org',
+					'politische Gemeinde des Gottesdienstortes' => 'Musterstadt',
+					'Verantwortlich'               => 'Anna Muster',
+					'Mitwirkende'                  => 'Posaunenchor Musterstadt',
+					'Treffpunkt / Wegbeschreibung' => 'Parkplatz am Waldrand',
+					'Eintritt'                     => 'Eintritt frei',
+					'Ausweichtermin und/oder Ort'  => 'Auch bei Schnee (entfällt bei Sturm). Aktuelle Infos auf der Startseite der Gemeinde.',
+					'Bergbahn'                     => 'Nein',
+					'familienfreundlich'           => 'Ja',
+					'Laternen'                     => 'Bitte selbst mitbringen',
+				);
+			}
 			return wp_json_encode(
 				array(
-					'detail' => array( 'Zielgruppe' => '<p>Alle Interessierten</p>' ),
+					'detail' => $detail,
 					'0'      => array( 'Veranstaltung' => $fields ),
 				)
 			);
