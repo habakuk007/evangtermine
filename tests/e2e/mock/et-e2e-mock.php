@@ -322,9 +322,9 @@ add_filter( 'pre_option_stylesheet', 'et_e2e_theme' );
 add_filter( 'pre_option_template', 'et_e2e_theme' );
 
 /**
- * Events that are not in any list (issue #110): 2001 is locked (`standby`, answers 410), 3001 belongs to another
+ * Events that are not in any list (issue #110): 2001 is locked (`standby`, answers 410), 30010 belongs to another
  * organiser (`ok`, but in no day list of the test scope, answers 404), 4001 has a title with umlauts and more than
- * 60 characters (slug), 4002 a title without any ASCII character.
+ * 60 characters (slug), 40020 a title without any ASCII character.
  *
  * @return array List of field arrays.
  */
@@ -351,7 +351,7 @@ function et_e2e_extra_events() {
 		array_merge(
 			$base,
 			array(
-				'ID'           => '3001',
+				'ID'           => '30010',
 				'START'        => '2026-12-09 19:00:00',
 				'START_RFC'    => '2026-12-09T19:00:00.000+01:00',
 				'DATUM'        => 'Mittwoch, 9.12. 19 Uhr',
@@ -371,7 +371,7 @@ function et_e2e_extra_events() {
 		array_merge(
 			$base,
 			array(
-				'ID'           => '4002',
+				'ID'           => '40020',
 				'START'        => '2026-12-11 18:30:00',
 				'START_RFC'    => '2026-12-11T18:30:00.000+01:00',
 				'DATUM'        => 'Freitag, 11.12. 18:30 Uhr',
@@ -456,8 +456,8 @@ function et_e2e_sitemap_json( $start ) {
 
 /**
  * Answer of a day list (`json?...&date=DD.MM.YYYY&past=2...`): the events of the lists (never the locked or foreign
- * ones, never the extra ones except 4001 and 4002) that cover the day, and only if the scope of the request is the scope
- * of the test site (organiser 952 or region 407). Organiser 777 has only the event 3001. Any other scope gets an empty list, as a calendar would for an
+ * ones, never the extra ones except 4001 and 40020) that cover the day, and only if the scope of the request is the scope
+ * of the test site (organiser 952 or region 407). Organiser 777 has only the event 30010. Any other scope gets an empty list, as a calendar would for an
  * organiser without events.
  *
  * @param array $query Query parameters.

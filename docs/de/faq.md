@@ -108,7 +108,7 @@ Der Mini-Kalender wird im Browser der Besucher aufgebaut, seine Daten holt Ihr S
 
 ## Die Termine lassen sich auf AMP-Seiten nicht anklicken
 
-AMP entfernt JavaScript aus der Seite. Auf AMP-Seiten (Plugin „AMP“) öffnen die Termin-Links von `[et_teaser]`, Widget und `[et_panels]` deshalb die Detailseite der Evangelischen Termine in einem neuen Tab, statt eines Pop-up-Fensters. Auf normalen Seiten ändert sich nichts. Nicht verfügbar sind auf AMP-Seiten der Datumsauswahl-Kalender im Filter von `[et_veranstalter]` und der Mini-Kalender `[et_minical]`, weil beide JavaScript brauchen. Setzen Sie bei einer anderen AMP-Lösung den Filter `evangtermine_is_amp` auf `true`:
+AMP entfernt JavaScript aus der Seite. Auf AMP-Seiten (Plugin „AMP“) öffnen die Termin-Links von `[et_teaser]`, Widget und `[et_panels]` deshalb die Detailseite der Evangelischen Termine in einem neuen Tab, statt eines Pop-up-Fensters. Auf normalen Seiten ändert sich nichts. Termine mit eigener Seite öffnen auf AMP-Seiten diese Seite. Nicht verfügbar sind auf AMP-Seiten das Pop-up, die Schaltflächen „Teilen“ und „Drucken“, der Datumsauswahl-Kalender im Filter von `[et_veranstalter]` und der Mini-Kalender `[et_minical]`, weil sie JavaScript brauchen. Leitet das Plugin „AMP“ Smartphones auf AMP-Seiten um, können Sie das in seinen Einstellungen ausschalten („Mobile Redirect“). Setzen Sie bei einer anderen AMP-Lösung den Filter `evangtermine_is_amp` auf `true`:
 
 ```php
 add_filter( 'evangtermine_is_amp', function ( $is_amp ) {

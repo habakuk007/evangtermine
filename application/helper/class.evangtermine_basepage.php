@@ -216,7 +216,7 @@ class Evangtermine_Basepage {
 	 * @return string
 	 */
 	public static function rules_signature() {
-		return md5( wp_json_encode( array( Evangtermine_Eventpage::is_enabled(), self::path(), self::old_paths() ) ) );
+		return md5( wp_json_encode( array( Evangtermine_Eventpage::RULES_VERSION, Evangtermine_Eventpage::is_enabled(), self::path(), self::old_paths() ) ) );
 	}
 
 	/**

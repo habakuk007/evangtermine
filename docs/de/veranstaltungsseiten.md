@@ -10,6 +10,16 @@ Suchmaschinen können den Termin damit auf Ihrer Website finden, und Besucher k�
 
 Diese Seiten gibt es nur im [JSON-Modus](einstellungen.md#ausgabemodus). Außerdem braucht WordPress „sprechende“ Permalinks: Unter „Einstellungen“ > „Permalinks“ darf nicht „Einfach“ ausgewählt sein.
 
+## Kurze, feste Adresse
+
+Jeder Termin hat auch eine kurze Adresse nur mit seiner Nummer, zum Beispiel für Flyer und QR-Codes:
+
+```text
+https://www.example.org/veranstaltung/8160643/
+```
+
+Sie leitet auf die vollständige Adresse weiter und bleibt gleich, wenn sich Titel oder Datum ändern. Auch ältere vollständige Adressen leiten dann auf die neue weiter. Wird ein Termin im Kalender gelöscht und neu angelegt, erhält er eine neue Nummer. Jeder Termin einer Reihe hat seine eigene Nummer.
+
 ## Was das Plugin anlegt
 
 Das Plugin legt **eine** Seite an: „Veranstaltung“. Sie enthält den Platzhalter `[et_detail]`, an dessen Stelle der Termin erscheint.

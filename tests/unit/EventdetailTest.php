@@ -111,8 +111,19 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'href="mailto:anna@example.org"', $html );
 		$this->assertStringContainsString( '>example.org</a>', $html );
 		$this->assertStringContainsString( '<dt>Accessibility</dt><dd>Induktive Höranlage</dd>', $html );
-		$this->assertStringContainsString( '<dt>Channels</dt><dd>A, B</dd>', $html );
+		$this->assertStringNotContainsString( 'Channels', $html );
+		$this->assertStringNotContainsString( 'A, B', $html );
 		$this->assertStringContainsString( 'data-et-print', $html );
+	}
+
+	/**
+	 * Issue #315: AMP removes JavaScript, so the print button would do nothing; iCal is a link and stays.
+	 */
+	public function test_no_print_button_on_amp_pages(): void {
+		\Brain\Monkey\Filters\expectApplied( 'evangtermine_is_amp' )->andReturn( true );
+		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1, 'ical_url' => 'https://example.org/ical/' ) );
+		$this->assertStringNotContainsString( 'data-et-print', $html );
+		$this->assertStringContainsString( 'class="et_ical"', $html );
 	}
 
 	/**

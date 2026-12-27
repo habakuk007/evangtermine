@@ -547,6 +547,11 @@ msgstr "Hinzugefügt: weitere Termine derselben Veranstaltung auf ihrer Seite un
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Added: a short permanent address for every event, for example <code>/veranstaltung/8160643/</code>. It stays the same when title or date change."
+msgstr "Hinzugefügt: kurze, feste Adresse für jede Veranstaltung, zum Beispiel <code>/veranstaltung/8160643/</code>. Sie bleibt gleich, wenn sich Titel oder Datum ändern."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Added: a share button for events on phones and tablets."
 msgstr "Hinzugefügt: Schaltfläche zum Teilen von Veranstaltungen auf Smartphones und Tablets."
 
@@ -557,8 +562,18 @@ msgstr "Geändert: Kacheln von <code>[et_panels]</code> zeigen das Datum unter d
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Changed: the detail view of an event no longer shows its channels."
+msgstr "Geändert: Die Detailansicht einer Veranstaltung zeigt deren Kanäle nicht mehr."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Fixed: on some servers browsers kept the events of <code>[et_minical]</code> and the popup for up to 30 days."
 msgstr "Behoben: Auf manchen Servern behielten Browser die Termine von <code>[et_minical]</code> und des Popups bis zu 30 Tage."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles."
+msgstr "Behoben: Auf Seiten des Plugins „AMP“ fehlte der Detailansicht einer Veranstaltung ein Teil ihrer Gestaltung."
 
 #. Found in changelog list item.
 #, gp-priority: low

@@ -1,11 +1,11 @@
 // Scope of the event pages (issue #111): the setting, the links of the lists and the notices.
 //
-// The mock knows organiser 952 / region 407 (events 1001 to 1008) and organiser 777 (event 3001).
+// The mock knows organiser 952 / region 407 (events 1001 to 1008) and organiser 777 (event 30010).
 const { test, expect, visit } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
 const E1001 = '/veranstaltung/2026-11-12-offener-kreis-1001/';
-const E3001 = '/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-3001/';
+const E30010 = '/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-30010/';
 const REMOTE = /^https:\/\/www\.evangelische-termine\.de\/veranstaltung_im_detail\d+\.html$/;
 
 function options( values ) {
@@ -25,11 +25,11 @@ test.describe( 'alternatives', () => {
 	test( 'events of every row get a page, an event of no row answers 404', async ( { request, site } ) => {
 		await start( site, { evangtermine_scope: [ { vid: '777' }, { region: '407' } ] } );
 		expect( await status( request, E1001 ) ).toBe( 200 );
-		expect( await status( request, E3001 ) ).toBe( 200 );
+		expect( await status( request, E30010 ) ).toBe( 200 );
 
 		await start( site, { evangtermine_scope: [ { region: '407' } ] } );
 		expect( await status( request, E1001 ) ).toBe( 200 );
-		expect( await status( request, E3001 ) ).toBe( 404 );
+		expect( await status( request, E30010 ) ).toBe( 404 );
 	} );
 } );
 
@@ -116,7 +116,7 @@ test.describe( 'administration', () => {
 		await expect( page.locator( '#et_scope_add' ) ).toHaveCount( 0 );
 		await expect( page.locator( '#et_scope_description' ) ).toContainText( 'The table below applies' );
 		expect( await status( request, E1001 ) ).toBe( 200 );
-		expect( await status( request, E3001 ) ).toBe( 200 );
+		expect( await status( request, E30010 ) ).toBe( 200 );
 	} );
 
 	test( 'the button needs the nonce', async ( { page, request, site } ) => {

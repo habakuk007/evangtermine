@@ -135,8 +135,24 @@ class EventpageTest extends Et_Test_Case {
 			'start_date' => '2026-12-01',
 		);
 		$this->assertSame( 'https://example.test/kalender/veranstaltung/2026-12-01-kirchenfuehrung-5/', Evangtermine_Eventpage::url_for( $event ) );
+		// The short address needs five digits: /<page>/5/ is the fifth part of a page, /<page>/2026/ can be a year archive.
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '2026' ) ) );
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( $event ) );
+		$this->assertSame( 'https://example.test/kalender/veranstaltung/8160643/', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643' ) ) );
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643/x' ) ) );
 		$this->options['evangtermine_page_id'] = '';
 		$this->assertSame( '', Evangtermine_Eventpage::url_for( $event ) );
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643' ) ) );
+	}
+
+	public function test_new_rules_are_flushed_after_an_update(): void {
+		$this->options['permalink_structure'] = '/%postname%/';
+		$old = md5( wp_json_encode( array( Evangtermine_Eventpage::is_enabled(), Evangtermine_Basepage::path(), Evangtermine_Basepage::old_paths() ) ) );
+		$this->assertNotSame( $old, Evangtermine_Basepage::rules_signature() );
+	}
+
+	public function test_other_pages_keep_their_short_link(): void {
+		$this->assertSame( 'https://example.test/?p=7', Evangtermine_Eventpage::shortlink( 'https://example.test/?p=7', 7 ) );
 	}
 
 	private function page( $id, $status = 'publish', $uri = 'veranstaltung' ) {

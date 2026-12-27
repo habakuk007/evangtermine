@@ -132,9 +132,23 @@
 	block-size: auto;
 }
 
-.et_event .et_event_image,
 .et_event figure {
 	margin: var(--et-gap) 0 var(--et-gap);
+}
+
+.et_event .et_event_image {
+	margin: var(--et-image-margin, var(--et-gap) 0 var(--et-gap));
+}
+
+/* Columns of the grid at the end of this file; without the grid they do nothing. */
+.et_event_intro > .et_event_summary,
+.et_event_intro > .et_event_body {
+	grid-column: 1;
+}
+
+.et_event_intro > .et_event_image {
+	grid-column: 2;
+	grid-row: 1 / span 2;
 }
 
 /* The size attributes reserve the space (no layout shift). Portrait flyers stay whole, but not higher than the screen. */
@@ -513,27 +527,6 @@ html:not(.et_js_share) .et_event .et_share {
 	}
 }
 
-/* The image beside the summary and the texts. Browsers without container queries show it between them. */
-@container (min-width: 40rem) {
-	.et_event_intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) fit-content(min(22rem, 42%));
-		grid-template-rows: auto 1fr;
-		column-gap: 2rem;
-	}
-
-	.et_event_intro > .et_event_summary,
-	.et_event_intro > .et_event_body {
-		grid-column: 1;
-	}
-
-	.et_event .et_event_intro > .et_event_image {
-		grid-column: 2;
-		grid-row: 1 / span 2;
-		margin: 0;
-	}
-}
-
 /* Print: no buttons; the URL of a link is added after it. */
 @media print {
 	.et_event .et_event_leaf {
@@ -618,5 +611,22 @@ html:not(.et_js_share) .et_event .et_share {
 	.et_event .et_print::before {
 		forced-color-adjust: none;
 		background-color: CanvasText;
+	}
+}
+
+/* ------------------------------------------------ Wide content area */
+
+/* The image beside the summary and the texts. Browsers without container queries show it between them. */
+/*
+ * Keep this block last, with one rule: the CSS parser of the AMP plugin does not know @container. It drops the first rule, keeps
+ * further ones without their condition and swallows the next at-rule, for example @media print (#315, AmpStylesTest).
+ */
+@container (min-width: 40rem) {
+	.et_event_intro {
+		--et-image-margin: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) fit-content(min(22rem, 42%));
+		grid-template-rows: auto 1fr;
+		column-gap: 2rem;
 	}
 }

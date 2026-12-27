@@ -28,7 +28,7 @@ test( 'event page: heading, title, canonical, content and stylesheet', async ( {
 } );
 
 test( 'status codes: event outside the scope 404 with the 404 template, locked event 410 with a note', async ( { page } ) => {
-	const missing = await page.goto( '/veranstaltung/2026-12-09-x-3001/' );
+	const missing = await page.goto( '/veranstaltung/2026-12-09-x-30010/' );
 	expect( missing.status() ).toBe( 404 );
 	await expect( page.locator( 'body.error404' ) ).toHaveCount( 1 );
 	await expect( page.locator( 'article.et_event' ) ).toHaveCount( 0 );

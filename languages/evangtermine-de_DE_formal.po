@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-26T23:13:45+00:00\n"
+"PO-Revision-Date: 2026-12-27T00:17:34+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -44,35 +44,35 @@ msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:571
+#: application/controllers/class.evangtermine_eventpage.php:621
 #: application/views/class.evangtermine_listview.php:587
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
 
-#: application/controllers/class.evangtermine_eventpage.php:353
+#: application/controllers/class.evangtermine_eventpage.php:388
 msgid "This event is no longer available."
 msgstr "Diese Veranstaltung ist nicht mehr verfügbar."
 
-#: application/controllers/class.evangtermine_eventpage.php:355
+#: application/controllers/class.evangtermine_eventpage.php:390
 #: application/views/templates/list.php:43
 msgid "Too many requests. Please try again in a minute."
 msgstr "Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut."
 
-#: application/controllers/class.evangtermine_eventpage.php:357
+#: application/controllers/class.evangtermine_eventpage.php:392
 msgid "The events are currently not available. Please try again later."
 msgstr "Die Veranstaltungen sind derzeit nicht verfügbar. Bitte versuchen Sie es später erneut."
 
-#: application/controllers/class.evangtermine_eventpage.php:359
+#: application/controllers/class.evangtermine_eventpage.php:394
 msgid "Please choose an event from the calendar."
 msgstr "Bitte wählen Sie eine Veranstaltung aus dem Kalender aus."
 
-#: application/controllers/class.evangtermine_eventpage.php:572
+#: application/controllers/class.evangtermine_eventpage.php:622
 #: application/views/class.evangtermine_eventdetail.php:321
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
-#: application/controllers/class.evangtermine_eventpage.php:576
+#: application/controllers/class.evangtermine_eventpage.php:626
 #: application/views/class.evangtermine_eventdetail.php:425
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
@@ -1276,24 +1276,20 @@ msgid "Target group"
 msgstr "Zielgruppe"
 
 #: application/views/class.evangtermine_eventdetail.php:821
-msgid "Channels"
-msgstr "Kanäle"
-
-#: application/views/class.evangtermine_eventdetail.php:822
 #: application/views/class.evangtermine_listview.php:549
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:824
+#: application/views/class.evangtermine_eventdetail.php:823
 #: application/views/class.evangtermine_listview.php:555
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:847
+#: application/views/class.evangtermine_eventdetail.php:846
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:851
+#: application/views/class.evangtermine_eventdetail.php:850
 msgid "Share"
 msgstr "Teilen"
 
