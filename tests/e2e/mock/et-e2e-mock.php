@@ -737,7 +737,8 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 		}
 	}
 
-	$status = 'http500' === $config['fail'] ? 500 : 200;
+	// "count": only the request for the number of events fails.
+	$status = 'http500' === $config['fail'] || ( 'count' === $config['fail'] && 'xml' === $module ) ? 500 : 200;
 	return array(
 		'headers'  => array( 'content-type' => 'text/html; charset=UTF-8' ),
 		'body'     => 200 === $status ? et_e2e_response_body( $module, $query, $from_data_layer ) : 'Internal Server Error',

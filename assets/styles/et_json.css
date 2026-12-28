@@ -409,7 +409,8 @@
 }
 
 /* The arrow of "Previous" and "Next": the 3.x stylesheet draws a box around every span. */
-#et_container .light-theme a > span {
+#et_container .et_pager_prev > span,
+#et_container .et_pager_next > span {
 	float: none;
 	min-width: 0;
 	margin: 0;

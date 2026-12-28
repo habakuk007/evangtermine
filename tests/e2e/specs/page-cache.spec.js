@@ -108,6 +108,19 @@ for ( const mode of [ 'json', 'compat' ] ) {
 	}
 }
 
+test( 'a list without its number of events is not cached', async ( { site } ) => {
+	await site.call( 'clear-all' );
+	await site.config( { fail: 'count' } );
+	for ( let visit = 0; visit < 2; visit++ ) {
+		const incomplete = ( await get( '/et-veranstalter/' ) ).text;
+		expect( incomplete ).toContain( 'Offener Kreis' );
+		expect( incomplete ).not.toContain( 'et_pager_next' );
+		expect( incomplete ).not.toContain( 'Cache Enabler' );
+	}
+	await site.config( { fail: '' } );
+	expect( ( await store( '/et-veranstalter/' ) ).text ).toContain( 'et_pager_next' );
+} );
+
 // Issue #338: some servers let browsers keep a page for 30 days if it says nothing itself.
 test( 'browsers ask the server each time for pages with events, page caches store them', async ( { site } ) => {
 	for ( const path of [ PATH, '/veranstaltung/', '/et-veranstalter/', '/et-teaser/' ] ) {

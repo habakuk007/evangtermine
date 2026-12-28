@@ -423,6 +423,7 @@ class Evangtermine_Listview {
 		$context['events']      = $list['data'];
 		$context['per_page']    = $per_page;
 		$context['total']       = $total;
+		$context['complete']    = Evangtermine_Datalayer::STATUS_OK === $count['status'];
 		$context['page']        = $page;
 		$context['has_next']    = $per_page > 0 && $total > $page * $per_page;
 		$context['more']        = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
@@ -665,6 +666,10 @@ class Evangtermine_Listview {
 	 */
 	private static function lookup_field( Evangtermine_Datalayer $layer, $lookup, $vid, $name, $label, $all_label, $value ) {
 		$result = $layer->get_lookup( $lookup, $vid );
+		// Not the channels: for organisers without channels the calendar always answers with an error.
+		if ( 'channels' !== $lookup ) {
+			self::not_for_page_cache( $result );
+		}
 		if ( Evangtermine_Datalayer::STATUS_OK !== $result['status'] || empty( $result['data'] ) ) {
 			return array();
 		}

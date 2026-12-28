@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-28T01:37:45+00:00\n"
+"PO-Revision-Date: 2026-12-28T02:05:40+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -45,7 +45,7 @@ msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
 #: application/controllers/class.etwidget.php:44
 #: application/controllers/class.evangtermine_eventpage.php:665
-#: application/views/class.evangtermine_listview.php:590
+#: application/views/class.evangtermine_listview.php:591
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
 
@@ -163,7 +163,7 @@ msgid "The events could not be loaded."
 msgstr "Die Veranstaltungen konnten nicht geladen werden."
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:147
-#: application/views/class.evangtermine_listview.php:993
+#: application/views/class.evangtermine_listview.php:998
 msgid "Close"
 msgstr "Schließen"
 
@@ -1273,7 +1273,7 @@ msgid "Show on OpenStreetMap"
 msgstr "Auf OpenStreetMap anzeigen"
 
 #: application/views/class.evangtermine_eventdetail.php:566
-#: application/views/class.evangtermine_listview.php:536
+#: application/views/class.evangtermine_listview.php:537
 msgid "Place"
 msgstr "Ort"
 
@@ -1306,22 +1306,22 @@ msgid "Open the web form"
 msgstr "Webformular öffnen"
 
 #: application/views/class.evangtermine_eventdetail.php:1031
-#: application/views/class.evangtermine_listview.php:518
+#: application/views/class.evangtermine_listview.php:519
 msgid "Category"
 msgstr "Kategorie"
 
 #: application/views/class.evangtermine_eventdetail.php:1032
-#: application/views/class.evangtermine_listview.php:521
+#: application/views/class.evangtermine_listview.php:522
 msgid "Target group"
 msgstr "Zielgruppe"
 
 #: application/views/class.evangtermine_eventdetail.php:1033
-#: application/views/class.evangtermine_listview.php:552
+#: application/views/class.evangtermine_listview.php:553
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
 #: application/views/class.evangtermine_eventdetail.php:1035
-#: application/views/class.evangtermine_listview.php:558
+#: application/views/class.evangtermine_listview.php:559
 msgid "Language"
 msgstr "Sprache"
 
@@ -1337,147 +1337,147 @@ msgstr "Teilen"
 msgid "Print"
 msgstr "Drucken"
 
-#: application/views/class.evangtermine_listview.php:495
+#: application/views/class.evangtermine_listview.php:496
 msgid "All dates"
 msgstr "Alle Termine"
 
-#: application/views/class.evangtermine_listview.php:507
+#: application/views/class.evangtermine_listview.php:508
 msgid "Month"
 msgstr "Monat"
 
-#: application/views/class.evangtermine_listview.php:513
+#: application/views/class.evangtermine_listview.php:514
 msgid "Search"
 msgstr "Suche"
 
-#: application/views/class.evangtermine_listview.php:518
+#: application/views/class.evangtermine_listview.php:519
 msgid "All categories"
 msgstr "Alle Kategorien"
 
-#: application/views/class.evangtermine_listview.php:521
+#: application/views/class.evangtermine_listview.php:522
 msgid "All target groups"
 msgstr "Alle Zielgruppen"
 
-#: application/views/class.evangtermine_listview.php:526
+#: application/views/class.evangtermine_listview.php:527
 msgid "Highlights"
 msgstr "Highlights"
 
-#: application/views/class.evangtermine_listview.php:528
+#: application/views/class.evangtermine_listview.php:529
 msgid "All events"
 msgstr "Alle Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:529
+#: application/views/class.evangtermine_listview.php:530
 msgid "Regional highlights"
 msgstr "Regionale Highlights"
 
-#: application/views/class.evangtermine_listview.php:530
+#: application/views/class.evangtermine_listview.php:531
 msgid "Organizer highlights (including regional)"
 msgstr "Highlights des Veranstalters (einschließlich regionaler)"
 
-#: application/views/class.evangtermine_listview.php:545
+#: application/views/class.evangtermine_listview.php:546
 msgid "Organizer"
 msgstr "Veranstalter"
 
-#: application/views/class.evangtermine_listview.php:545
+#: application/views/class.evangtermine_listview.php:546
 msgid "All organizers"
 msgstr "Alle Veranstalter"
 
-#: application/views/class.evangtermine_listview.php:558
+#: application/views/class.evangtermine_listview.php:559
 msgid "All languages"
 msgstr "Alle Sprachen"
 
-#: application/views/class.evangtermine_listview.php:564
+#: application/views/class.evangtermine_listview.php:565
 msgid "ZIP code"
 msgstr "Postleitzahl"
 
-#: application/views/class.evangtermine_listview.php:572
+#: application/views/class.evangtermine_listview.php:573
 msgid "From"
 msgstr "Von"
 
-#: application/views/class.evangtermine_listview.php:578
+#: application/views/class.evangtermine_listview.php:579
 msgid "To"
 msgstr "Bis"
 
-#: application/views/class.evangtermine_listview.php:583
+#: application/views/class.evangtermine_listview.php:584
 msgid "Today only"
 msgstr "Nur heute"
 
-#: application/views/class.evangtermine_listview.php:588
+#: application/views/class.evangtermine_listview.php:589
 msgid "Time"
 msgstr "Zeit"
 
-#: application/views/class.evangtermine_listview.php:591
+#: application/views/class.evangtermine_listview.php:592
 msgid "Upcoming and past events"
 msgstr "Kommende und vergangene Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:592
+#: application/views/class.evangtermine_listview.php:593
 msgid "Past events only"
 msgstr "Nur vergangene Veranstaltungen"
 
-#: application/views/class.evangtermine_listview.php:599
+#: application/views/class.evangtermine_listview.php:600
 msgid "Profession"
 msgstr "Beruf"
 
-#: application/views/class.evangtermine_listview.php:599
+#: application/views/class.evangtermine_listview.php:600
 msgid "All professions"
 msgstr "Alle Berufe"
 
-#: application/views/class.evangtermine_listview.php:600
+#: application/views/class.evangtermine_listview.php:601
 msgid "Topic"
 msgstr "Thema"
 
-#: application/views/class.evangtermine_listview.php:600
+#: application/views/class.evangtermine_listview.php:601
 msgid "All topics"
 msgstr "Alle Themen"
 
-#: application/views/class.evangtermine_listview.php:601
+#: application/views/class.evangtermine_listview.php:602
 msgid "Form"
 msgstr "Form"
 
-#: application/views/class.evangtermine_listview.php:601
+#: application/views/class.evangtermine_listview.php:602
 msgid "All forms"
 msgstr "Alle Formen"
 
-#: application/views/class.evangtermine_listview.php:610
+#: application/views/class.evangtermine_listview.php:611
 msgid "Channel"
 msgstr "Kanal"
 
-#: application/views/class.evangtermine_listview.php:610
+#: application/views/class.evangtermine_listview.php:611
 msgid "All channels"
 msgstr "Alle Kanäle"
 
-#: application/views/class.evangtermine_listview.php:803
+#: application/views/class.evangtermine_listview.php:808
 msgid "All places"
 msgstr "Alle Orte"
 
-#: application/views/class.evangtermine_listview.php:994
+#: application/views/class.evangtermine_listview.php:999
 msgid "Open in a new window"
 msgstr "In neuem Fenster öffnen"
 
-#: application/views/class.evangtermine_listview.php:995
+#: application/views/class.evangtermine_listview.php:1000
 msgid "Copy link"
 msgstr "Link kopieren"
 
-#: application/views/class.evangtermine_listview.php:996
+#: application/views/class.evangtermine_listview.php:1001
 msgid "Link copied"
 msgstr "Link kopiert"
 
-#: application/views/class.evangtermine_listview.php:997
+#: application/views/class.evangtermine_listview.php:1002
 msgid "The link could not be copied."
 msgstr "Der Link konnte nicht kopiert werden."
 
-#: application/views/class.evangtermine_listview.php:998
+#: application/views/class.evangtermine_listview.php:1003
 msgid "Open as its own page"
 msgstr "Als eigene Seite öffnen"
 
-#: application/views/class.evangtermine_listview.php:999
+#: application/views/class.evangtermine_listview.php:1004
 msgid "Loading …"
 msgstr "Wird geladen …"
 
-#: application/views/class.evangtermine_listview.php:1000
+#: application/views/class.evangtermine_listview.php:1005
 msgid "The event has been loaded."
 msgstr "Der Termin wurde geladen."
 
-#: application/views/class.evangtermine_listview.php:1001
+#: application/views/class.evangtermine_listview.php:1006
 msgid "The event could not be loaded."
 msgstr "Der Termin konnte nicht geladen werden."
 

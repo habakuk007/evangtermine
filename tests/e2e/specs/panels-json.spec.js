@@ -245,6 +245,17 @@ test.describe( 'et_panels in the JSON mode: load more', () => {
 		await expect( page.locator( '.et_panel a.et_loadprev' ) ).toHaveAttribute( 'href', /\/et-panels\/$/ );
 	} );
 
+	test( 'browsers do not keep an answer without the number of events (#336)', async ( { page, request, site } ) => {
+		await visit( page, PANELS );
+		const url = await page.locator( '.et_panel a.et_loadbutton' ).getAttribute( 'data-et-url' );
+		expect( ( await request.get( `${ url }&page=2` ) ).headers()[ 'cache-control' ] ).toMatch( /^public, max-age=\d+$/ );
+		await site.call( 'clear-all' );
+		await site.config( { fail: 'count' } );
+		const incomplete = await request.get( `${ url }&page=2` );
+		expect( incomplete.status() ).toBe( 200 );
+		expect( incomplete.headers()[ 'cache-control' ] ).toContain( 'no-store' );
+	} );
+
 	test( 'the route answers only signed requests and valid pages', async ( { page, request } ) => {
 		await visit( page, PANELS );
 		const url = await page.locator( '.et_panel a.et_loadbutton' ).getAttribute( 'data-et-url' );

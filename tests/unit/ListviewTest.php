@@ -78,6 +78,11 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertSame( 0, $told );
 		Evangtermine_Listview::organisers( $this->layer( array() ), array( 'vid' => 'all' ) );
 		$this->assertSame( 1, $told );
+		// A filter without its entries; the channels are an exception, some organisers have none and the calendar answers with an error.
+		Evangtermine_Listview::filter_fields( array( 'channel' ), array(), array( 'vid' => '952' ), $this->layer( array(), array( $this->event() ), 1 ), null );
+		$this->assertSame( 1, $told );
+		Evangtermine_Listview::filter_fields( array( 'eventtype' ), array( 'et_type' => '5' ), array( 'vid' => '952' ), $this->layer( array(), array( $this->event() ), 1 ), null );
+		$this->assertSame( 2, $told );
 	}
 
 	private function field( array $fields, string $name ): ?array {
