@@ -57,6 +57,16 @@
 	line-height: 1.35;
 }
 
+/* Short description (#330): stands out from the text below it. One line is bold, a longer text is not. One class, so the CSS of the site wins. */
+.et_event_lead {
+	font-size: 1.25em;
+	line-height: 1.4;
+}
+
+.et_event_lead_line {
+	font-weight: 600;
+}
+
 .et_event {
 	/* The layout follows the width of the event (popup, narrow column of a theme), not of the window. */
 	container-type: inline-size;
@@ -73,6 +83,15 @@
 .et_event_body > * + *,
 .et_event_about > * + * {
 	margin-block-start: var(--et-gap);
+}
+
+/* The text belongs to the short description above it: only one gap, whatever margins the theme gives paragraphs. */
+.et_event .et_event_lead:not(:last-child) {
+	margin-block-end: 0;
+}
+
+.et_event .et_event_lead + .et_event_text > :first-child {
+	margin-block-start: 0;
 }
 
 /* The paragraphs of a long description. */

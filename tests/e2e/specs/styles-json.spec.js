@@ -318,6 +318,26 @@ test.describe( 'event page layout', () => {
 		expect( await place() ).toMatchObject( { beside: false, above: true } );
 	} );
 
+	test( 'the short description stands out: one line bold, a longer text in normal weight (D63)', async ( { page } ) => {
+		const style = () => page.locator( 'article.et_event .et_event_lead' ).evaluate( ( lead ) => {
+			const size = ( node ) => parseFloat( getComputedStyle( node ).fontSize );
+			const text = lead.nextElementSibling;
+			return {
+				larger: Math.round( 100 * size( lead ) / size( lead.parentElement ) ) / 100,
+				weight: getComputedStyle( lead ).fontWeight,
+				gap: text ? Math.round( text.querySelector( 'p' ).getBoundingClientRect().top - lead.getBoundingClientRect().bottom ) : 0,
+			};
+		} );
+		await page.goto( '/veranstaltung/2026-11-12-offener-kreis-1001/' );
+		const line = await style();
+		expect( line ).toMatchObject( { larger: 1.25, weight: '600' } );
+		expect( line.gap ).toBeLessThanOrEqual( 12 );
+		await page.goto( '/veranstaltung/2026-11-14-orgelkonzert-1003/' );
+		expect( await style() ).toMatchObject( { larger: 1.25, weight: '400' } );
+		await page.addStyleTag( { content: '.et_event_lead { font-size: 1em; }' } );
+		expect( ( await style() ).larger ).toBe( 1 );
+	} );
+
 	for ( const [ name, size ] of [ [ 'phone', { width: 320, height: 800 } ], [ 'desktop', { width: 1280, height: 900 } ] ] ) {
 		test( `fields of the input mask, sorted for visitors: ${ name } (D59)`, async ( { page } ) => {
 			await page.setViewportSize( size );

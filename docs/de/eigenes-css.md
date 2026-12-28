@@ -84,7 +84,7 @@ Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Ver
 }
 ```
 
-Teile blenden Sie über ihre Klasse aus, zum Beispiel die Kontaktperson mit `.et_event_contact { display: none; }`. Den Untertitel gestalten Sie mit `.et_event_subtitle`, die Überschriften der Abschnitte (Ort, Kontakt) mit `.et_event .et_event_heading`.
+Teile blenden Sie über ihre Klasse aus, zum Beispiel die Kontaktperson mit `.et_event_contact { display: none; }`. Den Untertitel gestalten Sie mit `.et_event_subtitle`, die Kurzbeschreibung mit `.et_event_lead` (bis 80 Zeichen in einer Zeile hat sie zusätzlich `.et_event_lead_line` und ist fett), die Überschriften der Abschnitte (Ort, Kontakt) mit `.et_event .et_event_heading`.
 
 ## Farben des Mini-Kalenders
 
