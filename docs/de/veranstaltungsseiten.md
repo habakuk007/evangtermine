@@ -78,7 +78,7 @@ Klappen Sie „Veranstalter und Dekanate selbst festlegen“ auf und füllen Sie
 
 ### Interne Termine
 
-Auch Termine, die im Kalender als „intern“ erfasst sind, haben eine eigene Seite. Suchmaschinen sollen diese Seiten nicht aufnehmen (`noindex`), und sie fehlen in der Sitemap. Das ändern Sie mit der Einstellung „Interne Termine“.
+Auch Termine, die im Kalender als „intern“ erfasst sind, haben eine eigene Seite. Dort und im Pop-up steht bei Datum und Ort der Hinweis „Interner Termin“. Mit eigenem CSS blenden Sie ihn aus: `.et_event_internal { display: none; }` Suchmaschinen sollen diese Seiten nicht aufnehmen (`noindex`), und sie fehlen in der Sitemap. Das ändern Sie mit der Einstellung „Interne Termine“.
 
 Die Seiten sind **nicht geschützt**: Wer die Adresse kennt, kann sie öffnen, so wie im Kalender von Evangelische Termine auch. Vertrauliches gehört nicht in einen Termin.
 

@@ -25,7 +25,7 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
+	const FIELDS = array( 'header', 'when', 'where', 'internal', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
 
 	/**
 	 * Neighbouring sections that share a container (class `et_event_<group>`), so that the stylesheet can place them side by side.
@@ -34,6 +34,7 @@ class Evangtermine_Eventdetail {
 		'header'      => 'summary',
 		'when'        => 'summary',
 		'where'       => 'summary',
+		'internal'    => 'summary',
 		'past'        => 'summary',
 		'form'        => 'summary',
 		'description' => 'body',
@@ -189,6 +190,8 @@ class Evangtermine_Eventdetail {
 				return self::when( $event );
 			case 'where':
 				return self::where( $event );
+			case 'internal':
+				return empty( $event['internal'] ) ? '' : '<p class="et_event_internal">' . esc_html__( 'Internal event', 'evangtermine' ) . '</p>';
 			case 'past':
 				return self::past( $event, $args );
 			case 'image':

@@ -636,6 +636,13 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( '<h3 class="et_event_heading" id="et_place_h_8160643">Place</h3>', $html );
 	}
 
+	public function test_only_internal_events_are_marked(): void {
+		$html = Evangtermine_Eventdetail::render( array_merge( $this->event(), array( 'internal' => true ) ), array( 'now' => 1 ) );
+
+		$this->assertStringContainsString( '<p class="et_event_internal">Internal event</p>', $html );
+		$this->assertStringNotContainsString( 'et_event_internal', Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) ) );
+	}
+
 	public function test_past_note(): void {
 		$past   = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => strtotime( '2027-01-01' ) ) );
 		$future = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => strtotime( '2026-01-01' ) ) );

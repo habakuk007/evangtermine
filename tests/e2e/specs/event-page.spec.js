@@ -268,6 +268,7 @@ test.describe( 'settings (issues #296, #297)', () => {
 		expect( response.headers()[ 'x-robots-tag' ] ).toContain( 'noindex' );
 		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
 		await expect( page.locator( 'h1' ) ).toHaveText( 'Interne Besprechung' );
+		await expect( page.locator( '.et_event_summary .et_event_internal' ) ).toHaveText( 'Internal event' );
 
 		await openExperts( page );
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );

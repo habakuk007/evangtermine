@@ -666,6 +666,11 @@ msgstr "Hinzugefügt: Die Einstellung „Statistik“ meldet im Pop-up geöffnet
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Added: the page and the popup of an event entered as internal say \"Internal event\"."
+msgstr "Hinzugefügt: Die Seite und das Pop-up einer als intern erfassten Veranstaltung zeigen den Hinweis „Interner Termin“."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Fixed: the time of an event and \"Uhr\" stay on one line."
 msgstr "Behoben: Die Uhrzeit einer Veranstaltung und „Uhr“ bleiben in einer Zeile."
 

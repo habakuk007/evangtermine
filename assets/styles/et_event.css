@@ -397,7 +397,8 @@ html:not(.et_js_share) .et_event .et_share {
 }
 
 .et_event .et_event_leaf ~ .et_event_when,
-.et_event .et_event_leaf ~ .et_event_where {
+.et_event .et_event_leaf ~ .et_event_where,
+.et_event .et_event_leaf ~ .et_event_internal {
 	/* Width and margin of the leaf: the place stays in line, also if a long date is higher than the leaf. */
 	margin-inline-start: 5.25rem;
 }
@@ -636,6 +637,16 @@ html:not(.et_js_share) .et_event .et_share {
 .et_event .et_print:hover {
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
+}
+
+/* Entered as internal in the calendar (#343). */
+.et_event .et_event_internal {
+	inline-size: fit-content;
+	margin-block: 0.5rem 0;
+	padding: 0 0.5rem;
+	border: 1px solid var(--et-border);
+	border-radius: var(--et-radius);
+	font-size: 0.875em;
 }
 
 .et_event .et_event_past {
