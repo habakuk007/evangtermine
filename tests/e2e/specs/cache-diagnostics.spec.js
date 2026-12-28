@@ -108,7 +108,7 @@ test.describe( 'cache settings and diagnostics', () => {
 		await visit( page, OPTIONS_PAGE );
 		await page.locator( '#et_clear_cache' ).focus();
 		await page.keyboard.press( 'Enter' );
-		await expect( page.locator( '.notice-success' ) ).toBeVisible();
+		await expect( page.locator( '.notice-success' ).filter( { hasText: 'The cache was cleared.' } ) ).toBeVisible();
 		expect( ( await site.call( 'cache-state' ) ).entries ).toBe( 0 );
 	} );
 
