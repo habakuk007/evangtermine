@@ -108,6 +108,20 @@ for ( const mode of [ 'json', 'compat' ] ) {
 	}
 }
 
+// Issue #338: some servers let browsers keep a page for 30 days if it says nothing itself.
+test( 'browsers ask the server each time for pages with events, page caches store them', async ( { site } ) => {
+	for ( const path of [ PATH, '/veranstaltung/', '/et-veranstalter/', '/et-teaser/' ] ) {
+		await site.call( 'clear-all' );
+		const headers = ( await visitor.get( path ) ).headers();
+		expect( headers[ 'cache-control' ], path ).toBe( 'max-age=0, must-revalidate' );
+		expect( Date.parse( headers.expires ), path ).toBeLessThanOrEqual( Date.now() + 5000 );
+		await store( path );
+	}
+	expect( ( await visitor.get( '/et-veranstalter/?et_page=2' ) ).headers()[ 'cache-control' ] ).toBe( 'max-age=0, must-revalidate' );
+	// A page without events is not our business.
+	expect( ( await visitor.get( '/sample-page/' ) ).headers()[ 'cache-control' ] || '' ).not.toContain( 'max-age=0, must-revalidate' );
+} );
+
 const CHANGES = [
 	{ name: 'locked', config: { locked: [ '1001' ] }, status: 410 },
 	{ name: 'deleted', config: { deleted: [ '1001' ] }, status: 410 },

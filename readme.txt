@@ -224,7 +224,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: on event pages the text flows around the image and uses the whole width below it.
 * Added: own content for the event page without an event, between `[et_detail]` and `[/et_detail]`, or a redirect to the page with all events.
 * Added: dates on a Sunday show its name in the church year, for example "7. Sonntag nach Trinitatis"; in the compatibility mode only in the mini calendar.
-* Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
+* Fixed: on some servers browsers kept the lists, the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.
 * Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
 * Fixed: a page cache no longer keeps the message "The event calendar is currently unavailable." after the calendar works again.

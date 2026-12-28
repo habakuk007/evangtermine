@@ -62,7 +62,7 @@ Was zwischengespeichert wird und wie Sie es leeren:
 | --- | --- | --- |
 | Plugin | Ausgabe von Widget und `[et_teaser]`, Daten und Pop-up von `[et_minical]` (5 Minuten) | Läuft nach 5 Minuten ab. Nach einem Update des Plugins wird er automatisch neu aufgebaut. Sofort: siehe unten. |
 | Cache-Plugin, Hoster, CDN | ganze Seiten | Im Cache-Plugin („Cache leeren“), in der Verwaltung des Hosters oder des CDN |
-| Browser | Seiten, Stylesheets, Antworten des Mini-Kalenders (bis 5 Minuten) | Seite neu laden (Strg+F5, auf dem Mac Cmd+Umschalt+R) |
+| Browser | Stylesheets, Antworten des Mini-Kalenders (bis 5 Minuten); Seiten mit Terminen fragt der Browser seit Version 4.0 bei jedem Besuch neu ab | Seite neu laden (Strg+F5, auf dem Mac Cmd+Umschalt+R) |
 
 Den Zwischenspeicher des Plugins leeren Sie sofort mit [WP-CLI](https://wp-cli.org/):
 

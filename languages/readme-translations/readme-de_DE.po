@@ -632,8 +632,8 @@ msgstr "Neu: Bei Terminen an einem Sonntag steht dessen Name im Kirchenjahr, zum
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Fixed: on some servers browsers kept the events of <code>[et_minical]</code> and the popup for up to 30 days."
-msgstr "Behoben: Auf manchen Servern behielten Browser die Termine von <code>[et_minical]</code> und des Popups bis zu 30 Tage."
+msgid "Fixed: on some servers browsers kept the lists, the events of <code>[et_minical]</code> and the popup for up to 30 days."
+msgstr "Behoben: Auf manchen Servern behielten Browser die Listen, die Termine von <code>[et_minical]</code> und das Popup bis zu 30 Tage."
 
 #. Found in changelog list item.
 msgid "Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens."
