@@ -1,50 +1,45 @@
-/* Version picker and banner of the documentation site. 1rem is 20px in this theme. */
+/* Version bar above the header of the documentation site. 1rem is 20px in this theme. */
+.md-banner {
+	background: #e8eaf6;
+	color: #1a237e;
+}
+
+/* The version that is not released yet: another colour, so nobody takes it for the current one. */
+.md-banner:has(.et-version-next) {
+	background: #ffecb3;
+	color: #3e2723;
+}
+
+.md-banner__inner {
+	margin-block: 0.3rem;
+}
+
 .et-version {
 	display: flex;
-	flex: none;
-	margin-inline: 0.5rem;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.2rem 0.8rem;
+	margin: 0;
+}
+
+.md-typeset .et-version a {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 1.4rem;
+	padding: 0.1rem 0.6rem;
 	border: 1px solid currentcolor;
 	border-radius: 0.2rem;
-	font-size: 0.7rem;
-	white-space: nowrap;
-}
-
-.et-version a {
-	display: flex;
-	align-items: center;
-	min-height: 1.4rem;
-	padding-inline: 0.5rem;
-}
-
-.et-version a:hover {
-	text-decoration: underline;
-}
-
-/* The version that is open. */
-.et-version a[aria-current] {
-	background: #fff;
-	color: #303f9f;
-	font-weight: 700;
-}
-
-.et-version a:focus-visible {
-	outline: 2px solid #fff;
-	outline-offset: 2px;
-}
-
-.md-banner a {
 	color: inherit;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.md-typeset .et-version a:hover {
 	text-decoration: underline;
 }
 
-/* Phones: room for the title. */
-@media screen and (max-width: 44.9844em) {
-	.et-version {
-		margin-inline: 0;
-		font-size: 0.6rem;
-	}
-
-	.et-version a {
-		padding-inline: 0.3rem;
-	}
+.md-typeset .et-version a:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
 }
