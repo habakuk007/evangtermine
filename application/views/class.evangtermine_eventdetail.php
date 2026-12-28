@@ -802,7 +802,8 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Text of a piece of HTML for a comparison: without tags, spaces and the slash at the end of an address.
+	 * Text of a piece of HTML for a comparison: without tags, spaces and the slash at the end of an address. The calendar
+	 * separates the values of a list with commas in the structured fields and with semicolons in the `detail` block.
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -810,7 +811,7 @@ class Evangtermine_Eventdetail {
 	private static function comparable( $html ) {
 		$text  = html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', (string) $html ), ENT_QUOTES, 'UTF-8' );
 		$short = preg_replace( '/[\s\x{00A0}]+/u', '', $text );
-		return rtrim( null === $short ? $text : $short, '/' );
+		return rtrim( str_replace( ';', ',', null === $short ? $text : $short ), '/' );
 	}
 
 	/**

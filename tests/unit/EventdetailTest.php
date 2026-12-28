@@ -151,6 +151,28 @@ class EventdetailTest extends Et_Test_Case {
 	}
 
 	/**
+	 * Issue #330: the same list has commas in the structured field and semicolons in the `detail` block.
+	 */
+	public function test_lists_with_other_separators_are_repetitions(): void {
+		$event = $this->event(
+			array(
+				'type'   => 'Gruppen / Kreise, Sonstiges, Meditation / spirituelle Angebote',
+				'people' => 'Jugendliche, Erwachsene',
+				'detail' => array(
+					'Art der Veranstaltung' => 'Gruppen / Kreise; Sonstiges; Meditation / spirituelle Angebote',
+					'Zielgruppe'            => 'Jugendliche; Erwachsene',
+					'Veranstaltungsart'     => 'Gruppen / Kreise; Vortrag',
+				),
+			)
+		);
+		$html  = Evangtermine_Eventdetail::render( $event, array( 'now' => 1 ) );
+		$this->assertSame( 1, substr_count( $html, 'spirituelle Angebote' ) );
+		$this->assertStringNotContainsString( 'Art der Veranstaltung', $html );
+		$this->assertSame( 1, substr_count( $html, 'Erwachsene' ) );
+		$this->assertStringContainsString( 'Gruppen / Kreise; Vortrag', $html );
+	}
+
+	/**
 	 * D63: one line works like a small headline, a longer text like an opening paragraph.
 	 *
 	 * @dataProvider short_descriptions
