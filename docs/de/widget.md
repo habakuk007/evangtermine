@@ -2,7 +2,7 @@
 
 Das Widget „Evangelische Termine“ zeigt die nächsten Termine in einem Widget-Bereich (zum Beispiel in der Seitenleiste). Sie fügen es unter „Design“ > „Widgets“ hinzu (bei Block-Themes im Website-Editor über den Block „Legacy-Widget“).
 
-Das Widget zeigt eine Terminliste wie `[et_teaser]`, ohne Suchformular und ohne Detailansicht. Die Ausgabe wird 5 Minuten zwischengespeichert (siehe [FAQ](faq.md#neue-termine-erscheinen-im-widget-nicht-sofort)).
+Das Widget zeigt eine Terminliste wie `[et_teaser]`, ohne Suchformular. Im JSON-Modus führt ein Klick auf einen Termin zu seiner [Veranstaltungsseite](veranstaltungsseiten.md) oder öffnet ihn im Popup. Die Ausgabe wird zwischengespeichert, im JSON-Modus 15 Minuten, im Kompatibilitätsmodus 5 (siehe [FAQ](faq.md#neue-termine-erscheinen-im-widget-nicht-sofort)).
 
 ## Felder
 

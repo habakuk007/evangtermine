@@ -90,6 +90,25 @@ Termine, die Sie im Kalender von einem anderen Veranstalter [übernommen](https:
 
 Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zeigen seine Seite und das Popup einen Button dazu. Die Beschriftung legen Sie im Kalender fest. Das Formular selbst öffnet sich bei den Evangelischen Terminen.
 
+## Aufbau der Seite
+
+Die Seite und das Popup zeigen den Termin in derselben Reihenfolge:
+
+- **Oben** stehen Titel und Untertitel, das Datum mit einem Kalenderblatt, der Ort und das Bild mit Urheber und Lizenz. Auf breiten Bildschirmen fließt der Text um das Bild, auf dem Smartphone steht das Bild darüber.
+- **Kurzbeschreibung:** Sie ist größer als der Text darunter. Bis 80 Zeichen in einer Zeile ist sie auch fett und wirkt wie eine kleine Überschrift.
+- **Ausführliche Beschreibung** und weitere Angaben, siehe unten.
+- **Weitere Termine:** Hat der Termin im Kalender mehrere Daten, stehen hier bis zu fünf kommende als Links. Vergangene erscheinen nicht.
+- **Ort und Kontakt**, mit einem Link zu OpenStreetMap. Von dort wird nichts geladen, bevor Besucher den Link anklicken.
+- **Veröffentlicht von:** der Veranstalter mit seinen Angaben aus dem Kalender.
+
+Am Ende stehen kleine Schaltflächen:
+
+| Schaltfläche | Wirkung |
+|---|---|
+| Zum Kalender hinzufügen (iCal) | lädt den Termin als Datei für den eigenen Kalender |
+| Teilen | öffnet das Teilen-Menü des Geräts; nur auf Smartphones und Tablets, deren Browser es anbietet |
+| Drucken | druckt den Termin; nicht auf dem Smartphone |
+
 ## Welche Angaben erscheinen
 
 Je nach Eingabemaske hat ein Termin im Kalender weitere Felder. Seine Seite und das Popup ordnen sie so:
@@ -117,7 +136,7 @@ Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup �
 | Immer | Popup auf jedem Gerät |
 | Nie | immer die Seite |
 
-Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
+Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „In neuem Fenster öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
 
 ## Vergangene, verschobene und gelöschte Termine
 
@@ -128,6 +147,7 @@ Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zur
 | Der Termin wurde gelöscht oder gesperrt | einen Hinweis und den Link „Alle Termine anzeigen“ |
 | Der Termin gehört nicht zu Ihrer Website | „Seite nicht gefunden“ |
 | Der Kalenderserver ist nicht erreichbar | die zuletzt gespeicherte Fassung, sonst einen Hinweis |
+| Sehr viele Aufrufe in einer Minute | gespeicherte Termine wie immer, sonst kurz einen Hinweis, siehe [FAQ](faq.md#die-suche-braucht-lange-oder-bricht-ab) |
 
 ## Suchmaschinen
 

@@ -59,7 +59,7 @@ function evangtermine_show_cache_section() {
 		$text = __( 'A page cache was detected (%s). How old the data on a page can get is the cache duration above plus the lifetime of the page cache.', 'evangtermine' );
 		echo '<p>' . esc_html( sprintf( $text, implode( ', ', $detected ) ) ) . '</p>';
 	}
-	echo '<p>' . esc_html__( 'The two durations apply to the data the plugin fetches over the JSON interface. The current output of the teaser, the widget and the mini calendar is kept for 5 minutes (filter evangtermine_cache_ttl). "Clear cache" empties both.', 'evangtermine' ) . '</p>';
+	echo '<p>' . esc_html__( 'The two durations apply to the data the plugin fetches over the JSON interface. The mini calendar, and in the compatibility mode also the teaser and the widget, are kept for 5 minutes (filter evangtermine_cache_ttl). "Clear cache" empties both.', 'evangtermine' ) . '</p>';
 }
 
 /**

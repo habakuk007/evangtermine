@@ -496,9 +496,12 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function description( array $event ) {
-		$html = '';
-		if ( '' !== self::val( $event, 'description_short' ) ) {
-			$html .= '<p class="et_event_lead">' . self::link_urls( self::text( $event['description_short'] ) ) . '</p>';
+		$html  = '';
+		$short = self::val( $event, 'description_short' );
+		if ( '' !== $short ) {
+			// One line works like a small headline, a longer text like the opening paragraph of an article (D63).
+			$class = ( mb_strlen( $short ) > 80 || preg_match( '/[\r\n]/', $short ) ) ? 'et_event_lead' : 'et_event_lead et_event_lead_line';
+			$html .= '<p class="' . esc_attr( $class ) . '">' . self::link_urls( self::text( $short ) ) . '</p>';
 		}
 		if ( '' !== self::val( $event, 'description' ) ) {
 			$html .= '<div class="et_event_text">' . self::link_urls( self::paragraphs( $event['description'] ) ) . '</div>';
@@ -799,7 +802,8 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Text of a piece of HTML for a comparison: without tags, spaces and the slash at the end of an address.
+	 * Text of a piece of HTML for a comparison: without tags, spaces and the slash at the end of an address. The calendar
+	 * separates the values of a list with commas in the structured fields and with semicolons in the `detail` block.
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -807,7 +811,7 @@ class Evangtermine_Eventdetail {
 	private static function comparable( $html ) {
 		$text  = html_entity_decode( (string) preg_replace( '/<[^>]*>/', ' ', (string) $html ), ENT_QUOTES, 'UTF-8' );
 		$short = preg_replace( '/[\s\x{00A0}]+/u', '', $text );
-		return rtrim( null === $short ? $text : $short, '/' );
+		return rtrim( str_replace( ';', ',', null === $short ? $text : $short ), '/' );
 	}
 
 	/**

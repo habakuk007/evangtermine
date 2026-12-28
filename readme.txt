@@ -35,6 +35,8 @@ Every event gets its own page on your site, for example `/veranstaltung/2026-11-
 
 * **Which events:** those of the organiser ID and deanery ID in the settings, or of the table "Events with their own page". Other events keep the link to the calendar.
 * **Popup:** on wide screens an event opens in a popup above the list, on phones its page opens. The setting "Popup" changes that.
+* **For visitors:** further dates of the same event, a button to the web form, buttons to share, print and add the event to a calendar, and a short permanent address for flyers and QR codes.
+* **Without an event:** the page "Veranstaltung" shows the next events, your own content between `[et_detail]` and `[/et_detail]`, or redirects to your list.
 * **SEO plugins:** Yoast SEO and Rank Math are supported. With any other SEO plugin the event pages work but are `noindex`.
 * **Requirements:** the JSON mode and pretty permalinks.
 
@@ -225,7 +227,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.
 * Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
-* Changed: in the JSON mode the subtitle of an event is easier to tell from the description.
+* Changed: in the JSON mode the subtitle and the short description of an event are easier to tell from the text.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
 * Changed: the suggested privacy text describes the event pages. Please update your privacy policy.
 * Fixed: on servers without their own list of certificates, parallel requests to the calendar failed and were repeated one after the other.
