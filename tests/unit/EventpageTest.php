@@ -308,6 +308,7 @@ class EventpageTest extends Et_Test_Case {
 			'same line'             => array( 'Text', 'Text' ),
 			'pre is no paragraph'   => array( '<pre>x</pre>', '<pre>x</pre>' ),
 			'only a hard space'     => array( "</p>\n<p>&nbsp;</p>\n<p>", '' ),
+			'hard space as character' => array( "</p>\n<p>\u{00A0}</p>\n<p>", '' ),
 			'first half missing'    => array( "<br />\nText</p>\n<p>More</p>\n<p>", "<p>Text</p>\n<p>More</p>" ),
 			'last half missing'     => array( "</p>\n<p>Text</p>\n<p>More<br />\n", "<p>Text</p>\n<p>More</p>" ),
 			'both halves missing'   => array( "<br />\nText</p>\n<p>More<br />\n", "<p>Text</p>\n<p>More</p>" ),

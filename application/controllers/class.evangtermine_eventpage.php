@@ -608,7 +608,7 @@ class Evangtermine_Eventpage {
 	 * @return string Empty if there is nothing to show.
 	 */
 	public static function own_content( $content ) {
-		$content = (string) preg_replace( '#^(?:\s|&nbsp;|<p>(?:\s|&nbsp;)*</p>|</p>|<br\s*/?>)+|(?:\s|&nbsp;|<p>(?:\s|&nbsp;)*</p>|<p>|<br\s*/?>)+$#i', '', (string) $content );
+		$content = (string) preg_replace( '#^(?:\s|&nbsp;|\xC2\xA0|<p>(?:\s|&nbsp;|\xC2\xA0)*</p>|</p>|<br\s*/?>)+|(?:\s|&nbsp;|\xC2\xA0|<p>(?:\s|&nbsp;|\xC2\xA0)*</p>|<p>|<br\s*/?>)+$#i', '', (string) $content );
 		// Text on the line of a placeholder: WordPress took away the start of the first paragraph, or the end of the last one.
 		if ( preg_match_all( '#<(/?)p(?:\s[^>]*)?>#i', $content, $tags ) ) {
 			$content = ( '/' === $tags[1][0] ? '<p>' : '' ) . $content . ( '' === end( $tags[1] ) ? '</p>' : '' );

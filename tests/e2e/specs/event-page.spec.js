@@ -344,6 +344,7 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 		expect( plain.status() ).toBe( 302 );
 		expect( new URL( plain.headers().location ).search ).toBe( '?utm_source=flyer' );
 		expect( ( await noFollow( request, `/veranstaltung/${ E1001 }/` ) ).status() ).toBe( 200 );
+		expect( ( await noFollow( request, '/veranstaltung/embed/' ) ).status() ).toBe( 200 );
 		await page.goto( '/veranstaltung/?preview=true' );
 		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 1 );
 	} );
