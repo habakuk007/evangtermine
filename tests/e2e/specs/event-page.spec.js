@@ -341,6 +341,11 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 
 		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer' );
 		expect( moved.status() ).toBe( 302 );
+		// Without it some servers let browsers keep the redirect for 30 days (#345).
+		expect( moved.headers()[ 'cache-control' ] ).toBe( 'max-age=0, must-revalidate' );
+		const renamed = await noFollow( request, '/veranstaltung/1001/' );
+		expect( renamed.status() ).toBe( 301 );
+		expect( renamed.headers()[ 'cache-control' ] ).toBe( 'max-age=0, must-revalidate' );
 		const target = new URL( moved.headers().location );
 		expect( target.pathname + target.search ).toBe( '/et-panels/?utm_source=flyer' );
 		// The plain address of the page: its number does not go along.

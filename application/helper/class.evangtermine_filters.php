@@ -603,8 +603,7 @@ class Evangtermine_Filters {
 		}
 		$target = self::legacy_redirect_url( $source, get_permalink() );
 		if ( null !== $target ) {
-			wp_safe_redirect( $target, 301, 'Evangelische Termine' );
-			exit;
+			Evangtermine_Datacache::redirect( $target, 301 );
 		}
 	}
 

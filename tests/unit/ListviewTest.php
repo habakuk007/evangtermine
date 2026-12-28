@@ -371,7 +371,15 @@ class ListviewTest extends Et_Test_Case {
 		);
 		$this->assertSame( 'Di, 1.12. - Do, 24.12. 24 Uhr', Evangtermine_Listview::date_parts( $multi )['text'] );
 		// Only the space between a time and "Uhr" does not break.
-		$this->assertSame( "Di, 1.12. - Do, 24.12. 24\u{00A0}Uhr, 9:30\u{00A0}Uhr, Die Uhr, 5 Uhren", Evangtermine_Listview::keep_time( 'Di, 1.12. - Do, 24.12. 24 Uhr, 9:30 Uhr, Die Uhr, 5 Uhren' ) );
+		Functions\when( 'esc_html' )->alias( 'htmlspecialchars' );
+		$time = static function ( $clock ) {
+			return '<span class="et_time">' . $clock . "\u{00A0}Uhr</span>";
+		};
+		$this->assertSame( 'Di, 1.12. - Do, 24.12. ' . $time( '24' ) . ', ' . $time( '9:30' ) . ', Die Uhr, 5 Uhren', Evangtermine_Listview::time_html( 'Di, 1.12. - Do, 24.12. 24 Uhr, 9:30 Uhr, Die Uhr, 5 Uhren' ) );
+		$this->assertSame( 'Mo, 11.1.2027 ' . $time( '19:30-21:30' ), Evangtermine_Listview::time_html( 'Mo, 11.1.2027 19:30-21:30 Uhr' ) );
+		$this->assertSame( $time( '18.00 - 20.30' ), Evangtermine_Listview::time_html( '18.00 - 20.30 Uhr' ) );
+		$this->assertSame( 'So, 15.11. ' . $time( '10' ) . ' - Di, 17.11. ' . $time( '12' ), Evangtermine_Listview::time_html( 'So, 15.11. 10 Uhr - Di, 17.11. 12 Uhr' ) );
+		$this->assertSame( '&lt;b&gt;' . $time( '18' ), Evangtermine_Listview::time_html( '<b>18 Uhr' ) );
 	}
 
 	public function test_several_days_and_jeweils_use_the_text_of_the_calendar(): void {

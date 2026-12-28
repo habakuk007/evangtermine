@@ -601,6 +601,11 @@ msgstr "Hinzugefügt: Schaltfläche zum Teilen von Veranstaltungen auf Smartphon
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Changed: screen readers announce the titles of <code>[et_panels]</code> as headings of level 2."
+msgstr "Geändert: Screenreader geben die Titel von <code>[et_panels]</code> als Überschriften der Ebene 2 aus."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Changed: tiles of <code>[et_panels]</code> show the date below the image; the credits are in the popup and on the event page."
 msgstr "Geändert: Kacheln von <code>[et_panels]</code> zeigen das Datum unter dem Bild; die Bildnachweise stehen im Pop-up und auf der Seite der Veranstaltung."
 
@@ -632,8 +637,8 @@ msgstr "Neu: Bei Terminen an einem Sonntag steht dessen Name im Kirchenjahr, zum
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Fixed: on some servers browsers kept the lists, the events of <code>[et_minical]</code> and the popup for up to 30 days."
-msgstr "Behoben: Auf manchen Servern behielten Browser die Listen, die Termine von <code>[et_minical]</code> und das Pop-up bis zu 30 Tage."
+msgid "Fixed: on some servers browsers kept the lists, redirects, the events of <code>[et_minical]</code> and the popup for up to 30 days."
+msgstr "Behoben: Auf manchen Servern behielten Browser die Listen, Weiterleitungen, die Termine von <code>[et_minical]</code> und das Pop-up bis zu 30 Tage."
 
 #. Found in changelog list item.
 msgid "Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens."
@@ -676,8 +681,8 @@ msgstr "Hinzugefügt: Im JSON-Modus sind Highlights golden: der Balken in Listen
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Fixed: the time of an event and \"Uhr\" stay on one line."
-msgstr "Behoben: Die Uhrzeit einer Veranstaltung und „Uhr“ bleiben in einer Zeile."
+msgid "Fixed: the time of an event stays on one line, for example \"18-20:30 Uhr\"."
+msgstr "Behoben: Die Uhrzeit eines Termins bleibt in einer Zeile, zum Beispiel „18-20:30 Uhr“."
 
 #. Found in changelog list item.
 #, gp-priority: low

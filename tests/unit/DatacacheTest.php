@@ -19,6 +19,9 @@ class DatacacheTest extends Et_Data_Test_Case {
 		Evangtermine_Datacache::browser_cache( $response, 300 );
 		$this->assertSame( 'public, max-age=300', $response->headers['Cache-Control'] );
 		$this->assertEqualsWithDelta( time() + 300, strtotime( $response->headers['Expires'] ), 2 );
+		// The time adds to the age of the data in the cache of the plugin (#345).
+		Evangtermine_Datacache::browser_cache( $response, 86400 );
+		$this->assertSame( 'public, max-age=900', $response->headers['Cache-Control'] );
 
 		$before = Evangtermine_Datacache::versioned_url( 'https://example.org/wp-json/x' );
 		$this->assertStringStartsWith( 'https://example.org/wp-json/x?et_v=', $before );

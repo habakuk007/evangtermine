@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T12:16:35+00:00\n"
+"POT-Creation-Date: 2026-12-28T20:38:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -44,35 +44,35 @@ msgid "Shows a list of the upcoming events."
 msgstr ""
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:665
+#: application/controllers/class.evangtermine_eventpage.php:662
 #: application/views/class.evangtermine_listview.php:591
 msgid "Upcoming events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:390
+#: application/controllers/class.evangtermine_eventpage.php:389
 msgid "This event is no longer available."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:392
+#: application/controllers/class.evangtermine_eventpage.php:391
 #: application/views/templates/list.php:43
 msgid "Too many requests. Please try again in a minute."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:394
+#: application/controllers/class.evangtermine_eventpage.php:393
 msgid "The events are currently not available. Please try again later."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:396
+#: application/controllers/class.evangtermine_eventpage.php:395
 msgid "Please choose an event from the calendar."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:666
+#: application/controllers/class.evangtermine_eventpage.php:663
 #: application/views/class.evangtermine_eventdetail.php:346
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:670
+#: application/controllers/class.evangtermine_eventpage.php:667
 #: application/views/class.evangtermine_eventdetail.php:450
 msgid "Show the upcoming events"
 msgstr ""
@@ -145,7 +145,7 @@ msgstr ""
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:143
 #: application/views/templates/list-item.php:49
-#: application/views/templates/panels-tiles.php:53
+#: application/views/templates/panels-tiles.php:54
 msgid "(opens in a new window)"
 msgstr ""
 
@@ -1696,7 +1696,7 @@ msgctxt "pager: next page"
 msgid "Next"
 msgstr ""
 
-#: application/views/templates/panels-tiles.php:53
+#: application/views/templates/panels-tiles.php:54
 msgid "Details"
 msgstr ""
 

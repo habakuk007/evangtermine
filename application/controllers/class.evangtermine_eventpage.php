@@ -272,8 +272,7 @@ class Evangtermine_Eventpage {
 		$ical    = '' !== (string) get_query_var( self::QUERY_ICAL );
 		$context = self::resolve( $segment, $ical );
 		if ( 'redirect' === $context['action'] ) {
-			wp_safe_redirect( self::keep_query( $context['url'] ), 301, 'Evangelische Termine' );
-			exit;
+			Evangtermine_Datacache::redirect( self::keep_query( $context['url'] ), 301 );
 		}
 		self::$context = $context;
 		self::send_status( $context['status'] );
@@ -454,8 +453,7 @@ class Evangtermine_Eventpage {
 		}
 		$url = self::url_for( $result['event'] );
 		if ( '' !== $url ) {
-			wp_safe_redirect( self::keep_query( $url ), 301, 'Evangelische Termine' );
-			exit;
+			Evangtermine_Datacache::redirect( self::keep_query( $url ), 301 );
 		}
 	}
 
@@ -471,8 +469,7 @@ class Evangtermine_Eventpage {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
 		$url    = in_array( $method, array( 'GET', 'HEAD' ), true ) ? Evangtermine_Basepage::redirect_url() : '';
 		if ( '' !== $url ) {
-			wp_safe_redirect( self::keep_query( $url ), 302, 'Evangelische Termine' );
-			exit;
+			Evangtermine_Datacache::redirect( self::keep_query( $url ), 302 );
 		}
 	}
 

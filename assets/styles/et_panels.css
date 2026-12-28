@@ -103,6 +103,10 @@
 	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
+/* A time does not wrap at the dash (#345). */
+.et_panel .et_time {
+	white-space: nowrap;
+}
 /* Name of the Sunday, in line with the date. */
 .et_panel .et_sunday {
 	margin: -4px 0 6px;

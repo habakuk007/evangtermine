@@ -217,6 +217,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: further dates of the same event on its page and in the popup.
 * Added: a short permanent address for every event, for example `/veranstaltung/8160643/`. It stays the same when title or date change.
 * Added: a share button for events on phones and tablets.
+* Changed: screen readers announce the titles of `[et_panels]` as headings of level 2.
 * Changed: tiles of `[et_panels]` show the date below the image; the credits are in the popup and on the event page.
 * Added: the settings page shows the version of the plugin, and the build number if you installed the ZIP file from GitHub.
 * Changed: the detail view of an event no longer shows its channels.
@@ -224,7 +225,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: on event pages the text flows around the image and uses the whole width below it.
 * Added: own content for the event page without an event, between `[et_detail]` and `[/et_detail]`, or a redirect to the page with all events.
 * Added: dates on a Sunday show its name in the church year, for example "7. Sonntag nach Trinitatis"; in the compatibility mode only in the mini calendar.
-* Fixed: on some servers browsers kept the lists, the events of `[et_minical]` and the popup for up to 30 days.
+* Fixed: on some servers browsers kept the lists, redirects, the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.
 * Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
 * Fixed: a page cache no longer keeps the message "The event calendar is currently unavailable." after the calendar works again.
@@ -234,7 +235,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: the setting "Statistics" reports events opened in the popup to Matomo. It is off by default.
 * Added: the page and the popup of an event entered as internal say "Internal event".
 * Added: in the JSON mode highlights are golden: the bar in lists, the edge of tiles, and the calendar leaf on the page of the event and in the popup.
-* Fixed: the time of an event and "Uhr" stay on one line.
+* Fixed: the time of an event stays on one line, for example "18-20:30 Uhr".
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
 * Changed: the suggested privacy text describes the event pages. Please update your privacy policy.
 * Fixed: on servers without their own list of certificates, parallel requests to the calendar failed and were repeated one after the other.

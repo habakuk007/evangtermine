@@ -25,6 +25,7 @@ class Evangtermine_Datacache {
 	const TTL_DAY            = 3600;
 	const TTL_LOOKUP         = 86400;
 	const TTL_NEGATIVE       = 600;
+	const BROWSER_TTL        = 900;
 	const STALE_TTL          = 604800;
 	const STALE_TTL_VISITOR  = 3600;
 	const STALE_TTL_LOOKUP   = 2592000;
@@ -121,7 +122,8 @@ class Evangtermine_Datacache {
 	}
 
 	/**
-	 * Lets browsers keep the answer of a REST route. `Expires` is needed too: without it `mod_expires` appends the default
+	 * Lets browsers keep the answer of a REST route, at most 15 minutes: the time adds to the age of the data in the cache
+	 * of the plugin (#345). `Expires` is needed too: without it `mod_expires` appends the default
 	 * of the server (often 30 days) to `Cache-Control` (#309).
 	 *
 	 * @param WP_REST_Response $response Response.
@@ -129,7 +131,7 @@ class Evangtermine_Datacache {
 	 * @return void
 	 */
 	public static function browser_cache( $response, $ttl ) {
-		$ttl = max( 0, (int) $ttl );
+		$ttl = min( self::BROWSER_TTL, max( 0, (int) $ttl ) );
 		$response->header( 'Cache-Control', 'public, max-age=' . $ttl );
 		$response->header( 'Expires', gmdate( 'D, d M Y H:i:s', time() + $ttl ) . ' GMT' );
 	}
@@ -141,7 +143,32 @@ class Evangtermine_Datacache {
 	 * @return void
 	 */
 	public static function browsers_ask_again() {
-		if ( headers_sent() || ! self::is_page_with_events() ) {
+		if ( self::is_page_with_events() ) {
+			self::send_ask_again();
+		}
+	}
+
+	/**
+	 * Redirect of the plugin; ends the request. Browsers ask again each time: `mod_expires` would let them keep the redirect
+	 * for up to 30 days, although the setting or the date of the event has changed (#345).
+	 *
+	 * @param string $url    Address on this site.
+	 * @param int    $status 301 or 302.
+	 * @return void
+	 */
+	public static function redirect( $url, $status ) {
+		self::send_ask_again();
+		wp_safe_redirect( $url, $status, 'Evangelische Termine' );
+		exit;
+	}
+
+	/**
+	 * Sends the headers with which browsers ask the server each time, unless `Cache-Control` is set already.
+	 *
+	 * @return void
+	 */
+	private static function send_ask_again() {
+		if ( headers_sent() ) {
 			return;
 		}
 		foreach ( headers_list() as $header ) {
