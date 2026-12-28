@@ -200,7 +200,7 @@ function evangtermine_describe_error( $error ) {
 }
 
 /**
- * Gibt den Diagnoseblock und den Knopf "Cache leeren" aus.
+ * Gibt den Diagnoseblock aus.
  */
 function evangtermine_show_diagnostics() {
 	Evangtermine_Cachestats::detect_external_flush();

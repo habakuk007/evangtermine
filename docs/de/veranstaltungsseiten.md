@@ -134,9 +134,9 @@ Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Pop-up 
 |------|---------|
 | Am Computer im Pop-up, am Smartphone als Seite (Standard) | Pop-up ab etwa 768 Pixel Breite, sonst die Seite |
 | Immer im Pop-up | Pop-up auf jedem Gerät |
-| Immer als Seite | immer die Seite |
+| Immer als Seite | Immer die Seite |
 
-Die Adresszeile zeigt bei geöffnetem Pop-up die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „Als eigene Seite öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Pop-up. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
+Die Adresszeile zeigt bei geöffnetem Pop-up die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „Als eigene Seite öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Pop-up. Bei „Immer als Seite“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
 
 ## Vergangene, verschobene und gelöschte Termine
 
@@ -161,7 +161,7 @@ Welche Vorteile das bringt, was Sie selbst beitragen können und wo die Grenzen 
 
 Veranstaltungsseiten sind normale Seiten Ihres Themes; Ihre Statistik zählt sie ohne weiteres Zutun. Das Pop-up lädt keine neue Seite, deshalb zählt eine Statistik es nicht von selbst.
 
-**Matomo:** Schalten Sie unter „Einstellungen“ > „Evangelische Termine“ > „Für Experten“ die Einstellung „Aufrufe im Pop-up an Matomo melden“ ein. Matomo zählt dann jeden im Pop-up geöffneten Termin mit seiner eigenen Adresse. Die Einstellung lädt kein Matomo: Ist es auf einer Seite nicht vorhanden, passiert nichts. Eine Einwilligung oder ein Widerspruch, den Matomo beachtet, gilt auch hier. Entfernen Sie ein eigenes Skript und einen Auslöser im Tag Manager, die dasselbe tun, sonst zählt jeder Aufruf doppelt.
+**Matomo:** Schalten Sie unter „Einstellungen“ > „Evangelische Termine“ > „Für Experten“ die Einstellung „Aufrufe im Pop-up an Matomo melden“ ein. Matomo zählt dann jeden Termin mit eigener Seite, der im Pop-up geöffnet wird, unter seiner Adresse. Termine ohne eigene Seite zählt es dort nicht. Die Einstellung lädt kein Matomo: Ist es auf einer Seite nicht vorhanden, passiert nichts. Eine Einwilligung oder ein Widerspruch, den Matomo beachtet, gilt auch hier. Entfernen Sie ein eigenes Skript und einen Auslöser im Tag Manager, die dasselbe tun, sonst zählt jeder Aufruf doppelt.
 
 **Andere Dienste:** Das Pop-up löst das Ereignis `evangtermine:pageview` aus, das Sie mit einem eigenen Skript weitergeben können. Beispiel für den Google Tag Manager:
 

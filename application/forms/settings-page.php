@@ -38,6 +38,7 @@ function evangtermine_settings_assets( $hook ) {
 			'copied' => __( 'Copied', 'evangtermine' ),
 			/* translators: %s: shortcode, e.g. [et_panels] */
 			'label'  => __( 'Copy %s', 'evangtermine' ),
+			'failed' => __( 'Copying is not possible here. Please select the text and copy it yourself.', 'evangtermine' ),
 		)
 	);
 }
@@ -59,6 +60,26 @@ function evangtermine_settings_status( $vid, $region ) {
 			'text' => '' === $region
 				? __( 'Something is missing: please enter your organizer ID. Without it no events are shown.', 'evangtermine' )
 				: __( 'Something is missing: please enter the word all as organizer ID. Then the events of the whole deanery are shown.', 'evangtermine' ),
+		);
+	}
+	foreach ( array(
+		'vid'    => $vid,
+		'region' => $region,
+	) as $name => $value ) {
+		foreach ( array_filter( array_map( 'trim', explode( ',', $value ) ), 'strlen' ) as $entry ) {
+			if ( 'all' !== strtolower( $entry ) && ! Evangtermine_Scope::is_valid_entry( $name, $entry ) ) {
+				return array(
+					'type' => 'warning',
+					/* translators: %s: the wrong value */
+					'text' => sprintf( __( 'Please check the organizer ID and the deanery ID: “%s” is not a valid number.', 'evangtermine' ), $entry ),
+				);
+			}
+		}
+	}
+	if ( Evangtermine_Eventpage::is_enabled( true ) && 'ok' !== Evangtermine_Basepage::state() ) {
+		return array(
+			'type' => 'warning',
+			'text' => __( 'The events do not have their own pages at the moment: please choose a published page in the setting “Event page” in the part for experts.', 'evangtermine' ),
 		);
 	}
 	$scope = new Evangtermine_Scope(
@@ -101,6 +122,21 @@ function evangtermine_show_status() {
 }
 
 /**
+ * Places that show events outside the scope. The page asks twice, the search through the posts runs once.
+ *
+ * @param Evangtermine_Scope $scope Scope in effect.
+ * @return array[]
+ */
+function evangtermine_places_outside( Evangtermine_Scope $scope ) {
+	static $places = array();
+	$key           = $scope->key();
+	if ( ! isset( $places[ $key ] ) ) {
+		$places[ $key ] = Evangtermine_Places::outside( $scope );
+	}
+	return $places[ $key ];
+}
+
+/**
  * Whether the button "Include these events" is offered.
  *
  * @return bool
@@ -110,7 +146,7 @@ function evangtermine_has_events_outside() {
 	if ( $scope->is_empty() ) {
 		return false;
 	}
-	$result = Evangtermine_Places::extend( $scope, Evangtermine_Places::outside( $scope ) );
+	$result = Evangtermine_Places::extend( $scope, evangtermine_places_outside( $scope ) );
 	return ! empty( $result['added'] );
 }
 
@@ -155,7 +191,8 @@ function evangtermine_changed_expert_settings() {
 			__( 'Event page without an event', 'evangtermine' ) => $differs( Evangtermine_Basepage::OPTION_VIEW, array( Evangtermine_Basepage::VIEW_PAGE ) ),
 			__( 'Events with their own page', 'evangtermine' ) => ! empty( get_option( Evangtermine_Scope::OPTION ) ),
 		);
-	} else {
+	}
+	if ( ! Evangtermine_Mode::is_json() ) {
 		$changed[ __( 'Character encoding', 'evangtermine' ) ] = $differs( 'encoding', array( ET_DEFAULT_CHARSET ) );
 	}
 	$changed[ __( 'CSS file', 'evangtermine' ) ]                        = $differs( 'css', array() );

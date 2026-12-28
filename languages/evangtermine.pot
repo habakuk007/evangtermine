@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T11:24:22+00:00\n"
+"POT-Creation-Date: 2026-12-28T12:16:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -105,7 +105,7 @@ msgstr ""
 #: application/controllers/class.evangtermine_seo.php:642
 #: application/forms/cache-settings.php:272
 #: application/forms/scope-settings.php:152
-#: application/forms/settings-page.php:243
+#: application/forms/settings-page.php:280
 #: application/helper/class.evangtermine_basepage.php:458
 #: application/helper/class.evangtermine_modenotice.php:70
 #: application/helper/class.evangtermine_upgrade.php:329
@@ -364,12 +364,12 @@ msgid "Cache"
 msgstr ""
 
 #: application/forms/cache-settings.php:301
-#: application/forms/settings-page.php:162
+#: application/forms/settings-page.php:199
 msgid "Cache duration of event lists"
 msgstr ""
 
 #: application/forms/cache-settings.php:302
-#: application/forms/settings-page.php:163
+#: application/forms/settings-page.php:200
 msgid "Cache duration of single events"
 msgstr ""
 
@@ -378,7 +378,7 @@ msgid "Settings"
 msgstr ""
 
 #: application/forms/class.evangtermine_pluginoptionspage.php:27
-#: application/forms/settings-page.php:248
+#: application/forms/settings-page.php:285
 msgid "Documentation"
 msgstr ""
 
@@ -529,215 +529,215 @@ msgstr ""
 msgid "JSON is the right choice: the plugin builds the lists itself, and every event gets its own page. The compatibility mode shows the output of the earlier versions; it will be removed in version 5.0. For a single place use the shortcode attribute mode=\"json\" or mode=\"compat\" or the field of the widget."
 msgstr ""
 
-#: application/forms/options.php:75
+#: application/forms/options.php:78
 msgid "— None —"
 msgstr ""
 
-#: application/forms/options.php:80
+#: application/forms/options.php:83
 msgid "The plugin creates this page itself; every event gets an address below it. The page needs the placeholder [et_detail]. Text around it appears with every event, text between [et_detail] and [/et_detail] only without an event. If you rename the page, old addresses lead to the new ones."
 msgstr ""
 
-#: application/forms/options.php:90
+#: application/forms/options.php:93
 msgid "You find this number at the top right after you log in at Evangelische Termine. For several organizers separate the numbers with commas, for example 952,988."
 msgstr ""
 
-#: application/forms/options.php:99
+#: application/forms/options.php:102
 msgid "Only if you want to show the events of a whole deanery: enter its number here and the word all as organizer ID. Otherwise leave the field empty."
 msgstr ""
 
-#: application/forms/options.php:112
+#: application/forms/options.php:115
 msgid "Show until they end (default)"
 msgstr ""
 
-#: application/forms/options.php:113
+#: application/forms/options.php:116
 msgid "Hide as soon as they start"
 msgstr ""
 
-#: application/forms/options.php:124
+#: application/forms/options.php:127
 msgid "The address (URL) of your own CSS file. It replaces the stylesheet of Evangelische Termine. Empty: the normal stylesheet. With the value nocss no stylesheet is loaded."
 msgstr ""
 
-#: application/forms/options.php:140
+#: application/forms/options.php:143
 msgid "Only change this if umlauts are displayed incorrectly. Default: UTF-8."
 msgstr ""
 
 #. translators: %s: protocol, e.g. https:
-#: application/forms/options.php:151
+#: application/forms/options.php:154
 #, php-format
 msgid "Default (%s)"
 msgstr ""
 
-#: application/forms/options.php:156
+#: application/forms/options.php:159
 msgid "How your server connects to the calendar. Choose http:// only if the calendar does not offer https://; the connection is then unencrypted."
 msgstr ""
 
 #. translators: %s: host name, e.g. www.evangelische-termine.de
-#: application/forms/options.php:166
+#: application/forms/options.php:169
 #, php-format
 msgid "Only if your regional church (Landeskirche) runs its own calendar: the name of its server, without https:// and without a path. Empty: %s"
 msgstr ""
 
 #. translators: %s: version number
-#: application/forms/options.php:180
+#: application/forms/options.php:183
 #, php-format
 msgid "Version %s"
 msgstr ""
 
 #. translators: 1: version number, 2: build number
-#: application/forms/options.php:183
+#: application/forms/options.php:186
 #, php-format
 msgid "Version %1$s (build %2$s)"
 msgstr ""
 
-#: application/forms/options.php:255
+#: application/forms/options.php:258
 msgid "In a pop-up on computers, as a page on phones (default)"
 msgstr ""
 
-#: application/forms/options.php:256
+#: application/forms/options.php:259
 msgid "Always in a pop-up"
 msgstr ""
 
-#: application/forms/options.php:257
+#: application/forms/options.php:260
 msgid "Always as a page"
 msgstr ""
 
-#: application/forms/options.php:260
+#: application/forms/options.php:263
 msgid "In the pop-up visitors stay on the list. Every event also has its own page, for example for search engines and for sharing."
 msgstr ""
 
-#: application/forms/options.php:271
+#: application/forms/options.php:274
 msgid "Report views in the pop-up to Matomo"
 msgstr ""
 
-#: application/forms/options.php:272
-msgid "Only if your website uses Matomo. Without this Matomo does not count events that are opened in the pop-up. Do not use it together with your own script for this purpose, otherwise every view counts twice."
+#: application/forms/options.php:275
+msgid "Only if your website uses Matomo. Without this Matomo does not count events that are opened in the pop-up. This applies to events with their own page. Do not use it together with your own script for this purpose, otherwise every view counts twice."
 msgstr ""
 
-#: application/forms/options.php:297
+#: application/forms/options.php:300
 msgid "— Automatic —"
 msgstr ""
 
 #. translators: %s: address of a page
-#: application/forms/options.php:303
+#: application/forms/options.php:306
 #, php-format
 msgid "The link “Show all events” leads to this page. At the moment: %s"
 msgstr ""
 
-#: application/forms/options.php:313
+#: application/forms/options.php:316
 msgid "Show the page (default)"
 msgstr ""
 
-#: application/forms/options.php:314
+#: application/forms/options.php:317
 msgid "Redirect to the page with all events"
 msgstr ""
 
-#: application/forms/options.php:317
+#: application/forms/options.php:320
 msgid "What visitors see who open the event page without an event: the next events (or your own text), or the page with all events."
 msgstr ""
 
-#: application/forms/options.php:337
+#: application/forms/options.php:340
 msgid "Do not show in search engines (default)"
 msgstr ""
 
-#: application/forms/options.php:338
+#: application/forms/options.php:341
 msgid "Show in search engines"
 msgstr ""
 
-#: application/forms/options.php:341
+#: application/forms/options.php:344
 msgid "Events that are entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only decides whether search engines may list it."
 msgstr ""
 
-#: application/forms/options.php:393
+#: application/forms/options.php:396
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr ""
 
-#: application/forms/options.php:415
+#: application/forms/options.php:418
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:419
+#: application/forms/options.php:422
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:435
+#: application/forms/options.php:438
 msgid "Organizer ID"
 msgstr ""
 
-#: application/forms/options.php:436
+#: application/forms/options.php:439
 msgid "Deanery ID"
 msgstr ""
 
-#: application/forms/options.php:440
+#: application/forms/options.php:443
 msgid "Events that have started"
 msgstr ""
 
-#: application/forms/options.php:444
+#: application/forms/options.php:447
 msgid "Page with all events"
 msgstr ""
 
-#: application/forms/options.php:447
+#: application/forms/options.php:450
 msgid "Pages of the events"
 msgstr ""
 
-#: application/forms/options.php:448
-#: application/forms/settings-page.php:152
+#: application/forms/options.php:451
+#: application/forms/settings-page.php:188
 msgid "Click on an event"
 msgstr ""
 
-#: application/forms/options.php:450
-#: application/forms/settings-page.php:153
+#: application/forms/options.php:453
+#: application/forms/settings-page.php:189
 msgid "Internal events"
 msgstr ""
 
-#: application/forms/options.php:452
-#: application/forms/settings-page.php:154
+#: application/forms/options.php:455
+#: application/forms/settings-page.php:190
 msgid "Statistics"
 msgstr ""
 
-#: application/forms/options.php:454
+#: application/forms/options.php:457
 msgid "Event page"
 msgstr ""
 
-#: application/forms/options.php:456
-#: application/forms/settings-page.php:155
+#: application/forms/options.php:459
+#: application/forms/settings-page.php:191
 msgid "Event page without an event"
 msgstr ""
 
-#: application/forms/options.php:458
-#: application/forms/settings-page.php:156
+#: application/forms/options.php:461
+#: application/forms/settings-page.php:192
 msgid "Events with their own page"
 msgstr ""
 
-#: application/forms/options.php:462
+#: application/forms/options.php:465
 msgid "Design"
 msgstr ""
 
-#: application/forms/options.php:463
-#: application/forms/settings-page.php:161
+#: application/forms/options.php:466
+#: application/forms/settings-page.php:198
 msgid "CSS file"
 msgstr ""
 
-#: application/forms/options.php:465
+#: application/forms/options.php:468
 msgid "Connection to the calendar"
 msgstr ""
 
-#: application/forms/options.php:466
-#: application/forms/settings-page.php:164
+#: application/forms/options.php:469
+#: application/forms/settings-page.php:201
 msgid "Output mode"
 msgstr ""
 
-#: application/forms/options.php:470
-#: application/forms/settings-page.php:159
+#: application/forms/options.php:473
+#: application/forms/settings-page.php:196
 msgid "Character encoding"
 msgstr ""
 
-#: application/forms/options.php:473
-#: application/forms/settings-page.php:165
+#: application/forms/options.php:476
+#: application/forms/settings-page.php:202
 msgid "Calendar operator host"
 msgstr ""
 
-#: application/forms/options.php:474
-#: application/forms/settings-page.php:166
+#: application/forms/options.php:477
+#: application/forms/settings-page.php:203
 msgid "Protocol"
 msgstr ""
 
@@ -847,7 +847,7 @@ msgid "Events with their own page: a field can hold %d IDs, the others were left
 msgstr ""
 
 #: application/forms/settings-page.php:37
-#: application/forms/settings-page.php:132
+#: application/forms/settings-page.php:168
 msgid "Copy"
 msgstr ""
 
@@ -861,119 +861,133 @@ msgstr ""
 msgid "Copy %s"
 msgstr ""
 
-#: application/forms/settings-page.php:60
-msgid "Something is missing: please enter your organizer ID. Without it no events are shown."
+#: application/forms/settings-page.php:41
+msgid "Copying is not possible here. Please select the text and copy it yourself."
 msgstr ""
 
 #: application/forms/settings-page.php:61
+msgid "Something is missing: please enter your organizer ID. Without it no events are shown."
+msgstr ""
+
+#: application/forms/settings-page.php:62
 msgid "Something is missing: please enter the word all as organizer ID. Then the events of the whole deanery are shown."
 msgstr ""
 
+#. translators: %s: the wrong value
 #: application/forms/settings-page.php:74
+#, php-format
+msgid "Please check the organizer ID and the deanery ID: “%s” is not a valid number."
+msgstr ""
+
+#: application/forms/settings-page.php:82
+msgid "The events do not have their own pages at the moment: please choose a published page in the setting “Event page” in the part for experts."
+msgstr ""
+
+#: application/forms/settings-page.php:95
 msgid "The required settings are filled in."
 msgstr ""
 
 #. translators: %s: list such as "Organizer 952"
-#: application/forms/settings-page.php:76
+#: application/forms/settings-page.php:97
 #, php-format
 msgid "Everything is set up. Your website shows the events of: %s"
 msgstr ""
 
-#: application/forms/settings-page.php:91
+#: application/forms/settings-page.php:112
 msgid "Next step: add the events to a page"
 msgstr ""
 
-#: application/forms/settings-page.php:93
+#: application/forms/settings-page.php:114
 msgid "View the page with the events"
 msgstr ""
 
-#: application/forms/settings-page.php:98
+#: application/forms/settings-page.php:119
 msgid "Some pages also show events that do not have their own page on this website."
 msgstr ""
 
-#: application/forms/settings-page.php:98
+#: application/forms/settings-page.php:119
 msgid "Check this"
 msgstr ""
 
-#: application/forms/settings-page.php:124
+#: application/forms/settings-page.php:160
 msgid "List of events with search and filters"
 msgstr ""
 
-#: application/forms/settings-page.php:125
+#: application/forms/settings-page.php:161
 msgid "Tiles with images"
 msgstr ""
 
-#: application/forms/settings-page.php:126
+#: application/forms/settings-page.php:162
 msgid "Small calendar"
 msgstr ""
 
-#: application/forms/settings-page.php:128
+#: application/forms/settings-page.php:164
 msgid "2. Add the events to a page"
 msgstr ""
 
-#: application/forms/settings-page.php:129
+#: application/forms/settings-page.php:165
 msgid "Copy one of these texts and paste it into a page, at the place where the events should appear."
 msgstr ""
 
-#: application/forms/settings-page.php:135
+#: application/forms/settings-page.php:171
 msgid "There is also a widget “Evangelische Termine” for the sidebar."
 msgstr ""
 
-#: application/forms/settings-page.php:135
+#: application/forms/settings-page.php:171
 msgid "All possibilities (documentation)"
 msgstr ""
 
-#: application/forms/settings-page.php:190
+#: application/forms/settings-page.php:227
 msgid "Is a change still missing?"
 msgstr ""
 
-#: application/forms/settings-page.php:191
+#: application/forms/settings-page.php:228
 msgid "New and changed events appear on your website after a while. With this button they appear at once. Please save other changes on this page first."
 msgstr ""
 
-#: application/forms/settings-page.php:192
+#: application/forms/settings-page.php:229
 msgid "Clear cache"
 msgstr ""
 
-#: application/forms/settings-page.php:202
+#: application/forms/settings-page.php:239
 msgid "For experts"
 msgstr ""
 
-#: application/forms/settings-page.php:202
+#: application/forms/settings-page.php:239
 msgid "Usually nothing to do"
 msgstr ""
 
 #. translators: %s: names of settings
-#: application/forms/settings-page.php:205
+#: application/forms/settings-page.php:242
 #, php-format
 msgid "Changed on this website: %s"
 msgstr ""
 
-#: application/forms/settings-page.php:207
+#: application/forms/settings-page.php:244
 msgid "The plugin works without changes here. If you are not sure, leave the values as they are."
 msgstr ""
 
-#: application/forms/settings-page.php:250
+#: application/forms/settings-page.php:287
 msgid "The cache was cleared."
 msgstr ""
 
-#: application/forms/settings-page.php:253
+#: application/forms/settings-page.php:290
 msgid "The events were included. They now have their own page on this site."
 msgstr ""
 
-#: application/forms/settings-page.php:264
+#: application/forms/settings-page.php:301
 msgid "1. Your events"
 msgstr ""
 
-#: application/forms/settings-page.php:264
+#: application/forms/settings-page.php:301
 msgid "Required"
 msgstr ""
 
-#: application/forms/settings-page.php:269
+#: application/forms/settings-page.php:306
 msgid "3. Adjust the display"
 msgstr ""
 
-#: application/forms/settings-page.php:269
+#: application/forms/settings-page.php:306
 msgid "Optional"
 msgstr ""
 

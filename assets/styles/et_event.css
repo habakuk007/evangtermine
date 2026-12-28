@@ -714,7 +714,8 @@ html:not(.et_js_share) .et_event .et_share {
 
 	.et_event .et_event_leaf ~ .et_event_when,
 	.et_event .et_event_leaf ~ .et_event_where,
-	.et_event .et_event_leaf ~ .et_event_sunday {
+	.et_event .et_event_leaf ~ .et_event_sunday,
+	.et_event .et_event_leaf ~ .et_event_internal {
 		margin-inline-start: 0;
 	}
 
@@ -781,6 +782,11 @@ html:not(.et_js_share) .et_event .et_share {
 }
 
 @media (forced-colors: active) {
+	/* The glow is gone there. */
+	.et_event .et_leaf_highlight {
+		border: 2px solid Highlight;
+	}
+
 	.et_event .et_form_link {
 		border-color: ButtonText;
 	}

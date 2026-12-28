@@ -52,6 +52,25 @@ test( 'the status line says what is missing', async ( { page, site } ) => {
 	await expect( status ).toHaveClass( /notice-success/ );
 	await expect( status ).toContainText( 'Organizer 952' );
 	await expect( status.getByRole( 'link', { name: 'View the page with the events' } ) ).toHaveCount( 1 );
+
+	// A typing error.
+	await page.locator( '#et_option_vid' ).fill( '952, abc' );
+	await save( page );
+	await expect( status ).toHaveClass( /notice-warning/ );
+	await expect( status ).toContainText( '“abc” is not a valid number' );
+} );
+
+test( 'an event page that is not published stays chosen and is named in the status line', async ( { page, site } ) => {
+	await start( site );
+	await visit( page, OPTIONS_PAGE );
+	const id = await page.locator( '#et_option_page' ).inputValue();
+	expect( Number( id ) ).toBeGreaterThan( 0 );
+	await site.call( 'event-page', { status: 'draft' } );
+	await visit( page, OPTIONS_PAGE );
+	await expect( page.locator( '#et_status' ) ).toHaveClass( /notice-warning/ );
+	await expect( page.locator( '#et_status' ) ).toContainText( 'choose a published page' );
+	await save( page );
+	await expect( page.locator( '#et_option_page' ) ).toHaveValue( id );
 } );
 
 test( 'saving with the collapsed part keeps its values and names them', async ( { page, site } ) => {
@@ -120,38 +139,4 @@ test( 'on a phone nothing reaches beyond the screen', async ( { page, site } ) =
 	await visit( page, OPTIONS_PAGE );
 	const wide = await page.locator( '.et_settings_box, .et_settings_box select, .et_settings_box input, .et_settings_box code' ).evaluateAll( ( elements ) => elements.filter( ( element ) => element.getBoundingClientRect().right > window.innerWidth ).map( ( element ) => element.outerHTML.slice( 0, 80 ) ) );
 	expect( wide ).toEqual( [] );
-} );
-
-test( 'screenshots of a highlight and an internal event', async ( { page, site } ) => {
-	test.skip( ! process.env.ET_SHOTS, 'Only by hand' );
-	await start( site, { vid: '', evangtermine_scope: [ { region: '407' } ] } );
-	await site.config( { locale: 'de_DE_formal' } );
-	await visit( page, '/et-veranstalter/' );
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-list.png` } );
-	await page.locator( '.et_highlight' ).first().scrollIntoViewIfNeeded();
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-list.png` } );
-	await visit( page, '/et-panels/' );
-	await page.locator( '.et_tile_highlight' ).first().scrollIntoViewIfNeeded();
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-tiles.png` } );
-	await visit( page, '/et-veranstalter/' );
-	await page.locator( '.et_highlight a.et_link_title' ).first().click();
-	await expect( page.locator( 'dialog.et_popup .et_leaf_highlight' ) ).toBeVisible();
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-popup.png` } );
-	await page.reload();
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-page.png` } );
-	await visit( page, '/veranstaltung/2026-12-12-interne-besprechung-4003/' );
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/internal.png` } );
-} );
-
-test( 'screenshots for the review', async ( { page, site } ) => {
-	test.skip( ! process.env.ET_SHOTS, 'Only by hand' );
-	await start( site, { evangtermine_popup: 'always' } );
-	await site.config( { locale: 'de_DE_formal' } );
-	await page.setViewportSize( { width: 1280, height: 900 } );
-	await visit( page, OPTIONS_PAGE );
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/closed.png`, fullPage: true } );
-	await page.locator( '#et_expert > summary' ).click();
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/open.png`, fullPage: true } );
-	await page.setViewportSize( { width: 375, height: 812 } );
-	await page.screenshot( { path: `${ process.env.ET_SHOTS }/phone.png`, fullPage: true } );
 } );

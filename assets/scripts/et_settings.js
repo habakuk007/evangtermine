@@ -50,7 +50,8 @@
 				}, 2000 );
 			}, function () {
 				// Not allowed: the text next to the button can be selected.
-				button.hidden = true;
+				status.textContent = l10n.failed;
+				status.classList.remove( 'screen-reader-text' );
 			} );
 		} );
 	} );

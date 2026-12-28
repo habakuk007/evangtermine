@@ -89,7 +89,7 @@ function evangtermine_show_scope_table() {
  * @return void
  */
 function evangtermine_show_scope_outside( Evangtermine_Scope $scope ) {
-	$places = Evangtermine_Places::outside( $scope );
+	$places = evangtermine_places_outside( $scope );
 	if ( empty( $places ) ) {
 		return;
 	}
@@ -155,7 +155,7 @@ function evangtermine_handle_scope_add() {
 	$url   = admin_url( 'options-general.php?page=options.php' );
 	$scope = Evangtermine_Scope::from_options();
 	if ( ! $scope->is_empty() ) {
-		$result = Evangtermine_Places::extend( $scope, Evangtermine_Places::outside( $scope ) );
+		$result = Evangtermine_Places::extend( $scope, evangtermine_places_outside( $scope ) );
 		if ( ! empty( $result['added'] ) ) {
 			update_option( Evangtermine_Scope::OPTION, $result['scope']->alternatives() );
 			$url = add_query_arg( 'et_scope_added', '1', $url );

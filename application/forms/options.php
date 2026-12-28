@@ -67,11 +67,14 @@ function evangtermine_show_mode() {
  * Seite für die Veranstaltungen (Basisseite mit dem Platzhalter [et_detail]).
  */
 function evangtermine_show_page() {
+	// A page that is not published stays selected, else saving another setting would lose it.
+	$current = get_post_status( Evangtermine_Basepage::page_id() );
 	echo wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the markup of its own dropdown.
 		array(
 			'name'              => esc_attr( Evangtermine_Basepage::OPTION_PAGE ),
 			'id'                => 'et_option_page',
 			'selected'          => Evangtermine_Basepage::page_id(),
+			'post_status'       => in_array( $current, array( 'draft', 'pending', 'private', 'future' ), true ) ? array( 'publish', $current ) : 'publish',
 			'show_option_none'  => esc_html__( '— None —', 'evangtermine' ),
 			'option_none_value' => '0',
 			'echo'              => false,
@@ -269,7 +272,7 @@ function evangtermine_show_matomo() {
 	$name = Evangtermine_Eventpopup::OPTION_MATOMO;
 	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />';
 	echo '<label for="et_option_matomo"><input id="et_option_matomo" name="' . esc_attr( $name ) . '" type="checkbox" value="1"' . checked( Evangtermine_Eventpopup::counts_in_matomo(), true, false ) . ' aria-describedby="et_option_matomo_description" /> ' . esc_html__( 'Report views in the pop-up to Matomo', 'evangtermine' ) . '</label>';
-	evangtermine_show_description( 'et_option_matomo', __( 'Only if your website uses Matomo. Without this Matomo does not count events that are opened in the pop-up. Do not use it together with your own script for this purpose, otherwise every view counts twice.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_matomo', __( 'Only if your website uses Matomo. Without this Matomo does not count events that are opened in the pop-up. This applies to events with their own page. Do not use it together with your own script for this purpose, otherwise every view counts twice.', 'evangtermine' ) );
 }
 
 /**
