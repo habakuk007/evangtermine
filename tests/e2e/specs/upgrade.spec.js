@@ -1,7 +1,7 @@
 // Upgrade of a 3.x site to 4.0 (issue #123). A site of 3.4 has no stored mode; 3.8 has one only if an admin chose it.
 //
 // Test site: pages with shortcodes for region 407 and others, a widget for region 407.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, openExperts } = require( '../helpers' );
 
 const NOTICE = '#evangtermine_upgrade_notice';
 const LINK = '.et_content_row a.et_link_title';
@@ -91,6 +91,7 @@ test( 'the upgrade runs once', async ( { page, site } ) => {
 
 test( 'the character encoding is hidden in the JSON mode and keeps its value', async ( { page, site } ) => {
 	await site.reset( { options: { evangtermine_mode: 'json', vid: '952', encoding: 'latin1' } } );
+	await openExperts( page );
 	await visit( page, '/wp-admin/options-general.php?page=options.php' );
 	await expect( page.locator( '[name="encoding"]' ) ).toHaveCount( 0 );
 	await page.locator( '[name="evangtermine_mode"]' ).selectOption( 'compat' );
