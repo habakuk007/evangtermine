@@ -329,15 +329,20 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 	test( 'the setting redirects to the page with all events, the pages of the events stay', async ( { page, request } ) => {
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );
 		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'page' );
+		const basePage = await page.locator( '#et_option_page' ).inputValue();
 		await page.locator( '#et_option_base_view' ).selectOption( 'redirect' );
 		await page.locator( '#et_option_calendar_page' ).selectOption( { label: 'et-panels' } );
 		await page.locator( '#submit' ).click();
 		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'redirect' );
 
-		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer&page_id=1' );
+		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer' );
 		expect( moved.status() ).toBe( 302 );
 		const target = new URL( moved.headers().location );
 		expect( target.pathname + target.search ).toBe( '/et-panels/?utm_source=flyer' );
+		// The plain address of the page: its number does not go along.
+		const plain = await noFollow( request, `/?page_id=${ basePage }&utm_source=flyer` );
+		expect( plain.status() ).toBe( 302 );
+		expect( new URL( plain.headers().location ).search ).toBe( '?utm_source=flyer' );
 		expect( ( await noFollow( request, `/veranstaltung/${ E1001 }/` ) ).status() ).toBe( 200 );
 		await page.goto( '/veranstaltung/?preview=true' );
 		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 1 );
