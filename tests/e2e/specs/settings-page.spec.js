@@ -66,11 +66,16 @@ test( 'an event page that is not published stays chosen and is named in the stat
 	const id = await page.locator( '#et_option_page' ).inputValue();
 	expect( Number( id ) ).toBeGreaterThan( 0 );
 	await site.call( 'event-page', { status: 'draft' } );
-	await visit( page, OPTIONS_PAGE );
-	await expect( page.locator( '#et_status' ) ).toHaveClass( /notice-warning/ );
-	await expect( page.locator( '#et_status' ) ).toContainText( 'choose a published page' );
-	await save( page );
-	await expect( page.locator( '#et_option_page' ) ).toHaveValue( id );
+	try {
+		await visit( page, OPTIONS_PAGE );
+		await expect( page.locator( '#et_status' ) ).toHaveClass( /notice-warning/ );
+		await expect( page.locator( '#et_status' ) ).toContainText( 'choose a published page' );
+		await save( page );
+		await expect( page.locator( '#et_option_page' ) ).toHaveValue( id );
+	} finally {
+		// The following specs use the same site.
+		await site.call( 'event-page', { status: 'publish' } );
+	}
 } );
 
 test( 'saving with the collapsed part keeps its values and names them', async ( { page, site } ) => {
