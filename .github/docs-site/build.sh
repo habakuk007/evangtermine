@@ -60,5 +60,5 @@ check "$out/next/index.html" yes
 
 version="$(version_of "$released")"
 [ -n "$version" ] || { echo "No version in evangtermine.php"; exit 1; }
-printf '[\n\t{ "path": "", "title": "%s (aktuell)" },\n\t{ "path": "next/", "title": "Nächste (in Arbeit)" }\n]\n' "$version" > "$out/versions.json"
+printf '[\n\t{ "path": "", "title": "%s" },\n\t{ "path": "next/", "title": "Nächste" }\n]\n' "$version" > "$out/versions.json"
 echo "Site with $version and next/ written to $out"

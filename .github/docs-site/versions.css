@@ -2,38 +2,34 @@
 .et-version {
 	display: flex;
 	flex: none;
-	align-items: center;
-	gap: 0.25rem;
 	margin-inline: 0.5rem;
+	border: 1px solid currentcolor;
+	border-radius: 0.2rem;
 	font-size: 0.7rem;
 	white-space: nowrap;
 }
 
-.et-version select,
-.et-version button {
-	box-sizing: border-box;
+.et-version a {
+	display: flex;
+	align-items: center;
 	min-height: 1.4rem;
-	padding: 0.1rem 0.35rem;
-	border: 1px solid currentcolor;
-	border-radius: 0.2rem;
-	background: transparent;
-	color: inherit;
-	font: inherit;
+	padding-inline: 0.5rem;
 }
 
-.et-version button {
-	cursor: pointer;
+.et-version a:hover {
+	text-decoration: underline;
 }
 
-.et-version select:focus-visible,
-.et-version button:focus-visible {
-	outline: 2px solid currentcolor;
-	outline-offset: 2px;
-}
-
-.et-version option {
+/* The version that is open. */
+.et-version a[aria-current] {
 	background: #fff;
-	color: #000;
+	color: #303f9f;
+	font-weight: 700;
+}
+
+.et-version a:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
 }
 
 .md-banner a {
@@ -41,18 +37,14 @@
 	text-decoration: underline;
 }
 
-/* Phones: room for the title. The field keeps its name for screen readers. */
+/* Phones: room for the title. */
 @media screen and (max-width: 44.9844em) {
 	.et-version {
 		margin-inline: 0;
+		font-size: 0.6rem;
 	}
 
-	.et-version-label {
-		display: none;
-	}
-
-	.et-version select {
-		width: 4.5rem;
-		text-overflow: ellipsis;
+	.et-version a {
+		padding-inline: 0.3rem;
 	}
 }
