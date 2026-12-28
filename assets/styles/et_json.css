@@ -8,8 +8,9 @@
  * - The interim popup of teaser, widget, panels and mini calendar has its own stylesheet (et_popup.css); the popup of 4.0 (#118) can reuse the custom properties and the `.et_button` / `.et_hide_mobile` classes.
  *
  * Custom properties (set them on `#et_container`, on event pages and in the popup on `.et_event`, to restyle; docs/de/eigenes-css.md lists them):
- *   --et-accent       links, focus ring, highlight bar, current page: the primary colour of a block theme, else blue
+ *   --et-accent       links, focus ring, current page: the primary colour of a block theme, else blue
  *   --et-accent-text  text on the accent colour
+ *   --et-gold         bar of the highlights
  *   --et-border       borders of inputs, buttons and the filter box
  *   --et-surface      background of the filter box, odd rows, month bar
  *   --et-muted        secondary text (organiser, captions)
@@ -24,6 +25,7 @@
 :where(#et_container) {
 	--et-accent: var(--wp--preset--color--primary, #0b5cad);
 	--et-accent-text: #fff;
+	--et-gold: #ad7b00;
 	--et-border: #767676;
 	--et-surface: rgba(0, 0, 0, 0.05);
 	--et-muted: #595959;
@@ -113,7 +115,7 @@
 }
 
 #et_container:where(:not(.et_remote_detail)) .et_highlight {
-	border-inline-start: 4px solid var(--et-accent);
+	border-inline-start: 4px solid var(--et-gold);
 }
 
 /* Title link: a block-sized touch target; the colour comes from the theme, not a fixed grey. */
@@ -463,6 +465,7 @@
 		--et-border: currentColor;
 		--et-muted: currentColor;
 		--et-accent: #003d80;
+		--et-gold: currentColor;
 		--et-accent-text: #fff;
 	}
 

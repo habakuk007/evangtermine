@@ -30,6 +30,10 @@ test.describe( 'et_panels in the JSON mode', () => {
 		// Several days: the text of the calendar.
 		await expect( tiles.nth( 3 ).locator( '.et-datum' ) ).toHaveText( 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr' );
 		await expect( tiles.nth( 2 ).locator( '.et_subtitle' ) ).toHaveText( 'Bach & Buxtehude' );
+		// Only highlights (regional and of the organiser) have the golden edge (#343).
+		await expect( page.locator( '.et_panel .et_tile_highlight h5' ) ).toHaveText( [ 'Freizeit am Meer', 'Seniorennachmittag' ] );
+		await expect( tiles.nth( 3 ) ).toHaveCSS( 'border-top-color', 'rgb(173, 123, 0)' );
+		await expect( tiles.nth( 0 ) ).toHaveCSS( 'border-top-color', 'rgb(221, 221, 221)' );
 	} );
 
 	test( 'every tile links to the event on the calendar host in a new window, as in 3.x', async ( { page } ) => {

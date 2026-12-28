@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-28T11:16:29+00:00\n"
+"PO-Revision-Date: 2026-12-28T11:24:25+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -144,8 +144,8 @@ msgid "already over"
 msgstr "bereits vorbei"
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:143
-#: application/views/templates/list-item.php:46
-#: application/views/templates/panels-tiles.php:50
+#: application/views/templates/list-item.php:49
+#: application/views/templates/panels-tiles.php:53
 msgid "(opens in a new window)"
 msgstr "(öffnet in einem neuen Fenster)"
 
@@ -1396,6 +1396,8 @@ msgid "When:"
 msgstr "Wann:"
 
 #: application/views/class.evangtermine_eventdetail.php:289
+#: application/views/templates/list-item.php:42
+#: application/views/templates/panels-tiles.php:42
 msgid "Highlight"
 msgstr "Highlight"
 
@@ -1680,7 +1682,7 @@ msgctxt "pager: next page"
 msgid "Next"
 msgstr "Weiter"
 
-#: application/views/templates/panels-tiles.php:50
+#: application/views/templates/panels-tiles.php:53
 msgid "Details"
 msgstr "Details"
 

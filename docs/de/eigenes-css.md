@@ -57,8 +57,9 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 
 | Variable | Verwendung | Standard |
 |----------|------------|----------|
-| `--et-accent` | Balken der Highlights, aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
+| `--et-accent` | Aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
 | `--et-accent-text` | Schrift auf der Akzentfarbe | Weiß |
+| `--et-gold` | Highlights: Balken in der Liste, Rand der Kachel (dort am Container `.et_panel`), Kalenderblatt beim einzelnen Termin | Gold (`#ad7b00`) |
 | `--et-border` | Rahmen der Felder und Schaltflächen | aus der Schriftfarbe abgeleitet |
 | `--et-surface` | Hintergrund der ungeraden Zeilen, der Monatszeile und des Filters | aus der Schriftfarbe abgeleitet |
 | `--et-muted` | Nebenangaben, zum Beispiel der Veranstalter | aus der Schriftfarbe abgeleitet |

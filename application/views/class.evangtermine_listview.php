@@ -1050,6 +1050,16 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Whether an event is a highlight, of the region (`high`) or of the organiser (`rhigh`).
+	 *
+	 * @param array $event Normalised event.
+	 * @return bool
+	 */
+	public static function is_highlight( array $event ) {
+		return isset( $event['highlight'] ) && in_array( $event['highlight'], array( 'high', 'rhigh' ), true );
+	}
+
+	/**
 	 * Keeps a time and "Uhr" on one line: non-breaking space between them. For the output only, comparisons use plain spaces.
 	 *
 	 * @param string $text Text with times, for example "Di, 1.12. 18 Uhr".

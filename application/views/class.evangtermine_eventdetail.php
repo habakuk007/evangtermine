@@ -268,7 +268,7 @@ class Evangtermine_Eventdetail {
 		$start = self::val( $event, 'start_rfc' );
 		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . esc_html( $text ) . '</time>' : esc_html( $text );
 
-		return self::leaf( $start, in_array( self::val( $event, 'highlight' ), array( 'high', 'rhigh' ), true ) ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
+		return self::leaf( $start, Evangtermine_Listview::is_highlight( $event ) ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
 			. ( '' === self::val( $event, 'sunday' ) ? '' : '<p class="et_event_sunday">' . esc_html( $event['sunday'] ) . '</p>' );
 	}
 

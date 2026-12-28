@@ -12,7 +12,7 @@
 	--et-line: rgba(0, 0, 0, 0.15);
 	--et-note: rgba(0, 0, 0, 0.05);
 	--et-muted: #595959;
-	--et-gold: #c99700;
+	--et-gold: #ad7b00;
 	--et-tap: 2.75rem;
 	--et-gap: 0.75rem;
 	--et-radius: 6px;
@@ -775,6 +775,7 @@ html:not(.et_js_share) .et_event .et_share {
 		--et-line: currentColor;
 		--et-muted: currentColor;
 		--et-accent: #003d80;
+		--et-gold: currentColor;
 		--et-accent-text: #fff;
 	}
 }

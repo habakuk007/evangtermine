@@ -128,6 +128,12 @@ test( 'screenshots of a highlight and an internal event', async ( { page, site }
 	await site.config( { locale: 'de_DE_formal' } );
 	await visit( page, '/et-veranstalter/' );
 	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-list.png` } );
+	await page.locator( '.et_highlight' ).first().scrollIntoViewIfNeeded();
+	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-list.png` } );
+	await visit( page, '/et-panels/' );
+	await page.locator( '.et_tile_highlight' ).first().scrollIntoViewIfNeeded();
+	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-tiles.png` } );
+	await visit( page, '/et-veranstalter/' );
 	await page.locator( '.et_highlight a.et_link_title' ).first().click();
 	await expect( page.locator( 'dialog.et_popup .et_leaf_highlight' ) ).toBeVisible();
 	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-popup.png` } );

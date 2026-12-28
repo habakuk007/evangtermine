@@ -671,8 +671,8 @@ msgstr "Hinzugefügt: Die Seite und das Pop-up einer als intern erfassten Verans
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Added: the calendar leaf of a highlight has a golden glow on its page and in the popup."
-msgstr "Hinzugefügt: Das Kalenderblatt eines Highlights leuchtet auf der Seite der Veranstaltung und im Pop-up golden."
+msgid "Added: in the JSON mode highlights are golden: the bar in lists, the edge of tiles, and the calendar leaf on the page of the event and in the popup."
+msgstr "Hinzugefügt: Im JSON-Modus sind Highlights golden: der Balken in Listen, der Rand der Kacheln und das Kalenderblatt auf der Seite der Veranstaltung und im Pop-up."
 
 #. Found in changelog list item.
 #, gp-priority: low

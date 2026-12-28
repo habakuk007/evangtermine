@@ -22,7 +22,7 @@ foreach ( $view['events'] as $et_event ) :
 		$et_image = Evangtermine_Imageproxy::getImage( $et_event['place']['image'], 'scaled', $et_event['place']['name'] );
 	}
 	?>
-	<li class="pan1">
+	<li class="pan1<?php echo Evangtermine_Listview::is_highlight( $et_event ) ? ' et_tile_highlight' : ''; ?>">
 		<div class="thumbnail">
 			<div class="imagecontainer">
 				<?php if ( '' !== $et_image['url'] ) : ?>
@@ -37,6 +37,9 @@ foreach ( $view['events'] as $et_event ) :
 				<?php endif; ?>
 				<?php if ( ! empty( $et_event['sunday'] ) ) : ?>
 					<div class="et_sunday"><?php echo esc_html( $et_event['sunday'] ); ?></div>
+				<?php endif; ?>
+				<?php if ( Evangtermine_Listview::is_highlight( $et_event ) ) : ?>
+					<span class="screen-reader-text"><?php esc_html_e( 'Highlight', 'evangtermine' ); ?></span>
 				<?php endif; ?>
 				<h5><?php echo esc_html( $et_event['title'] ); ?></h5>
 				<?php if ( '' !== $et_event['subtitle'] ) : ?>
