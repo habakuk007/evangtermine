@@ -317,8 +317,7 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 		await site.call( 'event-page', { content: '[et_detail]\nErste Zeile\n\nZweiter Absatz\n[/et_detail]\n\nDanach' } );
 		await page.goto( '/veranstaltung/' );
 		const own = page.locator( '.et_base_content' );
-		await expect( own ).toContainText( 'Erste Zeile' );
-		await expect( own ).toContainText( 'Zweiter Absatz' );
+		await expect( own.locator( 'p' ) ).toHaveText( [ 'Erste Zeile', 'Zweiter Absatz' ] );
 		await expect( own ).not.toContainText( 'Danach' );
 		await expect( page.locator( 'body' ) ).toContainText( 'Danach' );
 
@@ -330,6 +329,7 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 	test( 'the setting redirects to the page with all events, the pages of the events stay', async ( { page, request } ) => {
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );
 		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'page' );
+		const basePage = await page.locator( '#et_option_page' ).inputValue();
 		await page.locator( '#et_option_base_view' ).selectOption( 'redirect' );
 		await page.locator( '#et_option_calendar_page' ).selectOption( { label: 'et-panels' } );
 		await page.locator( '#submit' ).click();
@@ -339,7 +339,12 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 		expect( moved.status() ).toBe( 302 );
 		const target = new URL( moved.headers().location );
 		expect( target.pathname + target.search ).toBe( '/et-panels/?utm_source=flyer' );
+		// The plain address of the page: its number does not go along.
+		const plain = await noFollow( request, `/?page_id=${ basePage }&utm_source=flyer` );
+		expect( plain.status() ).toBe( 302 );
+		expect( new URL( plain.headers().location ).search ).toBe( '?utm_source=flyer' );
 		expect( ( await noFollow( request, `/veranstaltung/${ E1001 }/` ) ).status() ).toBe( 200 );
+		expect( ( await noFollow( request, '/veranstaltung/embed/' ) ).status() ).toBe( 200 );
 		await page.goto( '/veranstaltung/?preview=true' );
 		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 1 );
 	} );
