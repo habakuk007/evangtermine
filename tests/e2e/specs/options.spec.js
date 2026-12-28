@@ -1,7 +1,9 @@
 // Options page (Settings > Evangelische Termine) and the output of the "css" option.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, openExperts } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
+
+test.beforeEach( ( { page } ) => openExperts( page ) );
 const HOST = 'www.evangelische-termine.de';
 
 async function save( page ) {
@@ -17,14 +19,6 @@ test.describe( 'options page', () => {
 			await expect( page.locator( `form [name="${ name }"]` ) ).toHaveCount( 1 );
 		}
 		await expect( page.locator( 'input[name="vid"]' ) ).toHaveValue( '1474' );
-	} );
-
-	test( 'the Cache section comes after the basic settings', async ( { page } ) => {
-		await visit( page, OPTIONS_PAGE );
-
-		const headings = await page.locator( 'form h2' ).allTextContents();
-		expect( headings.indexOf( 'Basic settings' ) ).toBeGreaterThanOrEqual( 0 );
-		expect( headings.indexOf( 'Cache' ) ).toBeGreaterThan( headings.indexOf( 'Basic settings' ) );
 	} );
 
 	test( 'links to the documentation on the settings page and in the plugin row', async ( { page } ) => {

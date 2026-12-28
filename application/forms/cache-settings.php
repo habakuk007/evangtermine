@@ -34,7 +34,7 @@ function evangtermine_show_minutes( $id, $name, $default ) {
 function evangtermine_show_ttl_list() {
 	evangtermine_show_minutes( 'et_option_ttl_list', Evangtermine_Datacache::OPTION_TTL_LIST, 15 );
 	/* translators: 1: shortest value in minutes, 2: longest value in minutes */
-	$description = __( 'How long event lists from the JSON interface are kept before they are fetched again from Evangelische Termine. Allowed: %1$d to %2$d minutes. Default: 15. Lists with visitor input (filters, search) are kept for 5 minutes at most.', 'evangtermine' );
+	$description = __( 'How long event lists are kept before they are fetched again. Allowed: %1$d to %2$d minutes. Default: 15. Lists with visitor input (filters, search) are kept for 5 minutes at most.', 'evangtermine' );
 	evangtermine_show_description( 'et_option_ttl_list', sprintf( $description, Evangtermine_Datacache::TTL_MIN_MINUTES, Evangtermine_Datacache::TTL_MAX_MINUTES ) );
 }
 
@@ -44,7 +44,7 @@ function evangtermine_show_ttl_list() {
 function evangtermine_show_ttl_event() {
 	evangtermine_show_minutes( 'et_option_ttl_event', Evangtermine_Datacache::OPTION_TTL_EVENT, 60 );
 	/* translators: 1: shortest value in minutes, 2: longest value in minutes */
-	$description = __( 'How long a single event (detail view, and the check whether an event belongs to your calendar) is kept before it is fetched again. Allowed: %1$d to %2$d minutes. Default: 60.', 'evangtermine' );
+	$description = __( 'How long a single event is kept before it is fetched again. Allowed: %1$d to %2$d minutes. Default: 60.', 'evangtermine' );
 	evangtermine_show_description( 'et_option_ttl_event', sprintf( $description, Evangtermine_Datacache::TTL_MIN_MINUTES, Evangtermine_Datacache::TTL_MAX_MINUTES ) );
 }
 
@@ -207,7 +207,7 @@ function evangtermine_show_diagnostics() {
 	$data   = Evangtermine_Cachestats::diagnostics();
 	$format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 
-	echo '<h2 id="et_cache_diagnostics">' . esc_html__( 'Cache diagnostics', 'evangtermine' ) . '</h2>';
+	echo '<h3 id="et_cache_diagnostics">' . esc_html__( 'Cache diagnostics', 'evangtermine' ) . '</h3>';
 	echo '<table class="widefat striped" style="max-width:50em" aria-labelledby="et_cache_diagnostics"><tbody>';
 	foreach ( $data['types'] as $type => $values ) {
 		evangtermine_diagnostics_row( evangtermine_cache_type_label( $type ), evangtermine_format_entries( $values['count'], $values['size'] ) );
@@ -250,13 +250,17 @@ function evangtermine_show_diagnostics() {
 	if ( $data['external'] > 0 ) {
 		echo '<p>' . esc_html__( 'Another plugin or the server may have emptied the cache (for example a flush of the object cache). The plugin fetches the data again when it is needed.', 'evangtermine' ) . '</p>';
 	}
+}
 
-	echo '<h2>' . esc_html__( 'Clear cache', 'evangtermine' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Deletes the data the plugin has stored and empties the page cache of a detected caching plugin, so the next visit shows current events.', 'evangtermine' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+/**
+ * Gibt das Formular des Buttons „Cache leeren“ aus. Es steht außerhalb des Formulars der Einstellungen; der Button verweist darauf.
+ *
+ * @return void
+ */
+function evangtermine_show_clear_cache_form() {
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="et_clear_cache_form">';
 	echo '<input type="hidden" name="action" value="evangtermine_clear_cache" />';
-	wp_nonce_field( 'evangtermine_clear_cache', 'evangtermine_clear_cache_nonce' );
-	echo '<button type="submit" class="button" id="et_clear_cache">' . esc_html__( 'Clear cache', 'evangtermine' ) . '</button>';
+	wp_nonce_field( 'evangtermine_clear_cache', 'evangtermine_clear_cache_nonce', false );
 	echo '</form>';
 }
 
@@ -290,12 +294,12 @@ add_filter( 'removable_query_args', 'evangtermine_removable_query_args' );
 
 /**
  * Registriert den Abschnitt "Cache" und die beiden Einstellungen. Die Abschnitte erscheinen in der Reihenfolge der
- * Registrierung: Priorität 11, damit "Cache" nach den Grundeinstellungen (options.php, Priorität 10) kommt.
+ * Registrierung: Priorität 11, damit "Cache" nach den anderen Abschnitten für Experten (options.php, Priorität 10) kommt.
  */
 function evangtermine_cache_settings_init() {
-	add_settings_section( 'et_cache_section', __( 'Cache', 'evangtermine' ), 'evangtermine_show_cache_section', 'et_menu_slug' );
-	add_settings_field( 'evangtermine_ttl_list', __( 'Cache duration of event lists', 'evangtermine' ), 'evangtermine_show_ttl_list', 'et_menu_slug', 'et_cache_section', array( 'label_for' => 'et_option_ttl_list' ) );
-	add_settings_field( 'evangtermine_ttl_event', __( 'Cache duration of single events', 'evangtermine' ), 'evangtermine_show_ttl_event', 'et_menu_slug', 'et_cache_section', array( 'label_for' => 'et_option_ttl_event' ) );
+	add_settings_section( 'et_cache_section', __( 'Cache', 'evangtermine' ), 'evangtermine_show_cache_section', EVANGTERMINE_PAGE_EXPERT );
+	add_settings_field( 'evangtermine_ttl_list', __( 'Cache duration of event lists', 'evangtermine' ), 'evangtermine_show_ttl_list', EVANGTERMINE_PAGE_EXPERT, 'et_cache_section', array( 'label_for' => 'et_option_ttl_list' ) );
+	add_settings_field( 'evangtermine_ttl_event', __( 'Cache duration of single events', 'evangtermine' ), 'evangtermine_show_ttl_event', EVANGTERMINE_PAGE_EXPERT, 'et_cache_section', array( 'label_for' => 'et_option_ttl_event' ) );
 
 	register_setting( 'et_group', Evangtermine_Datacache::OPTION_TTL_LIST, array( 'sanitize_callback' => 'evangtermine_sanitize_ttl_list' ) );
 	register_setting( 'et_group', Evangtermine_Datacache::OPTION_TTL_EVENT, array( 'sanitize_callback' => 'evangtermine_sanitize_ttl_event' ) );

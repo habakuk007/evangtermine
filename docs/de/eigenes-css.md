@@ -74,9 +74,9 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 
 Achten Sie auf den Kontrast: Die Akzentfarbe braucht zum Hintergrund mindestens 3:1, als Schriftfarbe und mit der Schrift darauf 4,5:1 (WCAG AA). Das Blau des Plugins erfüllt das auf hellem Grund; für die Farbe Ihres Themes und eigene Werte sind Sie verantwortlich. Hat Ihr Theme eine helle Farbe `primary`, setzen Sie `--et-accent` oder `--et-accent-text`. Prüfen Sie beide Werte immer zusammen. Für Besucher, die im Betriebssystem mehr Kontrast eingestellt haben, verwendet das Plugin eigene Farben (Dunkelblau mit weißer Schrift).
 
-## Veranstaltungsseite und Popup
+## Veranstaltungsseite und Pop-up
 
-Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Popup gilt. Er verwendet dieselben Variablen, dazu `--et-line` für Trennlinien und Rahmen und `--et-note` für den Hintergrund der Hinweise. Sie ändern sie am Container `.et_event`:
+Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Pop-up gilt. Er verwendet dieselben Variablen, dazu `--et-line` für Trennlinien und Rahmen und `--et-note` für den Hintergrund der Hinweise. Sie ändern sie am Container `.et_event`:
 
 ```css
 .et_event {

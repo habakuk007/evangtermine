@@ -3,9 +3,11 @@
 //
 // The JSON templates of the lists exist since #116 (see lists-json.spec.js), the panels (#120, see panels-json.spec.js) and the filter form (#117)
 // follow. These tests check the defaults, the stored values, that "mode" never reaches the calendar host and that the output stays intact.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, openExperts } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
+
+test.beforeEach( ( { page } ) => openExperts( page ) );
 
 async function modeOption( page ) {
 	return page.locator( 'select[name="evangtermine_mode"]' ).inputValue();

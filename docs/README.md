@@ -40,7 +40,7 @@ Die Liste ist nicht vollständig und kann sich ändern. Für Westfalen ist nur `
 |-------|--------|
 | [Installation](de/installation.md) | Plugin installieren, aktivieren und die erste Einrichtung |
 | [Einstellungen](de/einstellungen.md) | Alle Einstellungen mit Standardwerten und Einschränkungen |
-| [Veranstaltungsseiten](de/veranstaltungsseiten.md) | Eigene Seite je Termin: Aufbau, eigener Inhalt, kurze Adresse, Popup, Statistik |
+| [Veranstaltungsseiten](de/veranstaltungsseiten.md) | Eigene Seite je Termin: Aufbau, eigener Inhalt, kurze Adresse, Pop-up, Statistik |
 | [Suchmaschinen (SEO)](de/suchmaschinen.md) | Vorteile der Veranstaltungsseiten, SEO-Plugins, Tipps, Grenzen, Erfolg prüfen |
 | [Shortcodes](de/shortcodes.md) | `et_veranstalter`, `et_teaser`, `et_panels`, `et_minical` mit je einem Beispiel |
 | [Widget](de/widget.md) | Die Felder des Widgets „Evangelische Termine“ |

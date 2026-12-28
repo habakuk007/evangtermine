@@ -69,4 +69,4 @@ Der Grund für die letzte Zeile: Ein nicht unterstütztes SEO-Plugin würde jede
 
 - **Google Search Console:** Achten Sie auf den Anteil der indexierten Adressen unter `/veranstaltung/`, auf Klicks und auf die Meldung „Duplikat – Google hat eine andere Seite als der Nutzer als kanonische Seite bestimmt“. Rechnen Sie mit einigen Wochen, bis neue Seiten erscheinen.
 - **Strukturierte Daten:** Geben Sie die Adresse eines Termins in den [Test für Rich-Suchergebnisse](https://search.google.com/test/rich-results) von Google ein.
-- **Besucherzahlen:** Wie Ihre Statistik auch das Popup zählt, steht unter [Statistik](veranstaltungsseiten.md#statistik-mit-matomo-und-anderen-diensten).
+- **Besucherzahlen:** Wie Ihre Statistik auch das Pop-up zählt, steht unter [Statistik](veranstaltungsseiten.md#statistik-mit-matomo-und-anderen-diensten).

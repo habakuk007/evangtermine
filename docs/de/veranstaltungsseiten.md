@@ -88,11 +88,11 @@ Termine, die Sie im Kalender von einem anderen Veranstalter [übernommen](https:
 
 ## Webformular
 
-Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zeigen seine Seite und das Popup einen Button dazu. Die Beschriftung legen Sie im Kalender fest. Das Formular selbst öffnet sich bei den Evangelischen Terminen.
+Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zeigen seine Seite und das Pop-up einen Button dazu. Die Beschriftung legen Sie im Kalender fest. Das Formular selbst öffnet sich bei den Evangelischen Terminen.
 
 ## Aufbau der Seite
 
-Die Seite und das Popup zeigen den Termin in derselben Reihenfolge:
+Die Seite und das Pop-up zeigen den Termin in derselben Reihenfolge:
 
 - **Oben** stehen Titel und Untertitel, das Datum mit einem Kalenderblatt, der Ort und das Bild mit Urheber und Lizenz. Auf breiten Bildschirmen fließt der Text um das Bild, auf dem Smartphone steht das Bild darüber.
 - **Kurzbeschreibung:** Sie ist größer als der Text darunter. Bis 80 Zeichen in einer Zeile ist sie auch fett und wirkt wie eine kleine Überschrift.
@@ -111,7 +111,7 @@ Am Ende stehen kleine Schaltflächen:
 
 ## Welche Angaben erscheinen
 
-Je nach Eingabemaske hat ein Termin im Kalender weitere Felder. Seine Seite und das Popup ordnen sie so:
+Je nach Eingabemaske hat ein Termin im Kalender weitere Felder. Seine Seite und das Pop-up ordnen sie so:
 
 | Stelle | Felder, zum Beispiel |
 |---|---|
@@ -126,17 +126,17 @@ Nicht gezeigt werden Angaben für die Arbeit im Kalender (Handlungsfeld, Art der
 
 Liegt ein Termin auf einem Sonntag, steht beim Datum dessen Name im Kirchenjahr, zum Beispiel „7. Sonntag nach Trinitatis“. Das gilt im JSON-Modus auch für Listen und Kacheln und in beiden Modi für die Tagesliste von `[et_minical]`, nicht aber für Termine über mehrere Tage. Der Name kommt aus den Evangelischen Terminen. Mit eigenem CSS blenden Sie ihn aus: `.et_sunday, .et_event_sunday, .et_minical_sunday { display: none; }`
 
-## Popup
+## Pop-up
 
-Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup über der Liste. Auf dem Smartphone öffnet sich die Seite des Termins. Das ändern Sie mit der Einstellung „Popup“:
+Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Pop-up über der Liste. Auf dem Smartphone öffnet sich die Seite des Termins. Das ändern Sie mit der Einstellung „Klick auf einen Termin“:
 
 | Wert | Wirkung |
 |------|---------|
-| Nur auf breiten Bildschirmen (Standard) | Popup ab etwa 768 Pixel Breite, sonst die Seite |
-| Immer | Popup auf jedem Gerät |
-| Nie | immer die Seite |
+| Am Computer im Pop-up, am Smartphone als Seite (Standard) | Pop-up ab etwa 768 Pixel Breite, sonst die Seite |
+| Immer im Pop-up | Pop-up auf jedem Gerät |
+| Immer als Seite | immer die Seite |
 
-Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „Als eigene Seite öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
+Die Adresszeile zeigt bei geöffnetem Pop-up die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „Als eigene Seite öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Pop-up. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
 
 ## Vergangene, verschobene und gelöschte Termine
 
@@ -159,16 +159,22 @@ Welche Vorteile das bringt, was Sie selbst beitragen können und wo die Grenzen 
 
 ## Statistik mit Matomo und anderen Diensten
 
-Veranstaltungsseiten sind normale Seiten Ihres Themes; Ihre Statistik zählt sie ohne weiteres Zutun. Das Popup lädt keine neue Seite. Es löst stattdessen das Ereignis `evangtermine:pageview` aus, das Sie an Ihre Statistik weitergeben können. Beispiel für Matomo:
+Veranstaltungsseiten sind normale Seiten Ihres Themes; Ihre Statistik zählt sie ohne weiteres Zutun. Das Pop-up lädt keine neue Seite, deshalb zählt eine Statistik es nicht von selbst.
+
+**Matomo:** Schalten Sie unter „Einstellungen“ > „Evangelische Termine“ > „Für Experten“ die Einstellung „Aufrufe im Pop-up an Matomo melden“ ein. Matomo zählt dann jeden im Pop-up geöffneten Termin mit seiner eigenen Adresse. Die Einstellung lädt kein Matomo: Ist es auf einer Seite nicht vorhanden, passiert nichts. Eine Einwilligung oder ein Widerspruch, den Matomo beachtet, gilt auch hier. Entfernen Sie ein eigenes Skript und einen Auslöser im Tag Manager, die dasselbe tun, sonst zählt jeder Aufruf doppelt.
+
+**Andere Dienste:** Das Pop-up löst das Ereignis `evangtermine:pageview` aus, das Sie mit einem eigenen Skript weitergeben können. Beispiel für den Google Tag Manager:
 
 ```js
 document.addEventListener( 'evangtermine:pageview', function ( event ) {
-    window._paq = window._paq || [];
-    window._paq.push( [ 'setCustomUrl', event.detail.url ] );
-    window._paq.push( [ 'setDocumentTitle', event.detail.title ] );
     // Beim Schließen wird die Liste gemeldet; sie ist schon gezählt.
     if ( 'open' === event.detail.type ) {
-        window._paq.push( [ 'trackPageView' ] );
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push( {
+            event: 'evangtermine_termin',
+            termin_url: event.detail.url,
+            termin_titel: event.detail.title
+        } );
     }
 } );
 ```

@@ -2,7 +2,7 @@
 //
 // A page cache only serves visitors who are not logged in. A cached event page keeps its content until the cache of that
 // plugin ends or "Clear cache" is used: this is documented behaviour, the plugin does not learn of a change in the calendar.
-const { test, expect } = require( '../helpers' );
+const { test, expect, openExperts } = require( '../helpers' );
 
 const PATH = '/veranstaltung/2026-11-12-offener-kreis-1001/';
 const GONE = '/veranstaltung/2026-12-09-x-30010/';
@@ -43,6 +43,7 @@ async function store( path ) {
 
 // Issue #292: without this, visitors keep the old links after a change.
 test( 'a changed setting empties the page cache, saving without a change does not', async ( { page } ) => {
+	await openExperts( page );
 	await page.goto( '/wp-admin/options-general.php?page=options.php' );
 	// The first time it stores the options that did not exist yet, which is a change.
 	await page.locator( '#submit' ).click();

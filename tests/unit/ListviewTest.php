@@ -370,6 +370,8 @@ class ListviewTest extends Et_Test_Case {
 			)
 		);
 		$this->assertSame( 'Di, 1.12. - Do, 24.12. 24 Uhr', Evangtermine_Listview::date_parts( $multi )['text'] );
+		// Only the space between a time and "Uhr" does not break.
+		$this->assertSame( "Di, 1.12. - Do, 24.12. 24\u{00A0}Uhr, 9:30\u{00A0}Uhr, Die Uhr, 5 Uhren", Evangtermine_Listview::keep_time( 'Di, 1.12. - Do, 24.12. 24 Uhr, 9:30 Uhr, Die Uhr, 5 Uhren' ) );
 	}
 
 	public function test_several_days_and_jeweils_use_the_text_of_the_calendar(): void {

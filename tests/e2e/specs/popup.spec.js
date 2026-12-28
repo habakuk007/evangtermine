@@ -83,6 +83,42 @@ test( 'click, Esc, back and forward: dialog, address, title, focus and one page 
 	expect( await page.evaluate( () => window.trackerCalls ) ).toBe( 0 );
 } );
 
+test.describe( 'setting "Statistics" (#340)', () => {
+	const calls = ( page ) => page.evaluate( () => window.matomo );
+
+	async function openAndClose( page ) {
+		await visit( page, '/et-veranstalter/' );
+		// Some plugins put soft hyphens into the titles.
+		await page.locator( LINK ).first().evaluate( ( link ) => {
+			link.textContent = 'Offe\u00ADner Kreis';
+		} );
+		await page.locator( LINK ).first().click();
+		await expect( page.locator( 'dialog.et_popup article.et_event' ) ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await expect.poll( () => pathOf( page ) ).toBe( '/et-veranstalter/' );
+	}
+
+	test( 'on: one page view with address and title of the event, none for the list', async ( { page, site, baseURL } ) => {
+		await start( site, { evangtermine_matomo: '1' } );
+		await page.addInitScript( () => {
+			window.matomo = [];
+			window._paq = { push: ( call ) => window.matomo.push( call ) };
+		} );
+		await openAndClose( page );
+		await expect.poll( async () => ( await calls( page ) ).length ).toBe( 5 );
+		const list = await calls( page );
+		expect( list.slice( 0, 3 ) ).toEqual( [ [ 'setCustomUrl', new URL( E1001, baseURL ).href ], [ 'setDocumentTitle', 'Offener Kreis' ], [ 'trackPageView' ] ] );
+		expect( list[ 3 ] ).toEqual( [ 'setCustomUrl', new URL( '/et-veranstalter/', baseURL ).href ] );
+		expect( list[ 4 ][ 0 ] ).toBe( 'setDocumentTitle' );
+	} );
+
+	test( 'on, but no Matomo on the page: nothing happens', async ( { page, site } ) => {
+		await start( site, { evangtermine_matomo: '1' } );
+		await openAndClose( page );
+		expect( await page.evaluate( () => typeof window._paq ) ).toBe( 'undefined' );
+	} );
+} );
+
 test( 'reload with an open popup shows the event page, back shows the list', async ( { page, site } ) => {
 	await start( site );
 	await visit( page, '/et-veranstalter/' );

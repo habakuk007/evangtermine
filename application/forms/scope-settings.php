@@ -20,7 +20,7 @@ function evangtermine_show_scope() {
 	echo '<div id="et_scope">';
 	if ( $scope->is_empty() ) {
 		// Basepage::show_notices() explains this case on every page of the administration.
-		echo '<p id="et_scope_current">' . esc_html__( 'No event has its own page yet. Please enter the organizer ID or the deanery ID above.', 'evangtermine' ) . '</p>';
+		echo '<p id="et_scope_current">' . esc_html__( 'No event has its own page yet. Please enter the organizer ID at the top of this page.', 'evangtermine' ) . '</p>';
 	} else {
 		/* translators: %s: list such as "Organizer 952; Deanery 407" */
 		echo '<p id="et_scope_current">' . esc_html( sprintf( __( 'These events have their own page: %s', 'evangtermine' ), Evangtermine_Upgrade::describe( $scope->alternatives() ) ) ) . '</p>';
@@ -30,8 +30,8 @@ function evangtermine_show_scope() {
 		'et_scope',
 		__( 'A click on such an event opens a page of this website instead of the calendar of Evangelische Termine.', 'evangtermine' ) . ' '
 		. ( $rows->is_empty()
-			? __( 'Usually you do not have to enter anything here: the organizer ID and the deanery ID above apply.', 'evangtermine' )
-			: __( 'The table below applies. If you change the organizer ID or the deanery ID above, please change the table too, or empty it.', 'evangtermine' ) )
+			? __( 'Usually you do not have to enter anything here: the organizer ID and the deanery ID at the top of this page apply.', 'evangtermine' )
+			: __( 'The table below applies. If you change the organizer ID or the deanery ID at the top of this page, please change the table too, or empty it.', 'evangtermine' ) )
 	);
 	if ( $scope->is_truncated() ) {
 		/* translators: %d: highest number of rows */
@@ -62,8 +62,8 @@ function evangtermine_show_scope_table() {
 	$codes   = array_column( get_settings_errors( 'et_group' ), 'code' );
 	$open    = array_intersect( array( 'et_scope_invalid', 'et_scope_surplus' ), $codes ) ? ' open' : '';
 
-	echo '<details id="et_scope_details"' . esc_attr( $open ) . '><summary style="cursor:pointer;margin:1em 0">' . esc_html__( 'Choose organizers and deaneries yourself (for experts)', 'evangtermine' ) . '</summary>';
-	evangtermine_show_description( 'et_option_scope', __( 'If you fill in this table, it replaces the organizer ID and the deanery ID above. So enter those here too. Each row adds events; the values inside a row restrict each other. Separate several IDs with commas. Save to get another empty row (10 rows at most).', 'evangtermine' ) );
+	echo '<details id="et_scope_details"' . esc_attr( $open ) . '><summary style="cursor:pointer;margin:1em 0">' . esc_html__( 'Choose organizers and deaneries yourself', 'evangtermine' ) . '</summary>';
+	evangtermine_show_description( 'et_option_scope', __( 'If you fill in this table, it replaces the organizer ID and the deanery ID at the top of this page. So enter those here too. Each row adds events; the values inside a row restrict each other. Separate several IDs with commas. Save to get another empty row (10 rows at most).', 'evangtermine' ) );
 	echo '<table class="widefat striped" id="et_option_scope" style="max-width:50em;margin-top:1em" aria-describedby="et_option_scope_description"><thead><tr>';
 	foreach ( $columns as $label ) {
 		echo '<th scope="col" style="padding:8px 10px">' . esc_html( $label ) . '</th>';
