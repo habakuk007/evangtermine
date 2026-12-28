@@ -136,7 +136,7 @@ Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Popup �
 | Immer | Popup auf jedem Gerät |
 | Nie | immer die Seite |
 
-Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „In neuem Fenster öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
+Die Adresszeile zeigt bei geöffnetem Popup die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „Als eigene Seite öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Popup. Bei „Nie“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
 
 ## Vergangene, verschobene und gelöschte Termine
 
