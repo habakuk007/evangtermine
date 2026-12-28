@@ -159,7 +159,12 @@ class Evangtermine_Panelsmore {
 				),
 			)
 		);
-		Evangtermine_Datacache::browser_cache( $response, Evangtermine_Datacache::ttl_list() );
+		if ( $result['complete'] ) {
+			Evangtermine_Datacache::browser_cache( $response, Evangtermine_Datacache::ttl_list() );
+		} else {
+			// Without the number of events there is no "Load more": browsers must not keep this answer (#336).
+			$response->header( 'Cache-Control', 'no-store' );
+		}
 		return $response;
 	}
 }

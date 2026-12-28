@@ -224,9 +224,11 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: on event pages the text flows around the image and uses the whole width below it.
 * Added: own content for the event page without an event, between `[et_detail]` and `[/et_detail]`, or a redirect to the page with all events.
 * Added: dates on a Sunday show its name in the church year, for example "7. Sonntag nach Trinitatis"; in the compatibility mode only in the mini calendar.
-* Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
+* Fixed: on some servers browsers kept the lists, the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.
 * Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
+* Fixed: a page cache no longer keeps the message "The event calendar is currently unavailable." after the calendar works again.
+* Fixed: in the JSON mode the arrows of the page numbers had a box inside the button.
 * Changed: in the JSON mode the subtitle and the short description of an event are easier to tell from the text.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
 * Changed: the suggested privacy text describes the event pages. Please update your privacy policy.

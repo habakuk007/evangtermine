@@ -94,6 +94,7 @@ class evangtermine {
 
 		// Filter der Besucher im JSON-Modus: 3.x-Parameter weiterleiten.
 		add_action( 'template_redirect', array( 'Evangtermine_Filters', 'maybe_redirect_legacy' ) );
+		add_action( 'template_redirect', array( 'Evangtermine_Datacache', 'browsers_ask_again' ), 20 );
 
 		// shortcode für den Teaser einbinden.
 		add_shortcode( 'et_teaser', array( 'Evangtermine_ShortcodeTeaser', 'etTeaser' ) );

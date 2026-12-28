@@ -87,6 +87,54 @@ test( 'errors are not cached', async ( { site } ) => {
 	expect( again.text ).not.toContain( 'Cache Enabler' );
 } );
 
+// Issue #336: after a short outage visitors saw the message until the page cache ended.
+for ( const mode of [ 'json', 'compat' ] ) {
+	for ( const path of [ '/et-veranstalter/', '/et-panels/', '/et-teaser/' ] ) {
+		test( `the message "currently unavailable" is not cached (${ mode }, ${ path })`, async ( { site } ) => {
+			await site.reset( { options: { evangtermine_mode: mode, vid: '', region: '407' } } );
+			await site.call( 'clear-all' );
+			await site.config( { fail: 'http500' } );
+			for ( let visit = 0; visit < 2; visit++ ) {
+				const failed = ( await get( path ) ).text;
+				expect( failed ).toMatch( /currently unavailable|derzeit nicht verfügbar/ );
+				expect( failed ).not.toContain( 'Cache Enabler' );
+			}
+			// Without "Clear cache": the events are back with the next visit, and now the page is cached.
+			await site.config( { fail: '' } );
+			const works = await store( path );
+			expect( works.text ).not.toMatch( /currently unavailable|derzeit nicht verfügbar/ );
+			expect( works.text ).toContain( 'Offener Kreis' );
+		} );
+	}
+}
+
+test( 'a list without its number of events is not cached', async ( { site } ) => {
+	await site.call( 'clear-all' );
+	await site.config( { fail: 'count' } );
+	for ( let visit = 0; visit < 2; visit++ ) {
+		const incomplete = ( await get( '/et-veranstalter/' ) ).text;
+		expect( incomplete ).toContain( 'Offener Kreis' );
+		expect( incomplete ).not.toContain( 'et_pager_next' );
+		expect( incomplete ).not.toContain( 'Cache Enabler' );
+	}
+	await site.config( { fail: '' } );
+	expect( ( await store( '/et-veranstalter/' ) ).text ).toContain( 'et_pager_next' );
+} );
+
+// Issue #338: some servers let browsers keep a page for 30 days if it says nothing itself.
+test( 'browsers ask the server each time for pages with events, page caches store them', async ( { site } ) => {
+	for ( const path of [ PATH, '/veranstaltung/', '/et-veranstalter/', '/et-teaser/' ] ) {
+		await site.call( 'clear-all' );
+		const headers = ( await visitor.get( path ) ).headers();
+		expect( headers[ 'cache-control' ], path ).toBe( 'max-age=0, must-revalidate' );
+		expect( Date.parse( headers.expires ), path ).toBeLessThanOrEqual( Date.now() + 5000 );
+		await store( path );
+	}
+	expect( ( await visitor.get( '/et-veranstalter/?et_page=2' ) ).headers()[ 'cache-control' ] ).toBe( 'max-age=0, must-revalidate' );
+	// A page without events is not our business.
+	expect( ( await visitor.get( '/sample-page/' ) ).headers()[ 'cache-control' ] || '' ).not.toContain( 'max-age=0, must-revalidate' );
+} );
+
 const CHANGES = [
 	{ name: 'locked', config: { locked: [ '1001' ] }, status: 410 },
 	{ name: 'deleted', config: { deleted: [ '1001' ] }, status: 410 },

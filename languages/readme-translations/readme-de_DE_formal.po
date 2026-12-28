@@ -632,8 +632,8 @@ msgstr "Neu: Bei Terminen an einem Sonntag steht dessen Name im Kirchenjahr, zum
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Fixed: on some servers browsers kept the events of <code>[et_minical]</code> and the popup for up to 30 days."
-msgstr "Behoben: Auf manchen Servern behielten Browser die Termine von <code>[et_minical]</code> und des Popups bis zu 30 Tage."
+msgid "Fixed: on some servers browsers kept the lists, the events of <code>[et_minical]</code> and the popup for up to 30 days."
+msgstr "Behoben: Auf manchen Servern behielten Browser die Listen, die Termine von <code>[et_minical]</code> und das Popup bis zu 30 Tage."
 
 #. Found in changelog list item.
 msgid "Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens."
@@ -643,6 +643,16 @@ msgstr "Behoben: Mit dem Plugin wp-typography enthielten kopierte E-Mail-Adresse
 #, gp-priority: low
 msgid "Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles."
 msgstr "Behoben: Auf Seiten des Plugins „AMP“ fehlte der Detailansicht einer Veranstaltung ein Teil ihrer Gestaltung."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: a page cache no longer keeps the message \"The event calendar is currently unavailable.\" after the calendar works again."
+msgstr "Behoben: Ein Seiten-Cache behält die Meldung „Der Veranstaltungskalender ist derzeit nicht verfügbar.“ nicht mehr, wenn der Kalender wieder erreichbar ist."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: in the JSON mode the arrows of the page numbers had a box inside the button."
+msgstr "Behoben: Im JSON-Modus hatten die Pfeile der Seitenzahlen einen Kasten in der Schaltfläche."
 
 #. Found in changelog list item.
 #, gp-priority: low

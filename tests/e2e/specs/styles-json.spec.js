@@ -114,6 +114,30 @@ test.describe( 'list layout', () => {
 		await expect( page.locator( 'details.et_filter_toggle form' ) ).toBeVisible();
 	} );
 
+	test( 'the arrows of the pager have no box and the same distance to the word (#337)', async ( { page } ) => {
+		const arrow = ( name ) => page.locator( `.et_pager_${ name }` ).evaluate( ( link ) => {
+			const span = link.querySelector( 'span' );
+			const css = getComputedStyle( span );
+			const range = document.createRange();
+			range.selectNodeContents( [ ...link.childNodes ].find( ( node ) => node.nodeType === Node.TEXT_NODE && node.data.trim() ) );
+			const word = range.getBoundingClientRect();
+			const box = span.getBoundingClientRect();
+			return {
+				border: css.borderTopWidth,
+				image: css.backgroundImage,
+				shadow: css.boxShadow,
+				size: css.fontSize === getComputedStyle( link ).fontSize,
+				gap: Math.round( box.left < word.left ? word.left - box.right : box.left - word.right ),
+			};
+		} );
+		const plain = { border: '0px', image: 'none', shadow: 'none', size: true, gap: 0 };
+		// The list of the mock has two pages.
+		await visit( page, LIST );
+		expect( await arrow( 'next' ) ).toEqual( plain );
+		await visit( page, `${ LIST }?et_page=2` );
+		expect( await arrow( 'prev' ) ).toEqual( plain );
+	} );
+
 	test( 'keyboard focus is visible and motion and contrast preferences are respected', async ( { page } ) => {
 		await page.setViewportSize( PHONE );
 		await visit( page, LIST );

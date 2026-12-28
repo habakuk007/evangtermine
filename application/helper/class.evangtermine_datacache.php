@@ -135,6 +135,53 @@ class Evangtermine_Datacache {
 	}
 
 	/**
+	 * Hook `template_redirect`: browsers ask the server each time for a page with events. Otherwise `mod_expires` lets them
+	 * keep it for the default of the server, often 30 days (#338). A page cache on the server may still store the page.
+	 *
+	 * @return void
+	 */
+	public static function browsers_ask_again() {
+		if ( headers_sent() || ! self::is_page_with_events() ) {
+			return;
+		}
+		foreach ( headers_list() as $header ) {
+			// Set by WordPress (logged-in users, errors) or by another plugin.
+			if ( 0 === stripos( $header, 'Cache-Control:' ) ) {
+				return;
+			}
+		}
+		header( 'Cache-Control: max-age=0, must-revalidate' );
+		header( 'Expires: ' . gmdate( 'D, d M Y H:i:s' ) . ' GMT' );
+	}
+
+	/**
+	 * Whether the request is for an event page, a page with a shortcode of the plugin or a list with parameters.
+	 *
+	 * @return bool
+	 */
+	public static function is_page_with_events() {
+		if ( 0 !== Evangtermine_Eventpage::get_status() ) {
+			return true;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only the names of the parameters, nothing is changed.
+		foreach ( array_keys( $_GET ) as $name ) {
+			if ( 0 === strpos( (string) $name, 'et_' ) || 'etID' === $name ) {
+				return true;
+			}
+		}
+		$post = is_singular() ? get_post() : null;
+		if ( ! $post ) {
+			return false;
+		}
+		foreach ( array( 'et_veranstalter', 'et_teaser', 'et_panels', 'et_minical', 'et_detail' ) as $shortcode ) {
+			if ( has_shortcode( $post->post_content, $shortcode ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Address of a REST route that changes with every update and with "Clear cache", so that no browser uses an answer
 	 * from before (#309). The route ignores the parameter.
 	 *

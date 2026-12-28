@@ -16,7 +16,7 @@ Auch ein leeres Attribut (`vid=""`) oder ein geleertes Widget-Feld überschreibt
 
 Der Abruf beim Kalender ist fehlgeschlagen. Mögliche Gründe:
 
-1. **Der Kalender antwortet nicht oder zu langsam.** Das Plugin wartet bis zu 15 Sekunden. Versuchen Sie es später noch einmal. Eine längere Wartezeit (1 bis 30 Sekunden) stellen Sie mit dem Filter `evangtermine_http_timeout` ein, zum Beispiel in der `functions.php` Ihres Child-Themes:
+1. **Der Kalender antwortet nicht oder zu langsam.** Das Plugin wartet im JSON-Modus 5 Sekunden auf eine Liste, im Kompatibilitätsmodus bis zu 15. Versuchen Sie es später noch einmal. Im Kompatibilitätsmodus stellen Sie eine längere Wartezeit (1 bis 30 Sekunden) mit dem Filter `evangtermine_http_timeout` ein, zum Beispiel in der `functions.php` Ihres Child-Themes:
 
    ```php
    add_filter( 'evangtermine_http_timeout', function () {
@@ -37,7 +37,7 @@ Der Abruf beim Kalender ist fehlgeschlagen. Mögliche Gründe:
 
 Die Besucher sehen in allen diesen Fällen nur die kurze Meldung. Den genauen Grund schreibt das Plugin ins Debug-Log von WordPress, wenn dort `WP_DEBUG` und `WP_DEBUG_LOG` eingeschaltet sind (Datei `wp-content/debug.log`). Die Zeile beginnt mit `evangtermine: fetch failed for host`.
 
-Die Meldung wird nicht zwischengespeichert: Sobald der Kalender wieder erreichbar ist, erscheinen die Termine wieder.
+Die Meldung wird nicht zwischengespeichert, seit Version 4.0 auch nicht von den üblichen Cache-Plugins: Sobald der Kalender wieder erreichbar ist, erscheinen die Termine wieder. Bleibt sie trotzdem stehen, leeren Sie den Cache Ihrer Website, Ihres Hosters oder CDN.
 
 ## Neue Termine erscheinen im Widget nicht sofort
 
@@ -62,7 +62,7 @@ Was zwischengespeichert wird und wie Sie es leeren:
 | --- | --- | --- |
 | Plugin | Ausgabe von Widget und `[et_teaser]`, Daten und Pop-up von `[et_minical]` (5 Minuten) | Läuft nach 5 Minuten ab. Nach einem Update des Plugins wird er automatisch neu aufgebaut. Sofort: siehe unten. |
 | Cache-Plugin, Hoster, CDN | ganze Seiten | Im Cache-Plugin („Cache leeren“), in der Verwaltung des Hosters oder des CDN |
-| Browser | Seiten, Stylesheets, Antworten des Mini-Kalenders (bis 5 Minuten) | Seite neu laden (Strg+F5, auf dem Mac Cmd+Umschalt+R) |
+| Browser | Stylesheets, Antworten des Mini-Kalenders (bis 5 Minuten); Veranstaltungsseiten und Seiten mit einem Shortcode des Plugins im Inhalt fragt der Browser seit Version 4.0 bei jedem Besuch neu ab (nicht Seiten, die Termine nur im Widget zeigen) | Seite neu laden (Strg+F5, auf dem Mac Cmd+Umschalt+R) |
 
 Den Zwischenspeicher des Plugins leeren Sie sofort mit [WP-CLI](https://wp-cli.org/):
 
@@ -84,7 +84,7 @@ Der Filter und die Blätterfunktion von `[et_veranstalter]` stehen in der Adress
 
 ## Die Suche braucht lange oder bricht ab
 
-Die Suche beim Kalender dauert oft länger als eine normale Abfrage. Das Plugin wartet bis zu 15 Sekunden darauf. Reicht das nicht, erhöhen Sie die Wartezeit mit dem Filter `evangtermine_http_timeout` (siehe oben).
+Die Suche beim Kalender dauert oft länger als eine normale Abfrage. Das Plugin wartet im JSON-Modus 5 Sekunden darauf, im Kompatibilitätsmodus bis zu 15. Reicht das im Kompatibilitätsmodus nicht, erhöhen Sie die Wartezeit mit dem Filter `evangtermine_http_timeout` (siehe oben).
 
 Im JSON-Modus fragt das Plugin den Kalender höchstens 120-mal je Minute nach Daten, die noch nicht gespeichert sind (Suchen, Filter, unbekannte Termine). So können automatische Aufrufe Ihre Website nicht lahmlegen. Darüber erscheint kurz ein Hinweis; gespeicherte Termine sind nicht betroffen. Entwickler ändern den Wert mit dem Filter `evangtermine_cold_miss_limit`.
 
