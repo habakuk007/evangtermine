@@ -22,6 +22,11 @@ class Evangtermine_Eventpopup {
 	const OPTION = 'evangtermine_popup';
 
 	/**
+	 * Option: report views in the popup to Matomo ('1'). Off by default.
+	 */
+	const OPTION_MATOMO = 'evangtermine_matomo';
+
+	/**
 	 * Values of the option. AUTO: on wide screens only.
 	 */
 	const AUTO   = 'auto';
@@ -67,6 +72,15 @@ class Evangtermine_Eventpopup {
 	 */
 	public static function attribute( array $event ) {
 		return self::NEVER === self::mode() ? '' : $event['id'] . ':' . $event['start_date'];
+	}
+
+	/**
+	 * Whether the script reports views in the popup to Matomo (#340).
+	 *
+	 * @return bool
+	 */
+	public static function counts_in_matomo() {
+		return '1' === get_option( self::OPTION_MATOMO );
 	}
 
 	/**

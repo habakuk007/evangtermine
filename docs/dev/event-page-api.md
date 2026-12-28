@@ -67,7 +67,7 @@ add_action(
 
 `GET /wp-json/evangtermine/v1/event/<ID>?date=YYYY-MM-DD` answers with `{ "id", "title", "url", "html" }`. It is public and read only, and it takes the same decision as the event page (scope, negative cache, limits). `date` only helps to find the event faster; another value is ignored. Errors have the status of the event page (404, 410, 429, 503), a `message` and `Cache-Control: no-store`.
 
-`assets/scripts/et_popup.js` dispatches `evangtermine:pageview` on `document` whenever the address changes: `detail: { url, title, id, type }`. `type` is `open` for the event and `close` for the list that is visible again, so a listener that counts both reports the list twice. `title` has no site name. The plugin has no bridge to a tracking service (D37).
+`assets/scripts/et_popup.js` dispatches `evangtermine:pageview` on `document` whenever the address changes: `detail: { url, title, id, type }`. `type` is `open` for the event and `close` for the list that is visible again, so a listener that counts both reports the list twice. `title` has no site name. With the setting `evangtermine_matomo` the script also pushes the view to an existing `window._paq` (D65); it has no bridge to other services.
 
 ## Limits
 
@@ -91,7 +91,7 @@ Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank
 | `evangtermine_event_page` | action | A 200 event page, before the template is loaded |
 | `evangtermine_cache_cleared` | action | "Clear cache" has finished |
 
-The sections of `evangtermine_event_fields` in their order: `header`, `when`, `where`, `past`, `form`, `image`, `description`, `programme`, `link`, `facts`, `details`, `dates`, `place`, `contact`, `organiser`, `meta`, `actions`, `back`. Neighbours get a common container: the first five `et_event_summary`, `description` to `dates` `et_event_body`, `place` and `contact` `et_event_columns`, `organiser` and `meta` `et_event_about`, `actions` and `back` `et_event_footer`. With an image, `et_event_intro` holds the summary, the image and the body. A section that you insert between them splits the container.
+The sections of `evangtermine_event_fields` in their order: `header`, `when`, `where`, `internal`, `past`, `form`, `image`, `description`, `programme`, `link`, `facts`, `details`, `dates`, `place`, `contact`, `organiser`, `meta`, `actions`, `back`. Neighbours get a common container: the first six `et_event_summary`, `description` to `dates` `et_event_body`, `place` and `contact` `et_event_columns`, `organiser` and `meta` `et_event_about`, `actions` and `back` `et_event_footer`. With an image, `et_event_intro` holds the summary, the image and the body. A section that you insert between them splits the container.
 
 ```php
 // The contact person is not shown.

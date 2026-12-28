@@ -105,7 +105,7 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringContainsString( '<h1 class="et_event_title" id="et_event_title_8160643">Konzert &lt;b&gt;live&lt;/b&gt;</h1>', $html );
 		$this->assertStringContainsString( 'Mit &quot;Chor&quot;', $html );
-		$this->assertStringContainsString( '<time datetime="2026-12-02T18:00:00.000+01:00">Mittwoch, 2.12.2026, 18 Uhr</time>', $html );
+		$this->assertStringContainsString( '<time datetime="2026-12-02T18:00:00.000+01:00">Mittwoch, 2.12.2026, 18' . "\u{00A0}" . 'Uhr</time>', $html );
 		$this->assertStringContainsString( 'Erste Zeile<br />', $html );
 		$this->assertStringContainsString( '<p>Neuer Absatz &lt;script&gt;</p>', $html );
 		$this->assertStringContainsString( 'Bus 2<br />', $html );
@@ -634,6 +634,21 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringContainsString( '<h2 class="et_event_title"', $html );
 		$this->assertStringContainsString( '<h3 class="et_event_heading" id="et_place_h_8160643">Place</h3>', $html );
+	}
+
+	public function test_only_internal_events_are_marked(): void {
+		$html = Evangtermine_Eventdetail::render( array_merge( $this->event(), array( 'internal' => true ) ), array( 'now' => 1 ) );
+
+		$this->assertStringContainsString( '<p class="et_event_internal">Internal event</p>', $html );
+		$this->assertStringNotContainsString( 'et_event_internal', Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) ) );
+	}
+
+	public function test_highlights_have_a_golden_leaf(): void {
+		foreach ( array( 'high' => true, 'rhigh' => true, 'low' => false, '' => false ) as $value => $marked ) {
+			$html = Evangtermine_Eventdetail::render( array_merge( $this->event(), array( 'highlight' => $value ) ), array( 'now' => 1 ) );
+			$this->assertSame( $marked, false !== strpos( $html, 'class="et_event_leaf et_leaf_highlight"' ), $value );
+			$this->assertSame( $marked, false !== strpos( $html, '<p class="screen-reader-text">Highlight</p>' ), $value );
+		}
 	}
 
 	public function test_past_note(): void {

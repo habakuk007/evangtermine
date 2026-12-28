@@ -49,7 +49,7 @@ Download the artifact `evangtermine-release-zip` of the job "Release files" of t
 - [ ] [Rich Results Test](https://search.google.com/test/rich-results) of one event page, and of one event without a place: no errors. A warning about `offers` or `performer` is expected.
 - [ ] The page source has one title, one description and one canonical address, and the canonical address is the event page.
 - [ ] The sitemap has the event pages one hour after the update (`/wp-sitemap.xml`, or the one of the SEO plugin).
-- [ ] The statistics (Matomo, Google) count event pages; with the popup only if the event `evangtermine:pageview` is connected.
+- [ ] The statistics (Matomo, Google) count event pages; with the popup only if the setting "Statistics" (Matomo) is on or the event `evangtermine:pageview` is connected.
 
 ## After some days
 

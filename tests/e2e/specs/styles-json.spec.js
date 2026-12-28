@@ -159,18 +159,20 @@ test.describe( 'list layout', () => {
 
 // Colours of the theme (issue #233).
 test.describe( 'accent colour, button and month headings', () => {
-	const bar = ( page ) => page.locator( '.et_veranstalter .et_highlight' ).first().evaluate( ( el ) => getComputedStyle( el ).borderLeftColor );
+	const accent = ( page ) => page.locator( '.et_veranstalter .simple-pagination .current' ).first().evaluate( ( el ) => getComputedStyle( el ).backgroundColor );
 
 	test( 'blue without a theme colour, the primary colour of a block theme if there is one, the value of the site wins', async ( { page } ) => {
 		await visit( page, LIST );
-		expect( await bar( page ) ).toBe( 'rgb(11, 92, 173)' );
+		expect( await accent( page ) ).toBe( 'rgb(11, 92, 173)' );
 		// What a block theme with a "primary" preset prints.
 		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>:root { --wp--preset--color--primary: rgb(90, 20, 120); }</style>' ) );
-		expect( await bar( page ) ).toBe( 'rgb(90, 20, 120)' );
+		expect( await accent( page ) ).toBe( 'rgb(90, 20, 120)' );
 		await expect( page.locator( '.et_veranstalter .simple-pagination .current' ) ).toHaveCSS( 'background-color', 'rgb(90, 20, 120)' );
 		// The site CSS stands before the stylesheet of the plugin and wins all the same.
 		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>#et_container { --et-accent: rgb(1, 2, 3); }</style>' ) );
-		expect( await bar( page ) ).toBe( 'rgb(1, 2, 3)' );
+		expect( await accent( page ) ).toBe( 'rgb(1, 2, 3)' );
+		// Highlights are golden, whatever the accent colour is.
+		await expect( page.locator( '.et_veranstalter .et_highlight' ).first() ).toHaveCSS( 'border-left-color', 'rgb(173, 123, 0)' );
 		// More contrast: accent and its text change as a pair, also if the site has set only one of them.
 		await page.evaluate( () => document.head.insertAdjacentHTML( 'afterbegin', '<style>#et_container { --et-accent-text: rgb(0, 0, 0); }</style>' ) );
 		await page.emulateMedia( { contrast: 'more' } );
@@ -180,7 +182,7 @@ test.describe( 'accent colour, button and month headings', () => {
 
 	// Block themes need WordPress 5.9, Twenty Twenty-Five needs 6.7.
 	for ( const theme of [ 'twentytwentyone', ...( wpBefore( 6, 7 ) ? [] : [ 'twentytwentyfive' ] ) ] ) {
-		test( `only highlights have the accent bar, and the button looks like a button of the theme (${ theme })`, async ( { page, site } ) => {
+		test( `only highlights have the golden bar, and the button looks like a button of the theme (${ theme })`, async ( { page, site } ) => {
 			await site.config( { theme } );
 			await page.setViewportSize( DESKTOP );
 			await visit( page, LIST );
@@ -232,7 +234,7 @@ test.describe( 'dense and compact lists', () => {
 		await expect( list.locator( '.et_content_row' ) ).toHaveCount( 5 );
 		await expect( list.locator( '.et_description' ) ).toHaveCount( 0 );
 		const row = list.locator( '.et_content_row' ).first();
-		await expect( row ).toContainText( /Do, 12\.11\.\s*14:30-16:30 Uhr\s*Offener Kreis[\s\S]*Gemeindehaus Musterstadt/ );
+		await expect( row ).toContainText( /Do, 12\.11\.\s*14:30-16:30\sUhr\s*Offener Kreis[\s\S]*Gemeindehaus Musterstadt/ );
 		expect( ( await row.boundingBox() ).height ).toBeLessThan( 36 );
 		const sizes = () => list.locator( '.et_content_row, .et_content_row *' ).evaluateAll( ( els ) => Math.min( ...els.map( ( el ) => parseFloat( getComputedStyle( el ).fontSize ) ) ) );
 		expect( await sizes() ).toBeGreaterThanOrEqual( 14 );

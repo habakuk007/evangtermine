@@ -25,7 +25,7 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'where', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
+	const FIELDS = array( 'header', 'when', 'where', 'internal', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
 
 	/**
 	 * Neighbouring sections that share a container (class `et_event_<group>`), so that the stylesheet can place them side by side.
@@ -34,6 +34,7 @@ class Evangtermine_Eventdetail {
 		'header'      => 'summary',
 		'when'        => 'summary',
 		'where'       => 'summary',
+		'internal'    => 'summary',
 		'past'        => 'summary',
 		'form'        => 'summary',
 		'description' => 'body',
@@ -189,6 +190,8 @@ class Evangtermine_Eventdetail {
 				return self::when( $event );
 			case 'where':
 				return self::where( $event );
+			case 'internal':
+				return empty( $event['internal'] ) ? '' : '<p class="et_event_internal">' . esc_html__( 'Internal event', 'evangtermine' ) . '</p>';
 			case 'past':
 				return self::past( $event, $args );
 			case 'image':
@@ -261,10 +264,11 @@ class Evangtermine_Eventdetail {
 		if ( '' === $text ) {
 			return '';
 		}
+		$text  = Evangtermine_Listview::keep_time( $text );
 		$start = self::val( $event, 'start_rfc' );
 		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . esc_html( $text ) . '</time>' : esc_html( $text );
 
-		return self::leaf( $start ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
+		return self::leaf( $start, Evangtermine_Listview::is_highlight( $event ) ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
 			. ( '' === self::val( $event, 'sunday' ) ? '' : '<p class="et_event_sunday">' . esc_html( $event['sunday'] ) . '</p>' );
 	}
 
@@ -272,15 +276,17 @@ class Evangtermine_Eventdetail {
 	 * The first day as a leaf of a calendar. Only for the eye: the line after it has the whole date.
 	 *
 	 * @param string $start_rfc Start.
+	 * @param bool   $highlight Whether the event is a highlight (regional or of the organiser): golden glow, and a word for screen readers.
 	 * @return string
 	 */
-	private static function leaf( $start_rfc ) {
+	private static function leaf( $start_rfc, $highlight ) {
 		$start = self::parse_date( $start_rfc );
 		if ( null === $start ) {
 			return '';
 		}
-		return '<div class="et_event_leaf" aria-hidden="true"><span class="et_leaf_month">' . esc_html( rtrim( self::format_berlin( $start, 'M' ), '.' ) ) . '</span><span class="et_leaf_day">' . esc_html( self::format_berlin( $start, 'j' ) )
-			. '</span><span class="et_leaf_weekday">' . esc_html( rtrim( self::format_berlin( $start, 'D' ), '.' ) ) . '</span></div>';
+		return '<div class="et_event_leaf' . ( $highlight ? ' et_leaf_highlight' : '' ) . '" aria-hidden="true"><span class="et_leaf_month">' . esc_html( rtrim( self::format_berlin( $start, 'M' ), '.' ) ) . '</span><span class="et_leaf_day">' . esc_html( self::format_berlin( $start, 'j' ) )
+			. '</span><span class="et_leaf_weekday">' . esc_html( rtrim( self::format_berlin( $start, 'D' ), '.' ) ) . '</span></div>'
+			. ( $highlight ? '<p class="screen-reader-text">' . esc_html__( 'Highlight', 'evangtermine' ) . '</p>' : '' );
 	}
 
 	/**
@@ -308,7 +314,7 @@ class Evangtermine_Eventdetail {
 			if ( '' !== self::val( $date, 'sunday' ) ) {
 				$text .= ' · ' . $date['sunday'];
 			}
-			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . esc_html( $text ) . '</time></a></li>';
+			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . esc_html( Evangtermine_Listview::keep_time( $text ) ) . '</time></a></li>';
 		}
 		return '' === $items ? '' : self::section_wrap( 'et_event_dates', 'et_dates_h_', __( 'More dates', 'evangtermine' ), '<ul role="list">' . $items . '</ul>', $event, $args );
 	}

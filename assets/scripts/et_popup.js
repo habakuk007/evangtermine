@@ -305,6 +305,21 @@
 
 	function announce( type, shown, url, title ) {
 		document.dispatchEvent( new CustomEvent( 'evangtermine:pageview', { detail: { url: url, title: title, id: shown.id, type: type } } ) );
+		countInMatomo( type, url, title );
+	}
+
+	// Setting "Statistics" (#340). Without Matomo on the page nothing happens; its consent settings stay in force.
+	function countInMatomo( type, url, title ) {
+		var tracker = window._paq;
+		if ( ! l10n.matomo || ! tracker || typeof tracker.push !== 'function' ) {
+			return;
+		}
+		// Also on closing, so that later clicks belong to the list again. Soft hyphens would make a second title.
+		tracker.push( [ 'setCustomUrl', url ] );
+		tracker.push( [ 'setDocumentTitle', title.replace( /\u00AD/g, '' ) ] );
+		if ( 'open' === type ) {
+			tracker.push( [ 'trackPageView' ] );
+		}
 	}
 
 	function showMessage( text ) {

@@ -1008,6 +1008,7 @@ class Evangtermine_Listview {
 					'detailUrl'  => $proxy['detailUrl'],
 					'eventUrl'   => Evangtermine_Eventpage::is_enabled() ? Evangtermine_Eventpopup::route_url() : '',
 					'wideOnly'   => Evangtermine_Eventpopup::AUTO === Evangtermine_Eventpopup::mode() ? '1' : '',
+					'matomo'     => Evangtermine_Eventpopup::counts_in_matomo() ? '1' : '',
 				)
 			);
 		}
@@ -1046,6 +1047,26 @@ class Evangtermine_Listview {
 		// Only et_veranstalter has the anchor (#254): the page opens at the calendar.
 		$anchor = isset( $context['kind'] ) && self::KIND_VERANSTALTER === $context['kind'] ? Evangtermine_Query::ANCHOR : '';
 		return Evangtermine_Query::add_args( self::base_url( $context ), $args, $anchor );
+	}
+
+	/**
+	 * Whether an event is a highlight, of the region (`high`) or of the organiser (`rhigh`).
+	 *
+	 * @param array $event Normalised event.
+	 * @return bool
+	 */
+	public static function is_highlight( array $event ) {
+		return isset( $event['highlight'] ) && in_array( $event['highlight'], array( 'high', 'rhigh' ), true );
+	}
+
+	/**
+	 * Keeps a time and "Uhr" on one line: non-breaking space between them. For the output only, comparisons use plain spaces.
+	 *
+	 * @param string $text Text with times, for example "Di, 1.12. 18 Uhr".
+	 * @return string
+	 */
+	public static function keep_time( $text ) {
+		return (string) preg_replace( '/(?<=\d) (?=Uhr\b)/', "\xC2\xA0", (string) $text );
 	}
 
 	/**

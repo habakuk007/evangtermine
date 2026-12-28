@@ -287,7 +287,7 @@
 			when.push( text( 'range' ).replace( '%1$s', shortDate( event.start, day ) ).replace( '%2$s', shortDate( event.end, day ) ) );
 		}
 		if ( event.time && ( ! event.multi || event.daily ) ) {
-			when.push( event.time + ' Uhr' );
+			when.push( event.time + '\u00A0Uhr' );
 		}
 		if ( ! when.length ) {
 			when.push( text( 'allDay' ) );

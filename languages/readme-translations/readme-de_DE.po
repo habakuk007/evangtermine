@@ -395,8 +395,8 @@ msgid "<strong>Which events:</strong> those of the organiser ID and deanery ID i
 msgstr "<strong>Welche Veranstaltungen:</strong> die der Veranstalter-ID und der Dekanats-ID aus den Einstellungen oder die der Tabelle „Termine mit eigener Seite“. Andere Veranstaltungen behalten den Link zum Kalender."
 
 #. Found in description list item.
-msgid "<strong>Popup:</strong> on wide screens an event opens in a popup above the list, on phones its page opens. The setting \"Popup\" changes that."
-msgstr "<strong>Popup:</strong> Auf breiten Bildschirmen öffnet sich eine Veranstaltung in einem Popup über der Liste, auf Smartphones öffnet sich ihre Seite. Die Einstellung „Popup“ ändert das."
+msgid "<strong>Popup:</strong> on wide screens an event opens in a popup above the list, on phones its page opens. The setting \"Click on an event\" changes that."
+msgstr "<strong>Pop-up:</strong> Auf breiten Bildschirmen öffnet sich eine Veranstaltung in einem Pop-up über der Liste, auf Smartphones öffnet sich ihre Seite. Die Einstellung „Klick auf einen Termin“ ändert das."
 
 #. Found in description list item.
 msgid "<strong>For visitors:</strong> further dates of the same event, a button to the web form, buttons to share, print and add the event to a calendar, and a short permanent address for flyers and QR codes."
@@ -420,7 +420,7 @@ msgstr "Im JSON-Modus erstellt das Plugin Listen, Kacheln und Seiten der Veranst
 
 #. Found in description list item.
 msgid "<strong>When:</strong> when a page shows events and the data stored by the plugin has expired. In the JSON mode lists are kept for 15 minutes and single events for 60 minutes (see \"Cache\" in the settings), in the compatibility mode <code>[et_teaser]</code> and the widget for 5 minutes. The data of <code>[et_minical]</code> and the popups of events without their own page are always kept for 5 minutes. A background job fetches the upcoming events for the sitemap about every six hours. <code>[et_minical]</code>, the event popups and \"Load more events\" call public REST routes of your own site (<code>/wp-json/evangtermine/v1/</code>); your server then asks the calendar."
-msgstr "<strong>Wann:</strong> wenn eine Seite Veranstaltungen zeigt und die vom Plugin gespeicherten Daten abgelaufen sind. Im JSON-Modus werden Listen 15 Minuten und einzelne Veranstaltungen 60 Minuten aufbewahrt (siehe „Cache“ in den Einstellungen), im Kompatibilitätsmodus <code>[et_teaser]</code> und das Widget 5 Minuten. Die Daten von <code>[et_minical]</code> und der Popups von Veranstaltungen ohne eigene Seite werden immer 5 Minuten aufbewahrt. Ein Hintergrundprozess ruft etwa alle sechs Stunden die kommenden Veranstaltungen für die Sitemap ab. <code>[et_minical]</code>, die Popups und „Weitere Veranstaltungen laden“ rufen öffentliche REST-Routen deiner eigenen Website auf (<code>/wp-json/evangtermine/v1/</code>); dein Server fragt dann den Kalender."
+msgstr "<strong>Wann:</strong> wenn eine Seite Veranstaltungen zeigt und die vom Plugin gespeicherten Daten abgelaufen sind. Im JSON-Modus werden Listen 15 Minuten und einzelne Veranstaltungen 60 Minuten aufbewahrt (siehe „Cache“ in den Einstellungen), im Kompatibilitätsmodus <code>[et_teaser]</code> und das Widget 5 Minuten. Die Daten von <code>[et_minical]</code> und der Pop-ups von Veranstaltungen ohne eigene Seite werden immer 5 Minuten aufbewahrt. Ein Hintergrundprozess ruft etwa alle sechs Stunden die kommenden Veranstaltungen für die Sitemap ab. <code>[et_minical]</code>, die Pop-ups und „Weitere Veranstaltungen laden“ rufen öffentliche REST-Routen deiner eigenen Website auf (<code>/wp-json/evangtermine/v1/</code>); dein Server fragt dann den Kalender."
 
 #. Found in description list item.
 msgid "<strong>What is sent:</strong> the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (<code>?etID=</code>) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses."
@@ -428,11 +428,11 @@ msgstr "<strong>Was gesendet wird:</strong> die Abfrageparameter (Veranstalter-I
 
 #. Found in description list item.
 msgid "<strong>Returned content:</strong> in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (<code>?etID=</code>) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin."
-msgstr "<strong>Zurückgelieferter Inhalt:</strong> Im JSON-Modus werden die Daten maskiert, und HTML darin wird gefiltert. Im Kompatibilitätsmodus sowie im Popup und in der Detailansicht (<code>?etID=</code>) einer Veranstaltung ohne eigene Seite wird das HTML des Dienstes unverändert angezeigt. Verwende nur einen Host, dem du vertraust. Skripte und Bibliotheken werden von WordPress und von diesem Plugin geladen."
+msgstr "<strong>Zurückgelieferter Inhalt:</strong> Im JSON-Modus werden die Daten maskiert, und HTML darin wird gefiltert. Im Kompatibilitätsmodus sowie im Pop-up und in der Detailansicht (<code>?etID=</code>) einer Veranstaltung ohne eigene Seite wird das HTML des Dienstes unverändert angezeigt. Verwende nur einen Host, dem du vertraust. Skripte und Bibliotheken werden von WordPress und von diesem Plugin geladen."
 
 #. Found in description list item.
 msgid "<strong>Images:</strong> in the JSON mode your server downloads the images once and stores them in <code>wp-content/uploads/evangtermine/</code>, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor."
-msgstr "<strong>Bilder:</strong> Im JSON-Modus lädt dein Server die Bilder einmal herunter und speichert sie in <code>wp-content/uploads/evangtermine/</code>, sodass Besucher sie von deiner Website laden. Im Kompatibilitätsmodus sowie im Popup und in der Detailansicht einer Veranstaltung ohne eigene Seite lädt der Browser des Besuchers die Bilder direkt von einem Server des Kalender-Hosts, der dabei die IP-Adresse und den User-Agent des Besuchers erhält."
+msgstr "<strong>Bilder:</strong> Im JSON-Modus lädt dein Server die Bilder einmal herunter und speichert sie in <code>wp-content/uploads/evangtermine/</code>, sodass Besucher sie von deiner Website laden. Im Kompatibilitätsmodus sowie im Pop-up und in der Detailansicht einer Veranstaltung ohne eigene Seite lädt der Browser des Besuchers die Bilder direkt von einem Server des Kalender-Hosts, der dabei die IP-Adresse und den User-Agent des Besuchers erhält."
 
 #. Found in description list item.
 msgid "<strong>Links:</strong> an event page can link to the place on OpenStreetMap and to the web form of the event on the calendar. Nothing is loaded from there before a visitor clicks the link."
@@ -541,8 +541,8 @@ msgstr "Hinzugefügt: Nach jedem Update des Plugins und nach einer Änderung sei
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Added: on wide screens events open in a popup above the list, on phones their page opens (setting \"Popup\"). The address bar shows the address of the event, and the event <code>evangtermine:pageview</code> lets your statistics count it."
-msgstr "Hinzugefügt: Auf breiten Bildschirmen öffnen sich Veranstaltungen in einem Popup über der Liste, auf Smartphones öffnet sich ihre Seite (Einstellung „Popup“). Die Adresszeile zeigt die Adresse der Veranstaltung, und mit dem Ereignis <code>evangtermine:pageview</code> kann deine Statistik sie zählen."
+msgid "Added: on wide screens events open in a popup above the list, on phones their page opens (setting \"Click on an event\"). The address bar shows the address of the event, and the event <code>evangtermine:pageview</code> lets your statistics count it."
+msgstr "Hinzugefügt: Auf breiten Bildschirmen öffnen sich Veranstaltungen in einem Pop-up über der Liste, auf Smartphones öffnet sich ihre Seite (Einstellung „Klick auf einen Termin“). Die Adresszeile zeigt die Adresse der Veranstaltung, und mit dem Ereignis <code>evangtermine:pageview</code> kann deine Statistik sie zählen."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -577,7 +577,7 @@ msgstr "Hinzugefügt: <code>[et_minical]</code> zeigt einen Ladekreis, während 
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Added: a button to the web form of an event, for example the registration, on its page and in the popup."
-msgstr "Hinzugefügt: Die Seite und das Popup einer Veranstaltung haben einen Button zu ihrem Webformular, zum Beispiel für die Anmeldung."
+msgstr "Hinzugefügt: Die Seite und das Pop-up einer Veranstaltung haben einen Button zu ihrem Webformular, zum Beispiel für die Anmeldung."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -633,7 +633,7 @@ msgstr "Neu: Bei Terminen an einem Sonntag steht dessen Name im Kirchenjahr, zum
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Fixed: on some servers browsers kept the lists, the events of <code>[et_minical]</code> and the popup for up to 30 days."
-msgstr "Behoben: Auf manchen Servern behielten Browser die Listen, die Termine von <code>[et_minical]</code> und das Popup bis zu 30 Tage."
+msgstr "Behoben: Auf manchen Servern behielten Browser die Listen, die Termine von <code>[et_minical]</code> und das Pop-up bis zu 30 Tage."
 
 #. Found in changelog list item.
 msgid "Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens."
@@ -653,6 +653,31 @@ msgstr "Behoben: Ein Seiten-Cache behält die Meldung „Der Veranstaltungskalen
 #, gp-priority: low
 msgid "Fixed: in the JSON mode the arrows of the page numbers had a box inside the button."
 msgstr "Behoben: Im JSON-Modus hatten die Pfeile der Seitenzahlen einen Kasten in der Schaltfläche."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Changed: the settings page is sorted by what everybody needs, what is optional and what is only for experts, and says what is missing."
+msgstr "Geändert: Die Einstellungsseite ist danach sortiert, was alle brauchen, was optional ist und was nur für Experten ist, und zeigt, was noch fehlt."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: the setting \"Statistics\" reports events opened in the popup to Matomo. It is off by default."
+msgstr "Hinzugefügt: Die Einstellung „Statistik“ meldet im Pop-up geöffnete Veranstaltungen an Matomo. Sie ist standardmäßig ausgeschaltet."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: the page and the popup of an event entered as internal say \"Internal event\"."
+msgstr "Hinzugefügt: Die Seite und das Pop-up einer als intern erfassten Veranstaltung zeigen den Hinweis „Interner Termin“."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added: in the JSON mode highlights are golden: the bar in lists, the edge of tiles, and the calendar leaf on the page of the event and in the popup."
+msgstr "Hinzugefügt: Im JSON-Modus sind Highlights golden: der Balken in Listen, der Rand der Kacheln und das Kalenderblatt auf der Seite der Veranstaltung und im Pop-up."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed: the time of an event and \"Uhr\" stay on one line."
+msgstr "Behoben: Die Uhrzeit einer Veranstaltung und „Uhr“ bleiben in einer Zeile."
 
 #. Found in changelog list item.
 #, gp-priority: low

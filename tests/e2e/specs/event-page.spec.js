@@ -4,7 +4,7 @@
 // Evangtermine_Eventpage::is_enabled()). The mock answers `json?ID=` and the day lists of the scope check like the
 // calendar host: events 1001 to 1008 are in the scope (organiser 952, region 407), 2001 is locked, 30010 belongs to
 // another organiser, 4001 and 40020 have titles for the slug rules, any other ID does not exist.
-const { test, expect, expectNoPhpMessages } = require( '../helpers' );
+const { test, expect, expectNoPhpMessages, openExperts } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } } );
 
@@ -69,6 +69,7 @@ test.describe( 'base page', () => {
 	} );
 
 	test( 'the page can be chosen in the settings', async ( { page } ) => {
+		await openExperts( page );
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );
 		await expect( page.locator( '#et_option_page' ) ).toBeVisible();
 	} );
@@ -267,7 +268,9 @@ test.describe( 'settings (issues #296, #297)', () => {
 		expect( response.headers()[ 'x-robots-tag' ] ).toContain( 'noindex' );
 		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
 		await expect( page.locator( 'h1' ) ).toHaveText( 'Interne Besprechung' );
+		await expect( page.locator( '.et_event_summary .et_event_internal' ) ).toHaveText( 'Internal event' );
 
+		await openExperts( page );
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );
 		await page.locator( '#et_option_internal' ).selectOption( 'index' );
 		await page.locator( '#et_option_calendar_page' ).selectOption( { label: 'et-panels' } );
@@ -327,6 +330,7 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 	} );
 
 	test( 'the setting redirects to the page with all events, the pages of the events stay', async ( { page, request } ) => {
+		await openExperts( page );
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );
 		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'page' );
 		const basePage = await page.locator( '#et_option_page' ).inputValue();

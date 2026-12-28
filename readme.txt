@@ -34,7 +34,7 @@ To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1
 Every event gets its own page on your site, for example `/veranstaltung/2026-11-23-orgelkonzert-8160643/`, with structured data for search engines and an entry in the sitemap. The plugin creates one page, "Veranstaltung", with the placeholder `[et_detail]`; you can add your own text to it. The pages of the events are generated from the calendar data and cannot be edited in WordPress.
 
 * **Which events:** those of the organiser ID and deanery ID in the settings, or of the table "Events with their own page". Other events keep the link to the calendar.
-* **Popup:** on wide screens an event opens in a popup above the list, on phones its page opens. The setting "Popup" changes that.
+* **Popup:** on wide screens an event opens in a popup above the list, on phones its page opens. The setting "Click on an event" changes that.
 * **For visitors:** further dates of the same event, a button to the web form, buttons to share, print and add the event to a calendar, and a short permanent address for flyers and QR codes.
 * **Without an event:** the page "Veranstaltung" shows the next events, your own content between `[et_detail]` and `[/et_detail]`, or redirects to your list.
 * **SEO plugins:** Yoast SEO and Rank Math are supported. With any other SEO plugin the event pages work but are `noindex`.
@@ -205,7 +205,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: events entered as internal have a page too. Search engines are asked not to list it (setting "Internal events").
 * Added: the links to all events lead to the page with your list, found by the plugin or chosen in the setting "Page with all events".
 * Added: after every update of the plugin, and after a change of its settings, the page cache of a detected caching plugin is emptied.
-* Added: on wide screens events open in a popup above the list, on phones their page opens (setting "Popup"). The address bar shows the address of the event, and the event `evangtermine:pageview` lets your statistics count it.
+* Added: on wide screens events open in a popup above the list, on phones their page opens (setting "Click on an event"). The address bar shows the address of the event, and the event `evangtermine:pageview` lets your statistics count it.
 * Added: support for Yoast SEO and Rank Math. With another SEO plugin the event pages are `noindex`, and a notice says so.
 * Changed: an update from 3.x switches most sites to the JSON mode. Your site keeps the compatibility mode if you switched back to it or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0.
 * Changed: `[et_minical]` links to the event pages. It fetches up to 1000 events per month (with `itemsperpage` up to 3000), and a failed request is not repeated for 45 seconds.
@@ -230,6 +230,11 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Fixed: a page cache no longer keeps the message "The event calendar is currently unavailable." after the calendar works again.
 * Fixed: in the JSON mode the arrows of the page numbers had a box inside the button.
 * Changed: in the JSON mode the subtitle and the short description of an event are easier to tell from the text.
+* Changed: the settings page is sorted by what everybody needs, what is optional and what is only for experts, and says what is missing.
+* Added: the setting "Statistics" reports events opened in the popup to Matomo. It is off by default.
+* Added: the page and the popup of an event entered as internal say "Internal event".
+* Added: in the JSON mode highlights are golden: the bar in lists, the edge of tiles, and the calendar leaf on the page of the event and in the popup.
+* Fixed: the time of an event and "Uhr" stay on one line.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
 * Changed: the suggested privacy text describes the event pages. Please update your privacy policy.
 * Fixed: on servers without their own list of certificates, parallel requests to the calendar failed and were repeated one after the other.

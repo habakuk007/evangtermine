@@ -142,4 +142,18 @@ const wpBefore = ( major, minor ) => {
 	return siteMajor < major || ( siteMajor === major && siteMinor < minor );
 };
 
-module.exports = { test, expect, visit, expectNoPhpMessages, PHP_MESSAGE_IN_PAGE, isAvatar, wpBefore };
+/**
+ * Opens the collapsed part "For experts" of the settings page (#342) on every page load of this test.
+ */
+async function openExperts( page ) {
+	await page.addInitScript( () => {
+		document.addEventListener( 'DOMContentLoaded', () => {
+			const experts = document.getElementById( 'et_expert' );
+			if ( experts ) {
+				experts.open = true;
+			}
+		} );
+	} );
+}
+
+module.exports = { test, expect, visit, openExperts, expectNoPhpMessages, PHP_MESSAGE_IN_PAGE, isAvatar, wpBefore };

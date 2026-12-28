@@ -12,6 +12,7 @@
 	--et-line: rgba(0, 0, 0, 0.15);
 	--et-note: rgba(0, 0, 0, 0.05);
 	--et-muted: #595959;
+	--et-gold: #ad7b00;
 	--et-tap: 2.75rem;
 	--et-gap: 0.75rem;
 	--et-radius: 6px;
@@ -371,6 +372,12 @@ html:not(.et_js_share) .et_event .et_share {
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
+/* Highlight of the region or the organiser (#343). */
+.et_event .et_leaf_highlight {
+	border-color: var(--et-gold);
+	box-shadow: 0 0 0 1px var(--et-gold), 0 0 12px 3px rgba(224, 168, 0, 0.55);
+}
+
 .et_event .et_event_leaf > span {
 	display: block;
 }
@@ -397,7 +404,8 @@ html:not(.et_js_share) .et_event .et_share {
 }
 
 .et_event .et_event_leaf ~ .et_event_when,
-.et_event .et_event_leaf ~ .et_event_where {
+.et_event .et_event_leaf ~ .et_event_where,
+.et_event .et_event_leaf ~ .et_event_internal {
 	/* Width and margin of the leaf: the place stays in line, also if a long date is higher than the leaf. */
 	margin-inline-start: 5.25rem;
 }
@@ -638,6 +646,16 @@ html:not(.et_js_share) .et_event .et_share {
 	text-underline-offset: 0.2em;
 }
 
+/* Entered as internal in the calendar (#343). */
+.et_event .et_event_internal {
+	inline-size: fit-content;
+	margin-block: 0.5rem 0;
+	padding: 0 0.5rem;
+	border: 1px solid var(--et-border);
+	border-radius: var(--et-radius);
+	font-size: 0.875em;
+}
+
 .et_event .et_event_past {
 	padding: 0.5rem 0.75rem;
 	border-inline-start: 4px solid var(--et-border);
@@ -696,7 +714,8 @@ html:not(.et_js_share) .et_event .et_share {
 
 	.et_event .et_event_leaf ~ .et_event_when,
 	.et_event .et_event_leaf ~ .et_event_where,
-	.et_event .et_event_leaf ~ .et_event_sunday {
+	.et_event .et_event_leaf ~ .et_event_sunday,
+	.et_event .et_event_leaf ~ .et_event_internal {
 		margin-inline-start: 0;
 	}
 
@@ -757,11 +776,17 @@ html:not(.et_js_share) .et_event .et_share {
 		--et-line: currentColor;
 		--et-muted: currentColor;
 		--et-accent: #003d80;
+		--et-gold: currentColor;
 		--et-accent-text: #fff;
 	}
 }
 
 @media (forced-colors: active) {
+	/* The glow is gone there. */
+	.et_event .et_leaf_highlight {
+		border: 2px solid Highlight;
+	}
+
 	.et_event .et_form_link {
 		border-color: ButtonText;
 	}

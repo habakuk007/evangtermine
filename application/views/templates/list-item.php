@@ -16,7 +16,7 @@ $et_event  = $view['event'];
 $et_teaser = Evangtermine_Listview::KIND_VERANSTALTER !== $view['kind'];
 $et_link   = Evangtermine_Listview::event_url( $et_event, $view );
 $et_date   = Evangtermine_Listview::date_parts( $et_event );
-$et_class  = 'et_content_row ' . $view['parity'] . ( $et_teaser ? ' teaserrow' : '' ) . ( in_array( $et_event['highlight'], array( 'high', 'rhigh' ), true ) ? ' et_highlight' : '' );
+$et_class  = 'et_content_row ' . $view['parity'] . ( $et_teaser ? ' teaserrow' : '' ) . ( Evangtermine_Listview::is_highlight( $et_event ) ? ' et_highlight' : '' );
 $et_desc   = empty( $view['compact'] ) ? $et_event['description_short'] : '';
 $et_place  = $et_event['place'];
 $et_city   = $view['show']['city'] ? $et_place['city'] : '';
@@ -26,11 +26,11 @@ $et_user   = $view['show']['organiser'] ? $et_event['organiser']['name'] : '';
 <div class="<?php echo esc_attr( $et_class ); ?>">
 	<div class="et_content_date<?php echo $et_teaser ? ' teaserdate' : ''; ?>">
 		<?php if ( '' !== $et_date['text'] ) : ?>
-			<span class="et_tag"><?php echo esc_html( $et_date['text'] ); ?></span>
+			<span class="et_tag"><?php echo esc_html( Evangtermine_Listview::keep_time( $et_date['text'] ) ); ?></span>
 		<?php else : ?>
 			<span class="et_tag"><?php echo esc_html( $et_date['day'] ); ?></span>
 			<?php if ( '' !== $et_date['time'] ) : ?>
-				<br /><span class="et_uhrzeit"><?php echo esc_html( $et_date['time'] ); ?></span>
+				<br /><span class="et_uhrzeit"><?php echo esc_html( Evangtermine_Listview::keep_time( $et_date['time'] ) ); ?></span>
 			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( ! empty( $et_event['sunday'] ) ) : ?>
@@ -38,6 +38,9 @@ $et_user   = $view['show']['organiser'] ? $et_event['organiser']['name'] : '';
 		<?php endif; ?>
 	</div>
 	<div class="et_content_title">
+		<?php if ( Evangtermine_Listview::is_highlight( $et_event ) ) : ?>
+			<span class="screen-reader-text"><?php esc_html_e( 'Highlight', 'evangtermine' ); ?></span>
+		<?php endif; ?>
 		<?php if ( '' !== $et_link['url'] ) : ?>
 			<a href="<?php echo esc_url( $et_link['url'] ); ?>" class="et_link_title"<?php echo $et_link['new_window'] ? ' target="_blank" rel="noopener"' : ''; ?><?php echo '' !== $et_link['event'] ? ' data-et-event="' . esc_attr( $et_link['event'] ) . '"' : ''; ?><?php echo '' !== $et_link['popup'] ? ' data-et-popup="' . esc_url( $et_link['popup'] ) . '"' : ''; ?>><?php echo esc_html( $et_event['title'] ); ?>
 			<?php

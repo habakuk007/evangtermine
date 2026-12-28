@@ -31,7 +31,7 @@ Hinweise:
 
 - Mit `region` ohne eigene Veranstalter-ID: `[et_veranstalter vid="all" region="201"]`. Die Liste enthält dann ein Feld zur Auswahl des Veranstalters.
 - Verwenden Sie nur einen `[et_veranstalter]` je Seite: Filter und Blätterfunktion stehen in der Adresse der Seite und gelten damit für jede Liste auf dieser Seite.
-- Im JSON-Modus führt ein Klick auf einen Termin zu seiner [Veranstaltungsseite](veranstaltungsseiten.md) oder öffnet sie im Popup. Alte Links mit `etID` in der Adresse werden dorthin weitergeleitet. Im Kompatibilitätsmodus erscheint die Detailansicht auf derselben Seite (Parameter `etID`); „Zurück“ führt zur Liste mit denselben Filtern und derselben Seite.
+- Im JSON-Modus führt ein Klick auf einen Termin zu seiner [Veranstaltungsseite](veranstaltungsseiten.md) oder öffnet sie im Pop-up. Alte Links mit `etID` in der Adresse werden dorthin weitergeleitet. Im Kompatibilitätsmodus erscheint die Detailansicht auf derselben Seite (Parameter `etID`); „Zurück“ führt zur Liste mit denselben Filtern und derselben Seite.
 - Im JSON-Modus steht über der Liste die Zahl der Termine (Klasse `et_count`, mit `.et_count { display: none; }` blenden Sie sie aus) und unter der Liste eine Blätterfunktion mit „Zurück“ und „Weiter“.
 - Blättern, Filtern, Detailansicht und „Zurück“ laden die Seite neu und springen zum Kalender (Anker `#et_calendar`), auch ohne JavaScript.
 
@@ -45,7 +45,7 @@ Eine einfache Terminliste ohne Suchformular. Die Ausgabe wird zwischengespeicher
 
 Solange Sie in den Einstellungen keine eigene CSS-Datei eintragen, liefert der Teaser das Standard-Stylesheet von Evangelische Termine mit.
 
-Im JSON-Modus führen die Links zur [Veranstaltungsseite](veranstaltungsseiten.md) des Termins, auf breiten Bildschirmen öffnet sie sich im Popup. Das Widget, `[et_panels]` und `[et_minical]` verhalten sich genauso.
+Im JSON-Modus führen die Links zur [Veranstaltungsseite](veranstaltungsseiten.md) des Termins, auf breiten Bildschirmen öffnet sie sich im Pop-up. Das Widget, `[et_panels]` und `[et_minical]` verhalten sich genauso.
 
 Für Termine ohne eigene Seite gilt: Ein Klick auf einen Termin öffnet die Detailansicht in einem Pop-up auf der Seite (im JSON-Modus ein Dialog, den Esc oder „Schließen“ beendet; die Daten holt Ihr Server, nicht der Browser). In der Titelzeile des Dialogs stehen „In neuem Fenster öffnen“ und „Link kopieren“ (die Adresse der Detailseite). Mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet sich die Detailseite des Kalenders in einem neuen Fenster.
 
@@ -75,7 +75,7 @@ Der Mini-Kalender von Evangelische Termine: ein Monatskalender, in beiden Ausgab
 - **Kommende Tage** mit Terminen sind kräftig in der Akzentfarbe mit fetter Zahl markiert, **vergangene** blass. Heute hat einen Rahmen.
 - **Mehrtägige Termine** erscheinen als durchgehendes Band, auch in den folgenden Monaten. Ein Tag mit einem weiteren Termin hebt sich darin ab.
 - Fährt man mit der Maus über einen Tag, erscheinen seine Termine. Klick, Tippen oder die Eingabetaste öffnen die Liste dauerhaft; Esc, das Kreuz oder ein Klick daneben schließen sie.
-- Ein Klick auf einen Termin öffnet ihn im Popup der Listen oder führt zu seiner [Veranstaltungsseite](veranstaltungsseiten.md). Bei einem vergangenen Termin steht dort, dass er bereits stattgefunden hat.
+- Ein Klick auf einen Termin öffnet ihn im Pop-up der Listen oder führt zu seiner [Veranstaltungsseite](veranstaltungsseiten.md). Bei einem vergangenen Termin steht dort, dass er bereits stattgefunden hat.
 
 Der Kalender zeigt auch vergangene Termine, bis zu zwölf Monate zurück. `past="no"` schaltet sie ab; dann beginnt der Kalender mit dem heutigen Tag:
 

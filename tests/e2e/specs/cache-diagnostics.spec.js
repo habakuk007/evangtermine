@@ -1,7 +1,9 @@
 // Cache settings, diagnostics and the "Clear cache" button on the options page (issue #109).
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, openExperts } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
+
+test.beforeEach( ( { page } ) => openExperts( page ) );
 
 function row( page, label ) {
 	return page.locator( '#et_cache_diagnostics ~ table tr' ).filter( { has: page.locator( 'th', { hasText: label } ) } );
@@ -18,8 +20,8 @@ test.describe( 'cache settings and diagnostics', () => {
 		await expect( list ).toHaveAttribute( 'type', 'number' );
 		await expect( list ).toHaveAttribute( 'aria-describedby', 'et_option_ttl_list_description' );
 		await expect( page.locator( '#et_option_ttl_list_description' ) ).toContainText( '1 to 1440 minutes' );
-		await expect( page.getByRole( 'heading', { level: 2, name: 'Cache diagnostics' } ) ).toBeVisible();
-		await expect( page.getByRole( 'heading', { level: 2, name: 'Clear cache' } ) ).toBeVisible();
+		await expect( page.getByRole( 'heading', { level: 3, name: 'Cache diagnostics' } ) ).toBeVisible();
+		await expect( page.getByRole( 'button', { name: 'Clear cache' } ) ).toBeVisible();
 	} );
 
 	test( 'the cache durations are saved and validated', async ( { page } ) => {
@@ -89,7 +91,7 @@ test.describe( 'cache settings and diagnostics', () => {
 		await expect( notice ).toBeVisible();
 		await expect( page ).not.toHaveURL( /et_cache_cleared/ );
 		await page.reload();
-		await expect( page.getByRole( 'heading', { level: 2, name: 'Clear cache' } ) ).toBeVisible();
+		await expect( page.getByRole( 'button', { name: 'Clear cache' } ) ).toBeVisible();
 		await expect( notice ).toHaveCount( 0 );
 
 		// Save right after clearing: the referer of the form must not carry the parameter.
@@ -106,7 +108,7 @@ test.describe( 'cache settings and diagnostics', () => {
 		await visit( page, OPTIONS_PAGE );
 		await page.locator( '#et_clear_cache' ).focus();
 		await page.keyboard.press( 'Enter' );
-		await expect( page.locator( '.notice-success' ) ).toBeVisible();
+		await expect( page.locator( '.notice-success' ).filter( { hasText: 'The cache was cleared.' } ) ).toBeVisible();
 		expect( ( await site.call( 'cache-state' ) ).entries ).toBe( 0 );
 	} );
 

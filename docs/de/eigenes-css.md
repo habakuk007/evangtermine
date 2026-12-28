@@ -57,8 +57,9 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 
 | Variable | Verwendung | Standard |
 |----------|------------|----------|
-| `--et-accent` | Balken der Highlights, aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
+| `--et-accent` | Aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
 | `--et-accent-text` | Schrift auf der Akzentfarbe | Weiß |
+| `--et-gold` | Highlights: Balken in der Liste, Rand der Kachel (dort am Container `.et_panel`), Kalenderblatt beim einzelnen Termin | Gold (`#ad7b00`) |
 | `--et-border` | Rahmen der Felder und Schaltflächen | aus der Schriftfarbe abgeleitet |
 | `--et-surface` | Hintergrund der ungeraden Zeilen, der Monatszeile und des Filters | aus der Schriftfarbe abgeleitet |
 | `--et-muted` | Nebenangaben, zum Beispiel der Veranstalter | aus der Schriftfarbe abgeleitet |
@@ -74,9 +75,9 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 
 Achten Sie auf den Kontrast: Die Akzentfarbe braucht zum Hintergrund mindestens 3:1, als Schriftfarbe und mit der Schrift darauf 4,5:1 (WCAG AA). Das Blau des Plugins erfüllt das auf hellem Grund; für die Farbe Ihres Themes und eigene Werte sind Sie verantwortlich. Hat Ihr Theme eine helle Farbe `primary`, setzen Sie `--et-accent` oder `--et-accent-text`. Prüfen Sie beide Werte immer zusammen. Für Besucher, die im Betriebssystem mehr Kontrast eingestellt haben, verwendet das Plugin eigene Farben (Dunkelblau mit weißer Schrift).
 
-## Veranstaltungsseite und Popup
+## Veranstaltungsseite und Pop-up
 
-Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Popup gilt. Er verwendet dieselben Variablen, dazu `--et-line` für Trennlinien und Rahmen und `--et-note` für den Hintergrund der Hinweise. Sie ändern sie am Container `.et_event`:
+Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Pop-up gilt. Er verwendet dieselben Variablen, dazu `--et-line` für Trennlinien und Rahmen und `--et-note` für den Hintergrund der Hinweise. Sie ändern sie am Container `.et_event`:
 
 ```css
 .et_event {

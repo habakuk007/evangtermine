@@ -1,9 +1,11 @@
 // Scope of the event pages (issue #111): the setting, the links of the lists and the notices.
 //
 // The mock knows organiser 952 / region 407 (events 1001 to 1008) and organiser 777 (event 30010).
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, openExperts } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
+
+test.beforeEach( ( { page } ) => openExperts( page ) );
 const E1001 = '/veranstaltung/2026-11-12-offener-kreis-1001/';
 const E30010 = '/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-30010/';
 const REMOTE = /^https:\/\/www\.evangelische-termine\.de\/veranstaltung_im_detail\d+\.html$/;
