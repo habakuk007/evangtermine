@@ -300,6 +300,10 @@
 	font-weight: bold;
 }
 
+.et_minical_list .et_time {
+	white-space: nowrap;
+}
+
 .et_minical_list .et_minical_placename {
 	display: block;
 	color: #595959;

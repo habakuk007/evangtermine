@@ -33,7 +33,7 @@ foreach ( $view['events'] as $et_event ) :
 			</div>
 			<div class="caption">
 				<?php if ( '' !== $et_label ) : ?>
-					<div class="et-datum"><?php echo esc_html( Evangtermine_Listview::keep_time( $et_label ) ); ?></div>
+					<div class="et-datum"><span><?php echo Evangtermine_Listview::time_html( $et_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by time_html(). ?></span></div>
 				<?php endif; ?>
 				<?php if ( ! empty( $et_event['sunday'] ) ) : ?>
 					<div class="et_sunday"><?php echo esc_html( $et_event['sunday'] ); ?></div>
@@ -41,7 +41,8 @@ foreach ( $view['events'] as $et_event ) :
 				<?php if ( Evangtermine_Listview::is_highlight( $et_event ) ) : ?>
 					<span class="screen-reader-text"><?php esc_html_e( 'Highlight', 'evangtermine' ); ?></span>
 				<?php endif; ?>
-				<h5><?php echo esc_html( $et_event['title'] ); ?></h5>
+				<?php // The h5 is the markup of 3.x, own CSS may use it; the level keeps the outline of the page without gaps. ?>
+				<h5 aria-level="2"><?php echo esc_html( $et_event['title'] ); ?></h5>
 				<?php if ( '' !== $et_event['subtitle'] ) : ?>
 					<div class="et_subtitle"><?php echo esc_html( $et_event['subtitle'] ); ?></div>
 				<?php endif; ?>

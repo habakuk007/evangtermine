@@ -26,11 +26,11 @@ $et_user   = $view['show']['organiser'] ? $et_event['organiser']['name'] : '';
 <div class="<?php echo esc_attr( $et_class ); ?>">
 	<div class="et_content_date<?php echo $et_teaser ? ' teaserdate' : ''; ?>">
 		<?php if ( '' !== $et_date['text'] ) : ?>
-			<span class="et_tag"><?php echo esc_html( Evangtermine_Listview::keep_time( $et_date['text'] ) ); ?></span>
+			<span class="et_tag"><?php echo Evangtermine_Listview::time_html( $et_date['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by time_html(). ?></span>
 		<?php else : ?>
 			<span class="et_tag"><?php echo esc_html( $et_date['day'] ); ?></span>
 			<?php if ( '' !== $et_date['time'] ) : ?>
-				<br /><span class="et_uhrzeit"><?php echo esc_html( Evangtermine_Listview::keep_time( $et_date['time'] ) ); ?></span>
+				<br /><span class="et_uhrzeit"><?php echo Evangtermine_Listview::time_html( $et_date['time'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by time_html(). ?></span>
 			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( ! empty( $et_event['sunday'] ) ) : ?>

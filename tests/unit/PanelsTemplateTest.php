@@ -54,7 +54,7 @@ class PanelsTemplateTest extends Et_Test_Case {
 
 	public function test_tile_shows_date_with_year_title_place_and_remote_link(): void {
 		$html = $this->render( array( $this->event() ) );
-		$this->assertStringContainsString( '<div class="et-datum">Do, 12.11.2026 14:30-16:30' . "\u{00A0}" . 'Uhr</div>', $html );
+		$this->assertStringContainsString( '<div class="et-datum"><span>Do, 12.11.2026 <span class="et_time" style="white-space:nowrap">14:30-16:30' . "\u{00A0}" . 'Uhr</span></span></div>', $html );
 		$this->assertStringContainsString( 'Offener Kreis', $html );
 		$this->assertStringContainsString( '<p>Gemeindehaus</p>', $html );
 		$this->assertStringContainsString( 'href="https://www.evangelische-termine.de/veranstaltung_im_detail1001.html"', $html );
@@ -86,7 +86,7 @@ class PanelsTemplateTest extends Et_Test_Case {
 				),
 			)
 		);
-		$this->assertStringContainsString( '<div class="et-datum">Do, 12.11. - Sa, 14.11.</div>', $html );
+		$this->assertStringContainsString( '<div class="et-datum"><span>Do, 12.11. - Sa, 14.11.</span></div>', $html );
 	}
 
 	public function test_empty_list_shows_the_message(): void {

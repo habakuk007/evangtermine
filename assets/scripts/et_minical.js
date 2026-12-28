@@ -283,13 +283,14 @@
 	// Eintrag der Liste. Alle Texte des Kalenders werden als Text gesetzt, nicht als HTML.
 	function buildEntry( event, day ) {
 		var when = [];
+		var clock = '';
 		if ( event.multi ) {
 			when.push( text( 'range' ).replace( '%1$s', shortDate( event.start, day ) ).replace( '%2$s', shortDate( event.end, day ) ) );
 		}
 		if ( event.time && ( ! event.multi || event.daily ) ) {
-			when.push( event.time + '\u00A0Uhr' );
+			clock = event.time + '\u00A0Uhr';
 		}
-		if ( ! when.length ) {
+		if ( ! when.length && ! clock ) {
 			when.push( text( 'allDay' ) );
 		}
 		var link = $( '<a class="et_minical_link"></a>' ).attr( { 'data-day': day, 'data-et-popup-title': event.title } );
@@ -306,7 +307,11 @@
 				link.attr( { 'data-et-popup': '?ID=' + event.id + '&sig=' + event.sig, 'data-et-popup-note': isOver( event ) ? text( 'over' ) : '' } );
 			}
 		}
-		link.append( $( '<span class="et_minical_time"></span>' ).text( when.join( ', ' ) ), ' ', $( '<span class="et_minical_title"></span>' ).text( event.title ) );
+		var time = $( '<span class="et_minical_time"></span>' ).text( when.join( ', ' ) );
+		if ( clock ) {
+			time.append( when.length ? ', ' : '', $( '<span class="et_time"></span>' ).text( clock ) );
+		}
+		link.append( time, ' ', $( '<span class="et_minical_title"></span>' ).text( event.title ) );
 		if ( event.place ) {
 			link.append( ' ', $( '<span class="et_minical_placename"></span>' ).text( event.place ) );
 		}

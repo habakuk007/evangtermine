@@ -264,9 +264,9 @@ class Evangtermine_Eventdetail {
 		if ( '' === $text ) {
 			return '';
 		}
-		$text  = Evangtermine_Listview::keep_time( $text );
+		$html  = Evangtermine_Listview::time_html( $text );
 		$start = self::val( $event, 'start_rfc' );
-		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . esc_html( $text ) . '</time>' : esc_html( $text );
+		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . $html . '</time>' : $html;
 
 		return self::leaf( $start, Evangtermine_Listview::is_highlight( $event ) ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
 			. ( '' === self::val( $event, 'sunday' ) ? '' : '<p class="et_event_sunday">' . esc_html( $event['sunday'] ) . '</p>' );
@@ -314,7 +314,7 @@ class Evangtermine_Eventdetail {
 			if ( '' !== self::val( $date, 'sunday' ) ) {
 				$text .= ' · ' . $date['sunday'];
 			}
-			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . esc_html( Evangtermine_Listview::keep_time( $text ) ) . '</time></a></li>';
+			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . Evangtermine_Listview::time_html( $text ) . '</time></a></li>';
 		}
 		return '' === $items ? '' : self::section_wrap( 'et_event_dates', 'et_dates_h_', __( 'More dates', 'evangtermine' ), '<ul role="list">' . $items . '</ul>', $event, $args );
 	}

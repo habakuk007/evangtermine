@@ -1060,13 +1060,15 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Keeps a time and "Uhr" on one line: non-breaking space between them. For the output only, comparisons use plain spaces.
+	 * Escaped text for the output in which a time stays on one line, for example "18-20:30 Uhr". The style is inline, because
+	 * the widget and lists with own CSS load no stylesheet of the plugin. The dates of the calendar are always German.
 	 *
-	 * @param string $text Text with times, for example "Di, 1.12. 18 Uhr".
-	 * @return string
+	 * @param string $text Text with times, for example "Di, 1.12. 18-20:30 Uhr".
+	 * @return string Escaped HTML.
 	 */
-	public static function keep_time( $text ) {
-		return (string) preg_replace( '/(?<=\d) (?=Uhr\b)/', "\xC2\xA0", (string) $text );
+	public static function time_html( $text ) {
+		$clock = '\d{1,2}(?:[:.]\d{2})?';
+		return (string) preg_replace( '/(?<![\d:.])(' . $clock . '(?: ?- ?' . $clock . ')?) Uhr\b/', "<span class=\"et_time\" style=\"white-space:nowrap\">\$1\xC2\xA0Uhr</span>", esc_html( (string) $text ) );
 	}
 
 	/**

@@ -105,7 +105,7 @@ class EventdetailTest extends Et_Test_Case {
 
 		$this->assertStringContainsString( '<h1 class="et_event_title" id="et_event_title_8160643">Konzert &lt;b&gt;live&lt;/b&gt;</h1>', $html );
 		$this->assertStringContainsString( 'Mit &quot;Chor&quot;', $html );
-		$this->assertStringContainsString( '<time datetime="2026-12-02T18:00:00.000+01:00">Mittwoch, 2.12.2026, 18' . "\u{00A0}" . 'Uhr</time>', $html );
+		$this->assertStringContainsString( '<time datetime="2026-12-02T18:00:00.000+01:00">Mittwoch, 2.12.2026, <span class="et_time" style="white-space:nowrap">18' . "\u{00A0}" . 'Uhr</span></time>', $html );
 		$this->assertStringContainsString( 'Erste Zeile<br />', $html );
 		$this->assertStringContainsString( '<p>Neuer Absatz &lt;script&gt;</p>', $html );
 		$this->assertStringContainsString( 'Bus 2<br />', $html );
