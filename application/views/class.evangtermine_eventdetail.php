@@ -268,7 +268,7 @@ class Evangtermine_Eventdetail {
 		$start = self::val( $event, 'start_rfc' );
 		$inner = '' !== $start ? '<time datetime="' . esc_attr( $start ) . '">' . esc_html( $text ) . '</time>' : esc_html( $text );
 
-		return self::leaf( $start ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
+		return self::leaf( $start, in_array( self::val( $event, 'highlight' ), array( 'high', 'rhigh' ), true ) ) . '<p class="et_event_when"><span class="et_label">' . esc_html__( 'When:', 'evangtermine' ) . '</span> ' . $inner . '</p>'
 			. ( '' === self::val( $event, 'sunday' ) ? '' : '<p class="et_event_sunday">' . esc_html( $event['sunday'] ) . '</p>' );
 	}
 
@@ -276,15 +276,17 @@ class Evangtermine_Eventdetail {
 	 * The first day as a leaf of a calendar. Only for the eye: the line after it has the whole date.
 	 *
 	 * @param string $start_rfc Start.
+	 * @param bool   $highlight Whether the event is a highlight (regional or of the organiser): golden glow, and a word for screen readers.
 	 * @return string
 	 */
-	private static function leaf( $start_rfc ) {
+	private static function leaf( $start_rfc, $highlight ) {
 		$start = self::parse_date( $start_rfc );
 		if ( null === $start ) {
 			return '';
 		}
-		return '<div class="et_event_leaf" aria-hidden="true"><span class="et_leaf_month">' . esc_html( rtrim( self::format_berlin( $start, 'M' ), '.' ) ) . '</span><span class="et_leaf_day">' . esc_html( self::format_berlin( $start, 'j' ) )
-			. '</span><span class="et_leaf_weekday">' . esc_html( rtrim( self::format_berlin( $start, 'D' ), '.' ) ) . '</span></div>';
+		return '<div class="et_event_leaf' . ( $highlight ? ' et_leaf_highlight' : '' ) . '" aria-hidden="true"><span class="et_leaf_month">' . esc_html( rtrim( self::format_berlin( $start, 'M' ), '.' ) ) . '</span><span class="et_leaf_day">' . esc_html( self::format_berlin( $start, 'j' ) )
+			. '</span><span class="et_leaf_weekday">' . esc_html( rtrim( self::format_berlin( $start, 'D' ), '.' ) ) . '</span></div>'
+			. ( $highlight ? '<p class="screen-reader-text">' . esc_html__( 'Highlight', 'evangtermine' ) . '</p>' : '' );
 	}
 
 	/**

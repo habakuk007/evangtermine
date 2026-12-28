@@ -233,6 +233,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: the settings page is sorted by what everybody needs, what is optional and what is only for experts, and says what is missing.
 * Added: the setting "Statistics" reports events opened in the popup to Matomo. It is off by default.
 * Added: the page and the popup of an event entered as internal say "Internal event".
+* Added: the calendar leaf of a highlight has a golden glow on its page and in the popup.
 * Fixed: the time of an event and "Uhr" stay on one line.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
 * Changed: the suggested privacy text describes the event pages. Please update your privacy policy.

@@ -671,6 +671,11 @@ msgstr "Hinzugefügt: Die Seite und das Pop-up einer als intern erfassten Verans
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Added: the calendar leaf of a highlight has a golden glow on its page and in the popup."
+msgstr "Hinzugefügt: Das Kalenderblatt eines Highlights leuchtet auf der Seite der Veranstaltung und im Pop-up golden."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Fixed: the time of an event and \"Uhr\" stay on one line."
 msgstr "Behoben: Die Uhrzeit einer Veranstaltung und „Uhr“ bleiben in einer Zeile."
 

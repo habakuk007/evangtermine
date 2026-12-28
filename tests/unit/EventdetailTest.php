@@ -643,6 +643,14 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringNotContainsString( 'et_event_internal', Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) ) );
 	}
 
+	public function test_highlights_have_a_golden_leaf(): void {
+		foreach ( array( 'high' => true, 'rhigh' => true, 'low' => false, '' => false ) as $value => $marked ) {
+			$html = Evangtermine_Eventdetail::render( array_merge( $this->event(), array( 'highlight' => $value ) ), array( 'now' => 1 ) );
+			$this->assertSame( $marked, false !== strpos( $html, 'class="et_event_leaf et_leaf_highlight"' ), $value );
+			$this->assertSame( $marked, false !== strpos( $html, '<p class="screen-reader-text">Highlight</p>' ), $value );
+		}
+	}
+
 	public function test_past_note(): void {
 		$past   = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => strtotime( '2027-01-01' ) ) );
 		$future = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => strtotime( '2026-01-01' ) ) );

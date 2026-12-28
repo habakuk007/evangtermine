@@ -122,6 +122,21 @@ test( 'on a phone nothing reaches beyond the screen', async ( { page, site } ) =
 	expect( wide ).toEqual( [] );
 } );
 
+test( 'screenshots of a highlight and an internal event', async ( { page, site } ) => {
+	test.skip( ! process.env.ET_SHOTS, 'Only by hand' );
+	await start( site, { vid: '', evangtermine_scope: [ { region: '407' } ] } );
+	await site.config( { locale: 'de_DE_formal' } );
+	await visit( page, '/et-veranstalter/' );
+	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-list.png` } );
+	await page.locator( '.et_highlight a.et_link_title' ).first().click();
+	await expect( page.locator( 'dialog.et_popup .et_leaf_highlight' ) ).toBeVisible();
+	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-popup.png` } );
+	await page.reload();
+	await page.screenshot( { path: `${ process.env.ET_SHOTS }/hl-page.png` } );
+	await visit( page, '/veranstaltung/2026-12-12-interne-besprechung-4003/' );
+	await page.screenshot( { path: `${ process.env.ET_SHOTS }/internal.png` } );
+} );
+
 test( 'screenshots for the review', async ( { page, site } ) => {
 	test.skip( ! process.env.ET_SHOTS, 'Only by hand' );
 	await start( site, { evangtermine_popup: 'always' } );
