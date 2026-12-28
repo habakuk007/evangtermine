@@ -20,6 +20,8 @@ Ganz unten auf der Seite steht die Version des Plugins, nach einer Installation 
 | Interne Termine | `evangtermine_internal_robots` | nicht in Suchmaschinen anzeigen | `noindex` oder `index` (anzeigen) |
 | Popup | `evangtermine_popup` | nur auf breiten Bildschirmen | `auto`, `always` (immer) oder `never` (nie) |
 | Termine mit eigener Seite | `evangtermine_scope` | leer, das heißt Veranstalter-ID und Dekanats-ID von oben | bis zu zehn Zeilen |
+| Cache-Dauer der Terminlisten | `evangtermine_ttl_list` | 15 Minuten | 1 bis 1440 |
+| Cache-Dauer der einzelnen Termine | `evangtermine_ttl_event` | 60 Minuten | 1 bis 1440 |
 | Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
 | Host des Kalenderbetreibers | `ethost` | leer, das heißt `www.evangelische-termine.de` | ein Hostname, optional mit Port |
 
@@ -104,7 +106,7 @@ Das Plugin speichert die abgerufenen Termine für eine einstellbare Zeit auf Ihr
 - **Cache-Dauer der Terminlisten:** Standard 15 Minuten. Listen mit Eingaben von Besuchern (Filter, Suche) werden höchstens 5 Minuten gehalten.
 - **Cache-Dauer der einzelnen Termine:** Standard 60 Minuten.
 
-Diese beiden Werte gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Die bisherige Ausgabe von Teaser, Widget und Mini-Kalender wird weiterhin 5 Minuten gespeichert (Filter `evangtermine_cache_ttl`, siehe [Häufige Fragen](faq.md)). „Cache leeren“ leert beides.
+Diese beiden Werte gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Der Mini-Kalender und im Kompatibilitätsmodus auch Teaser und Widget werden immer 5 Minuten gespeichert (Filter `evangtermine_cache_ttl`, siehe [Häufige Fragen](faq.md)). „Cache leeren“ leert beides.
 
 Fällt der Kalenderserver aus, zeigt das Plugin die zuletzt gespeicherten Daten (bis zu 7 Tage alt) weiter an.
 

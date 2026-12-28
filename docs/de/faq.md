@@ -41,15 +41,18 @@ Die Meldung wird nicht zwischengespeichert: Sobald der Kalender wieder erreichba
 
 ## Neue Termine erscheinen im Widget nicht sofort
 
-Die Ausgabe von Widget und `[et_teaser]` wird 5 Minuten zwischengespeichert, damit nicht jeder Seitenaufruf den Kalender abfragt. Ein neuer Termin erscheint deshalb nach spätestens 5 Minuten. Die Lebensdauer in Sekunden ändern Sie mit dem Filter `evangtermine_cache_ttl`; `0` schaltet den Zwischenspeicher aus:
+Das Plugin speichert die Termine für kurze Zeit, damit nicht jeder Seitenaufruf den Kalender abfragt. Ein neuer Termin erscheint deshalb mit Verzögerung:
+
+- **Im JSON-Modus** nach spätestens 15 Minuten, Änderungen an einem einzelnen Termin nach 60 Minuten. Beide Zeiten ändern Sie in den [Einstellungen](einstellungen.md#cache). Nur `[et_minical]` bleibt bei 5 Minuten.
+- **Im Kompatibilitätsmodus** bei Widget und `[et_teaser]` nach spätestens 5 Minuten; `[et_veranstalter]` und `[et_panels]` werden dort nicht zwischengespeichert.
+
+Die 5 Minuten ändern Sie, in Sekunden, mit dem Filter `evangtermine_cache_ttl`; `0` schaltet den Zwischenspeicher aus:
 
 ```php
 add_filter( 'evangtermine_cache_ttl', '__return_zero' );
 ```
 
 Wenn Sie zusätzlich ein Cache-Plugin oder einen Cache Ihres Hosters verwenden, wird die ganze Seite oft noch länger zwischengespeichert. Leeren Sie dann auch diesen Cache.
-
-Das gilt für den Kompatibilitätsmodus; `[et_veranstalter]` und `[et_panels]` werden dort nicht zwischengespeichert. Im JSON-Modus gelten die Zeiten aus den [Einstellungen](einstellungen.md#cache) (Listen 15 Minuten, einzelne Termine 60 Minuten); nur `[et_minical]` bleibt bei 5 Minuten.
 
 ## Zwischenspeicher leeren, zum Beispiel nach einem Update
 
@@ -77,15 +80,17 @@ Ohne WP-CLI warten Sie die 5 Minuten ab oder schalten den Zwischenspeicher mit d
 
 ## Meine Auswahl im Filter geht verloren oder die Liste blättert nicht
 
-Der Filter und die Blätterfunktion von `[et_veranstalter]` stehen in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`). Das Plugin verwendet keine PHP-Session. Ein Cache-Plugin, das Adressen mit Parametern gleich behandelt wie die Adresse ohne Parameter, liefert dann immer dieselbe Seite aus. Stellen Sie das Cache-Plugin so ein, dass Seiten mit `?`-Parametern nicht oder getrennt zwischengespeichert werden.
+Der Filter und die Blätterfunktion von `[et_veranstalter]` stehen in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`, im JSON-Modus `?et_type=1&et_page=2`). Das Plugin verwendet keine PHP-Session. Ein Cache-Plugin, das Adressen mit Parametern gleich behandelt wie die Adresse ohne Parameter, liefert dann immer dieselbe Seite aus. Stellen Sie das Cache-Plugin so ein, dass Seiten mit `?`-Parametern nicht oder getrennt zwischengespeichert werden.
 
 ## Die Suche braucht lange oder bricht ab
 
 Die Suche beim Kalender dauert oft länger als eine normale Abfrage. Das Plugin wartet bis zu 15 Sekunden darauf. Reicht das nicht, erhöhen Sie die Wartezeit mit dem Filter `evangtermine_http_timeout` (siehe oben).
 
+Im JSON-Modus fragt das Plugin den Kalender höchstens 120-mal je Minute nach Daten, die noch nicht gespeichert sind (Suchen, Filter, unbekannte Termine). So können automatische Aufrufe Ihre Website nicht lahmlegen. Darüber erscheint kurz ein Hinweis; gespeicherte Termine sind nicht betroffen. Entwickler ändern den Wert mit dem Filter `evangtermine_cold_miss_limit`.
+
 ## Die Umlaute sehen falsch aus
 
-Prüfen Sie die Einstellung „Zeichenkodierung“. Fast alle WordPress-Websites verwenden UTF-8.
+Im JSON-Modus kann das nicht an den Einstellungen liegen: Er verwendet immer UTF-8. Im Kompatibilitätsmodus prüfen Sie die Einstellung „Zeichenkodierung“. Fast alle WordPress-Websites verwenden UTF-8.
 
 ## Mein eigenes CSS wirkt nicht
 
@@ -142,7 +147,7 @@ Der Termin gehört nicht zu den „Terminen mit eigener Seite“. Die Einstellun
 
 Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der [Seite des Plugins bei WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz).
 
-Für Ihre eigene Datenschutzerklärung schlägt das Plugin seit Version 3.6.0 einen Text vor: im Leitfaden zur Datenschutzerklärung von WordPress (unter „Einstellungen“ > „Datenschutz“).
+Für Ihre eigene Datenschutzerklärung schlägt das Plugin einen Text vor, seit Version 4.0 auch mit den Veranstaltungsseiten: im Leitfaden zur Datenschutzerklärung von WordPress (unter „Einstellungen“ > „Datenschutz“).
 
 ## Wo melde ich einen Fehler?
 

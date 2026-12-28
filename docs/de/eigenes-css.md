@@ -64,7 +64,7 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 | `--et-muted` | Nebenangaben, zum Beispiel der Veranstalter | aus der Schriftfarbe abgeleitet |
 | `--et-tap` | Mindestgröße der Schaltflächen und Seitenzahlen | `2.75rem` (44 px) |
 | `--et-gap` | Abstände im Filter | `0.75rem` |
-| `--et-radius` | Rundung der Ecken | `4px` |
+| `--et-radius` | Rundung der Ecken | `4px`, beim einzelnen Termin `6px` |
 
 ```css
 #et_container {
@@ -76,7 +76,7 @@ Achten Sie auf den Kontrast: Die Akzentfarbe braucht zum Hintergrund mindestens 
 
 ## Veranstaltungsseite und Popup
 
-Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Popup gilt. Er verwendet dieselben Variablen, Sie ändern sie am Container `.et_event`:
+Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Popup gilt. Er verwendet dieselben Variablen, dazu `--et-line` für Trennlinien und Rahmen und `--et-note` für den Hintergrund der Hinweise. Sie ändern sie am Container `.et_event`:
 
 ```css
 .et_event {
@@ -84,7 +84,7 @@ Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Ver
 }
 ```
 
-Teile blenden Sie über ihre Klasse aus, zum Beispiel die Kontaktperson mit `.et_event_contact { display: none; }`. Den Untertitel gestalten Sie mit `.et_event_subtitle`, die Kurzbeschreibung mit `.et_event_lead` (bis 80 Zeichen in einer Zeile hat sie zusätzlich `.et_event_lead_line` und ist fett), die Überschriften der Abschnitte (Ort, Kontakt) mit `.et_event .et_event_heading`.
+Teile blenden Sie über ihre Klasse aus, zum Beispiel die Kontaktperson mit `.et_event_contact { display: none; }`. Den Untertitel gestalten Sie mit `.et_event_subtitle`, die Kurzbeschreibung mit `.et_event_lead` (bis 80 Zeichen in einer Zeile hat sie zusätzlich `.et_event_lead_line` und ist fett; den Abstand zum Text darunter vergrößern Sie mit der Variable `--et-lead-gap`, zum Beispiel `1.5rem`), die Überschriften der Abschnitte (Ort, Kontakt) mit `.et_event .et_event_heading`.
 
 ## Farben des Mini-Kalenders
 
@@ -111,7 +111,7 @@ Wenn Sie keine eigene CSS-Datei eingebunden haben, tragen Sie die Regel in „De
 
 ## Hinweise
 
-- Eine geänderte CSS-Datei sehen Besucher erst, wenn ihr Browser sie neu lädt. Der Zwischenspeicher des Plugins (5 Minuten bei Teaser und Widget) betrifft nur die Termine, nicht die CSS-Datei.
+- Eine geänderte CSS-Datei sehen Besucher erst, wenn ihr Browser sie neu lädt. Der Zwischenspeicher des Plugins betrifft nur die Termine, nicht die CSS-Datei.
 - Ob und von welchem Server der Browser der Besucher ein Stylesheet direkt lädt, steht im Abschnitt „External service“ der `readme.txt`. Mit einer eigenen CSS-Datei oder mit `nocss` in den Einstellungen wird das Standard-Stylesheet von Evangelische Termine nicht mehr eingebunden.
 
 ## Platzhalter der Kacheln

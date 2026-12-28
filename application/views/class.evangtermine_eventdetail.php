@@ -496,12 +496,12 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function description( array $event ) {
-		$html = '';
-		if ( '' !== self::val( $event, 'description_short' ) ) {
+		$html  = '';
+		$short = self::val( $event, 'description_short' );
+		if ( '' !== $short ) {
 			// One line works like a small headline, a longer text like the opening paragraph of an article (D63).
-			$short = self::val( $event, 'description_short' );
-			$class = mb_strlen( $short ) > 80 || preg_match( '/[\r\n]/', $short ) ? 'et_event_lead' : 'et_event_lead et_event_lead_line';
-			$html .= '<p class="' . $class . '">' . self::link_urls( self::text( $short ) ) . '</p>';
+			$class = ( mb_strlen( $short ) > 80 || preg_match( '/[\r\n]/', $short ) ) ? 'et_event_lead' : 'et_event_lead et_event_lead_line';
+			$html .= '<p class="' . esc_attr( $class ) . '">' . self::link_urls( self::text( $short ) ) . '</p>';
 		}
 		if ( '' !== self::val( $event, 'description' ) ) {
 			$html .= '<div class="et_event_text">' . self::link_urls( self::paragraphs( $event['description'] ) ) . '</div>';

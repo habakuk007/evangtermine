@@ -57,7 +57,7 @@
 	line-height: 1.35;
 }
 
-/* Short description (#330): stands out from the text below it. One line is bold, a longer text is not. One class, so the CSS of the site wins. */
+/* Short description (#330): stands out from the text below it. One line is bold, a longer text is not. One class, so the CSS of the site wins (the distance below: --et-lead-gap). */
 .et_event_lead {
 	font-size: 1.25em;
 	line-height: 1.4;
@@ -87,7 +87,7 @@
 
 /* The text belongs to the short description above it: only one gap, whatever margins the theme gives paragraphs. */
 .et_event .et_event_lead:not(:last-child) {
-	margin-block-end: 0;
+	margin-block-end: var(--et-lead-gap, 0);
 }
 
 .et_event .et_event_lead + .et_event_text > :first-child {

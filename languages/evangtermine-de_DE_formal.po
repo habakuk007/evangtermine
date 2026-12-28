@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-27T23:11:51+00:00\n"
+"PO-Revision-Date: 2026-12-28T00:35:10+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -44,7 +44,7 @@ msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:661
+#: application/controllers/class.evangtermine_eventpage.php:665
 #: application/views/class.evangtermine_listview.php:587
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
@@ -66,13 +66,13 @@ msgstr "Die Veranstaltungen sind derzeit nicht verfügbar. Bitte versuchen Sie e
 msgid "Please choose an event from the calendar."
 msgstr "Bitte wählen Sie eine Veranstaltung aus dem Kalender aus."
 
-#: application/controllers/class.evangtermine_eventpage.php:662
+#: application/controllers/class.evangtermine_eventpage.php:666
 #: application/views/class.evangtermine_eventdetail.php:340
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
-#: application/controllers/class.evangtermine_eventpage.php:666
+#: application/controllers/class.evangtermine_eventpage.php:670
 #: application/views/class.evangtermine_eventdetail.php:444
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
@@ -202,8 +202,8 @@ msgid "A page cache was detected (%s). How old the data on a page can get is the
 msgstr "Ein Seitencache wurde erkannt (%s). Wie alt die Daten auf einer Seite werden können, ergibt sich aus der Cache-Dauer oben plus der Lebensdauer des Seitencaches."
 
 #: application/forms/cache-settings.php:62
-msgid "The two durations apply to the data the plugin fetches over the JSON interface. The current output of the teaser, the widget and the mini calendar is kept for 5 minutes (filter evangtermine_cache_ttl). \"Clear cache\" empties both."
-msgstr "Die beiden Dauern gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Die aktuelle Ausgabe von Teaser, Widget und Minikalender wird 5 Minuten gespeichert (Filter evangtermine_cache_ttl). „Cache leeren“ leert beides."
+msgid "The two durations apply to the data the plugin fetches over the JSON interface. The mini calendar, and in the compatibility mode also the teaser and the widget, are kept for 5 minutes (filter evangtermine_cache_ttl). \"Clear cache\" empties both."
+msgstr "Die beiden Dauern gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Der Minikalender und im Kompatibilitätsmodus auch Teaser und Widget werden 5 Minuten gespeichert (Filter evangtermine_cache_ttl). „Cache leeren“ leert beides."
 
 #: application/forms/cache-settings.php:81
 msgid "The cache duration must be a whole number of minutes. The previous value was kept."
@@ -1268,72 +1268,72 @@ msgstr "Wo:"
 msgid "each day %1$s to %2$s"
 msgstr "täglich %1$s bis %2$s"
 
-#: application/views/class.evangtermine_eventdetail.php:557
+#: application/views/class.evangtermine_eventdetail.php:560
 msgid "Show on OpenStreetMap"
 msgstr "Auf OpenStreetMap anzeigen"
 
-#: application/views/class.evangtermine_eventdetail.php:563
+#: application/views/class.evangtermine_eventdetail.php:566
 #: application/views/class.evangtermine_listview.php:533
 msgid "Place"
 msgstr "Ort"
 
-#: application/views/class.evangtermine_eventdetail.php:712
+#: application/views/class.evangtermine_eventdetail.php:715
 msgid "Good to know"
 msgstr "Gut zu wissen"
 
-#: application/views/class.evangtermine_eventdetail.php:734
+#: application/views/class.evangtermine_eventdetail.php:737
 msgid "Tickets"
 msgstr "Tickets"
 
-#: application/views/class.evangtermine_eventdetail.php:754
+#: application/views/class.evangtermine_eventdetail.php:757
 msgid "Further information"
 msgstr "Weitere Angaben"
 
-#: application/views/class.evangtermine_eventdetail.php:907
+#: application/views/class.evangtermine_eventdetail.php:911
 msgid "Contact"
 msgstr "Kontakt"
 
-#: application/views/class.evangtermine_eventdetail.php:930
+#: application/views/class.evangtermine_eventdetail.php:934
 msgid "Published by:"
 msgstr "Veröffentlicht von:"
 
-#: application/views/class.evangtermine_eventdetail.php:990
+#: application/views/class.evangtermine_eventdetail.php:994
 msgid "Web:"
 msgstr "Web:"
 
-#: application/views/class.evangtermine_eventdetail.php:1013
+#: application/views/class.evangtermine_eventdetail.php:1017
 msgid "Open the web form"
 msgstr "Webformular öffnen"
 
-#: application/views/class.evangtermine_eventdetail.php:1027
+#: application/views/class.evangtermine_eventdetail.php:1031
 #: application/views/class.evangtermine_listview.php:515
 msgid "Category"
 msgstr "Kategorie"
 
-#: application/views/class.evangtermine_eventdetail.php:1028
+#: application/views/class.evangtermine_eventdetail.php:1032
 #: application/views/class.evangtermine_listview.php:518
 msgid "Target group"
 msgstr "Zielgruppe"
 
-#: application/views/class.evangtermine_eventdetail.php:1029
+#: application/views/class.evangtermine_eventdetail.php:1033
 #: application/views/class.evangtermine_listview.php:549
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:1031
+#: application/views/class.evangtermine_eventdetail.php:1035
 #: application/views/class.evangtermine_listview.php:555
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:1055
+#: application/views/class.evangtermine_eventdetail.php:1059
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:1059
+#: application/views/class.evangtermine_eventdetail.php:1063
 msgid "Share"
 msgstr "Teilen"
 
-#: application/views/class.evangtermine_eventdetail.php:1063
+#: application/views/class.evangtermine_eventdetail.php:1067
 msgid "Print"
 msgstr "Drucken"
 

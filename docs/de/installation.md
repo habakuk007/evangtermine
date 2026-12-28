@@ -7,6 +7,7 @@ Das Plugin zeigt die Veranstaltungen des evangelischen Veranstaltungskalenders [
 - WordPress 5.8 oder neuer
 - PHP 7.4 oder neuer
 - Ihr Server muss ausgehende HTTPS-Verbindungen zum Kalender öffnen dürfen (Standard: `www.evangelische-termine.de`). Falls Ihr Hoster das sperrt, hilft die [FAQ](faq.md#die-seite-zeigt-der-veranstaltungskalender-ist-derzeit-nicht-verfügbar).
+- Für die [Veranstaltungsseiten](veranstaltungsseiten.md): „sprechende“ Permalinks. Unter „Einstellungen“ > „Permalinks“ darf nicht „Einfach“ ausgewählt sein.
 - Eine Veranstalter-ID, oder die Nummer eines Dekanats (siehe unten)
 
 ## Plugin installieren
@@ -43,7 +44,13 @@ Nach dem Update auf 4.0 geschieht beim ersten Aufruf der Verwaltung durch einen 
 - Das Plugin legt die Seite „Veranstaltung“ an, und Ihre Termine erhalten [eigene Seiten](veranstaltungsseiten.md).
 - Fehlen in den Einstellungen Veranstalter-ID und Dekanats-ID, übernimmt das Plugin die Werte aus Ihren Shortcodes und Widgets.
 
-Ein Hinweis in der Verwaltung nennt das Ergebnis. Prüfen Sie danach die Seiten mit Ihren Terminen, vor allem wenn Sie eigenes CSS verwenden. Gefällt Ihnen die neue Ausgabe nicht, führt der Link „Zurück zum Kompatibilitätsmodus“ in diesem Hinweis zur bisherigen zurück.
+Ein Hinweis in der Verwaltung nennt das Ergebnis. Prüfen Sie danach die Seiten mit Ihren Terminen, vor allem wenn Sie eigenes CSS verwenden. Gefällt Ihnen die neue Ausgabe nicht, führt der Link „Zurück zum Kompatibilitätsmodus“ in diesem Hinweis zur bisherigen zurück. Der Kompatibilitätsmodus entfällt mit Version 5.0.
+
+Das sollten Sie nach dem Update außerdem tun:
+
+- **Datenschutzerklärung:** Das Plugin schlägt einen neuen Text vor, der auch die Veranstaltungsseiten beschreibt (siehe [FAQ](faq.md#datenschutz-was-wird-an-den-kalender-gesendet)). Übernehmen Sie ihn.
+- **Seite „Veranstaltung“:** Wählen Sie Ihre Kalenderseite als übergeordnete Seite, am besten bevor Sie Links zu Terminen weitergeben. Warum, steht unter [Veranstaltungsseiten](veranstaltungsseiten.md#was-das-plugin-anlegt).
+- **SEO-Plugin:** Unterstützt werden Yoast SEO und Rank Math. Mit einem anderen nehmen Suchmaschinen die Veranstaltungsseiten nicht auf, siehe [Suchmaschinen (SEO)](suchmaschinen.md#seo-plugins).
 
 ## Deinstallieren
 

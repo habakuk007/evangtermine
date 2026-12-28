@@ -399,6 +399,14 @@ msgid "<strong>Popup:</strong> on wide screens an event opens in a popup above t
 msgstr "<strong>Popup:</strong> Auf breiten Bildschirmen öffnet sich eine Veranstaltung in einem Popup über der Liste, auf Smartphones öffnet sich ihre Seite. Die Einstellung „Popup“ ändert das."
 
 #. Found in description list item.
+msgid "<strong>For visitors:</strong> further dates of the same event, a button to the web form, buttons to share, print and add the event to a calendar, and a short permanent address for flyers and QR codes."
+msgstr "<strong>Für Besucher:</strong> weitere Termine derselben Veranstaltung, ein Button zum Webformular, Buttons zum Teilen, Drucken und Hinzufügen zum Kalender und eine kurze, feste Adresse für Flyer und QR-Codes."
+
+#. Found in description list item.
+msgid "<strong>Without an event:</strong> the page \"Veranstaltung\" shows the next events, your own content between <code>[et_detail]</code> and <code>[/et_detail]</code>, or redirects to your list."
+msgstr "<strong>Ohne eine Veranstaltung:</strong> Die Seite „Veranstaltung“ zeigt die nächsten Veranstaltungen, deine eigenen Inhalte zwischen <code>[et_detail]</code> und <code>[/et_detail]</code> oder leitet zu deiner Liste weiter."
+
+#. Found in description list item.
 msgid "<strong>SEO plugins:</strong> Yoast SEO and Rank Math are supported. With any other SEO plugin the event pages work but are <code>noindex</code>."
 msgstr "<strong>SEO-Plugins:</strong> Yoast SEO und Rank Math werden unterstützt. Mit jedem anderen SEO-Plugin funktionieren die Seiten der Veranstaltungen, sind aber <code>noindex</code>."
 
@@ -638,8 +646,8 @@ msgstr "Behoben: Auf Seiten des Plugins „AMP“ fehlte der Detailansicht einer
 
 #. Found in changelog list item.
 #, gp-priority: low
-msgid "Changed: in the JSON mode the subtitle of an event is easier to tell from the description."
-msgstr "Geändert: Im JSON-Modus ist der Untertitel einer Veranstaltung leichter von der Beschreibung zu unterscheiden."
+msgid "Changed: in the JSON mode the subtitle and the short description of an event are easier to tell from the text."
+msgstr "Geändert: Im JSON-Modus sind Untertitel und Kurzbeschreibung einer Veranstaltung leichter vom Text zu unterscheiden."
 
 #. Found in changelog list item.
 #, gp-priority: low
