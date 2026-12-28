@@ -12,42 +12,36 @@
 	var siteRoot = isNext ? new URL( '../', versionRoot ) : versionRoot;
 
 	function show( versions ) {
-		var picker = document.createElement( 'div' );
+		var picker = document.createElement( 'nav' );
 		picker.className = 'et-version';
-		var text = document.createElement( 'span' );
-		text.className = 'et-version-label';
-		text.textContent = 'Version:';
-		text.setAttribute( 'aria-hidden', 'true' ); // The field has a longer name of its own.
-		var select = document.createElement( 'select' );
-		select.setAttribute( 'aria-label', 'Version der Dokumentation' );
+		picker.setAttribute( 'aria-label', 'Version der Dokumentation' );
+		// "./": an address in the path ("/evangtermine/https://example.org/") must not lead to another site.
+		var page = './' + location.href.slice( versionRoot.href.length ).replace( /#.*/, '' );
 		versions.forEach( function ( version ) {
-			var option = document.createElement( 'option' );
-			option.value = version.path;
-			option.textContent = version.title;
-			option.selected = isNext === ( 'next/' === version.path );
-			select.appendChild( option );
+			var start = new URL( version.path, siteRoot );
+			var link = document.createElement( 'a' );
+			link.href = start;
+			link.textContent = version.title;
+			link.title = version.name;
+			link.setAttribute( 'aria-label', version.name );
+			if ( isNext === ( 'next/' === version.path ) ) {
+				link.setAttribute( 'aria-current', 'true' );
+			} else {
+				// The same page, if the other version has it, at the same heading. Otherwise the start page.
+				var same = new URL( page, start );
+				fetch( same, { method: 'HEAD' } )
+					.then( function ( response ) {
+						if ( response.ok ) {
+							link.href = same;
+							link.addEventListener( 'click', function () {
+								link.hash = location.hash;
+							} );
+						}
+					} )
+					.catch( function () {} );
+			}
+			picker.appendChild( link );
 		} );
-		// A button: choosing with the arrow keys must not leave the page (WCAG 3.2.2).
-		var open = document.createElement( 'button' );
-		open.type = 'button';
-		open.textContent = 'Öffnen';
-		open.setAttribute( 'aria-label', 'Öffnen: gewählte Version der Dokumentation' );
-		open.addEventListener( 'click', function () {
-			var start = new URL( select.value, siteRoot );
-			// "./": an address in the path ("/evangtermine/https://example.org/") must not lead to another site.
-			var page = new URL( './' + location.href.slice( versionRoot.href.length ), start );
-			// The page can be missing in the other version.
-			fetch( page, { method: 'HEAD' } )
-				.then( function ( response ) {
-					location.href = response.ok ? page.href : start.href;
-				} )
-				.catch( function () {
-					location.href = start.href;
-				} );
-		} );
-		picker.appendChild( text );
-		picker.appendChild( select );
-		picker.appendChild( open );
 		title.after( picker );
 	}
 
