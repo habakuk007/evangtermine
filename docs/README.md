@@ -1,6 +1,6 @@
 # Dokumentation: Evangelische Termine
 
-Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 4.0). Es zeigt die Termine des evangelischen Veranstaltungskalenders auf Ihrer Website an.
+Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“. Es zeigt die Termine des evangelischen Veranstaltungskalenders auf Ihrer Website an.
 
 <a class="md-button md-button--primary" href="https://de.wordpress.org/plugins/evangtermine/">Plugin bei WordPress.org ansehen und herunterladen</a>
 
