@@ -234,7 +234,7 @@ test.describe( 'dense and compact lists', () => {
 		await expect( list.locator( '.et_content_row' ) ).toHaveCount( 5 );
 		await expect( list.locator( '.et_description' ) ).toHaveCount( 0 );
 		const row = list.locator( '.et_content_row' ).first();
-		await expect( row ).toContainText( /Do, 12\.11\.\s*14:30-16:30 Uhr\s*Offener Kreis[\s\S]*Gemeindehaus Musterstadt/ );
+		await expect( row ).toContainText( /Do, 12\.11\.\s*14:30-16:30\sUhr\s*Offener Kreis[\s\S]*Gemeindehaus Musterstadt/ );
 		expect( ( await row.boundingBox() ).height ).toBeLessThan( 36 );
 		const sizes = () => list.locator( '.et_content_row, .et_content_row *' ).evaluateAll( ( els ) => Math.min( ...els.map( ( el ) => parseFloat( getComputedStyle( el ).fontSize ) ) ) );
 		expect( await sizes() ).toBeGreaterThanOrEqual( 14 );
