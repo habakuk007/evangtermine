@@ -13,6 +13,8 @@ class ListviewTest extends Et_Test_Case {
 
 	protected function setUp(): void {
 		parent::setUp();
+		Functions\when( 'nocache_headers' )->justReturn( null );
+		Functions\when( 'do_action' )->justReturn( null );
 		Functions\when( 'add_query_arg' )->alias(
 			function ( $args, $url ) {
 				return $url . '?' . http_build_query( $args );
@@ -62,6 +64,20 @@ class ListviewTest extends Et_Test_Case {
 			)
 		);
 		return $layer;
+	}
+
+	/** Incomplete data must not stay in a page cache (#336); LiteSpeed Cache is told with an action, which a test can see. */
+	public function test_missing_data_is_kept_out_of_the_page_caches(): void {
+		$told = 0;
+		Functions\when( 'do_action' )->alias(
+			function ( $hook ) use ( &$told ) {
+				$told += 'litespeed_control_set_nocache' === $hook ? 1 : 0;
+			}
+		);
+		Evangtermine_Listview::organisers( $this->layer( array(), array( $this->event() ), 1 ), array( 'vid' => 'all' ) );
+		$this->assertSame( 0, $told );
+		Evangtermine_Listview::organisers( $this->layer( array() ), array( 'vid' => 'all' ) );
+		$this->assertSame( 1, $told );
 	}
 
 	private function field( array $fields, string $name ): ?array {

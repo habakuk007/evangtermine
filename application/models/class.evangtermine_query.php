@@ -362,6 +362,7 @@ class Evangtermine_Query {
 			// Ziel prüfen (Host aus den Einstellungen): keine lokalen/privaten Adressen.
 			if ( ! self::isSafeHost( $host ) ) {
 				self::logFetchFailure( $host, 'host rejected (local or private address)' );
+				Evangtermine_Cachepurge::prevent_page_cache();
 				return '<div>' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</div>';
 			}
 
@@ -399,6 +400,8 @@ class Evangtermine_Query {
 					} else {
 						self::logFetchFailure( $host, 'HTTP status ' . (int) wp_remote_retrieve_response_code( $response ) );
 					}
+					// Auch Seiten-Caches sollen die Meldung nicht behalten (#336).
+					Evangtermine_Cachepurge::prevent_page_cache();
 					$stream = '<div>' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</div>';
 				}
 			}

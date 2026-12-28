@@ -83,8 +83,9 @@ class Evangtermine_Cachepurge {
 	}
 
 	/**
-	 * Keeps a temporary message ("too many requests") out of the page caches. A shortcode runs after the headers were sent,
-	 * so the constant is the part that works there: the common page cache plugins read it at the end of the request.
+	 * Keeps a temporary message ("too many requests", "currently unavailable") or an incomplete list out of the page
+	 * caches. A shortcode runs after the headers were sent, so the constant is the part that works there: the common page
+	 * cache plugins read it at the end of the request.
 	 *
 	 * @return void
 	 */

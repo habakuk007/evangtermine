@@ -87,6 +87,27 @@ test( 'errors are not cached', async ( { site } ) => {
 	expect( again.text ).not.toContain( 'Cache Enabler' );
 } );
 
+// Issue #336: after a short outage visitors saw the message until the page cache ended.
+for ( const mode of [ 'json', 'compat' ] ) {
+	for ( const path of [ '/et-veranstalter/', '/et-panels/', '/et-teaser/' ] ) {
+		test( `the message "currently unavailable" is not cached (${ mode }, ${ path })`, async ( { site } ) => {
+			await site.reset( { options: { evangtermine_mode: mode, vid: '', region: '407' } } );
+			await site.call( 'clear-all' );
+			await site.config( { fail: 'http500' } );
+			for ( let visit = 0; visit < 2; visit++ ) {
+				const failed = ( await get( path ) ).text;
+				expect( failed ).toMatch( /currently unavailable|derzeit nicht verfügbar/ );
+				expect( failed ).not.toContain( 'Cache Enabler' );
+			}
+			// Without "Clear cache": the events are back with the next visit, and now the page is cached.
+			await site.config( { fail: '' } );
+			const works = await store( path );
+			expect( works.text ).not.toMatch( /currently unavailable|derzeit nicht verfügbar/ );
+			expect( works.text ).toContain( 'Offener Kreis' );
+		} );
+	}
+}
+
 const CHANGES = [
 	{ name: 'locked', config: { locked: [ '1001' ] }, status: 410 },
 	{ name: 'deleted', config: { deleted: [ '1001' ] }, status: 410 },

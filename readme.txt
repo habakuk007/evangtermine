@@ -227,6 +227,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Fixed: on some servers browsers kept the events of `[et_minical]` and the popup for up to 30 days.
 * Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.
 * Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
+* Fixed: a page cache no longer keeps the message "The event calendar is currently unavailable." after the calendar works again.
 * Changed: in the JSON mode the subtitle and the short description of an event are easier to tell from the text.
 * Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
 * Changed: the suggested privacy text describes the event pages. Please update your privacy policy.

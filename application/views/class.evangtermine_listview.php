@@ -223,9 +223,10 @@ class Evangtermine_Listview {
 		}
 
 		$context['limited'] = Evangtermine_Datalayer::STATUS_RATE_LIMITED === $list['status'];
-		if ( $context['limited'] || ( null !== $count && Evangtermine_Datalayer::STATUS_RATE_LIMITED === $count['status'] ) ) {
-			// Temporary output: the message, or a cached list without its number of results and pager.
-			Evangtermine_Cachepurge::prevent_page_cache();
+		// Temporary output: a message, or a list without its number of results and pager.
+		self::not_for_page_cache( $list );
+		if ( null !== $count ) {
+			self::not_for_page_cache( $count );
 		}
 		if ( $context['limited'] ) {
 			// The page keeps its status 200 (the headers are sent already) and the form its entries.
@@ -400,6 +401,8 @@ class Evangtermine_Listview {
 		$results  = self::list_and_count( $layer, $params, $page, $per_page, array( 'visitor_input' => false ) );
 		$list     = $results['list'];
 		$count    = $results['count'];
+		self::not_for_page_cache( $list );
+		self::not_for_page_cache( $count );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
@@ -675,6 +678,19 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Keeps the page out of the page caches if data is missing, because the calendar does not answer or too many requests
+	 * were sent (#336). Otherwise visitors see the message or the incomplete list long after the calendar works again.
+	 *
+	 * @param array $result Result of the data layer. A stale copy counts as complete.
+	 * @return void
+	 */
+	private static function not_for_page_cache( array $result ) {
+		if ( Evangtermine_Datalayer::STATUS_OK !== $result['status'] ) {
+			Evangtermine_Cachepurge::prevent_page_cache();
+		}
+	}
+
+	/**
 	 * Events of the scope, if there are not more than MAX_SCOPE_EVENTS. Both requests are cached; without a visitor
 	 * filter the count is the one of the pager.
 	 *
@@ -684,10 +700,12 @@ class Evangtermine_Listview {
 	 */
 	private static function scope_events( Evangtermine_Datalayer $layer, array $scope ) {
 		$count = $layer->get_count( $scope );
+		self::not_for_page_cache( $count );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $count['status'] || ! isset( $count['data']['total'] ) || (int) $count['data']['total'] > self::MAX_SCOPE_EVENTS ) {
 			return null;
 		}
 		$list = $layer->get_list( $scope );
+		self::not_for_page_cache( $list );
 		return Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
 	}
 
@@ -757,7 +775,8 @@ class Evangtermine_Listview {
 			// Large scope: the next events are enough for the names and the request stays small.
 			$scope['itemsPerPage'] = (string) self::MAX_SCOPE_EVENTS;
 			$list                  = $layer->get_list( $scope );
-			$events                = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
+			self::not_for_page_cache( $list );
+			$events = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
 		}
 		$organisers = array();
 		foreach ( (array) $events as $event ) {
@@ -779,7 +798,8 @@ class Evangtermine_Listview {
 	 * @return array value => label
 	 */
 	private static function place_options( Evangtermine_Datalayer $layer, array $scope ) {
-		$list    = $layer->get_list( $scope );
+		$list = $layer->get_list( $scope );
+		self::not_for_page_cache( $list );
 		$options = array( '' => __( 'All places', 'evangtermine' ) );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return $options;
