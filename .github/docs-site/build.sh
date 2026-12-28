@@ -2,7 +2,7 @@
 # Builds the documentation site with both versions: the released one at the root, the next one in next/.
 #
 # Usage: bash .github/docs-site/build.sh <checkout of the released version> <checkout of the next version> <output folder>
-# Picker, banner and styles come from the folder of this script for both, so a fix does not wait for a release.
+# Version bar and styles come from the folder of this script for both, so a fix does not wait for a release.
 # Needs: pip install -r docs/requirements.txt. Works on copies, the checkouts stay as they are.
 set -euo pipefail
 
@@ -20,7 +20,13 @@ version_of() {
 	sed -n 's/^ \* Version: *\([0-9.]*\).*/\1/p' "$1/evangtermine.php" | head -n 1
 }
 
-# build <checkout> <channel> <folder below the root>
+current="$(version_of "$released")"
+coming="$(version_of "$next")"
+[ -n "$current" ] && [ -n "$coming" ] || { echo "No version in evangtermine.php"; exit 1; }
+# After a release both have the same number until develop gets a new one.
+[ "$current" != "$coming" ] || coming=""
+
+# build <checkout> <channel> <folder below the root> <its version> <the other version>
 build() {
 	local dir="$work/$2"
 	mkdir -p "$dir"
@@ -34,7 +40,8 @@ theme:
   custom_dir: overrides
 extra:
   channel: $2
-  released: $url
+  version: '$4'
+  other: '$5'
 extra_css:
   - assets/versions.css
 extra_javascript:
@@ -46,24 +53,17 @@ YAML
 	cp -R "$dir/site/." "$out/$3"
 }
 
-# The theme ignores a missing override without a warning: banner, noindex and picker would be gone unnoticed.
+# The theme ignores a missing override without a warning: version bar and noindex would be gone unnoticed.
 check() {
-	grep -q 'assets/versions.js' "$1" || { echo "No version picker in $1"; exit 1; }
+	grep -q 'class="et-version' "$1" || { echo "No version bar in $1"; exit 1; }
+	grep -q 'assets/versions.js' "$1" || { echo "No versions.js in $1"; exit 1; }
 	if grep -q 'name="robots" content="noindex"' "$1"; then found=yes; else found=no; fi
 	[ "$found" = "$2" ] || { echo "noindex in $1: $found, expected: $2"; exit 1; }
 }
 
-build "$released" released ""
-build "$next" next "next/"
+build "$released" released "" "$current" "$coming"
+build "$next" next "next/" "$coming" "$current"
 check "$out/index.html" no
 check "$out/next/index.html" yes
 
-version="$(version_of "$released")"
-[ -n "$version" ] || { echo "No version in evangtermine.php"; exit 1; }
-cat > "$out/versions.json" <<JSON
-[
-	{ "path": "", "title": "$version", "name": "$version (veröffentlichte Version)" },
-	{ "path": "next/", "title": "Nächste", "name": "Nächste Version (in Arbeit)" }
-]
-JSON
-echo "Site with $version and next/ written to $out"
+echo "Site with $current and next/ (${coming:-same version}) written to $out"

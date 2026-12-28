@@ -1,57 +1,26 @@
-// Version picker of the documentation site. Reads versions.json from the root of the site, written by build.sh.
-// Root = released version, /next/ = develop. The site has only these two, so no tool like "mike" is needed.
+// Version bar of the documentation site (overrides/main.html): its link leads to the start page of the other version.
+// If the other version has the page that is open, the link leads there, to the same heading.
 ( function () {
 	var script = document.currentScript;
-	var title = document.querySelector( '.md-header__title' );
-	if ( ! script || ! title || ! window.fetch ) {
+	var link = document.querySelector( '.et-version a' );
+	if ( ! script || ! link || ! window.fetch ) {
 		return;
 	}
 	// This file is in <root of the version>/assets/.
-	var versionRoot = new URL( '../', script.src );
-	var isNext = /\/next\/$/.test( versionRoot.pathname );
-	var siteRoot = isNext ? new URL( '../', versionRoot ) : versionRoot;
-
-	function show( versions ) {
-		var picker = document.createElement( 'nav' );
-		picker.className = 'et-version';
-		picker.setAttribute( 'aria-label', 'Version der Dokumentation' );
-		// "./": an address in the path ("/evangtermine/https://example.org/") must not lead to another site.
-		var page = './' + location.href.slice( versionRoot.href.length ).replace( /#.*/, '' );
-		versions.forEach( function ( version ) {
-			var start = new URL( version.path, siteRoot );
-			var link = document.createElement( 'a' );
-			link.href = start;
-			link.textContent = version.title;
-			link.title = version.name;
-			link.setAttribute( 'aria-label', version.name );
-			if ( isNext === ( 'next/' === version.path ) ) {
-				link.setAttribute( 'aria-current', 'true' );
-			} else {
-				// The same page, if the other version has it, at the same heading. Otherwise the start page.
-				var same = new URL( page, start );
-				fetch( same, { method: 'HEAD' } )
-					.then( function ( response ) {
-						if ( response.ok ) {
-							link.href = same;
-							link.addEventListener( 'click', function () {
-								link.hash = location.hash;
-							} );
-						}
-					} )
-					.catch( function () {} );
-			}
-			picker.appendChild( link );
-		} );
-		title.after( picker );
+	var root = new URL( '../', script.src ).href;
+	var page = location.origin + location.pathname;
+	if ( 0 !== page.indexOf( root ) ) {
+		return;
 	}
-
-	fetch( new URL( 'versions.json', siteRoot ) )
+	// "./": an address in the path ("/evangtermine/https://example.org/") must not lead to another site.
+	var same = new URL( './' + page.slice( root.length ), link.href );
+	fetch( same, { method: 'HEAD' } )
 		.then( function ( response ) {
-			return response.ok ? response.json() : [];
-		} )
-		.then( function ( versions ) {
-			if ( versions.length > 1 ) {
-				show( versions );
+			if ( response.ok ) {
+				link.href = same;
+				link.addEventListener( 'click', function () {
+					link.hash = location.hash;
+				} );
 			}
 		} )
 		.catch( function () {} );

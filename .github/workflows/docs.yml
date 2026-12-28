@@ -2,8 +2,8 @@ name: Docs
 
 # Builds the documentation (mkdocs.yml, docs/) with MkDocs Material.
 #   /       released version (master)
-#   /next/  next version (develop): banner and noindex
-# Both are built in one run and deployed together (.github/docs-site/build.sh), with a version picker in the header.
+#   /next/  next version (develop), noindex
+# Both are built in one run and deployed together (.github/docs-site/build.sh), with a version bar at the top.
 # Pull requests: strict build only, as a check (broken links fail it).
 # Needs two repo settings: Pages -> Source = GitHub Actions, and Environments -> github-pages allows master and develop.
 on:

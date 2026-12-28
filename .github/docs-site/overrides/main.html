@@ -7,10 +7,17 @@
 	{% endif %}
 {% endblock %}
 
-{#- The dashes: only spaces would already make an empty banner. -#}
-{% block announce -%}
-	{%- if config.extra.channel == "next" -%}
-		Diese Seiten beschreiben die <strong>nächste, noch nicht veröffentlichte</strong> Version.
-		<a href="{{ config.extra.released }}">Zur Dokumentation der veröffentlichten Version</a>
-	{%- endif -%}
-{%- endblock %}
+{#- Which version is open, and one link to the other one. versions.js leads it to the same page. -#}
+{% block announce %}
+	{% if config.extra.channel == "next" %}
+		<p class="et-version et-version-next">
+			<span>Sie lesen die Dokumentation zur <strong>kommenden Version{{ " " ~ config.extra.version if config.extra.version }}</strong>. Sie ist noch nicht veröffentlicht.</span>
+			<a href="{{ base_url.rstrip('/') }}/../">Zur aktuellen Version{{ " " ~ config.extra.other if config.extra.other }} wechseln</a>
+		</p>
+	{% else %}
+		<p class="et-version">
+			<span>Sie lesen die Dokumentation zur <strong>aktuellen Version{{ " " ~ config.extra.version if config.extra.version }}</strong>.</span>
+			<a href="{{ base_url.rstrip('/') }}/next/">Zur kommenden Version{{ " " ~ config.extra.other if config.extra.other }} wechseln</a>
+		</p>
+	{% endif %}
+{% endblock %}
