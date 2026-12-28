@@ -342,10 +342,12 @@ test.describe( 'base page without an event: own content or a redirect (#324)', (
 		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer' );
 		expect( moved.status() ).toBe( 302 );
 		// Without it some servers let browsers keep the redirect for 30 days (#345). Logged-in users get the header of WordPress.
-		const visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] } } );
+		// The cookie tells Playground not to log the visitor in, which would be another redirect.
+		const visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { Cookie: 'playground_auto_login_already_happened=1' } } );
 		for ( const [ path, status ] of [ [ '/veranstaltung/', 302 ], [ '/veranstaltung/2026-11-13-x-1001/', 301 ] ] ) {
 			const response = await noFollow( visitor, path );
 			expect( response.status(), path ).toBe( status );
+			expect( response.headers()[ 'x-redirect-by' ], path ).toBe( 'Evangelische Termine' );
 			expect( response.headers()[ 'cache-control' ], path ).toBe( 'max-age=0, must-revalidate' );
 		}
 		await visitor.dispose();
