@@ -1,6 +1,6 @@
 # Dokumentation: Evangelische Termine
 
-Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“ (Version 3.7). Sie beschreibt den Stand der Version 3.7; spätere Versionen können davon abweichen. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
+Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“. Zu welcher Version sie gehört, steht ganz oben auf jeder Seite. Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
 
 <a class="md-button md-button--primary" href="https://de.wordpress.org/plugins/evangtermine/">Plugin bei WordPress.org ansehen und herunterladen</a>
 
