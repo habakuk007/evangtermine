@@ -651,6 +651,11 @@ msgstr "Behoben: Ein Seiten-Cache behält die Meldung „Der Veranstaltungskalen
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "Fixed: in the JSON mode the arrows of the page numbers had a box inside the button."
+msgstr "Behoben: Im JSON-Modus hatten die Pfeile der Seitenzahlen einen Kasten in der Schaltfläche."
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "Changed: in the JSON mode the subtitle and the short description of an event are easier to tell from the text."
 msgstr "Geändert: Im JSON-Modus sind Untertitel und Kurzbeschreibung einer Veranstaltung leichter vom Text zu unterscheiden."
 
