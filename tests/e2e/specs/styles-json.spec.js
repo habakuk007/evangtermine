@@ -260,6 +260,13 @@ test( 'compact widget on a page without another list: it brings its own styleshe
 	await expect( page.locator( SHEET ) ).toHaveCount( 0 );
 	const row = page.locator( '.et_sidebar .et_compact .et_content_row' ).first();
 	await expect( row ).toHaveCSS( 'font-size', '14px' );
+	// A time stays on one line without a stylesheet of the lists too (#345).
+	expect( await row.locator( '.et_time' ).evaluate( ( time ) => {
+		time.parentNode.style.cssText = 'display: block; width: 2rem';
+		const lines = time.getClientRects().length;
+		time.parentNode.style.cssText = '';
+		return lines;
+	} ) ).toBe( 1 );
 	await expect( row ).toHaveCSS( 'display', 'flex' );
 	await expect( page.locator( '.et_sidebar .et_description' ) ).toHaveCount( 0 );
 	expect( ( await row.locator( 'a.et_link_title' ).boundingBox() ).height ).toBeGreaterThanOrEqual( 24 );

@@ -1060,15 +1060,15 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Escaped text for the output in which a time stays on one line, for example "18-20:30 Uhr": the stylesheets do not wrap
-	 * `et_time`, and the non-breaking space also works without them (own CSS). The dates of the calendar are always German.
+	 * Escaped text for the output in which a time stays on one line, for example "18-20:30 Uhr". The style is inline, because
+	 * the widget and lists with own CSS load no stylesheet of the plugin. The dates of the calendar are always German.
 	 *
 	 * @param string $text Text with times, for example "Di, 1.12. 18-20:30 Uhr".
 	 * @return string Escaped HTML.
 	 */
 	public static function time_html( $text ) {
 		$clock = '\d{1,2}(?:[:.]\d{2})?';
-		return (string) preg_replace( '/(?<![\d:.])(' . $clock . '(?: ?- ?' . $clock . ')?) Uhr\b/', "<span class=\"et_time\">\$1\xC2\xA0Uhr</span>", esc_html( (string) $text ) );
+		return (string) preg_replace( '/(?<![\d:.])(' . $clock . '(?: ?- ?' . $clock . ')?) Uhr\b/', "<span class=\"et_time\" style=\"white-space:nowrap\">\$1\xC2\xA0Uhr</span>", esc_html( (string) $text ) );
 	}
 
 	/**

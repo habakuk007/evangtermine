@@ -429,11 +429,6 @@ html:not(.et_js_share) .et_event .et_share {
 	list-style: none;
 }
 
-/* A time does not wrap at the dash (#345). */
-.et_event .et_time {
-	white-space: nowrap;
-}
-
 .et_event .et_event_dates li {
 	margin: 0;
 	padding: 0;

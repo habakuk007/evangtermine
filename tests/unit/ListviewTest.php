@@ -373,7 +373,7 @@ class ListviewTest extends Et_Test_Case {
 		// Only the space between a time and "Uhr" does not break.
 		Functions\when( 'esc_html' )->alias( 'htmlspecialchars' );
 		$time = static function ( $clock ) {
-			return '<span class="et_time">' . $clock . "\u{00A0}Uhr</span>";
+			return '<span class="et_time" style="white-space:nowrap">' . $clock . "\u{00A0}Uhr</span>";
 		};
 		$this->assertSame( 'Di, 1.12. - Do, 24.12. ' . $time( '24' ) . ', ' . $time( '9:30' ) . ', Die Uhr, 5 Uhren', Evangtermine_Listview::time_html( 'Di, 1.12. - Do, 24.12. 24 Uhr, 9:30 Uhr, Die Uhr, 5 Uhren' ) );
 		$this->assertSame( 'Mo, 11.1.2027 ' . $time( '19:30-21:30' ), Evangtermine_Listview::time_html( 'Mo, 11.1.2027 19:30-21:30 Uhr' ) );

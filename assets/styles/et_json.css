@@ -70,11 +70,6 @@
 
 /* ---------------------------------------------------------------- Lists */
 
-/* A time does not wrap at the dash (#345). */
-#et_container .et_time {
-	white-space: nowrap;
-}
-
 /* Jump target of the links that reload the page. */
 #et_calendar {
 	scroll-margin-block-start: 1rem;
