@@ -57,13 +57,13 @@
 	line-height: 1.35;
 }
 
-/* Short description (#330): stands out from the text below it. One line is bold, a longer text is not. One class, so the CSS of the site wins (the distance below: --et-lead-gap). */
-.et_event_lead {
+/* Short description (#330): stands out from the text below it. One line is bold, a longer text is not. Only the weight of an element, so one class in the CSS of the site wins, also if this file is loaded later (the distance below: --et-lead-gap). */
+p:where(.et_event .et_event_lead) {
 	font-size: 1.25em;
 	line-height: 1.4;
 }
 
-.et_event_lead_line {
+p:where(.et_event .et_event_lead_line) {
 	font-weight: 600;
 }
 
