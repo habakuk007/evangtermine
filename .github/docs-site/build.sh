@@ -55,7 +55,8 @@ YAML
 
 # The theme ignores a missing override without a warning: version bar and noindex would be gone unnoticed.
 check() {
-	grep -q 'class="et-version' "$1" && grep -q 'assets/versions.js' "$1" || { echo "No version bar in $1"; exit 1; }
+	grep -q 'class="et-version' "$1" || { echo "No version bar in $1"; exit 1; }
+	grep -q 'assets/versions.js' "$1" || { echo "No versions.js in $1"; exit 1; }
 	if grep -q 'name="robots" content="noindex"' "$1"; then found=yes; else found=no; fi
 	[ "$found" = "$2" ] || { echo "noindex in $1: $found, expected: $2"; exit 1; }
 }
