@@ -24,7 +24,9 @@ test.describe( 'et_panels in the JSON mode', () => {
 		await visit( page, PANELS );
 		const tiles = page.locator( '.et_panel .thumbnail' );
 		await expect( tiles.nth( 0 ).locator( '.et-datum' ) ).toHaveText( 'Do, 12.11.2026 14:30-16:30 Uhr' );
-		await expect( tiles.nth( 0 ).getByRole( 'heading', { level: 2 } ) ).toHaveText( 'Offener Kreis' );
+		await expect( tiles.nth( 0 ).locator( 'h5' ) ).toHaveText( 'Offener Kreis' );
+		// Browsers tell screen readers this level; getByRole() of Playwright only knows the one of the tag.
+		await expect( tiles.nth( 0 ).locator( 'h5' ) ).toHaveAttribute( 'aria-level', '2' );
 		// The time stays on one line in a narrow tile (#345).
 		const lines = await tiles.nth( 0 ).evaluate( ( tile ) => {
 			tile.style.width = '9rem';
