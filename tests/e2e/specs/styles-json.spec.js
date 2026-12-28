@@ -115,7 +115,6 @@ test.describe( 'list layout', () => {
 	} );
 
 	test( 'the arrows of the pager have no box and the same distance to the word (#337)', async ( { page } ) => {
-		await visit( page, `${ LIST }?et_page=2` );
 		const arrow = ( name ) => page.locator( `.et_pager_${ name }` ).evaluate( ( link ) => {
 			const span = link.querySelector( 'span' );
 			const css = getComputedStyle( span );
@@ -132,8 +131,11 @@ test.describe( 'list layout', () => {
 			};
 		} );
 		const plain = { border: '0px', image: 'none', shadow: 'none', size: true, gap: 0 };
-		expect( await arrow( 'prev' ) ).toEqual( plain );
+		// The list of the mock has two pages.
+		await visit( page, LIST );
 		expect( await arrow( 'next' ) ).toEqual( plain );
+		await visit( page, `${ LIST }?et_page=2` );
+		expect( await arrow( 'prev' ) ).toEqual( plain );
 	} );
 
 	test( 'keyboard focus is visible and motion and contrast preferences are respected', async ( { page } ) => {
