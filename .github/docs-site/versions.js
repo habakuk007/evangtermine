@@ -20,16 +20,22 @@
 		versions.forEach( function ( version ) {
 			var start = new URL( version.path, siteRoot );
 			var link = document.createElement( 'a' );
-			link.href = new URL( page, start );
+			link.href = start;
 			link.textContent = version.title;
+			link.title = version.name;
+			link.setAttribute( 'aria-label', version.name );
 			if ( isNext === ( 'next/' === version.path ) ) {
 				link.setAttribute( 'aria-current', 'true' );
 			} else {
-				// The page can be missing in the other version: then the link leads to its start page.
-				fetch( link.href, { method: 'HEAD' } )
+				// The same page, if the other version has it, at the same heading. Otherwise the start page.
+				var same = new URL( page, start );
+				fetch( same, { method: 'HEAD' } )
 					.then( function ( response ) {
-						if ( ! response.ok ) {
-							link.href = start;
+						if ( response.ok ) {
+							link.href = same;
+							link.addEventListener( 'click', function () {
+								link.hash = location.hash;
+							} );
 						}
 					} )
 					.catch( function () {} );
