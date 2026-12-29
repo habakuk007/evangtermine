@@ -8,6 +8,8 @@ https://www.example.org/veranstaltung/2026-11-23-orgelkonzert-8160643/
 
 Suchmaschinen können den Termin damit auf Ihrer Website finden, und Besucher können den Link weitergeben.
 
+![Seite einer Veranstaltung mit Bild, Datum im Kalenderblatt, Ort, Button „Zur Anmeldung“, Beschreibung und Angaben zu Eintritt, Ort und Kontakt](../assets/screenshots/veranstaltungsseite.png)
+
 Diese Seiten gibt es nur im [JSON-Modus](einstellungen.md#ausgabemodus). Außerdem braucht WordPress „sprechende“ Permalinks: Unter „Einstellungen“ > „Permalinks“ darf nicht „Einfach“ ausgewählt sein.
 
 ## Kurze, feste Adresse
@@ -91,6 +93,8 @@ Termine, die Sie im Kalender von einem anderen Veranstalter [übernommen](https:
 Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zeigen seine Seite und das Pop-up einen Button dazu. Die Beschriftung legen Sie im Kalender fest. Das Formular selbst öffnet sich bei den Evangelischen Terminen.
 
 ## Aufbau der Seite
+
+![Dieselbe Veranstaltungsseite auf dem Smartphone: Datum, Ort und der Button „Zur Anmeldung“ stehen über dem Bild](../assets/screenshots/veranstaltungsseite-telefon.png)
 
 Die Seite und das Pop-up zeigen den Termin in derselben Reihenfolge:
 

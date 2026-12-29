@@ -28,6 +28,7 @@ application/
 assets/                     <- bundled Bootstrap, jQuery, Font Awesome, CSS
 languages/readme-translations/     <- readme.txt translations (de, de formal) for translate.wordpress.org (not in the release)
 tests/e2e/                  <- Playwright tests against WordPress Playground (not in the release)
+tests/screenshots/                       ← script, made-up events and drawings for the screenshots (WordPress.org, docs); not in the release
 docs/specs/                 <- design specs, e.g. 4.0-event-pages.md for epic #107 (not in the release)
 readme.txt                  <- WordPress.org listing
 ```
@@ -90,6 +91,9 @@ npm run test:e2e:live
 
 # Start the test site for manual testing: http://127.0.0.1:8881
 npm run playground
+
+# Take the screenshots for WordPress.org and the docs with made-up events, see tests/screenshots/README.md
+npm run screenshots
 
 # Generate .pot translation file (requires WP-CLI)
 composer make:pot   # -> languages/evangtermine.pot (WP-CLI i18n from Composer, no global wp)

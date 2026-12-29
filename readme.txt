@@ -191,11 +191,14 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Screenshots ==
 
-1. Settings of the plugin
-2. Output of the shortcode `[et_veranstalter]`
-3. Output of the shortcode `[et_teaser]`
-4. Widget settings
-5. Output of the widget
+1. The page of an event on your site
+2. Event list with filters: `[et_veranstalter]`
+3. Events as tiles with images: `[et_panels]`
+4. Small calendar, a click opens the event in a popup: `[et_minical]`
+5. Short list of the next events: `[et_teaser]`
+6. The page of an event on a phone
+7. Settings of the plugin
+8. Widget: settings and output
 
 == Changelog ==
 

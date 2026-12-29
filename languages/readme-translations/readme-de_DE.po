@@ -296,24 +296,36 @@ msgid "External service"
 msgstr "Externer Dienst"
 
 #. Screenshot description.
-msgid "Output of the widget"
-msgstr "Ausgabe des Widgets"
+msgid "The page of an event on your site"
+msgstr "Die Seite einer Veranstaltung auf deiner Website"
 
 #. Screenshot description.
-msgid "Widget settings"
-msgstr "Widget-Einstellungen"
+msgid "Event list with filters: <code>[et_veranstalter]</code>"
+msgstr "Terminliste mit Filtern: <code>[et_veranstalter]</code>"
 
 #. Screenshot description.
-msgid "Output of the shortcode <code>[et_teaser]</code>"
-msgstr "Ausgabe des Shortcodes <code>[et_teaser]</code>"
+msgid "Events as tiles with images: <code>[et_panels]</code>"
+msgstr "Termine als Kacheln mit Bildern: <code>[et_panels]</code>"
 
 #. Screenshot description.
-msgid "Output of the shortcode <code>[et_veranstalter]</code>"
-msgstr "Ausgabe des Shortcodes <code>[et_veranstalter]</code>"
+msgid "Small calendar, a click opens the event in a popup: <code>[et_minical]</code>"
+msgstr "Kleiner Kalender, ein Klick öffnet die Veranstaltung im Pop-up: <code>[et_minical]</code>"
+
+#. Screenshot description.
+msgid "Short list of the next events: <code>[et_teaser]</code>"
+msgstr "Kurze Liste der nächsten Termine: <code>[et_teaser]</code>"
+
+#. Screenshot description.
+msgid "The page of an event on a phone"
+msgstr "Die Seite einer Veranstaltung auf dem Smartphone"
 
 #. Screenshot description.
 msgid "Settings of the plugin"
 msgstr "Einstellungen des Plugins"
+
+#. Screenshot description.
+msgid "Widget: settings and output"
+msgstr "Widget: Einstellungen und Ausgabe"
 
 #. Found in description header.
 msgid "Widget"

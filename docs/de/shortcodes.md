@@ -21,6 +21,8 @@ Bitte beachten Sie:
 
 ## `[et_veranstalter]`
 
+![Terminliste mit den Filtern Monat, Suche, Kategorie, Zielgruppe und Highlights, darunter die Termine nach Monaten geordnet](../assets/screenshots/liste.png)
+
 Die vollständige Terminliste mit Filterformular (Kategorie, Datum, Suche und weitere), Blätterfunktion und Detailansicht eines Termins. Die Auswahl der Besucher steht in der Adresse der Seite (zum Beispiel `?eventtype=1&pageID=2`, im JSON-Modus `?et_type=1&et_page=2`, siehe [Parameter](parameter.md)), ein Link auf die gefilterte Liste lässt sich also weitergeben. Der Link „Zurücksetzen“ im Filter führt zu den Vorgaben des Shortcodes zurück. Das Plugin verwendet keine PHP-Session.
 
 ```text
@@ -37,6 +39,8 @@ Hinweise:
 
 ## `[et_teaser]`
 
+![Kurze Terminliste mit Datum, Uhrzeit, Titel, Beschreibung und Ort von vier Terminen, ein Highlight hat einen goldenen Balken](../assets/screenshots/teaser.png)
+
 Eine einfache Terminliste ohne Suchformular. Die Ausgabe wird zwischengespeichert (im JSON-Modus 15 Minuten, im Kompatibilitätsmodus 5), neue Termine erscheinen also mit etwas Verzögerung (siehe [FAQ](faq.md#neue-termine-erscheinen-im-widget-nicht-sofort)).
 
 ```text
@@ -51,6 +55,8 @@ Für Termine ohne eigene Seite gilt: Ein Klick auf einen Termin öffnet die Deta
 
 ## `[et_panels]`
 
+![Sechs Termine als Kacheln mit Bild, Datum, Titel, Ort und dem Button „Details“, ein Highlight hat einen goldenen Rand](../assets/screenshots/kacheln.png)
+
 Die Termine als Kacheln mit Bild. Die Gestaltung nutzt Bootstrap 3 (nur CSS) und Font Awesome 4.7, beides aus dem Plugin. Unter der Liste erscheint im Kompatibilitätsmodus ein Feld „Mehr laden“; wie Sie es ausblenden, steht in [Eigenes CSS](eigenes-css.md#das-feld-mehr-laden-ausblenden).
 
 Im JSON-Modus baut das Plugin die Kacheln selbst auf: ohne Bootstrap, Font Awesome und Skripte des Kalenderservers, mit einem eigenen Stylesheet (`et_panels.css`). `itemsperpage` legt fest, wie viele Kacheln zuerst erscheinen. Gibt es weitere Termine, folgt unter den Kacheln die Schaltfläche „Weitere Termine laden“: Sie lädt die nächsten Kacheln von Ihrer eigenen Website nach (der Browser fragt den Kalenderserver nie), setzt den Fokus auf die erste neue Kachel und kündigt die Zahl der neuen Kacheln an; nach der letzten Seite verschwindet sie. Ohne JavaScript ist die Schaltfläche ein Link auf die nächste Seite der Kacheln (`?et_page=2`), dort führt „Vorherige Termine“ zurück. Der Parameter `et_page` gilt für die ganze Seite; mehrere `[et_panels]` oder ein `[et_veranstalter]` auf derselben Seite blättern dann gemeinsam. „Details“ öffnet den Termin in einem Pop-up auf der Seite (wie beim Teaser, siehe unten); mit Rechtsklick, mittlerer Maustaste oder ohne JavaScript öffnet er sich in einem neuen Fenster. Die Bilder werden bei der ersten Ausgabe auf Ihren Server geladen (höchstens vier neue Bilder je Seitenaufruf, der Rest folgt beim nächsten Aufruf) und von dort ausgeliefert. Das Datum steht unter dem Bild. Urheber und Lizenz stehen im Pop-up und auf der Seite des Termins.
@@ -64,6 +70,8 @@ Alle Kacheln sind gleich groß: Jedes Bild steht vollständig in einem Quadrat, 
 ```
 
 ## `[et_minical]`
+
+![Links der Mini-Kalender mit markierten Tagen und den Terminen des ausgewählten Tages, rechts das Pop-up mit den Angaben zu einem Termin](../assets/screenshots/kalender.png)
 
 Der Mini-Kalender von Evangelische Termine: ein Monatskalender, in beiden Ausgabemodi gleich.
 
