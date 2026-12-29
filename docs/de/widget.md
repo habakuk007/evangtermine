@@ -8,7 +8,7 @@ Das Widget zeigt eine Terminliste wie `[et_teaser]`, ohne Suchformular. Im JSON-
 
 ## Felder
 
-Die Felder eines neuen Widgets sind mit den [Einstellungen](einstellungen.md) vorbelegt (und, wo es keine Einstellung gibt, mit den Standardwerten). Lassen Sie ein Feld, das einen Wert braucht (Veranstalter-ID, Termine pro Seite), nicht leer: Ein leeres Feld überschreibt den Wert aus den Einstellungen mit „leer“.
+Die Felder eines neuen Widgets sind mit den [Einstellungen](einstellungen.md) vorbelegt (und, wo es keine Einstellung gibt, mit den Standardwerten). Lassen Sie ein Feld, das einen Wert braucht (Veranstalter-ID, Termine pro Seite „itemsPerPage“), nicht leer: Ein leeres Feld überschreibt den Wert aus den Einstellungen mit „leer“.
 
 | Feld im Formular | Parameter | Standard |
 |------------------|-----------|----------|

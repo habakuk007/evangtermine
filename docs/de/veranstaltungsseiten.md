@@ -98,7 +98,7 @@ Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zei
 
 Die Seite und das Pop-up zeigen den Termin in derselben Reihenfolge:
 
-- **Oben** stehen Titel und Untertitel, das Datum mit einem Kalenderblatt, der Ort und das Bild mit Urheber und Lizenz. Bei einem Highlight leuchtet das Kalenderblatt golden. Auf breiten Bildschirmen fließt der Text um das Bild, auf dem Smartphone steht das Bild darüber.
+- **Oben** stehen Titel und Untertitel, das Datum mit einem Kalenderblatt, der Ort und das Bild mit Urheber und Lizenz. Bei einem Highlight leuchtet das Kalenderblatt golden. Auf breiten Bildschirmen fließt der Text um das Bild, auf dem Smartphone steht das Bild zwischen diesen Angaben und der Beschreibung.
 - **Kurzbeschreibung:** Sie ist größer als der Text darunter. Bis 80 Zeichen in einer Zeile ist sie auch fett und wirkt wie eine kleine Überschrift.
 - **Ausführliche Beschreibung** und weitere Angaben, siehe unten.
 - **Weitere Termine:** Hat der Termin im Kalender mehrere Daten, stehen hier bis zu fünf kommende als Links. Vergangene erscheinen nicht.

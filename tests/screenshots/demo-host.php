@@ -107,6 +107,7 @@ function et_shots_events() {
  * @return false|array|WP_Error
  */
 function et_shots_request( $pre, $args, $url ) {
+	// The host is the default of the setting "ethost", which the blueprint leaves as it is.
 	$parts = wp_parse_url( $url );
 	if ( ! isset( $parts['host'], $parts['path'] ) || 'www.evangelische-termine.de' !== $parts['host'] ) {
 		return $pre;
@@ -120,7 +121,11 @@ function et_shots_request( $pre, $args, $url ) {
 	if ( 0 === strpos( $module, 'Upload/' ) ) {
 		// PNG files that run.js made from the drawings in "images".
 		$type = 'image/png';
-		$body = (string) file_get_contents( __DIR__ . '/.tmp/' . basename( $module ) );
+		$file = __DIR__ . '/.tmp/' . basename( $module );
+		if ( ! is_file( $file ) ) {
+			return new WP_Error( 'http_request_failed', 'Screenshots: no drawing ' . basename( $module ) );
+		}
+		$body = (string) file_get_contents( $file );
 	} elseif ( 'json' === $module && isset( $query['ID'] ) ) {
 		$body = 'Diese Veranstaltung existiert nicht.';
 		foreach ( et_shots_events() as $fields ) {

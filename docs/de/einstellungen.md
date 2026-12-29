@@ -8,6 +8,8 @@ In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
 ![Einstellungsseite mit den drei Bereichen „Deine Termine“, „Termine auf einer Seite einfügen“ und „Anzeige anpassen“](../assets/screenshots/einstellungen.png)
 
+Das Bild zeigt die Anrede mit „du“. Ist als Sprache der Website „Deutsch (Sie)“ eingestellt, erscheint die Seite mit „Sie“.
+
 Oben steht, ob alles eingerichtet ist oder was noch fehlt. Darunter folgen:
 
 1. **Ihre Termine (erforderlich):** die Veranstalter-ID. Mehr braucht das Plugin nicht.

@@ -28,9 +28,12 @@ async function drawings( browser ) {
 }
 
 // Waits until the last step of the blueprint has created the pages.
-async function ready( context ) {
+async function ready( context, server ) {
 	const end = Date.now() + 300000;
 	while ( Date.now() < end ) {
+		if ( server && null !== server.exitCode ) {
+			throw new Error( `The test site has stopped (exit code ${ server.exitCode }), see the messages above.` );
+		}
 		try {
 			const response = await context.request.get( `${ base }/kalender/`, { timeout: 60000 } );
 			if ( 200 === response.status() && ( await response.text() ).includes( 'et_minicalendar' ) ) {
@@ -100,7 +103,10 @@ const SHOTS = {
 		// et_count.js empties this line for a moment, so that screen readers announce it.
 		await page.locator( '.et_count' ).filter( { hasText: /\d/ } ).waitFor();
 		await page.waitForTimeout( 300 );
-		await shot( page, 'main', out( 'liste' ), { margin: 0, maxHeight: 1000 } );
+		// End below the third event, not in the middle of a row.
+		const bottom = await page.locator( '#et_container a' ).filter( { hasText: EVENT } ).first().evaluate( ( link ) => link.closest( '.et_content_title' ).parentElement.getBoundingClientRect().bottom );
+		const main = await page.locator( 'main' ).boundingBox();
+		await shot( page, 'main', out( 'liste' ), { margin: 0, maxHeight: bottom - main.y } );
 	},
 	async kacheln( context ) {
 		// The plugin loads four new images per page view, so the second view has all of them.
@@ -173,21 +179,40 @@ const SHOTS = {
 	},
 };
 
+// Is something answering on the port already? Then the pictures could come from an old test site.
+async function portInUse() {
+	try {
+		await fetch( `${ base }/wp-includes/images/blank.gif`, { signal: AbortSignal.timeout( 5000 ) } );
+		return true;
+	} catch ( error ) {
+		return 'TimeoutError' === error.name;
+	}
+}
+
 ( async () => {
+	// Only some of them: npm run screenshots -- liste kacheln
+	const wanted = process.argv.slice( 2 );
+	const unknown = wanted.filter( ( name ) => ! NAMES.includes( name ) );
+	if ( unknown.length ) {
+		throw new Error( `Unknown: ${ unknown.join( ', ' ) }. Possible names: ${ NAMES.join( ', ' ) }` );
+	}
+	const running = '1' === process.env.ET_SHOTS_RUNNING;
+	if ( ! running && ( await portInUse() ) ) {
+		throw new Error( `Port ${ port } is in use. Stop the program there or set ET_SHOTS_PORT.` );
+	}
 	fs.mkdirSync( tmp, { recursive: true } );
 	fs.mkdirSync( DOCS, { recursive: true } );
 	const browser = await chromium.launch();
 	let server = null;
 	try {
 		await drawings( browser );
-		if ( '1' !== process.env.ET_SHOTS_RUNNING ) {
+		if ( ! running ) {
+			// The file behind the command wp-playground-cli: started directly, so that kill() stops the site itself and not a shell.
 			const cli = path.join( root, 'node_modules', '@wp-playground', 'cli', 'wp-playground.js' );
 			server = spawn( process.execPath, [ cli, 'server', '--auto-mount', '--login', `--port=${ port }`, '--blueprint=tests/screenshots/blueprint.json' ], { cwd: root, stdio: 'inherit' } );
 		}
 		const context = await browser.newContext( { deviceScaleFactor: 2, locale: 'de-DE', timezoneId: 'Europe/Berlin' } );
-		await ready( context );
-		// Only some of them: npm run screenshots -- liste kacheln
-		const wanted = process.argv.slice( 2 );
+		await ready( context, server );
 		for ( const name of NAMES.filter( ( entry ) => ! wanted.length || wanted.includes( entry ) ) ) {
 			await SHOTS[ name ]( context );
 			fs.copyFileSync( out( name ), path.join( WPORG, `screenshot-${ NAMES.indexOf( name ) + 1 }.png` ) );
