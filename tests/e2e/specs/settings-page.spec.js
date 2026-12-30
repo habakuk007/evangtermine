@@ -98,7 +98,7 @@ test( 'saving with the collapsed part keeps its values and names them', async ( 
 test( 'the link to Google Maps is on by default and can be switched off', async ( { page, site } ) => {
 	await start( site );
 	const link = page.locator( '.et_place_google a' );
-	await visit( page, '/veranstaltung/1001/' );
+	await visit( page, '/veranstaltung/2026-11-12-offener-kreis-1001/' );
 	await expect( link ).toHaveAttribute( 'href', 'https://www.google.com/maps/search/?api=1&query=48.1%2C11.5' );
 	await expect( link ).toHaveAccessibleName( 'Open in Google Maps (Gemeindehaus Musterstadt) (external link)' );
 	expect( page.externalRequests.filter( ( url ) => /google|gstatic/.test( url ) ), 'requests to Google without a click' ).toEqual( [] );
@@ -108,7 +108,7 @@ test( 'the link to Google Maps is on by default and can be switched off', async 
 	await box.uncheck();
 	await save( page );
 	await expect( box ).not.toBeChecked();
-	await visit( page, '/veranstaltung/1001/' );
+	await visit( page, '/veranstaltung/2026-11-12-offener-kreis-1001/' );
 	await expect( page.locator( '.et_event_place' ) ).toBeVisible();
 	await expect( link ).toHaveCount( 0 );
 } );
