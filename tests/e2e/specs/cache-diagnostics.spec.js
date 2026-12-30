@@ -3,7 +3,11 @@ const { test, expect, visit, openExperts } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
 
-test.beforeEach( ( { page } ) => openExperts( page ) );
+test.beforeEach( async ( { page } ) => {
+	await openExperts( page );
+	// The page asks for the name of the organizer afterwards (#341), which adds entries to the cache that is counted here.
+	await page.route( /action=evangtermine_names/, ( route ) => route.abort() );
+} );
 
 function row( page, label ) {
 	return page.locator( '#et_cache_diagnostics ~ table tr' ).filter( { has: page.locator( 'th', { hasText: label } ) } );
