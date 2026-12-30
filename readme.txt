@@ -204,6 +204,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 = 4.1.0 =
 * Added: a link to Google Maps at the place of an event, next to the link to OpenStreetMap. Nothing is loaded from Google before a click. The setting "Map of the place" switches it off.
+* Added: an RSS feed and a calendar to subscribe to (iCal) with all public events of the next 12 months. The addresses are in the settings; links below the lists can be switched on there.
 * Added: the settings page shows the name of the organizer and the deanery next to the number, so that a typing mistake is noticed.
 
 = 4.0.0 =

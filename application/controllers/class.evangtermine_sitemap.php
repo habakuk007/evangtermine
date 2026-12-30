@@ -273,7 +273,7 @@ class Evangtermine_Sitemap {
 	 * @param string $value Value of the calendar.
 	 * @return int 0 if it is not understood.
 	 */
-	private static function timestamp( $value ) {
+	public static function timestamp( $value ) {
 		$date = DateTimeImmutable::createFromFormat( '!d.m.Y H:i', substr( trim( (string) $value ), 0, 16 ), new DateTimeZone( 'Europe/Berlin' ) );
 		return $date ? $date->getTimestamp() : 0;
 	}
@@ -284,7 +284,7 @@ class Evangtermine_Sitemap {
 	 * @param array $event Normalised event.
 	 * @return int
 	 */
-	private static function end_time( array $event ) {
+	public static function end_time( array $event ) {
 		$end = (string) $event['end_rfc'];
 		// An end at midnight belongs to an event without an exact time.
 		if ( '' !== $end && empty( $event['all_day'] ) ) {

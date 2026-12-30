@@ -449,6 +449,45 @@
 	}
 }
 
+/* ------------------------------------------------ RSS feed and calendar */
+
+#et_container .et_feeds {
+	margin-block-start: 1.5rem;
+	font-size: 0.875em;
+}
+
+#et_container .et_feeds p,
+#et_container .et_feeds ul {
+	margin: 0;
+	padding: 0;
+}
+
+#et_container .et_feeds ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+	list-style: none;
+}
+
+#et_container .et_feeds li {
+	margin: 0;
+	padding: 0;
+}
+
+#et_container .et_feeds a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.75rem;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+@media print {
+	#et_container .et_feeds {
+		display: none;
+	}
+}
+
 /* ------------------------------------------------ User preferences */
 
 @media (prefers-reduced-motion: reduce) {

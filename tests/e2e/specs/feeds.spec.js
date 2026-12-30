@@ -1,0 +1,84 @@
+// RSS feed and calendar with all events (issues #300 and #301).
+const { test, expect, visit } = require( '../helpers' );
+
+test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952' } } } );
+
+const RSS = '/veranstaltung/rss/';
+const ICAL = '/veranstaltung/ical/';
+const feedRequests = async ( site ) => ( await site.call( 'state' ) ).requests.filter( ( entry ) => entry.query.end && '300' === entry.query.itemsPerPage );
+
+test.beforeEach( async ( { site } ) => {
+	await site.call( 'event-page' );
+} );
+
+test( 'both feeds use the same requests, have stable IDs and are not indexed', async ( { page, request, site } ) => {
+	const rss = await request.get( RSS );
+	expect( rss.status() ).toBe( 200 );
+	expect( rss.headers()[ 'content-type' ] ).toContain( 'application/rss+xml' );
+	expect( rss.headers()[ 'x-robots-tag' ] ).toBe( 'noindex' );
+	const xml = await rss.text();
+	const parsed = await page.evaluate( ( text ) => {
+		const doc = new DOMParser().parseFromString( text, 'application/xml' );
+		return { error: doc.querySelectorAll( 'parsererror' ).length, guids: [ ...doc.querySelectorAll( 'item > guid' ) ].map( ( node ) => node.textContent ), links: [ ...doc.querySelectorAll( 'item > link' ) ].map( ( node ) => node.textContent ) };
+	}, xml );
+	expect( parsed.error ).toBe( 0 );
+	expect( parsed.guids ).toEqual( [ 'et-5001@evangelische-termine', 'et-5002@evangelische-termine' ] );
+	expect( parsed.links[ 0 ] ).toMatch( /\/veranstaltung\/\d{4}-\d{2}-\d{2}-sitemap-5001-5001\/$/ );
+
+	const ical = await request.get( ICAL );
+	expect( ical.status() ).toBe( 200 );
+	expect( ical.headers()[ 'content-type' ] ).toContain( 'text/calendar' );
+	const text = await ical.text();
+	expect( text.match( /UID:et-\d+/g ) ).toEqual( [ 'UID:et-5000', 'UID:et-5001', 'UID:et-5002' ] );
+	expect( text ).toContain( 'X-WR-CALNAME:' );
+
+	// Unchanged: no second transfer. And never a further request to the calendar.
+	expect( ( await request.get( RSS, { headers: { 'If-None-Match': rss.headers().etag } } ) ).status() ).toBe( 304 );
+	expect( await feedRequests( site ) ).toHaveLength( 3 );
+} );
+
+test( 'other spellings lead to the address, and without event pages there are no feeds', async ( { request, site } ) => {
+	const response = await request.get( '/veranstaltung/RSS', { maxRedirects: 0 } );
+	expect( response.status() ).toBe( 301 );
+	expect( response.headers().location ).toMatch( /\/veranstaltung\/rss\/$/ );
+	// The feed of WordPress itself is another one.
+	expect( await ( await request.get( '/feed/' ) ).text() ).not.toContain( 'evangelische-termine' );
+
+	await site.reset( { options: { evangtermine_mode: 'compat', vid: '952' } } );
+	// `/rss/` below a page is the comment feed of WordPress then.
+	expect( await ( await request.get( RSS ) ).text() ).not.toContain( 'evangelische-termine' );
+	expect( ( await request.get( ICAL ) ).status() ).toBe( 404 );
+} );
+
+test( 'the calendar does not answer: 503 without stored events', async ( { request, site } ) => {
+	await site.config( { fail: 'error' } );
+	const response = await request.get( ICAL );
+	expect( response.status() ).toBe( 503 );
+	expect( response.headers()[ 'retry-after' ] ).toBeTruthy();
+} );
+
+test( 'the page with all events announces the feed; links below the lists only with the setting', async ( { page } ) => {
+	await visit( page, '/wp-admin/options-general.php?page=options.php' );
+	const box = page.locator( '#et_option_feed_links' );
+	await expect( box ).not.toBeChecked();
+	await expect( page.locator( '.et_feed_address code' ) ).toHaveText( [ /\/veranstaltung\/rss\/$/, /\/veranstaltung\/ical\/$/ ] );
+	const list = await page.locator( '#et_status a' ).first().getAttribute( 'href' );
+
+	await visit( page, list );
+	await expect( page.locator( 'head link[type="application/rss+xml"][href$="/veranstaltung/rss/"]' ) ).toHaveCount( 1 );
+	await expect( page.locator( '.et_feeds' ) ).toHaveCount( 0 );
+	await visit( page, '/et-panels/' );
+	await expect( page.locator( 'head link[href$="/veranstaltung/rss/"]' ) ).toHaveCount( 0 );
+
+	await visit( page, '/wp-admin/options-general.php?page=options.php' );
+	await box.check();
+	await page.locator( '#submit' ).click();
+	await expect( box ).toBeChecked();
+	for ( const path of [ '/et-veranstalter/', '/et-panels/' ] ) {
+		await visit( page, path );
+		await expect( page.locator( '.et_feeds a' ), path ).toHaveText( [ 'RSS feed', 'Subscribe to the calendar', 'Download the calendar file' ] );
+		await expect( page.getByRole( 'link', { name: 'Subscribe to the calendar' } ) ).toHaveAttribute( 'href', /^webcal:\/\/.*\/veranstaltung\/ical\/$/ );
+	}
+	await visit( page, '/et-teaser/' );
+	await expect( page.locator( '.et_feeds' ) ).toHaveCount( 0 );
+} );

@@ -41,9 +41,9 @@ class Evangtermine_Eventpage {
 	const SEGMENT_PATTERN = '/^(\d{4}-\d{2}-\d{2})-(?:([a-z0-9-]*?)-)?([0-9]{1,12})$/iD';
 
 	/**
-	 * Raise it when add_rules() changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
+	 * Raise it when add_rules() here or in Evangtermine_Feeds changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
 	 */
-	const RULES_VERSION = 2;
+	const RULES_VERSION = 3;
 
 	/**
 	 * Pattern of the short address: the ID alone. At least five digits: `/<page>/2/` is a part of a page and `/<page>/2026/` can be a year archive.
@@ -401,7 +401,7 @@ class Evangtermine_Eventpage {
 	 * @param string $url Canonical URL.
 	 * @return bool
 	 */
-	private static function is_request_url( $url ) {
+	public static function is_request_url( $url ) {
 		$request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared.
 		$request = is_string( $request ) ? (string) wp_parse_url( $request, PHP_URL_PATH ) : '';
 		$wanted  = (string) wp_parse_url( $url, PHP_URL_PATH );

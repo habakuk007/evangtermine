@@ -113,6 +113,23 @@ Am Ende stehen kleine Schaltflächen:
 | Teilen | öffnet das Teilen-Menü des Geräts; nur auf Smartphones und Tablets, deren Browser es anbietet |
 | Drucken | druckt den Termin; nicht auf dem Smartphone |
 
+## RSS-Feed und Kalender
+
+Besucher können allen öffentlichen Terminen folgen. Dafür gibt es zwei Adressen unterhalb der Veranstaltungsseite. Sie funktionieren immer und stehen in den [Einstellungen](einstellungen.md) bei „RSS-Feed und Kalender“ zum Kopieren:
+
+| Adresse, zum Beispiel | Wofür |
+|---|---|
+| `https://www.example.org/veranstaltung/rss/` | RSS-Feed für Feedreader und andere Websites |
+| `https://www.example.org/veranstaltung/ical/` | Kalender für Apple Kalender, Google Kalender, Outlook und andere |
+
+- **Welche Termine:** die öffentlichen Termine mit eigener Seite, die nächsten 12 Monate, höchstens 300. Der Kalender enthält außerdem die Termine der letzten 30 Tage. Interne Termine sind nicht dabei.
+- **Links unter den Listen:** Sie sind ausgeschaltet. Mit der Einstellung „RSS-Feed und Kalender“ erscheinen unter `[et_veranstalter]` und `[et_panels]` drei Links: „RSS-Feed“, „Kalender abonnieren“ und „Kalenderdatei herunterladen“.
+- **Abonnieren oder herunterladen:** Ein abonnierter Kalender aktualisiert sich von selbst. Wie oft, bestimmt die Kalender-App, bei Google kann es einen Tag dauern. Die Datei enthält nur den heutigen Stand.
+- **Google Kalender:** Dort fügt man die Adresse am Computer unter „Weitere Kalender“ > „Per URL“ ein.
+- **Aktualität:** Das Plugin holt die Termine höchstens einmal pro Stunde vom Kalender, auch bei vielen Abonnenten. „Cache leeren“ holt sie sofort neu.
+
+Suchmaschinen nehmen beide Adressen nicht auf. Feedreader finden den RSS-Feed auch über die Seite mit allen Terminen.
+
 ## Welche Angaben erscheinen
 
 Je nach Eingabemaske hat ein Termin im Kalender weitere Felder. Seine Seite und das Pop-up ordnen sie so:
