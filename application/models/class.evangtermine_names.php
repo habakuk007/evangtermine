@@ -22,6 +22,9 @@ class Evangtermine_Names {
 	// Highest number of IDs of a field that get a name: one request to the calendar for each organizer.
 	const MAX = 20;
 
+	// Pause in seconds before the calendar is asked for the same IDs again.
+	const PAUSE = 300;
+
 	/**
 	 * Stored names of the IDs in a setting.
 	 *
@@ -39,7 +42,8 @@ class Evangtermine_Names {
 	}
 
 	/**
-	 * Asks the calendar for the names that are not stored. Without an answer nothing is stored.
+	 * Asks the calendar for the names that are not stored. Without an answer no name is stored, and the next
+	 * attempt waits for PAUSE seconds.
 	 *
 	 * @param string                      $dimension Setting: vid or region.
 	 * @param string                      $value     Value of the setting.
@@ -51,6 +55,12 @@ class Evangtermine_Names {
 		if ( empty( $missing ) ) {
 			return;
 		}
+		// Stored before the request: it also counts if the server stops a long request.
+		$pause = self::cache_id( $dimension, 'pause ' . implode( ',', $missing ) );
+		if ( null !== Evangtermine_Datacache::get_fresh( self::TYPE, $pause ) ) {
+			return;
+		}
+		Evangtermine_Datacache::store( self::TYPE, $pause, 'pause', self::PAUSE, 0 );
 		$layer = null === $layer ? new Evangtermine_Datalayer() : $layer;
 		$found = 'region' === $dimension ? self::deaneries( $layer, $missing ) : self::organisers( $layer, $missing );
 		foreach ( $found as $id => $name ) {
@@ -68,7 +78,7 @@ class Evangtermine_Names {
 	 *
 	 * @param Evangtermine_Datalayer $layer Data layer.
 	 * @param string[]               $ids   Organizer IDs.
-	 * @return array ID => name or an empty text; IDs without an answer are missing.
+	 * @return array ID => name or an empty text; IDs without an answer or with an event without a name are missing.
 	 */
 	private static function organisers( $layer, array $ids ) {
 		$results = $layer->get_lists( array_map( array( 'Evangtermine_Scope', 'organiser_params' ), $ids ), array( 'ttl' => Evangtermine_Datacache::TTL_NEGATIVE ) );
@@ -77,8 +87,12 @@ class Evangtermine_Names {
 			if ( Evangtermine_Datalayer::STATUS_OK !== $results[ $index ]['status'] ) {
 				continue;
 			}
-			$organiser    = isset( $results[ $index ]['data'][0]['organiser'] ) ? $results[ $index ]['data'][0]['organiser'] : array();
-			$names[ $id ] = isset( $organiser['id'], $organiser['name'] ) && $id === (string) $organiser['id'] ? trim( $organiser['name'] ) : '';
+			$organiser = isset( $results[ $index ]['data'][0]['organiser'] ) ? $results[ $index ]['data'][0]['organiser'] : array();
+			$own       = isset( $organiser['id'], $organiser['name'] ) && $id === (string) $organiser['id'];
+			$name      = $own ? trim( $organiser['name'] ) : '';
+			if ( ! $own || '' !== $name ) {
+				$names[ $id ] = $name;
+			}
 		}
 		return $names;
 	}

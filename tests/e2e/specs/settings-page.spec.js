@@ -74,7 +74,11 @@ test( 'the names of the organizers and deaneries stand next to their numbers', a
 	await expect( vid ).toHaveCount( 0 );
 	await expect( status ).toContainText( 'Organizer 1474, 952' );
 
-	await site.config( { fail: '' } );
+	// Without the nonce of the page there is no answer.
+	expect( ( await page.request.get( '/wp-admin/admin-ajax.php?action=evangtermine_names&_ajax_nonce=wrong' ) ).status() ).toBe( 403 );
+
+	// The calendar answers again (the reset also ends the pause after the attempt).
+	await start( site, { vid: '952,1474', region: '407,123' } );
 	await visit( page, OPTIONS_PAGE );
 	await expect( vid ).toHaveText( [ '952 – Evang.-Luth. Kirchengemeinde Musterstadt', '1474 – No events found for this number. Please check it.' ] );
 	await expect( region ).toHaveText( [ '407 – Weilheim', '123 – The calendar does not know this number. Please check it.' ] );

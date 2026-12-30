@@ -47,6 +47,9 @@ class NamesTest extends Et_Data_Test_Case {
 		$layer = $this->make_layer();
 		Evangtermine_Names::load( 'region', '407,123', $layer );
 		$this->assertSame( array_fill_keys( array( 407, 123 ), null ), Evangtermine_Names::known( 'region', '407,123' ), 'No answer: nothing is stored.' );
+		Evangtermine_Names::load( 'region', '407,123', $layer );
+		$this->assertCount( 1, $layer->rounds, 'A pause after an attempt.' );
+		$this->transients = array();
 
 		$layer                                = $this->make_layer();
 		$layer->answers['subregions.json'] = array( 200, '[{"id":407,"name":"Weilheim"}]' );

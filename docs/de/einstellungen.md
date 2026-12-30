@@ -58,7 +58,9 @@ Die ID Ihres Veranstalters bei Evangelische Termine. Ohne ID zeigt das Plugin ke
 
 Beispiel für mehrere Veranstalter: `952,988`
 
-Unter dem Feld steht nach dem Speichern der Name zu jeder Nummer, zum Beispiel „952 – Evang.-Luth. Dekanat Weilheim“. So sehen Sie, ob die Nummer stimmt. Steht dort „Zu dieser Nummer gibt es keine Termine“, ist die Nummer falsch, oder der Veranstalter hat noch keinen Termin eingegeben. Speichern können Sie sie trotzdem. Antwortet der Kalender nicht, fehlt die Zeile. Die Namen erscheinen für höchstens 20 Nummern. Dasselbe gilt für die Dekanats-ID.
+Unter dem Feld steht nach dem Speichern der Name zu jeder Nummer, zum Beispiel „952 – Evang.-Luth. Dekanat Weilheim“. So sehen Sie, ob die Nummer stimmt. Steht dort „Zu dieser Nummer gibt es keine Termine“, ist die Nummer falsch, oder der Veranstalter hat noch keinen Termin eingegeben. Speichern können Sie sie trotzdem. Antwortet der Kalender nicht, fehlt die Zeile; das Plugin fragt nach fünf Minuten wieder. Die Namen erscheinen für höchstens 20 Nummern.
+
+Bei der Dekanats-ID steht ebenso der Name des Dekanats. „Der Kalender kennt diese Nummer nicht“ bedeutet dort, dass es kein Dekanat mit dieser Nummer gibt.
 
 ## Dekanats-ID
 
