@@ -66,6 +66,16 @@ class ScopeTest extends Et_Data_Test_Case {
 		);
 	}
 
+	public function test_deanery_numbers_have_three_to_six_digits(): void {
+		// Bavaria: 407. Westphalia: 19022.
+		$this->options['vid']    = 'all';
+		$this->options['region'] = '19022, 407,20,1234567,19022x,190 22';
+		$scope                   = Evangtermine_Scope::from_options();
+		$this->assertSame( array( array( 'region' => '19022,407' ) ), $scope->alternatives() );
+		$this->assertTrue( $scope->covers( array( 'region' => '19022' ) ) );
+		$this->assertFalse( $scope->covers( array( 'region' => '19023' ) ) );
+	}
+
 	public function test_scope_is_prefilled_from_the_global_settings(): void {
 		$this->options['vid']    = '3123';
 		$this->options['region'] = '201';

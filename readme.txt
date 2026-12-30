@@ -142,7 +142,7 @@ The parameters are described in the [manual of Evangelische Termine](https://han
 
 **vid**: organiser ID or several IDs separated by commas, for example `[et_teaser vid="952,988"]`.
 
-**region**: three-digit region number, or several separated by commas. `[et_veranstalter]` then shows a field to choose the organiser; set `vid` to `all` or to a preselected organiser.
+**region**: region number (three digits in Bavaria, five in Westphalia), or several separated by commas. `[et_veranstalter]` then shows a field to choose the organiser; set `vid` to `all` or to a preselected organiser.
 
 **eventtype**: ID of the event category. A leading `-` excludes it. Several IDs can be separated by commas.
 
@@ -206,6 +206,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: a link to Google Maps at the place of an event, next to the link to OpenStreetMap. Nothing is loaded from Google before a click. The setting "Map of the place" switches it off.
 * Added: an RSS feed and a calendar to subscribe to (iCal) with all public events of the next 12 months. The addresses are in the settings; links below the lists can be switched on there.
 * Added: the settings page shows the name of the organizer and the deanery next to the number, so that a typing mistake is noticed.
+* Fixed: the deanery IDs of the calendar of Westphalia, which have five digits, are accepted. Events of these deaneries get their own page too.
 
 = 4.0.0 =
 * Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.

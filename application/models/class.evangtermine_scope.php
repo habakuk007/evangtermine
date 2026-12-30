@@ -63,7 +63,7 @@ class Evangtermine_Scope {
 	 * alternative without dimensions.
 	 *
 	 * @param array $raw One alternative or a list of alternatives. Keys of an alternative: `vid` (organiser IDs), `region`
-	 *                   (three-digit Dekanat numbers or `all`), `kk` (one digit, 1 to 6); each a comma separated string.
+	 *                   (Dekanat numbers with three to six digits or `all`), `kk` (one digit, 1 to 6); each a comma separated string.
 	 */
 	public function __construct( array $raw = array() ) {
 		$list = array_filter( $raw, 'is_array' );
@@ -145,14 +145,15 @@ class Evangtermine_Scope {
 	}
 
 	/**
-	 * Allowed dimensions and the pattern of one list entry.
+	 * Allowed dimensions and the pattern of one list entry. The deaneries of Bavaria have three digits, those of Westphalia
+	 * five. The calendar answers an unknown number with no events.
 	 *
 	 * @return array Name => regular expression.
 	 */
 	private static function dimensions() {
 		return array(
 			'vid'    => '/^[0-9]{1,10}$/',
-			'region' => '/^(?:[0-9]{3}|all)$/',
+			'region' => '/^(?:[0-9]{3,6}|all)$/',
 			'kk'     => '/^[1-6]$/',
 		);
 	}

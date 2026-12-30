@@ -27,7 +27,7 @@ Für alle:
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
 | Veranstalter-ID | `vid` | leer | eine ID, mehrere IDs mit Komma getrennt, oder `all` zusammen mit einer Dekanats-ID |
-| Dekanats-ID | `region` | leer | eine dreistellige Dekanatsnummer, mehrere mit Komma getrennt |
+| Dekanats-ID | `region` | leer | eine Dekanatsnummer mit drei bis sechs Ziffern, mehrere mit Komma getrennt |
 | Laufende Termine | `until` | bis zum Ende anzeigen | `yes` (bis zum Ende anzeigen) oder `no` (ab dem Beginn ausblenden) |
 | Seite mit allen Terminen | `evangtermine_calendar_page` | automatisch | eine veröffentlichte Seite |
 | Karte des Ortes: Link zu Google Maps | `evangtermine_google_maps` | an | `1` (an) oder `0` (aus) |
@@ -65,7 +65,7 @@ Bei der Dekanats-ID steht ebenso der Name des Dekanats. „Der Kalender kennt di
 
 ## Dekanats-ID
 
-Die Nummer eines Dekanats. Es werden die Termine aller Veranstalter dieses Dekanats gezeigt. Die Liste der Nummern finden Sie im [Handbuch](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter) unter dem Parameter „region“. Lassen Sie das Feld leer, wenn nur die Termine der eingetragenen Veranstalter erscheinen sollen.
+Die Nummer eines Dekanats. Es werden die Termine aller Veranstalter dieses Dekanats gezeigt. Die Liste der Nummern finden Sie im [Handbuch](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter) unter dem Parameter „region“. In Bayern haben die Nummern drei Ziffern, zum Beispiel `407`. Der [Kalender der Evangelischen Kirche von Westfalen](https://www.veranstaltungen-ekvw.de/service/subregions.json) hat fünfstellige Nummern für die Kirchenkreise, zum Beispiel `19022` für Bielefeld; tragen Sie dann auch den „Host des Kalenderbetreibers“ ein. Lassen Sie das Feld leer, wenn nur die Termine der eingetragenen Veranstalter erscheinen sollen.
 
 ## Laufende Termine
 
