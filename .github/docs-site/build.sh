@@ -27,6 +27,10 @@ version_of() {
 current="$(version_of "$released")"
 coming="$(version_of "$next")"
 [ -n "$current" ] && [ -n "$coming" ] || { echo "No version in evangtermine.php"; exit 1; }
+if [ -n "$wporg_version$wporg_date" ]; then
+	[ -n "$wporg_version" ] && [ -n "$wporg_date" ] || { echo "Set wporg_version and wporg_date, or empty both"; exit 1; }
+	[ "$wporg_version" != "$current" ] || { echo "WordPress.org offers $current: empty wporg_version and wporg_date"; exit 1; }
+fi
 # After a release both have the same number until develop gets a new one.
 [ "$current" != "$coming" ] || coming=""
 

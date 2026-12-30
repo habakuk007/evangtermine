@@ -6,7 +6,7 @@ This page describes how a version gets from a branch to WordPress.org. The step-
 
 | Branch | Role |
 |--------|------|
-| `master` | The released state, what is on WordPress.org. Protected: changes only through a pull request, CI must pass. Version tags are created on `master` |
+| `master` | The released state, normally what is on WordPress.org (a deployment can wait for its approval, see `wporg_version` below). Protected: changes only through a pull request, CI must pass. Version tags are created on `master` |
 | `develop` | Integration branch for further development. Protected like `master` |
 | `fix/<issue>-<topic>`, `feat/<issue>-<topic>`, `chore/<issue>-<topic>`, `docs/<issue>-<topic>` | Short-lived work branches. Pull requests go against `develop` |
 
