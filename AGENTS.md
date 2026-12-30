@@ -32,6 +32,9 @@ npm run test:e2e:live
 # Start the test site for manual testing: http://127.0.0.1:8881
 npm run playground
 
+# Take the screenshots for WordPress.org and the docs with made-up events, see tests/screenshots/README.md
+npm run screenshots
+
 # Validate readme.txt
 # Open https://wordpress.org/plugins/developers/readme-validator/ and paste contents
 
@@ -62,6 +65,7 @@ application/
 assets/                   <- bundled Bootstrap 3.3.7, jQuery, Font Awesome 4.7.0, CSS
 languages/readme-translations/   <- readme.txt translations (de, de formal) for translate.wordpress.org (not in the release)
 tests/e2e/                <- Playwright tests against WordPress Playground (not in the release)
+tests/screenshots/        <- script, made-up events and drawings for the screenshots (WordPress.org, docs); not in the release
 docs/specs/               <- design specs (not in the release)
 readme.txt                <- WordPress.org plugin listing
 ```

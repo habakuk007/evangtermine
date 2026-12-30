@@ -1,0 +1,59 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Evangelische Termine - screenshots",
+		"author": "habakuk007",
+		"description": "German test site with made-up events for the screenshots, see tests/screenshots/README.md."
+	},
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"login": true,
+	"landingPage": "/termine/",
+	"siteOptions": {
+		"blogname": "Kirchengemeinde Musterstadt",
+		"blogdescription": "",
+		"permalink_structure": "/%postname%/",
+		"timezone_string": "Europe/Berlin",
+		"vid": "952"
+	},
+	"steps": [
+		{
+			"step": "setSiteLanguage",
+			"language": "de_DE"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": false
+			}
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyone"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/wordpress/wp-content/mu-plugins/et-shots-loader.php",
+			"data": "<?php\nforeach ( (array) glob( WP_PLUGIN_DIR . '/*/tests/screenshots/demo-host.php' ) as $et_shots_file ) {\n\trequire_once $et_shots_file;\n}\n"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php\nrequire '/wordpress/wp-load.php';\n$pages = array(\n\t'termine'     => array( 'Unsere Veranstaltungen', '[et_veranstalter itemsperpage=\"6\"]' ),\n\t'naechste'    => array( 'Die nächsten Termine', '[et_teaser itemsperpage=\"4\"]' ),\n\t'kacheln'     => array( 'Aktuelles aus der Gemeinde', '[et_panels itemsperpage=\"6\"]' ),\n\t'kalender'    => array( 'Kalender', '[et_minical]' ),\n);\nforeach ( $pages as $slug => $page ) {\n\twp_insert_post(\n\t\tarray(\n\t\t\t'post_type'    => 'page',\n\t\t\t'post_status'  => 'publish',\n\t\t\t'post_name'    => $slug,\n\t\t\t'post_title'   => $page[0],\n\t\t\t'post_content' => '<!-- wp:shortcode -->' . $page[1] . '<!-- /wp:shortcode -->',\n\t\t)\n\t);\n}\nupdate_option( 'evangtermine_mode', 'json' );\nupdate_option( 'widget_etwidget', array( 2 => array( 'title' => 'Nächste Veranstaltungen', 'vid' => '952', 'itemsPerPage' => '3', 'tpl' => '2' ), '_multiwidget' => 1 ) );\n$sidebars              = get_option( 'sidebars_widgets', array() );\n$sidebars['sidebar-1'] = array( 'etwidget-2' );\nupdate_option( 'sidebars_widgets', $sidebars );\ndelete_option( 'theme_switched' );\n"
+		}
+	]
+}

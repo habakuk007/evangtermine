@@ -8,6 +8,8 @@ https://www.example.org/veranstaltung/2026-11-23-orgelkonzert-8160643/
 
 Suchmaschinen können den Termin damit auf Ihrer Website finden, und Besucher können den Link weitergeben.
 
+![Seite einer Veranstaltung mit Bild, Datum im Kalenderblatt, Ort, Button „Zur Anmeldung“, Beschreibung und Angaben zu Eintritt, Ort und Kontakt](../assets/screenshots/veranstaltungsseite.png)
+
 Diese Seiten gibt es nur im [JSON-Modus](einstellungen.md#ausgabemodus). Außerdem braucht WordPress „sprechende“ Permalinks: Unter „Einstellungen“ > „Permalinks“ darf nicht „Einfach“ ausgewählt sein.
 
 ## Kurze, feste Adresse
@@ -92,9 +94,11 @@ Hat ein Termin im Kalender ein Webformular, zum Beispiel für die Anmeldung, zei
 
 ## Aufbau der Seite
 
+![Dieselbe Veranstaltungsseite auf dem Smartphone: Datum, Ort und der Button „Zur Anmeldung“ stehen über dem Bild](../assets/screenshots/veranstaltungsseite-telefon.png)
+
 Die Seite und das Pop-up zeigen den Termin in derselben Reihenfolge:
 
-- **Oben** stehen Titel und Untertitel, das Datum mit einem Kalenderblatt, der Ort und das Bild mit Urheber und Lizenz. Bei einem Highlight leuchtet das Kalenderblatt golden. Auf breiten Bildschirmen fließt der Text um das Bild, auf dem Smartphone steht das Bild darüber.
+- **Oben** stehen Titel und Untertitel, das Datum mit einem Kalenderblatt, der Ort und das Bild mit Urheber und Lizenz. Bei einem Highlight leuchtet das Kalenderblatt golden. Auf breiten Bildschirmen fließt der Text um das Bild, auf dem Smartphone steht das Bild zwischen diesen Angaben und der Beschreibung.
 - **Kurzbeschreibung:** Sie ist größer als der Text darunter. Bis 80 Zeichen in einer Zeile ist sie auch fett und wirkt wie eine kleine Überschrift.
 - **Ausführliche Beschreibung** und weitere Angaben, siehe unten.
 - **Weitere Termine:** Hat der Termin im Kalender mehrere Daten, stehen hier bis zu fünf kommende als Links. Vergangene erscheinen nicht.

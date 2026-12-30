@@ -38,6 +38,9 @@ npm run test:e2e:live
 # Start the test site for manual testing: http://127.0.0.1:8881
 npm run playground
 
+# Take the screenshots for WordPress.org and the docs with made-up events, see tests/screenshots/README.md
+npm run screenshots
+
 # Docs site (MkDocs Material, versions pinned in docs/requirements.txt); the strict build is the CI check, master (root) and develop (/next/) deploy to GitHub Pages
 pip install -r docs/requirements.txt && mkdocs build --strict
 
@@ -83,6 +86,7 @@ application/
 assets/                                  ← bundled Bootstrap 3.3.7, jQuery, Font Awesome 4.7.0, CSS
 languages/readme-translations/                     ← readme.txt translations (de, de formal) for translate.wordpress.org; not in the release
 tests/e2e/                               ← Playwright tests against WordPress Playground (blueprint, mock of the calendar host, fixtures); not in the release
+tests/screenshots/                       ← script, made-up events and drawings for the screenshots (WordPress.org, docs); not in the release
 docs/specs/                              ← design specs; not in the release, not published on Pages
 mkdocs.yml                               ← MkDocs Material config for the docs site (GitHub Pages); not in the release
 ```
