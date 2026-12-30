@@ -80,7 +80,7 @@ Jeder Termin ist `low` (normal), `rhigh` (Highlight des Veranstalters, wichtig i
 
 Die Nummern gelten für den Kalender in Bayern. Andere Kalender haben eigene Nummern, zum Beispiel fünfstellige in Westfalen; `https://<Host>/service/subregions.json` listet sie auf.
 
-Die Dekanatsnummer besteht aus den ersten drei Ziffern der KRO-Nummer. `999` steht für bayernweite Termine; der Filter `region=999` liefert nur Termine mit genau dieser Zuordnung, nicht die der anderen Dekanate.
+In Bayern besteht die Dekanatsnummer aus den ersten drei Ziffern der KRO-Nummer. `999` steht für bayernweite Termine; der Filter `region=999` liefert nur Termine mit genau dieser Zuordnung, nicht die der anderen Dekanate.
 
 | Kirchenkreis | Dekanate |
 |--------------|----------|
