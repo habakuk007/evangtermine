@@ -1,6 +1,6 @@
 # Allowlist for remote HTML (`Evangtermine_Kses`)
 
-Part of the 4.0 work (epic #107, issue #141). In 4.0 the plugin prints data from the JSON interface itself. Most values are plain text and are escaped (`esc_html`, `esc_attr`, `esc_url`). A few fields carry HTML from the calendar host. Those go through **one** `wp_kses()` call with **one** allowlist, so that the event page, the list templates and the popup cannot drift apart (escaping rule in [4.0-event-pages.md](../specs/4.0-event-pages.md)).
+Part of the 4.0 work (epic #107, issue #141). In 4.0 the plugin prints data from the JSON interface itself. Most values are plain text and are escaped (`esc_html`, `esc_attr`, `esc_url`). A few fields carry HTML from the calendar host. Those go through **one** `wp_kses()` call with **one** allowlist, so that the event page, the list templates and the popup cannot drift apart (escaping rule in [4.0-event-pages.md](https://github.com/habakuk007/evangtermine/blob/master/docs/specs/4.0-event-pages.md)).
 
 ## Usage
 
