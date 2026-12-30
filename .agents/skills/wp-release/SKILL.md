@@ -185,6 +185,8 @@ Before tagging:
 - Run `/wp-security-review` on the release diff. Since June 2026 every release goes through an automated AI/Jetpack Scan review, and a version above the blocking threshold is withheld from the update API (fix and release a new version).
 - **Pushing to SVN makes the release live immediately.** The plugin is open on WordPress.org again, so a pushed tag reaches all users with the next update check.
 
+If the deployment waits after the merge into `master` (the documentation site then already describes the new version), set `wporg_version` and `wporg_date` in `.github/docs-site/build.sh` on `develop`. After the version is live on WordPress.org, empty both, otherwise the site keeps naming the old version.
+
 Only if the workflow cannot be used, manually (never copy dev files — respect `.distignore`):
 
 ```bash

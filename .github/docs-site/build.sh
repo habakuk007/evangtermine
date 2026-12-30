@@ -16,6 +16,10 @@ url="$(sed -n 's/^site_url: *//p' "$next/mkdocs.yml" | tr -d '\r')"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
+# While the released version is not on WordPress.org yet, the version bar says so. Empty both when it is there.
+wporg_version="3.8.0"            # the version WordPress.org offers
+wporg_date="Mitte Januar 2027"   # when the released version follows
+
 version_of() {
 	sed -n 's/^ \* Version: *\([0-9.]*\).*/\1/p' "$1/evangtermine.php" | head -n 1
 }
@@ -23,6 +27,10 @@ version_of() {
 current="$(version_of "$released")"
 coming="$(version_of "$next")"
 [ -n "$current" ] && [ -n "$coming" ] || { echo "No version in evangtermine.php"; exit 1; }
+if [ -n "$wporg_version$wporg_date" ]; then
+	[ -n "$wporg_version" ] && [ -n "$wporg_date" ] || { echo "Set wporg_version and wporg_date, or empty both"; exit 1; }
+	[ "$wporg_version" != "$current" ] || { echo "WordPress.org offers $current: empty wporg_version and wporg_date"; exit 1; }
+fi
 # After a release both have the same number until develop gets a new one.
 [ "$current" != "$coming" ] || coming=""
 
@@ -42,6 +50,8 @@ extra:
   channel: $2
   version: '$4'
   other: '$5'
+  wporg_version: '$wporg_version'
+  wporg_date: '$wporg_date'
 extra_css:
   - assets/versions.css
 extra_javascript:

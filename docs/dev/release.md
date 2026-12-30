@@ -6,7 +6,7 @@ This page describes how a version gets from a branch to WordPress.org. The step-
 
 | Branch | Role |
 |--------|------|
-| `master` | The released state, what is on WordPress.org. Protected: changes only through a pull request, CI must pass. Version tags are created on `master` |
+| `master` | The released state, normally what is on WordPress.org (a deployment can wait for its approval, see `wporg_version` below). Protected: changes only through a pull request, CI must pass. Version tags are created on `master` |
 | `develop` | Integration branch for further development. Protected like `master` |
 | `fix/<issue>-<topic>`, `feat/<issue>-<topic>`, `chore/<issue>-<topic>`, `docs/<issue>-<topic>` | Short-lived work branches. Pull requests go against `develop` |
 
@@ -52,4 +52,5 @@ mkdocs build --strict # the check CI runs; warnings (broken links, pages missing
 - Workflow `.github/workflows/docs.yml`: on pull requests that touch `docs/**`, `mkdocs.yml`, `.github/docs-site/**` or the workflow it runs the strict build; on a push to `master` or `develop` it builds both versions and deploys them together. Two repository settings are needed: Settings -> Pages -> Source is "GitHub Actions", and Settings -> Environments -> `github-pages` allows the branches `master` and `develop`.
 - Start the workflow "Docs" by hand on `develop` after a release without a change to the docs (the bar shows the version from `evangtermine.php` on `master`), and, until this workflow is on `master`, after every push to `master` that changes the docs (the old workflow there deploys only the root).
 - `.github/docs-site/` holds the build script and the version bar. They come from `develop` for both versions, so a fix does not wait for a release. Both versions are also built with the `docs/requirements.txt` of `develop`; if an update breaks the docs of `master`, nothing is deployed until that is fixed. `mkdocs serve` shows the docs without the bar. Build the whole site: `bash .github/docs-site/build.sh <checkout of master> . <output folder>`.
+- If a version is on `master` but not on WordPress.org yet, set `wporg_version` and `wporg_date` in `.github/docs-site/build.sh`: the version bar then names the version WordPress.org offers and when the new one follows. Empty both as soon as the version is live there.
 - `mkdocs.yml` and `docs/requirements.txt` are not shipped: `.distignore` excludes `mkdocs.yml` and the whole `docs/` folder (the release file check in CI fails if `mkdocs.yml` gets in).
