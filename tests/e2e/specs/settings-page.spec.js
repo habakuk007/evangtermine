@@ -60,6 +60,39 @@ test( 'the status line says what is missing', async ( { page, site } ) => {
 	await expect( status ).toContainText( '“abc” is not a valid number' );
 } );
 
+test( 'the names of the organizers and deaneries stand next to their numbers', async ( { page, site } ) => {
+	const vid = page.locator( '#et_option_vid_names span' );
+	const region = page.locator( '#et_option_region_names span' );
+	const status = page.locator( '#et_status' );
+	await start( site, { vid: '952,1474', region: '407,123' } );
+
+	// The calendar does not answer: the page works without the names.
+	await site.config( { fail: 'error' } );
+	const answer = page.waitForResponse( /action=evangtermine_names/ );
+	await visit( page, OPTIONS_PAGE );
+	expect( ( await answer ).ok() ).toBe( true );
+	await expect( vid ).toHaveCount( 0 );
+	await expect( status ).toContainText( 'Organizer 1474, 952' );
+
+	// Without the nonce of the page there is no answer.
+	expect( ( await page.request.get( '/wp-admin/admin-ajax.php?action=evangtermine_names&_ajax_nonce=wrong' ) ).status() ).toBe( 403 );
+
+	// The calendar answers again (the reset also ends the pause after the attempt).
+	await start( site, { vid: '952,1474', region: '407,123' } );
+	await visit( page, OPTIONS_PAGE );
+	await expect( vid ).toHaveText( [ '952 – Evang.-Luth. Kirchengemeinde Musterstadt', '1474 – No events found for this number. Please check it.' ] );
+	await expect( region ).toHaveText( [ '407 – Weilheim', '123 – The calendar does not know this number. Please check it.' ] );
+	await expect( status ).toContainText( 'Organizer 1474, 952 (Evang.-Luth. Kirchengemeinde Musterstadt) + Deanery 123, 407 (Weilheim)' );
+
+	// Stored now: in the page itself, without a further request, also after saving.
+	const requests = [];
+	page.on( 'request', ( request ) => request.url().includes( 'evangtermine_names' ) && requests.push( request.url() ) );
+	await save( page );
+	await expect( vid ).toHaveCount( 2 );
+	await expect( page.locator( '#et_option_vid' ) ).toHaveAccessibleDescription( /952 – Evang/ );
+	expect( requests ).toEqual( [] );
+} );
+
 test( 'an event page that is not published stays chosen and is named in the status line', async ( { page, site } ) => {
 	await start( site );
 	await visit( page, OPTIONS_PAGE );

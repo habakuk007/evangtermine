@@ -626,6 +626,9 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	if ( 'service/people.json' === $module ) {
 		return '[{"id":"0","name":"alle"},{"id":"5","name":"Kinder"},{"id":"30","name":"Senioren"}]';
 	}
+	if ( 'service/subregions.json' === $module ) {
+		return '[{"id":407,"name":"Weilheim"}]';
+	}
 	if ( 'service/channels-952.json' === $module ) {
 		return '[{"id":"7","name":"Gemeindebrief"},{"id":"9","name":"Jugendarbeit"}]';
 	}
@@ -680,7 +683,7 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 	if ( 0 === strpos( $module, 'Upload/' ) ) {
 		$module = 'image';
 	}
-	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'xml', 'detail-bt', 'image', 'service/eventtypes.json', 'service/people.json', 'service/channels-952.json' ), true ) ) {
+	if ( ! in_array( $module, array( 'veranstaltungen-php', 'detail-php', 'teaser', 'panels', 'json', 'xml', 'detail-bt', 'image', 'service/eventtypes.json', 'service/people.json', 'service/subregions.json', 'service/channels-952.json' ), true ) ) {
 		return $pre;
 	}
 

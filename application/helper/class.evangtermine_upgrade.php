@@ -262,10 +262,11 @@ class Evangtermine_Upgrade {
 	/**
 	 * Names the alternatives of a scope.
 	 *
-	 * @param array[] $rows Alternatives.
+	 * @param array[] $rows  Alternatives.
+	 * @param array   $known Names of IDs by dimension, see Evangtermine_Names::known().
 	 * @return string
 	 */
-	public static function describe( array $rows ) {
+	public static function describe( array $rows, array $known = array() ) {
 		$names = array(
 			/* translators: %s: organizer IDs */
 			'vid'    => __( 'Organizer %s', 'evangtermine' ),
@@ -279,7 +280,11 @@ class Evangtermine_Upgrade {
 			$parts = array();
 			foreach ( $names as $name => $text ) {
 				if ( isset( $row[ $name ] ) ) {
-					$parts[] = 'region' === $name && 'all' === $row[ $name ] ? __( 'All deaneries', 'evangtermine' ) : sprintf( $text, str_replace( ',', ', ', $row[ $name ] ) );
+					$ids = array();
+					foreach ( explode( ',', $row[ $name ] ) as $id ) {
+						$ids[] = empty( $known[ $name ][ $id ] ) ? $id : $id . ' (' . $known[ $name ][ $id ] . ')';
+					}
+					$parts[] = 'region' === $name && 'all' === $row[ $name ] ? __( 'All deaneries', 'evangtermine' ) : sprintf( $text, implode( ', ', $ids ) );
 				}
 			}
 			$list[] = implode( ' + ', $parts );
