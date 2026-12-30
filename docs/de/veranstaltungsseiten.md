@@ -102,7 +102,7 @@ Die Seite und das Pop-up zeigen den Termin in derselben Reihenfolge:
 - **Kurzbeschreibung:** Sie ist größer als der Text darunter. Bis 80 Zeichen in einer Zeile ist sie auch fett und wirkt wie eine kleine Überschrift.
 - **Ausführliche Beschreibung** und weitere Angaben, siehe unten.
 - **Weitere Termine:** Hat der Termin im Kalender mehrere Daten, stehen hier bis zu fünf kommende als Links. Vergangene erscheinen nicht.
-- **Ort und Kontakt**, mit einem Link zu OpenStreetMap. Von dort wird nichts geladen, bevor Besucher den Link anklicken.
+- **Ort und Kontakt**, mit Links zu OpenStreetMap und Google Maps. Von dort wird nichts geladen, bevor Besucher einen Link anklicken. Den Link zu Google Maps schalten Sie in den [Einstellungen](einstellungen.md) bei „Karte des Ortes“ aus.
 - **Veröffentlicht von:** der Veranstalter mit seinen Angaben aus dem Kalender.
 
 Am Ende stehen kleine Schaltflächen:

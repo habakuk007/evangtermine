@@ -91,7 +91,7 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 
 ## Settings
 
-`application/forms/options.php` registers the options in the group `et_group` (the layout of the page is in `settings-page.php`), each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_calendar_page`, `evangtermine_base_view`, `evangtermine_popup`, `evangtermine_internal_robots`, `evangtermine_matomo` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite.
+`application/forms/options.php` registers the options in the group `et_group` (the layout of the page is in `settings-page.php`), each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_calendar_page`, `evangtermine_base_view`, `evangtermine_popup`, `evangtermine_internal_robots`, `evangtermine_matomo`, `evangtermine_google_maps` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite.
 
 ## Filters and constants
 

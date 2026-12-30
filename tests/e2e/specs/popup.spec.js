@@ -39,6 +39,9 @@ test( 'click, Esc, back and forward: dialog, address, title, focus and one page 
 	await expect( dialog.locator( '.et_ical' ) ).toHaveAttribute( 'href', new RegExp( `${ E1001 }ical/$` ) );
 	// The web form of the event (#308).
 	await expect( dialog.getByRole( 'link', { name: 'Zur Rückmeldung' } ) ).toHaveAttribute( 'href', 'https://www.evangelische-termine.de/webformular/input/liste/0c296637-8d83-4cc6-81a2-d43208855002' );
+	// The link to Google Maps loads nothing (#129).
+	await expect( dialog.getByRole( 'link', { name: 'Open in Google Maps' } ) ).toBeVisible();
+	expect( page.externalRequests.filter( ( url ) => /google|gstatic/.test( url ) ) ).toEqual( [] );
 	await expect( dialog.locator( '.et_popup_external' ) ).toHaveAttribute( 'href', new RegExp( `${ E1001 }$` ) );
 	await expect( dialog.locator( '.et_popup_external' ) ).not.toHaveAttribute( 'target', /.*/ );
 	await expect( dialog.locator( 'iframe' ) ).toBeHidden();

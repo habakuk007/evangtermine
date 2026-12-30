@@ -466,11 +466,29 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringNotContainsString( 'termine.example.org', $html );
 	}
 
-	public function test_openstreetmap_link_without_google(): void {
+	public function test_google_maps_link_and_its_setting(): void {
+		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
+		$this->assertStringContainsString( 'href="https://www.google.com/maps/search/?api=1&amp;query=48.333697%2C10.901513" rel="noopener noreferrer external">Open in Google Maps<span class="screen-reader-text"> (Kirche) (external link)</span></a>', $html );
+
+		$place = array(
+			'name'   => 'Kirche',
+			'street' => 'Königstraße 1 & 2',
+			'zip'    => '90402',
+			'city'   => 'Nürnberg',
+		);
+		$this->assertSame( 'https://www.google.com/maps/search/?api=1&query=K%C3%B6nigstra%C3%9Fe%201%20%26%202%2C%2090402%20N%C3%BCrnberg', Evangtermine_Eventdetail::google_link( $place ) );
+		foreach ( array( 'street', 'city' ) as $key ) {
+			$this->assertSame( '', Evangtermine_Eventdetail::google_link( array_merge( $place, array( $key => ' ' ) ) ), $key );
+		}
+
+		Functions\when( 'get_option' )->justReturn( '0' );
+		$this->assertStringNotContainsString( 'google', Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) ) );
+	}
+
+	public function test_openstreetmap_link(): void {
 		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
 
 		$this->assertStringContainsString( 'https://www.openstreetmap.org/?mlat=48.333697&amp;mlon=10.901513#map=17/48.333697/10.901513', $html );
-		$this->assertStringNotContainsString( 'google', $html );
 		$this->assertSame( '', Evangtermine_Eventdetail::map_link( array( 'lat' => 'x', 'lng' => '1' ) ) );
 		$this->assertSame( '', Evangtermine_Eventdetail::map_link( array( 'lat' => '0', 'lng' => '0' ) ) );
 		$this->assertSame( '', Evangtermine_Eventdetail::map_link( array( 'lat' => '91', 'lng' => '1' ) ) );

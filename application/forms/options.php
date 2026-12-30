@@ -286,6 +286,28 @@ function evangtermine_sanitize_matomo( $value ) {
 }
 
 /**
+ * Schalter: Link zu Google Maps beim Ort eines Termins (#129).
+ *
+ * @return void
+ */
+function evangtermine_show_google_maps() {
+	$name = Evangtermine_Eventdetail::OPTION_GOOGLE_MAPS;
+	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />';
+	echo '<label for="et_option_google_maps"><input id="et_option_google_maps" name="' . esc_attr( $name ) . '" type="checkbox" value="1"' . checked( Evangtermine_Eventdetail::shows_google_maps(), true, false ) . ' aria-describedby="et_option_google_maps_description" /> ' . esc_html__( 'Show a link to Google Maps', 'evangtermine' ) . '</label>';
+	evangtermine_show_description( 'et_option_google_maps', __( 'At the place of an event, in addition to the link to OpenStreetMap. Nothing is loaded from Google before a visitor clicks the link.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_google_maps.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_google_maps( $value ) {
+	return evangtermine_sanitize_choice( $value, array( '0', '1' ), '1' );
+}
+
+/**
  * Seite mit allen Terminen: Ziel der Links „Alle Termine anzeigen“ (#296).
  *
  * @return void
@@ -296,7 +318,7 @@ function evangtermine_show_calendar_page() {
 			'name'              => esc_attr( Evangtermine_Basepage::OPTION_CALENDAR ),
 			'id'                => 'et_option_calendar_page',
 			'selected'          => absint( get_option( Evangtermine_Basepage::OPTION_CALENDAR ) ),
-			'exclude'           => array( Evangtermine_Basepage::page_id() ),
+			'exclude'           => array( Evangtermine_Basepage::page_id() ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- One page, on the settings page only.
 			'show_option_none'  => esc_html__( '— Automatic —', 'evangtermine' ),
 			'option_none_value' => '0',
 			'echo'              => false,
@@ -446,6 +468,8 @@ function evangtermine_admin_init() {
 	if ( Evangtermine_Eventpage::is_enabled( true ) ) {
 		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Basepage::OPTION_CALENDAR, __( 'Page with all events', 'evangtermine' ), 'evangtermine_show_calendar_page', 'et_option_calendar_page' );
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_CALENDAR, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_calendar' ) ) );
+		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Eventdetail::OPTION_GOOGLE_MAPS, __( 'Map of the place', 'evangtermine' ), 'evangtermine_show_google_maps', '' );
+		register_setting( 'et_group', Evangtermine_Eventdetail::OPTION_GOOGLE_MAPS, array( 'sanitize_callback' => 'evangtermine_sanitize_google_maps' ) );
 
 		add_settings_section( 'et_section_events', __( 'Pages of the events', 'evangtermine' ), '__return_null', EVANGTERMINE_PAGE_EXPERT );
 		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Eventpopup::OPTION, __( 'Click on an event', 'evangtermine' ), 'evangtermine_show_popup', 'et_option_popup' );

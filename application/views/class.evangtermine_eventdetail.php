@@ -23,6 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Eventdetail {
 
 	/**
+	 * Option: link to Google Maps at the place, '1' (default) or '0'.
+	 */
+	const OPTION_GOOGLE_MAPS = 'evangtermine_google_maps';
+
+	/**
 	 * Names and default order of the sections.
 	 */
 	const FIELDS = array( 'header', 'when', 'where', 'internal', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
@@ -521,7 +526,7 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Place: name, address, info texts, image and the OpenStreetMap link.
+	 * Place: name, address, info texts, image and the links to OpenStreetMap and Google Maps.
 	 *
 	 * @param array $event Event.
 	 * @param array $args  Arguments.
@@ -561,9 +566,17 @@ class Evangtermine_Eventdetail {
 		if ( ! empty( $place['image'] ) && is_array( $place['image'] ) ) {
 			$html .= self::figure( $place['image'], 'scaled', $name, 'et_place_image' );
 		}
-		$map = self::map_link( $place );
+		// Both links leave the website: the hidden text says so and names the place.
+		$hidden = '' !== $name ? ' (' . $name . ')' : '';
+		/* translators: Hidden text for screen readers after the text of a link that leaves the website. */
+		$hidden = '<span class="screen-reader-text">' . esc_html( $hidden . ' ' . __( '(external link)', 'evangtermine' ) ) . '</span>';
+		$map    = self::map_link( $place );
 		if ( '' !== $map ) {
-			$html .= '<p class="et_place_map"><a href="' . esc_url( $map ) . '" rel="noopener noreferrer">' . esc_html__( 'Show on OpenStreetMap', 'evangtermine' ) . ( '' !== $name ? '<span class="screen-reader-text"> (' . esc_html( $name ) . ')</span>' : '' ) . '</a></p>';
+			$html .= '<p class="et_place_map"><a href="' . esc_url( $map ) . '" rel="noopener noreferrer external">' . esc_html__( 'Show on OpenStreetMap', 'evangtermine' ) . $hidden . '</a></p>';
+		}
+		$google = self::shows_google_maps() ? self::google_link( $place ) : '';
+		if ( '' !== $google ) {
+			$html .= '<p class="et_place_map et_place_google"><a href="' . esc_url( $google ) . '" rel="noopener noreferrer external">' . esc_html__( 'Open in Google Maps', 'evangtermine' ) . $hidden . '</a></p>';
 		}
 
 		if ( '' === $html ) {
@@ -579,12 +592,57 @@ class Evangtermine_Eventdetail {
 	 * @return string Empty without valid coordinates.
 	 */
 	public static function map_link( array $place ) {
-		if ( ! isset( $place['lat'], $place['lng'] ) || ! Evangtermine_Ical::valid_coordinates( $place['lat'], $place['lng'] ) ) {
-			return '';
+		$point = self::coordinates( $place );
+		return $point ? 'https://www.openstreetmap.org/?mlat=' . $point[0] . '&mlon=' . $point[1] . '#map=17/' . $point[0] . '/' . $point[1] : '';
+	}
+
+	/**
+	 * Google Maps link for the place (D69): its coordinates, or its address without them. A plain link, nothing is loaded from Google.
+	 *
+	 * @param array $place Place array of the model.
+	 * @return string Empty without coordinates and without a complete address.
+	 */
+	public static function google_link( array $place ) {
+		$point = self::coordinates( $place );
+		if ( $point ) {
+			$query = implode( ',', $point );
+		} else {
+			$part = static function ( $key ) use ( $place ) {
+				return isset( $place[ $key ] ) && is_scalar( $place[ $key ] ) ? trim( (string) $place[ $key ] ) : '';
+			};
+			// Without the street the search would only find the town.
+			if ( '' === $part( 'street' ) || '' === $part( 'city' ) ) {
+				return '';
+			}
+			$query = $part( 'street' ) . ', ' . trim( $part( 'zip' ) . ' ' . $part( 'city' ) );
 		}
-		$lat = rtrim( rtrim( number_format( (float) $place['lat'], 6, '.', '' ), '0' ), '.' );
-		$lng = rtrim( rtrim( number_format( (float) $place['lng'], 6, '.', '' ), '0' ), '.' );
-		return 'https://www.openstreetmap.org/?mlat=' . $lat . '&mlon=' . $lng . '#map=17/' . $lat . '/' . $lng;
+		return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $query );
+	}
+
+	/**
+	 * Whether the place has a link to Google Maps (on by default).
+	 *
+	 * @return bool
+	 */
+	public static function shows_google_maps() {
+		return '0' !== (string) get_option( self::OPTION_GOOGLE_MAPS, '1' );
+	}
+
+	/**
+	 * Coordinates of the place for an address, without trailing zeros.
+	 *
+	 * @param array $place Place array of the model.
+	 * @return string[] Latitude and longitude, empty without valid coordinates.
+	 */
+	private static function coordinates( array $place ) {
+		if ( ! isset( $place['lat'], $place['lng'] ) || ! Evangtermine_Ical::valid_coordinates( $place['lat'], $place['lng'] ) ) {
+			return array();
+		}
+		$point = array();
+		foreach ( array( 'lat', 'lng' ) as $key ) {
+			$point[] = rtrim( rtrim( number_format( (float) $place[ $key ], 6, '.', '' ), '0' ), '.' );
+		}
+		return $point;
 	}
 
 	/**

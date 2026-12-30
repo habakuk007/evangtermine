@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-28T12:16:37+00:00\n"
+"PO-Revision-Date: 2026-12-30T02:19:02+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -44,36 +44,36 @@ msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:665
+#: application/controllers/class.evangtermine_eventpage.php:662
 #: application/views/class.evangtermine_listview.php:591
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
 
-#: application/controllers/class.evangtermine_eventpage.php:390
+#: application/controllers/class.evangtermine_eventpage.php:389
 msgid "This event is no longer available."
 msgstr "Diese Veranstaltung ist nicht mehr verfügbar."
 
-#: application/controllers/class.evangtermine_eventpage.php:392
+#: application/controllers/class.evangtermine_eventpage.php:391
 #: application/views/templates/list.php:43
 msgid "Too many requests. Please try again in a minute."
 msgstr "Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut."
 
-#: application/controllers/class.evangtermine_eventpage.php:394
+#: application/controllers/class.evangtermine_eventpage.php:393
 msgid "The events are currently not available. Please try again later."
 msgstr "Die Veranstaltungen sind derzeit nicht verfügbar. Bitte versuchen Sie es später erneut."
 
-#: application/controllers/class.evangtermine_eventpage.php:396
+#: application/controllers/class.evangtermine_eventpage.php:395
 msgid "Please choose an event from the calendar."
 msgstr "Bitte wählen Sie eine Veranstaltung aus dem Kalender aus."
 
-#: application/controllers/class.evangtermine_eventpage.php:666
-#: application/views/class.evangtermine_eventdetail.php:346
+#: application/controllers/class.evangtermine_eventpage.php:663
+#: application/views/class.evangtermine_eventdetail.php:351
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
-#: application/controllers/class.evangtermine_eventpage.php:670
-#: application/views/class.evangtermine_eventdetail.php:450
+#: application/controllers/class.evangtermine_eventpage.php:667
+#: application/views/class.evangtermine_eventdetail.php:455
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
 
@@ -117,10 +117,10 @@ msgstr "Sie haben nicht die erforderlichen Rechte, um diese Seite aufzurufen."
 #. translators: 1: start time, 2: end time
 #. translators: 1: start date and time, 2: end date and time
 #: application/controllers/class.evangtermine_shortcodeminical.php:137
-#: application/views/class.evangtermine_eventdetail.php:377
-#: application/views/class.evangtermine_eventdetail.php:394
-#: application/views/class.evangtermine_eventdetail.php:402
-#: application/views/class.evangtermine_eventdetail.php:409
+#: application/views/class.evangtermine_eventdetail.php:382
+#: application/views/class.evangtermine_eventdetail.php:399
+#: application/views/class.evangtermine_eventdetail.php:407
+#: application/views/class.evangtermine_eventdetail.php:414
 #, php-format
 msgid "%1$s to %2$s"
 msgstr "%1$s bis %2$s"
@@ -145,12 +145,12 @@ msgstr "bereits vorbei"
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:143
 #: application/views/templates/list-item.php:49
-#: application/views/templates/panels-tiles.php:53
+#: application/views/templates/panels-tiles.php:54
 msgid "(opens in a new window)"
 msgstr "(öffnet in einem neuen Fenster)"
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:144
-#: application/views/class.evangtermine_eventdetail.php:449
+#: application/views/class.evangtermine_eventdetail.php:454
 msgid "This event has already taken place."
 msgstr "Diese Veranstaltung hat bereits stattgefunden."
 
@@ -613,130 +613,142 @@ msgstr "Aufrufe im Pop-up an Matomo melden"
 msgid "Only if your website uses Matomo. Without this Matomo does not count events that are opened in the pop-up. This applies to events with their own page. Do not use it together with your own script for this purpose, otherwise every view counts twice."
 msgstr "Nur, wenn Ihre Website Matomo verwendet. Ohne diese Einstellung zählt Matomo Termine nicht, die im Pop-up geöffnet werden. Das gilt für Termine mit eigener Seite. Verwenden Sie dafür nicht zusätzlich ein eigenes Skript, sonst zählt jeder Aufruf doppelt."
 
-#: application/forms/options.php:300
+#: application/forms/options.php:296
+msgid "Show a link to Google Maps"
+msgstr "Link zu Google Maps anzeigen"
+
+#: application/forms/options.php:297
+msgid "At the place of an event, in addition to the link to OpenStreetMap. Nothing is loaded from Google before a visitor clicks the link."
+msgstr "Beim Ort eines Termins, zusätzlich zum Link zu OpenStreetMap. Von Google wird nichts geladen, bevor ein Besucher den Link anklickt."
+
+#: application/forms/options.php:322
 msgid "— Automatic —"
 msgstr "— Automatisch —"
 
 #. translators: %s: address of a page
-#: application/forms/options.php:306
+#: application/forms/options.php:328
 #, php-format
 msgid "The link “Show all events” leads to this page. At the moment: %s"
 msgstr "Der Link „Alle Termine anzeigen“ führt zu dieser Seite. Zurzeit: %s"
 
-#: application/forms/options.php:316
+#: application/forms/options.php:338
 msgid "Show the page (default)"
 msgstr "Die Seite anzeigen (Standard)"
 
-#: application/forms/options.php:317
+#: application/forms/options.php:339
 msgid "Redirect to the page with all events"
 msgstr "Zur Seite mit allen Terminen weiterleiten"
 
-#: application/forms/options.php:320
+#: application/forms/options.php:342
 msgid "What visitors see who open the event page without an event: the next events (or your own text), or the page with all events."
 msgstr "Was Besucher sehen, die die Veranstaltungsseite ohne Termin aufrufen: die nächsten Termine (oder Ihren eigenen Text) oder die Seite mit allen Terminen."
 
-#: application/forms/options.php:340
+#: application/forms/options.php:362
 msgid "Do not show in search engines (default)"
 msgstr "Nicht in Suchmaschinen anzeigen (Standard)"
 
-#: application/forms/options.php:341
+#: application/forms/options.php:363
 msgid "Show in search engines"
 msgstr "In Suchmaschinen anzeigen"
 
-#: application/forms/options.php:344
+#: application/forms/options.php:366
 msgid "Events that are entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only decides whether search engines may list it."
 msgstr "Auch Termine, die im Kalender als intern eingetragen sind, haben eine Seite. Wer die Adresse kennt, kann sie öffnen. Diese Einstellung legt nur fest, ob Suchmaschinen sie aufnehmen dürfen."
 
-#: application/forms/options.php:396
+#: application/forms/options.php:418
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr "Warnung: Bei http:// ist die Verbindung zum Kalenderbetreiber unverschlüsselt. Ein Dritter im Netzwerk könnte die Termine verändern, die auf Ihrer Website angezeigt werden. Verwenden Sie https://, wenn der Kalenderbetreiber es anbietet."
 
-#: application/forms/options.php:418
+#: application/forms/options.php:440
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr "Der Host darf nur aus einem Domainnamen bestehen (ohne http://, ohne Pfad). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:422
+#: application/forms/options.php:444
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr "Dieser Host ist nicht erlaubt (lokale oder private Adresse bzw. nicht erreichbarer Port). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:438
+#: application/forms/options.php:460
 msgid "Organizer ID"
 msgstr "Veranstalter-ID"
 
-#: application/forms/options.php:439
+#: application/forms/options.php:461
 msgid "Deanery ID"
 msgstr "Dekanats-ID"
 
-#: application/forms/options.php:443
+#: application/forms/options.php:465
 msgid "Events that have started"
 msgstr "Laufende Termine"
 
-#: application/forms/options.php:447
+#: application/forms/options.php:469
 msgid "Page with all events"
 msgstr "Seite mit allen Terminen"
 
-#: application/forms/options.php:450
+#: application/forms/options.php:471
+msgid "Map of the place"
+msgstr "Karte des Ortes"
+
+#: application/forms/options.php:474
 msgid "Pages of the events"
 msgstr "Seiten der Termine"
 
-#: application/forms/options.php:451
+#: application/forms/options.php:475
 #: application/forms/settings-page.php:188
 msgid "Click on an event"
 msgstr "Klick auf einen Termin"
 
-#: application/forms/options.php:453
+#: application/forms/options.php:477
 #: application/forms/settings-page.php:189
 msgid "Internal events"
 msgstr "Interne Termine"
 
-#: application/forms/options.php:455
+#: application/forms/options.php:479
 #: application/forms/settings-page.php:190
 msgid "Statistics"
 msgstr "Statistik"
 
-#: application/forms/options.php:457
+#: application/forms/options.php:481
 msgid "Event page"
 msgstr "Veranstaltungsseite"
 
-#: application/forms/options.php:459
+#: application/forms/options.php:483
 #: application/forms/settings-page.php:191
 msgid "Event page without an event"
 msgstr "Veranstaltungsseite ohne Termin"
 
-#: application/forms/options.php:461
+#: application/forms/options.php:485
 #: application/forms/settings-page.php:192
 msgid "Events with their own page"
 msgstr "Termine mit eigener Seite"
 
-#: application/forms/options.php:465
+#: application/forms/options.php:489
 msgid "Design"
 msgstr "Gestaltung"
 
-#: application/forms/options.php:466
+#: application/forms/options.php:490
 #: application/forms/settings-page.php:198
 msgid "CSS file"
 msgstr "CSS-Datei"
 
-#: application/forms/options.php:468
+#: application/forms/options.php:492
 msgid "Connection to the calendar"
 msgstr "Verbindung zum Kalender"
 
-#: application/forms/options.php:469
+#: application/forms/options.php:493
 #: application/forms/settings-page.php:201
 msgid "Output mode"
 msgstr "Ausgabemodus"
 
-#: application/forms/options.php:473
+#: application/forms/options.php:497
 #: application/forms/settings-page.php:196
 msgid "Character encoding"
 msgstr "Zeichenkodierung"
 
-#: application/forms/options.php:476
+#: application/forms/options.php:500
 #: application/forms/settings-page.php:202
 msgid "Calendar operator host"
 msgstr "Host des Kalenderbetreibers"
 
-#: application/forms/options.php:477
+#: application/forms/options.php:501
 #: application/forms/settings-page.php:203
 msgid "Protocol"
 msgstr "Protokoll"
@@ -1401,107 +1413,116 @@ msgstr "Der Veranstaltungskalender ist derzeit nicht verfügbar."
 msgid "Error: plugin \"Evangelische Termine\": the organizer ID is not set."
 msgstr "Fehler: Plugin „Evangelische Termine“: Die Veranstalter-ID ist nicht gesetzt."
 
-#: application/views/class.evangtermine_eventdetail.php:194
+#: application/views/class.evangtermine_eventdetail.php:199
 msgid "Internal event"
 msgstr "Interner Termin"
 
-#: application/views/class.evangtermine_eventdetail.php:271
+#: application/views/class.evangtermine_eventdetail.php:276
 msgid "When:"
 msgstr "Wann:"
 
-#: application/views/class.evangtermine_eventdetail.php:289
+#: application/views/class.evangtermine_eventdetail.php:294
 #: application/views/templates/list-item.php:42
 #: application/views/templates/panels-tiles.php:42
 msgid "Highlight"
 msgstr "Highlight"
 
 #. translators: %s: time of day, for example 18:00
-#: application/views/class.evangtermine_eventdetail.php:312
-#: application/views/class.evangtermine_eventdetail.php:368
+#: application/views/class.evangtermine_eventdetail.php:317
+#: application/views/class.evangtermine_eventdetail.php:373
 #, php-format
 msgid "%s o'clock"
 msgstr "%s Uhr"
 
-#: application/views/class.evangtermine_eventdetail.php:319
+#: application/views/class.evangtermine_eventdetail.php:324
 msgid "More dates"
 msgstr "Weitere Termine"
 
-#: application/views/class.evangtermine_eventdetail.php:336
+#: application/views/class.evangtermine_eventdetail.php:341
 msgid "Where:"
 msgstr "Wo:"
 
 #. translators: 1: start time, 2: end time, each day
-#: application/views/class.evangtermine_eventdetail.php:384
+#: application/views/class.evangtermine_eventdetail.php:389
 #, php-format
 msgid "each day %1$s to %2$s"
 msgstr "täglich %1$s bis %2$s"
 
-#: application/views/class.evangtermine_eventdetail.php:566
+#. translators: Hidden text for screen readers after the text of a link that leaves the website.
+#: application/views/class.evangtermine_eventdetail.php:572
+msgid "(external link)"
+msgstr "(externer Link)"
+
+#: application/views/class.evangtermine_eventdetail.php:575
 msgid "Show on OpenStreetMap"
 msgstr "Auf OpenStreetMap anzeigen"
 
-#: application/views/class.evangtermine_eventdetail.php:572
+#: application/views/class.evangtermine_eventdetail.php:579
+msgid "Open in Google Maps"
+msgstr "In Google Maps öffnen"
+
+#: application/views/class.evangtermine_eventdetail.php:585
 #: application/views/class.evangtermine_listview.php:537
 msgid "Place"
 msgstr "Ort"
 
-#: application/views/class.evangtermine_eventdetail.php:721
+#: application/views/class.evangtermine_eventdetail.php:779
 msgid "Good to know"
 msgstr "Gut zu wissen"
 
-#: application/views/class.evangtermine_eventdetail.php:743
+#: application/views/class.evangtermine_eventdetail.php:801
 msgid "Tickets"
 msgstr "Tickets"
 
-#: application/views/class.evangtermine_eventdetail.php:763
+#: application/views/class.evangtermine_eventdetail.php:821
 msgid "Further information"
 msgstr "Weitere Angaben"
 
-#: application/views/class.evangtermine_eventdetail.php:917
+#: application/views/class.evangtermine_eventdetail.php:975
 msgid "Contact"
 msgstr "Kontakt"
 
-#: application/views/class.evangtermine_eventdetail.php:940
+#: application/views/class.evangtermine_eventdetail.php:998
 msgid "Published by:"
 msgstr "Veröffentlicht von:"
 
-#: application/views/class.evangtermine_eventdetail.php:1000
+#: application/views/class.evangtermine_eventdetail.php:1058
 msgid "Web:"
 msgstr "Web:"
 
-#: application/views/class.evangtermine_eventdetail.php:1023
+#: application/views/class.evangtermine_eventdetail.php:1081
 msgid "Open the web form"
 msgstr "Webformular öffnen"
 
-#: application/views/class.evangtermine_eventdetail.php:1037
+#: application/views/class.evangtermine_eventdetail.php:1095
 #: application/views/class.evangtermine_listview.php:519
 msgid "Category"
 msgstr "Kategorie"
 
-#: application/views/class.evangtermine_eventdetail.php:1038
+#: application/views/class.evangtermine_eventdetail.php:1096
 #: application/views/class.evangtermine_listview.php:522
 msgid "Target group"
 msgstr "Zielgruppe"
 
-#: application/views/class.evangtermine_eventdetail.php:1039
+#: application/views/class.evangtermine_eventdetail.php:1097
 #: application/views/class.evangtermine_listview.php:553
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:1041
+#: application/views/class.evangtermine_eventdetail.php:1099
 #: application/views/class.evangtermine_listview.php:559
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:1065
+#: application/views/class.evangtermine_eventdetail.php:1123
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:1069
+#: application/views/class.evangtermine_eventdetail.php:1127
 msgid "Share"
 msgstr "Teilen"
 
-#: application/views/class.evangtermine_eventdetail.php:1073
+#: application/views/class.evangtermine_eventdetail.php:1131
 msgid "Print"
 msgstr "Drucken"
 
@@ -1696,7 +1717,7 @@ msgctxt "pager: next page"
 msgid "Next"
 msgstr "Weiter"
 
-#: application/views/templates/panels-tiles.php:53
+#: application/views/templates/panels-tiles.php:54
 msgid "Details"
 msgstr "Details"
 
