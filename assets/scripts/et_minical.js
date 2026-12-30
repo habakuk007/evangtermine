@@ -8,9 +8,15 @@
  * Detailansicht mit (Issue #147). Der Browser ruft die Evangelischen Termine nicht direkt ab; der Server holt die Daten
  * (Host aus den Einstellungen).
  *
+ * Mit Veranstaltungsseiten (#119, settings.pages) nennt die Route je Termin die Adresse der Seite ('url'): Der Link führt
+ * dorthin, das Popup zeigt den Inhalt der eigenen Website (Attribut data-et-event).
+ *
  * Tage (#256): Jeder Tag eines Termins ist markiert, auch die eines mehrtägigen (Band) und in den Folgemonaten. Tage vor
  * heute sind blass, ab heute kräftig. Maus: Die Terminliste erscheint beim Überfahren. Klick, Tippen oder Enter öffnet sie
  * dauerhaft und setzt den Fokus hinein; Esc schließt sie, der Fokus kehrt zum Tag zurück.
+ *
+ * Laden (#299): Fehlen die Daten des Monats noch, erscheint ein Ladekreis über den Tagen. Ein Monat wird je Seitenaufruf nur
+ * einmal abgerufen.
  */
 ( function ( $ ) {
 	'use strict';
@@ -33,12 +39,17 @@
 	var remote = /^https?:\/\//.test( String( settings.remote ) ) ? settings.remote : '';
 	// Tag (YYYY-MM-DD) => Termine des Tages, Mehrtägige zuerst.
 	var days = {};
-	var calendar, list, message;
+	var calendar, list, message, spinner;
+	// Antworten der schon geladenen Monate ("M.YY").
+	var loaded = {};
+	// Monate, deren Abfrage noch läuft, und der angezeigte Monat.
+	var pending = {};
+	var shownMonth = '';
+	var busyTimer = null;
 	// Geöffnete Terminliste: Tag, und ob sie geöffnet bleibt (Klick) oder nur beim Überfahren erscheint.
 	var openDay = '';
 	var pinned = false;
 	var timer = null;
-	var request = 0;
 
 	function text( name, value ) {
 		return String( texts[ name ] || '' ).replace( '%s', value === undefined ? '' : value );
@@ -82,6 +93,8 @@
 			id: parseInt( raw.ID, 10 ) || 0,
 			// Signatur der ID für die Detailansicht: nur Hex-Zeichen.
 			sig: /^[0-9a-f]{16}$/.test( String( raw.sig ) ) ? raw.sig : '',
+			// Veranstaltungsseite, nur http(s).
+			url: settings.pages && /^https?:\/\//.test( String( raw.url ) ) ? raw.url : '',
 			start: start,
 			end: end,
 			// Ohne END_UHRZEIT steht in END_RFC nur Beginn + 1 Stunde.
@@ -90,6 +103,8 @@
 			daily: 'jeweils' === raw.MODE,
 			time: allDay ? '' : String( raw.START_UHRZEIT || '' ),
 			title: String( raw._event_TITLE || '' ),
+			// Name des Sonntags im Kirchenjahr; der Kalender benennt auch einige Feste an Wochentagen.
+			sunday: end === start && 0 === window.moment( start, DAY ).day() ? String( raw.LITURG_BEZ || '' ) : '',
 			place: String( raw._place_NAME || '' ),
 		};
 	}
@@ -97,6 +112,16 @@
 	// Hat der Termin schon stattgefunden? Ohne Endzeit entscheidet der letzte Tag.
 	function isOver( event ) {
 		return isNaN( event.endTime ) ? event.end < today() : event.endTime < Date.now();
+	}
+
+	// Name des Sonntags aus den Terminen dieses Tages.
+	function sundayName( events ) {
+		for ( var i = 0; i < events.length; i++ ) {
+			if ( events[ i ].sunday ) {
+				return events[ i ].sunday;
+			}
+		}
+		return '';
 	}
 
 	// Verteilt die Termine auf die Tage des Monats.
@@ -201,25 +226,55 @@
 		};
 	}
 
+	// Ladekreis über den Tagen; für Screenreader steht der Zustand als Text in der Statuszeile.
+	function setBusy( busy ) {
+		clearTimeout( busyTimer );
+		calendar.attr( 'aria-busy', String( busy ) ).parent().toggleClass( 'et_minical_busy', busy );
+		if ( busy ) {
+			spinner.css( 'height', calendar.outerHeight() );
+		}
+		message.text( busy ? text( 'loading' ) : '' );
+	}
+
 	function loadMonthData( year, month ) {
 		var first = window.moment( [ year, month - 1, 1 ] );
-		var url = withQuery( settings.eventsUrl, $.param( $.extend( {}, parameters, { sig: signature, d: 0, month: month + '.' + String( year ).substring( 2, 4 ) } ) ) );
-		var current = ++request;
-
+		var name = month + '.' + String( year ).substring( 2, 4 );
+		var url = withQuery( settings.eventsUrl, $.param( $.extend( {}, parameters, { sig: signature, d: 0, month: name } ) ) );
+		shownMonth = name;
 		days = {};
 		closeList( false );
-		message.text( '' );
-		$.getJSON( url, function ( data ) {
+		setBusy( false );
+		if ( Object.prototype.hasOwnProperty.call( loaded, name ) ) {
+			// Der Datepicker baut sich nach diesem Aufruf mit diesen Tagen auf.
+			fillDays( loaded[ name ], first );
+			return;
+		}
+		// Erst nach einem Moment: Kommt die Antwort sofort, flackert nichts.
+		busyTimer = setTimeout( function () {
+			setBusy( true );
+		}, 150 );
+		// Zurück zu einem Monat, dessen Abfrage noch läuft: Ihre Antwort genügt.
+		if ( pending[ name ] ) {
+			return;
+		}
+		pending[ name ] = true;
+		// Ohne Zeitlimit bliebe der Ladekreis bei einer hängenden Verbindung stehen.
+		$.ajax( { url: url, dataType: 'json', timeout: 30000 } ).always( function () {
+			delete pending[ name ];
+		} ).done( function ( data ) {
+			loaded[ name ] = data;
 			// Antwort eines Monats, der nicht mehr angezeigt wird.
-			if ( current !== request ) {
+			if ( name !== shownMonth ) {
 				return;
 			}
+			setBusy( false );
 			fillDays( data, first );
 			var restore = keepArrowFocus();
 			calendar.datepicker( 'refresh' );
 			restore();
 		} ).fail( function () {
-			if ( current === request ) {
+			if ( name === shownMonth ) {
+				setBusy( false );
 				message.text( text( 'failed' ) );
 			}
 		} );
@@ -228,28 +283,42 @@
 	// Eintrag der Liste. Alle Texte des Kalenders werden als Text gesetzt, nicht als HTML.
 	function buildEntry( event, day ) {
 		var when = [];
+		var clock = '';
 		if ( event.multi ) {
 			when.push( text( 'range' ).replace( '%1$s', shortDate( event.start, day ) ).replace( '%2$s', shortDate( event.end, day ) ) );
 		}
 		if ( event.time && ( ! event.multi || event.daily ) ) {
-			when.push( event.time + ' Uhr' );
+			clock = event.time + '\u00A0Uhr';
 		}
-		if ( ! when.length ) {
+		if ( ! when.length && ! clock ) {
 			when.push( text( 'allDay' ) );
 		}
-		var link = $( '<a class="et_minical_link" target="_blank" rel="noopener"></a>' ).attr( {
-			href: remote + '/veranstaltung_im_detail' + event.id + '.html',
-			'data-day': day,
-			'data-et-popup': '?ID=' + event.id + '&sig=' + event.sig,
-			'data-et-popup-title': event.title,
-			'data-et-popup-note': isOver( event ) ? text( 'over' ) : '',
-		} );
-		link.append( $( '<span class="et_minical_time"></span>' ).text( when.join( ', ' ) ), ' ', $( '<span class="et_minical_title"></span>' ).text( event.title ) );
+		var link = $( '<a class="et_minical_link"></a>' ).attr( { 'data-day': day, 'data-et-popup-title': event.title } );
+		// Pages from a cache of before 4.0 do not have the value: the popup is on.
+		var popup = false !== settings.popup;
+		if ( event.url ) {
+			link.attr( 'href', event.url );
+			if ( popup ) {
+				link.attr( 'data-et-event', event.id + ':' + event.start );
+			}
+		} else {
+			link.attr( { href: remote + '/veranstaltung_im_detail' + event.id + '.html', target: '_blank', rel: 'noopener' } );
+			if ( popup ) {
+				link.attr( { 'data-et-popup': '?ID=' + event.id + '&sig=' + event.sig, 'data-et-popup-note': isOver( event ) ? text( 'over' ) : '' } );
+			}
+		}
+		var time = $( '<span class="et_minical_time"></span>' ).text( when.join( ', ' ) );
+		if ( clock ) {
+			time.append( when.length ? ', ' : '', $( '<span class="et_time"></span>' ).text( clock ) );
+		}
+		link.append( time, ' ', $( '<span class="et_minical_title"></span>' ).text( event.title ) );
 		if ( event.place ) {
 			link.append( ' ', $( '<span class="et_minical_placename"></span>' ).text( event.place ) );
 		}
 		// Ohne <dialog> öffnet der Link ein neues Fenster; mit dem Popup blendet et_popup.css den Hinweis aus.
-		link.append( ' ', $( '<span class="et_newwindow"></span>' ).text( text( 'newWindow' ) ) );
+		if ( ! event.url ) {
+			link.append( ' ', $( '<span class="et_newwindow"></span>' ).text( text( 'newWindow' ) ) );
+		}
 		return $( '<li></li>' ).append( link );
 	}
 
@@ -264,7 +333,8 @@
 			.appendTo( list );
 		$( '<ul class="et_minical_events"></ul>' ).appendTo( list );
 		message = $( '<p class="et_minical_message" role="status"></p>' );
-		calendar.after( list, message );
+		spinner = $( '<div class="et_minical_spinner" aria-hidden="true"></div>' );
+		calendar.after( spinner, list, message );
 	}
 
 	// Setzt die Liste unter den Tag, ganz im sichtbaren Bereich der Breite.
@@ -285,7 +355,11 @@
 			return;
 		}
 		if ( openDay !== day ) {
-			list.find( '.et_minical_day' ).text( longDate( day ) );
+			var sunday = sundayName( events );
+			var heading = list.find( '.et_minical_day' ).text( longDate( day ) );
+			if ( sunday ) {
+				heading.append( ' ', $( '<span class="et_minical_sunday"></span>' ).text( sunday ) );
+			}
 			list.find( '.et_minical_events' ).empty().append(
 				events.map( function ( event ) {
 					return buildEntry( event, day );

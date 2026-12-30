@@ -2,9 +2,9 @@
 //
 // The event pages need the JSON mode; the helper switches them on although the plugin is below 4.0.0 (see
 // Evangtermine_Eventpage::is_enabled()). The mock answers `json?ID=` and the day lists of the scope check like the
-// calendar host: events 1001 to 1008 are in the scope (organiser 952, region 407), 2001 is locked, 3001 belongs to
-// another organiser, 4001 and 4002 have titles for the slug rules, any other ID does not exist.
-const { test, expect, expectNoPhpMessages } = require( '../helpers' );
+// calendar host: events 1001 to 1008 are in the scope (organiser 952, region 407), 2001 is locked, 30010 belongs to
+// another organiser, 4001 and 40020 have titles for the slug rules, any other ID does not exist.
+const { test, expect, expectNoPhpMessages, openExperts } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } } );
 
@@ -69,14 +69,19 @@ test.describe( 'base page', () => {
 	} );
 
 	test( 'the page can be chosen in the settings', async ( { page } ) => {
+		await openExperts( page );
 		await page.goto( '/wp-admin/options-general.php?page=options.php' );
 		await expect( page.locator( '#et_option_page' ) ).toBeVisible();
 	} );
 
-	test( 'without an event the page shows its own content, a note, and is not indexed', async ( { page } ) => {
+	test( 'without an event the page lists the next events, links to the calendar page, and is not indexed', async ( { page } ) => {
 		const response = await page.goto( '/veranstaltung/' );
 		expect( response.status() ).toBe( 200 );
-		await expect( page.locator( '.et_event_notice' ) ).toBeVisible();
+		const links = page.locator( '.et_teaser .et_content_row a.et_link_title' );
+		await expect( links.first() ).toHaveAttribute( 'href', new RegExp( `/veranstaltung/${ E1001 }/$` ) );
+		expect( await links.count() ).toBeGreaterThan( 1 );
+		await expect( page.locator( '.et_event_notice' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_event_calendar_link a' ) ).toHaveAttribute( 'href', /\/et-[a-z-]+\/$/ );
 		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
 		await expectNoPhpMessages( page );
 	} );
@@ -102,6 +107,9 @@ test.describe( 'event page (200)', () => {
 		await expect( page.locator( 'article.et_event' ) ).toHaveCount( 1 );
 		await expect( page.locator( 'article.et_event' ) ).toContainText( 'Gemeindehaus Musterstadt' );
 		await expect( page.locator( '.et_event_past' ) ).toBeVisible();
+		// Both links to all events lead to a page with a list, not to the home page (issue #296).
+		await expect( page.locator( '.et_event_past a' ) ).toHaveAttribute( 'href', /\/et-[a-z-]+\/$/ );
+		await expect( page.locator( '.et_event_back a' ) ).toHaveAttribute( 'href', /\/et-[a-z-]+\/$/ );
 
 		// The data comes from json?ID= and the day list of the scope check, with the scope of the settings.
 		const requests = await site.requests( page, { module: 'json' } );
@@ -129,17 +137,18 @@ test.describe( 'event page (200)', () => {
 				expect( entry.query.vid, entry.url ).toBe( '952' );
 				expect( entry.query.region, entry.url ).toBe( '407' );
 				expect( entry.query.kk, entry.url ).toBeUndefined();
-				expect( entry.query.dest, entry.url ).toBeUndefined();
+				// Always public and internal events (D49), not the value of the visitor.
+				expect( entry.query.dest, entry.url ).toBe( 'all' );
 			}
 		}
 	} );
 
 	test( 'an event of another organiser stays a 404, whatever the URL parameters say', async ( { request, page, site } ) => {
-		for ( const query of [ '', '?vid=all&region=all&own=all', '?vid=3001&region=000' ] ) {
-			const response = await noFollow( request, `/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-3001/${ query }` );
+		for ( const query of [ '', '?vid=all&region=all&own=all', '?vid=30010&region=000' ] ) {
+			const response = await noFollow( request, `/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-30010/${ query }` );
 			expect( response.status(), query ).toBe( 404 );
 		}
-		await page.goto( '/veranstaltung/2026-12-09-x-3001/?vid=all' );
+		await page.goto( '/veranstaltung/2026-12-09-x-30010/?vid=all' );
 		const requests = await site.requests( page, { module: 'json' } );
 		for ( const entry of requests.filter( ( item ) => item.query.date ) ) {
 			expect( entry.query.vid ).toBe( '952' );
@@ -168,7 +177,7 @@ test.describe( 'event page (200)', () => {
 		const moved = await noFollow( request, '/veranstaltung/2026-11-13-offener-kreis-1001/ical/' );
 		expect( moved.status() ).toBe( 301 );
 		expect( moved.headers().location ).toMatch( new RegExp( `/veranstaltung/${ E1001 }/ical/$` ) );
-		const foreign = await request.get( '/veranstaltung/2026-12-09-x-3001/ical/' );
+		const foreign = await request.get( '/veranstaltung/2026-12-09-x-30010/ical/' );
 		expect( foreign.status() ).toBe( 404 );
 		expect( await foreign.text() ).not.toContain( 'BEGIN:VCALENDAR' );
 		expect( ( await site.info() ).plugin ).toBeTruthy();
@@ -181,6 +190,8 @@ test.describe( 'redirects (301)', () => {
 		'wrong title': [ '/veranstaltung/2026-11-12-ganz-anderer-titel-1001/', E1001 ],
 		'made-up URL with only the ID': [ '/veranstaltung/2000-01-01-egal-1001/', E1001 ],
 		'no title part': [ '/veranstaltung/2026-11-12-1001/', E1001 ],
+		'short address': [ '/veranstaltung/40020/', '2026-12-11-40020' ],
+		'short address without a slash': [ '/veranstaltung/40020', '2026-12-11-40020' ],
 		'upper case': [ '/veranstaltung/2026-11-12-OFFENER-KREIS-1001/', E1001 ],
 		'no trailing slash': [ `/veranstaltung/${ E1001 }`, E1001 ],
 	};
@@ -206,8 +217,16 @@ test.describe( 'redirects (301)', () => {
 	} );
 
 	test( 'a redirect never reveals an event that is out of the scope or locked', async ( { request } ) => {
-		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-3001/' ) ).status() ).toBe( 404 );
+		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-30010/' ) ).status() ).toBe( 404 );
 		expect( ( await noFollow( request, '/veranstaltung/2026-01-01-x-2001/' ) ).status() ).toBe( 410 );
+		expect( ( await noFollow( request, '/veranstaltung/30010/' ) ).status() ).toBe( 404 );
+		expect( ( await noFollow( request, '/veranstaltung/99999/' ) ).status() ).toBe( 410 );
+	} );
+
+	test( 'the short link of an event page is its short address, in the page and in the header (#316)', async ( { request } ) => {
+		const response = await request.get( '/veranstaltung/2026-12-11-40020/' );
+		expect( await response.text() ).toMatch( /<link rel='shortlink' href='[^']*\/veranstaltung\/40020\/'/ );
+		expect( response.headers().link ).toMatch( /\/veranstaltung\/40020\/>; rel=shortlink/ );
 	} );
 
 	test( 'slugs: umlauts are spelled out, at most 60 characters, no ASCII at all gives no title part', async ( { request } ) => {
@@ -217,9 +236,9 @@ test.describe( 'redirects (301)', () => {
 		expect( slug.startsWith( 'groesse-aepfel-oel' ) ).toBe( true );
 		expect( slug.length ).toBeLessThanOrEqual( 60 );
 		expect( slug ).toMatch( /^[a-z0-9]+(-[a-z0-9]+)*$/ );
-		const bare = await noFollow( request, '/veranstaltung/2026-12-11-x-4002/' );
-		expect( new URL( bare.headers().location ).pathname ).toBe( '/veranstaltung/2026-12-11-4002/' );
-		expect( ( await request.get( '/veranstaltung/2026-12-11-4002/' ) ).status() ).toBe( 200 );
+		const bare = await noFollow( request, '/veranstaltung/2026-12-11-x-40020/' );
+		expect( new URL( bare.headers().location ).pathname ).toBe( '/veranstaltung/2026-12-11-40020/' );
+		expect( ( await request.get( '/veranstaltung/2026-12-11-40020/' ) ).status() ).toBe( 200 );
 	} );
 
 	test( '3.x links (?etID=) go to the event page, but only for events with a page', async ( { request } ) => {
@@ -227,7 +246,7 @@ test.describe( 'redirects (301)', () => {
 		expect( moved.status() ).toBe( 301 );
 		expect( new URL( moved.headers().location ).pathname ).toBe( `/veranstaltung/${ E1001 }/` );
 		// Another organiser: no redirect, the list page answers as in 3.x.
-		const foreign = await noFollow( request, '/et-veranstalter/?etID=3001' );
+		const foreign = await noFollow( request, '/et-veranstalter/?etID=30010' );
 		expect( foreign.status() ).toBe( 200 );
 		// Not an ID: nothing happens.
 		expect( ( await noFollow( request, '/et-veranstalter/?etID=abc' ) ).status() ).toBe( 200 );
@@ -237,6 +256,111 @@ test.describe( 'redirects (301)', () => {
 		await site.reset( { options: { evangtermine_mode: 'compat', vid: '952', region: '407' } } );
 		expect( ( await noFollow( request, '/et-veranstalter/?etID=1001' ) ).status() ).toBe( 200 );
 		expect( ( await noFollow( request, `/veranstaltung/${ E1001 }/` ) ).status() ).toBe( 404 );
+	} );
+} );
+
+test.describe( 'settings (issues #296, #297)', () => {
+	const INTERNAL = '/veranstaltung/2026-12-12-interne-besprechung-4003/';
+
+	test( 'an internal event has a page, noindex by default', async ( { page, site } ) => {
+		const response = await page.goto( INTERNAL );
+		expect( response.status() ).toBe( 200 );
+		expect( response.headers()[ 'x-robots-tag' ] ).toContain( 'noindex' );
+		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
+		await expect( page.locator( 'h1' ) ).toHaveText( 'Interne Besprechung' );
+		await expect( page.locator( '.et_event_summary .et_event_internal' ) ).toHaveText( 'Internal event' );
+
+		await openExperts( page );
+		await page.goto( '/wp-admin/options-general.php?page=options.php' );
+		await page.locator( '#et_option_internal' ).selectOption( 'index' );
+		await page.locator( '#et_option_calendar_page' ).selectOption( { label: 'et-panels' } );
+		await page.locator( '#submit' ).click();
+		await expect( page.locator( '#et_option_internal' ) ).toHaveValue( 'index' );
+		await expect( page.locator( '#et_option_calendar_page_description' ) ).toContainText( '/et-panels/' );
+
+		const allowed = await page.goto( INTERNAL );
+		expect( allowed.headers()[ 'x-robots-tag' ] ).toBeUndefined();
+		await expect( page.locator( 'meta[name="robots"]' ) ).not.toHaveAttribute( 'content', /noindex/ );
+		await expect( page.locator( '.et_event_back a' ) ).toHaveAttribute( 'href', /\/et-panels\/$/ );
+	} );
+} );
+
+test.describe( 'base page without an event: own content or a redirect (#324)', () => {
+	const BLOCK = ( tag ) => `<!-- wp:shortcode -->\n${ tag }\n<!-- /wp:shortcode -->`;
+	const PARAGRAPH = '<!-- wp:paragraph -->\n<p class="et-own">Das ist bei uns los</p>\n<!-- /wp:paragraph -->';
+
+	test.afterEach( async ( { site } ) => {
+		await site.call( 'event-page', { content: BLOCK( '[et_detail]' ) } );
+	} );
+
+	test( 'blocks between the placeholders show without an event only', async ( { page, site } ) => {
+		const content = [ '<!-- wp:paragraph -->\n<p class="et-always">Immer</p>\n<!-- /wp:paragraph -->', BLOCK( '[et_detail]' ), PARAGRAPH, BLOCK( '[et_teaser itemsperpage="2"]' ), BLOCK( '[/et_detail]' ) ].join( '\n\n' );
+		await site.call( 'event-page', { content } );
+		await page.goto( '/veranstaltung/' );
+		const own = page.locator( '.et_base_content' );
+		await expect( own.locator( '.et-own' ) ).toHaveText( 'Das ist bei uns los' );
+		await expect( own.locator( '.et_teaser .et_content_row' ) ).toHaveCount( 2 );
+		await expect( page.locator( '.et-always' ) ).toHaveCount( 1 );
+		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 0 );
+		// No halves of paragraphs: neither empty ones nor the placeholder as text.
+		expect( await own.locator( 'p' ).evaluateAll( ( nodes ) => nodes.filter( ( node ) => ! node.textContent.trim() ).length ) ).toBe( 0 );
+		await expect( page.locator( 'body' ) ).not.toContainText( 'et_detail]' );
+		await expect( page.locator( 'meta[name="robots"]' ) ).toHaveAttribute( 'content', /noindex/ );
+		await expectNoPhpMessages( page );
+
+		await page.goto( `/veranstaltung/${ E1001 }/` );
+		await expect( page.locator( 'article.et_event' ) ).toHaveCount( 1 );
+		await expect( page.locator( '.et-always' ) ).toHaveCount( 1 );
+		await expect( page.locator( '.et-own, .et_base_content' ) ).toHaveCount( 0 );
+		await expect( page.locator( 'body' ) ).not.toContainText( 'et_detail]' );
+		await expectNoPhpMessages( page );
+	} );
+
+	test( 'text of the classic editor; nothing in between keeps the list', async ( { page, site } ) => {
+		await site.call( 'event-page', { content: '[et_detail]\nErste Zeile\n\nZweiter Absatz\n[/et_detail]\n\nDanach' } );
+		await page.goto( '/veranstaltung/' );
+		const own = page.locator( '.et_base_content' );
+		await expect( own.locator( 'p' ) ).toHaveText( [ 'Erste Zeile', 'Zweiter Absatz' ] );
+		await expect( own ).not.toContainText( 'Danach' );
+		await expect( page.locator( 'body' ) ).toContainText( 'Danach' );
+
+		await site.call( 'event-page', { content: '[et_detail]\n\n[/et_detail]' } );
+		await page.goto( '/veranstaltung/' );
+		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 1 );
+	} );
+
+	test( 'the setting redirects to the page with all events, the pages of the events stay', async ( { page, request, playwright, baseURL } ) => {
+		await openExperts( page );
+		await page.goto( '/wp-admin/options-general.php?page=options.php' );
+		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'page' );
+		const basePage = await page.locator( '#et_option_page' ).inputValue();
+		await page.locator( '#et_option_base_view' ).selectOption( 'redirect' );
+		await page.locator( '#et_option_calendar_page' ).selectOption( { label: 'et-panels' } );
+		await page.locator( '#submit' ).click();
+		await expect( page.locator( '#et_option_base_view' ) ).toHaveValue( 'redirect' );
+
+		const moved = await noFollow( request, '/veranstaltung/?utm_source=flyer' );
+		expect( moved.status() ).toBe( 302 );
+		// Without it some servers let browsers keep the redirect for 30 days (#345). Logged-in users get the header of WordPress.
+		// The cookie tells Playground not to log the visitor in, which would be another redirect.
+		const visitor = await playwright.request.newContext( { baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { Cookie: 'playground_auto_login_already_happened=1' } } );
+		for ( const [ path, status ] of [ [ '/veranstaltung/', 302 ], [ '/veranstaltung/2026-11-13-x-1001/', 301 ] ] ) {
+			const response = await noFollow( visitor, path );
+			expect( response.status(), path ).toBe( status );
+			expect( response.headers()[ 'x-redirect-by' ], path ).toBe( 'Evangelische Termine' );
+			expect( response.headers()[ 'cache-control' ], path ).toBe( 'max-age=0, must-revalidate' );
+		}
+		await visitor.dispose();
+		const target = new URL( moved.headers().location );
+		expect( target.pathname + target.search ).toBe( '/et-panels/?utm_source=flyer' );
+		// The plain address of the page: its number does not go along.
+		const plain = await noFollow( request, `/?page_id=${ basePage }&utm_source=flyer` );
+		expect( plain.status() ).toBe( 302 );
+		expect( new URL( plain.headers().location ).search ).toBe( '?utm_source=flyer' );
+		expect( ( await noFollow( request, `/veranstaltung/${ E1001 }/` ) ).status() ).toBe( 200 );
+		expect( ( await noFollow( request, '/veranstaltung/embed/' ) ).status() ).toBe( 200 );
+		await page.goto( '/veranstaltung/?preview=true' );
+		await expect( page.locator( '.et_upcoming_title' ) ).toHaveCount( 1 );
 	} );
 } );
 
@@ -255,7 +379,7 @@ test.describe( 'status codes', () => {
 	} );
 
 	test( 'out of scope and made-up IDs answer 404 with the theme\'s 404 page', async ( { page } ) => {
-		const response = await page.goto( '/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-3001/' );
+		const response = await page.goto( '/veranstaltung/2026-12-09-veranstaltung-eines-anderen-veranstalters-30010/' );
 		expect( response.status() ).toBe( 404 );
 		await expect( page.locator( 'body.error404' ) ).toHaveCount( 1 );
 		expect( ( await page.request.get( '/veranstaltung/not-an-event/' ) ).status() ).toBe( 404 );
@@ -306,6 +430,9 @@ test.describe( 'renaming and moving the base page', () => {
 		const moved = await noFollow( request, `/veranstaltung/${ E1001 }/` );
 		expect( moved.status() ).toBe( 301 );
 		expect( new URL( moved.headers().location ).pathname ).toBe( `/termin/${ E1001 }/` );
+		const short = await noFollow( request, '/veranstaltung/40020/' );
+		expect( short.status() ).toBe( 301 );
+		expect( new URL( short.headers().location ).pathname ).toBe( '/termin/2026-12-11-40020/' );
 		const after = await site.call( 'rewrite-state' );
 		expect( after.flag ).toBe( '' );
 		expect( ( await request.get( `/termin/${ E1001 }/` ) ).status() ).toBe( 200 );

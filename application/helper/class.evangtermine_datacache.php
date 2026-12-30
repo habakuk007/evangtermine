@@ -1,7 +1,7 @@
 <?php
 /**
  * Cache of the data layer (issue #108): transients with a fresh and a stale copy, TTL jitter, negative cache,
- * refresh lock and a per-client limit for cold misses.
+ * refresh lock and a limit per site for cold misses.
  *
  * @package evangtermine
  */
@@ -25,11 +25,14 @@ class Evangtermine_Datacache {
 	const TTL_DAY            = 3600;
 	const TTL_LOOKUP         = 86400;
 	const TTL_NEGATIVE       = 600;
+	const BROWSER_TTL        = 900;
 	const STALE_TTL          = 604800;
+	const STALE_TTL_VISITOR  = 3600;
 	const STALE_TTL_LOOKUP   = 2592000;
 	const LOCK_TTL           = 30;
 	const JITTER_PERCENT     = 10;
-	const COLD_MISS_LIMIT    = 30;
+	const COLD_MISS_LIMIT    = 120;
+	const KNOWN_EVENT_LIMIT  = 600;
 	const COLD_MISS_WINDOW   = 60;
 	const TRANSIENT_PREFIX   = 'evangtermine_dl_';
 	const TRANSIENT_STALE    = 'evangtermine_ds_';
@@ -119,6 +122,104 @@ class Evangtermine_Datacache {
 	}
 
 	/**
+	 * Lets browsers keep the answer of a REST route, at most 15 minutes: the time adds to the age of the data in the cache
+	 * of the plugin (#345). `Expires` is needed too: without it `mod_expires` appends the default
+	 * of the server (often 30 days) to `Cache-Control` (#309).
+	 *
+	 * @param WP_REST_Response $response Response.
+	 * @param int              $ttl      Seconds.
+	 * @return void
+	 */
+	public static function browser_cache( $response, $ttl ) {
+		$ttl = min( self::BROWSER_TTL, max( 0, (int) $ttl ) );
+		$response->header( 'Cache-Control', 'public, max-age=' . $ttl );
+		$response->header( 'Expires', gmdate( 'D, d M Y H:i:s', time() + $ttl ) . ' GMT' );
+	}
+
+	/**
+	 * Hook `template_redirect`: browsers ask the server each time for a page with events. Otherwise `mod_expires` lets them
+	 * keep it for the default of the server, often 30 days (#338). A page cache on the server may still store the page.
+	 *
+	 * @return void
+	 */
+	public static function browsers_ask_again() {
+		if ( self::is_page_with_events() ) {
+			self::send_ask_again();
+		}
+	}
+
+	/**
+	 * Redirect of the plugin; ends the request. Browsers ask again each time: `mod_expires` would let them keep the redirect
+	 * for up to 30 days, although the setting or the date of the event has changed (#345).
+	 *
+	 * @param string $url    Address on this site.
+	 * @param int    $status 301 or 302.
+	 * @return void
+	 */
+	public static function redirect( $url, $status ) {
+		self::send_ask_again();
+		wp_safe_redirect( $url, $status, 'Evangelische Termine' );
+		exit;
+	}
+
+	/**
+	 * Sends the headers with which browsers ask the server each time, unless `Cache-Control` is set already.
+	 *
+	 * @return void
+	 */
+	private static function send_ask_again() {
+		if ( headers_sent() ) {
+			return;
+		}
+		foreach ( headers_list() as $header ) {
+			// Set by WordPress (logged-in users, errors) or by another plugin.
+			if ( 0 === stripos( $header, 'Cache-Control:' ) ) {
+				return;
+			}
+		}
+		header( 'Cache-Control: max-age=0, must-revalidate' );
+		header( 'Expires: ' . gmdate( 'D, d M Y H:i:s' ) . ' GMT' );
+	}
+
+	/**
+	 * Whether the request is for an event page, a page with a shortcode of the plugin or a list with parameters.
+	 *
+	 * @return bool
+	 */
+	public static function is_page_with_events() {
+		if ( 0 !== Evangtermine_Eventpage::get_status() ) {
+			return true;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only the names of the parameters, nothing is changed.
+		foreach ( array_keys( $_GET ) as $name ) {
+			if ( 0 === strpos( (string) $name, 'et_' ) || 'etID' === $name ) {
+				return true;
+			}
+		}
+		$post = is_singular() ? get_post() : null;
+		if ( ! $post ) {
+			return false;
+		}
+		foreach ( array( 'et_veranstalter', 'et_teaser', 'et_panels', 'et_minical', 'et_detail' ) as $shortcode ) {
+			if ( has_shortcode( $post->post_content, $shortcode ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Address of a REST route that changes with every update and with "Clear cache", so that no browser uses an answer
+	 * from before (#309). The route ignores the parameter.
+	 *
+	 * @param string $url Address of the route.
+	 * @return string
+	 */
+	public static function versioned_url( $url ) {
+		return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'et_v=' . rawurlencode( ET_ASSET_VERSION . '-' . self::generation() );
+	}
+
+	/**
 	 * Forgets the generation read in this request (tests).
 	 */
 	public static function reset_generation() {
@@ -175,7 +276,8 @@ class Evangtermine_Datacache {
 	}
 
 	/**
-	 * Stores data as fresh entry and, optionally, as stale copy.
+	 * Stores data as fresh entry and, optionally, as stale copy. A stale copy that lasts longer keeps its expiry: a request
+	 * with a made-up address must not shorten the copy of a real event (D45).
 	 *
 	 * @param string $type      Entry type.
 	 * @param string $id        Identifier.
@@ -193,9 +295,27 @@ class Evangtermine_Datacache {
 		$fresh    = self::jitter( $ttl );
 		set_transient( $key, $envelope, $fresh );
 		if ( $stale_ttl > 0 ) {
+			$old               = self::get_stale( $type, $id );
+			$stale_ttl         = max( $stale_ttl, isset( $old['until'] ) ? (int) $old['until'] - time() : 0 );
+			$envelope['until'] = time() + $stale_ttl;
 			set_transient( self::key( self::TRANSIENT_STALE, $type, $id ), $envelope, $stale_ttl );
 		}
 		Evangtermine_Cachestats::stored( $key, $type, $fresh, $stale_ttl, strlen( maybe_serialize( $envelope ) ) );
+	}
+
+	/**
+	 * Keeps an existing stale copy for STALE_TTL from now on.
+	 *
+	 * @param string $type Entry type.
+	 * @param string $id   Identifier.
+	 * @return void
+	 */
+	public static function keep_stale( $type, $id ) {
+		$envelope = self::get_stale( $type, $id );
+		if ( null !== $envelope ) {
+			$envelope['until'] = time() + self::STALE_TTL;
+			set_transient( self::key( self::TRANSIENT_STALE, $type, $id ), $envelope, self::STALE_TTL );
+		}
 	}
 
 	/**
@@ -260,17 +380,32 @@ class Evangtermine_Datacache {
 	}
 
 	/**
-	 * Counts a remote fetch caused by a cold miss (an ID that is not cached, triggered by an event URL or the REST
-	 * endpoint) and tells whether the client is still below the limit (30 per minute).
+	 * Decisions of cold_miss_allowed() in this request.
 	 *
-	 * The counter is best-effort as well (not atomic). The transient holds a hash of the address for one minute.
-	 *
-	 * @param string $client Client identifier, normally the IP address.
-	 * @return boolean False above the limit: the caller answers 429 without contacting the remote host.
+	 * @var bool[]
 	 */
-	public static function cold_miss_allowed( $client ) {
-		$key   = self::TRANSIENT_COLD . md5( (string) $client );
-		$limit = (int) apply_filters( 'evangtermine_cold_miss_limit', self::COLD_MISS_LIMIT );
+	private static $cold_miss = array();
+
+	/**
+	 * Counts a page view that needs a remote fetch which visitors can trigger at will (a search or filter, an event URL, the
+	 * REST endpoint) and tells whether the site is still below its limit per minute.
+	 *
+	 * There is one limit for the whole site: an IP address says nothing about the visitor behind a proxy or CDN. Events the
+	 * plugin knows have their own, higher limit, so that a search engine can read the sitemap. A page view counts once,
+	 * whatever it fetches. The counter is best-effort (not atomic).
+	 *
+	 * @param bool $known Whether the request is for a known event, see Evangtermine_Datalayer::known_event_date().
+	 * @return boolean False above the limit: the remote host must not be contacted.
+	 */
+	public static function cold_miss_allowed( $known = false ) {
+		$name = $known ? 'known' : 'site';
+		if ( isset( self::$cold_miss[ $name ] ) ) {
+			return self::$cold_miss[ $name ];
+		}
+		$limit = $known
+			? (int) apply_filters( 'evangtermine_known_event_limit', self::KNOWN_EVENT_LIMIT )
+			: (int) apply_filters( 'evangtermine_cold_miss_limit', self::COLD_MISS_LIMIT );
+		$key   = self::TRANSIENT_COLD . $name;
 		$entry = get_transient( $key );
 		$now   = time();
 
@@ -280,26 +415,20 @@ class Evangtermine_Datacache {
 				'start' => $now,
 			);
 		}
-		if ( $entry['count'] >= $limit ) {
-			return false;
+		$allowed = $entry['count'] < $limit;
+		if ( $allowed ) {
+			++$entry['count'];
+			set_transient( $key, $entry, self::COLD_MISS_WINDOW );
 		}
-		++$entry['count'];
-		set_transient( $key, $entry, self::COLD_MISS_WINDOW );
-		return true;
+		self::$cold_miss[ $name ] = $allowed;
+		return $allowed;
 	}
 
 	/**
-	 * Client identifier for the cold-miss limit: the IP address of the connection. Forwarding headers are not trusted;
-	 * sites behind a proxy set the address with the filter.
-	 *
-	 * @return string
+	 * Forgets the decisions of this request (tests).
 	 */
-	public static function client_id() {
-		$ip = '';
-		if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
-		}
-		return (string) apply_filters( 'evangtermine_client_ip', $ip );
+	public static function reset_cold_miss() {
+		self::$cold_miss = array();
 	}
 
 	/**

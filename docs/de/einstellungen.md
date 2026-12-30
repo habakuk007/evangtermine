@@ -4,29 +4,52 @@ Die Einstellungen finden Sie unter „Einstellungen“ > „Evangelische Termine
 
 In einer Multisite-Installation hat jede Website ihre eigenen Einstellungen.
 
+## Aufbau der Seite
+
+![Einstellungsseite mit den drei Bereichen „Deine Termine“, „Termine auf einer Seite einfügen“ und „Anzeige anpassen“](../assets/screenshots/einstellungen.png)
+
+Das Bild zeigt die Anrede mit „du“. Ist als Sprache der Website „Deutsch (Sie)“ eingestellt, erscheint die Seite mit „Sie“.
+
+Oben steht, ob alles eingerichtet ist oder was noch fehlt. Darunter folgen:
+
+1. **Ihre Termine (erforderlich):** die Veranstalter-ID. Mehr braucht das Plugin nicht.
+2. **Termine auf einer Seite einfügen:** die wichtigsten [Shortcodes](shortcodes.md) zum Kopieren.
+3. **Anzeige anpassen (optional):** laufende Termine und die Seite mit allen Terminen.
+4. **Fehlt noch eine Änderung?** Der Button „Cache leeren“ zeigt neue und geänderte Termine sofort.
+5. **Für Experten:** alles andere, eingeklappt. Hier ist normalerweise nichts zu tun. Weicht ein Wert vom Standard ab, nennt die Zeile unter der Überschrift die Einstellung.
+
+Ganz unten auf der Seite steht die Version des Plugins, nach einer Installation mit der ZIP-Datei von GitHub auch die Build-Nummer. Geben Sie diese Angaben an, wenn Sie einen Fehler melden.
+
+## Übersicht
+
+Für alle:
+
 | Einstellung | Option | Standard | Zulässige Werte |
 |-------------|--------|----------|-----------------|
-| Ausgabemodus | `evangtermine_mode` | JSON bei einer Neuinstallation, Kompatibilitätsmodus nach einem Update | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
 | Veranstalter-ID | `vid` | leer | eine ID, mehrere IDs mit Komma getrennt, oder `all` zusammen mit einer Dekanats-ID |
 | Dekanats-ID | `region` | leer | eine dreistellige Dekanatsnummer, mehrere mit Komma getrennt |
-| Termine bis zu ihrem Ende anzeigen | `until` | ja | `yes` (ja) oder `no` (nein) |
+| Laufende Termine | `until` | bis zum Ende anzeigen | `yes` (bis zum Ende anzeigen) oder `no` (ab dem Beginn ausblenden) |
+| Seite mit allen Terminen | `evangtermine_calendar_page` | automatisch | eine veröffentlichte Seite |
+
+Für Experten:
+
+| Einstellung | Option | Standard | Zulässige Werte |
+|-------------|--------|----------|-----------------|
+| Klick auf einen Termin | `evangtermine_popup` | am Computer im Pop-up, am Smartphone als Seite | `auto`, `always` (immer im Pop-up) oder `never` (immer als Seite) |
+| Interne Termine | `evangtermine_internal_robots` | nicht in Suchmaschinen anzeigen | `noindex` oder `index` (anzeigen) |
+| Statistik: Aufrufe im Pop-up an Matomo melden | `evangtermine_matomo` | aus | `1` (an) oder `0` (aus) |
+| Veranstaltungsseite | `evangtermine_page_id` | die vom Plugin angelegte Seite „Veranstaltung“ | eine Seite mit dem Platzhalter `[et_detail]` |
+| Veranstaltungsseite ohne Termin | `evangtermine_base_view` | die Seite anzeigen | `page` (anzeigen) oder `redirect` (zur Seite mit allen Terminen weiterleiten) |
+| Termine mit eigener Seite | `evangtermine_scope` | leer, das heißt Veranstalter-ID und Dekanats-ID von oben | bis zu zehn Zeilen |
 | CSS-Datei | `css` | leer | leer, eine Adresse (URL) oder `nocss` |
+| Ausgabemodus | `evangtermine_mode` | JSON | `json` (JSON) oder `compat` (Kompatibilitätsmodus) |
 | Zeichenkodierung | `encoding` | UTF-8 | `utf8` (UTF-8) oder `latin1` (ISO-8859-1) |
-| Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
 | Host des Kalenderbetreibers | `ethost` | leer, das heißt `www.evangelische-termine.de` | ein Hostname, optional mit Port |
+| Protokoll | `etprotocol` | Standard (`https://`) | Standard, `https://` oder `http://` |
+| Cache-Dauer der Terminlisten | `evangtermine_ttl_list` | 15 Minuten | 1 bis 1440 |
+| Cache-Dauer der einzelnen Termine | `evangtermine_ttl_event` | 60 Minuten | 1 bis 1440 |
 
-Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neue Option `evangtermine_mode` hat eines.
-
-## Ausgabemodus
-
-Das Plugin kennt zwei Arten, die Termine auszugeben:
-
-- **JSON (neu):** Die Listen werden aus den Daten der Evangelischen Termine mit den Vorlagen des Plugins aufgebaut. `[et_veranstalter]`, `[et_teaser]` und das Widget werden mit den Vorlagen des Plugins ausgegeben (Aufbau und `.et_`-Klassen wie bisher, die Links führen zum selben Ziel wie bisher). `[et_panels]` zeigt die Kacheln mit Bild (Bilder werden einmal auf Ihren Server geladen und von dort ausgeliefert), ohne Skripte des Kalenderservers; ein Klick auf „Details“ öffnet den Termin wie bisher beim Kalender. Die Detailansicht (`?etID=`) kommt in Version 3.7.0 noch vom Kalenderserver, die Filter folgen in einer späteren Version des 3.7-Zweigs. Die Listen zeigen keine Bilder; beim Aufbau einer Liste wird nie ein Bild geladen.
-- **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6.
-
-Eine **Neuinstallation** startet im JSON-Modus. Wenn Sie **von 3.6.x aktualisieren**, bleibt der Kompatibilitätsmodus eingestellt, bis Sie selbst wechseln; nach dem Update weist ein einmaliger Hinweis im Administrationsbereich darauf hin (er lässt sich schließen). Speichern Sie die Einstellungen, ohne den Modus zu ändern, gilt der Modus weiter als nicht gewählt.
-
-Für einzelne Stellen überschreiben Sie den Modus mit dem Shortcode-Attribut `mode="json"` oder `mode="compat"` und im Widget mit dem Feld „Ausgabemodus“ (global / JSON / Kompatibilität). Ein ungültiger Wert im Attribut gilt als nicht gesetzt.
+Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die Werte speichert. Die Optionen der früheren Versionen haben aus historischen Gründen kein Präfix; die neueren beginnen mit `evangtermine_`.
 
 ## Veranstalter-ID
 
@@ -38,21 +61,32 @@ Beispiel für mehrere Veranstalter: `952,988`
 
 Die Nummer eines Dekanats. Es werden die Termine aller Veranstalter dieses Dekanats gezeigt. Die Liste der Nummern finden Sie im [Handbuch](https://handbuch.evangelische-termine.de/anzeige-im-internet/ausgabe-parameter) unter dem Parameter „region“. Lassen Sie das Feld leer, wenn nur die Termine der eingetragenen Veranstalter erscheinen sollen.
 
-## Termine bis zu ihrem Ende anzeigen
+## Laufende Termine
 
-Bei „ja“ bleibt ein Termin in der Liste, bis er zu Ende ist. Bei „nein“ verschwindet er, sobald er begonnen hat.
+Mit „Bis zum Ende anzeigen“ bleibt ein Termin in der Liste, bis er zu Ende ist. Mit „Ab dem Beginn ausblenden“ verschwindet er, sobald er begonnen hat.
+
+## Seiten der Termine
+
+Diese Einstellungen gibt es nur im JSON-Modus: „Seite mit allen Terminen“ und im Bereich für Experten „Klick auf einen Termin“, „Interne Termine“, „Statistik“, „Veranstaltungsseite“, „Veranstaltungsseite ohne Termin“ und „Termine mit eigener Seite“. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
 
 ## CSS-Datei
 
 Die Adresse einer eigenen CSS-Datei. Sie wird anstelle des Stylesheets von Evangelische Termine verwendet. Mit dem Wert `nocss` wird gar kein Stylesheet geladen, zum Beispiel wenn Ihr Theme die Gestaltung schon enthält. Mehr dazu in [Eigenes CSS](eigenes-css.md).
 
+## Ausgabemodus
+
+Das Plugin kennt zwei Arten, die Termine auszugeben:
+
+- **JSON:** Das Plugin baut die Listen, Kacheln und Veranstaltungsseiten mit eigenen Vorlagen aus den Daten der Evangelischen Termine auf. Jeder Termin hat eine [eigene Seite](veranstaltungsseiten.md) auf Ihrer Website. Bilder lädt Ihr Server einmal herunter und liefert sie selbst aus.
+- **Kompatibilitätsmodus (Remote-HTML, veraltet):** Das HTML des Kalenderservers wird unverändert übernommen, wie in den Versionen bis 3.6. Es gibt keine Veranstaltungsseiten. Dieser Modus entfällt mit Version 5.0.
+
+Eine **Neuinstallation** startet im JSON-Modus. Beim **Update von 3.x auf 4.0** wechselt Ihre Website in den JSON-Modus, außer Sie haben den Kompatibilitätsmodus gespeichert oder den Hinweis auf den neuen Modus geschlossen. Einzelheiten: [Update auf 4.0](installation.md#update-von-3x-auf-40).
+
+Für einzelne Stellen überschreiben Sie den Modus mit dem Shortcode-Attribut `mode="json"` oder `mode="compat"` und im Widget mit dem Feld „Ausgabemodus“ (global / JSON / Kompatibilität). Ein ungültiger Wert im Attribut gilt als nicht gesetzt.
+
 ## Zeichenkodierung
 
-Die Kodierung Ihrer Website. Die Evangelischen Termine liefern die Daten in dieser Kodierung. UTF-8 stimmt für fast alle WordPress-Websites; ändern Sie den Wert nur, wenn Umlaute falsch angezeigt werden.
-
-## Protokoll
-
-Das Protokoll, mit dem Ihr Server die Termine abruft. Standard ist `https://`, unabhängig davon, ob Ihre eigene Website verschlüsselt ist. Wählen Sie `http://` nur, wenn der Kalenderbetreiber kein `https://` anbietet. Die Verbindung ist dann unverschlüsselt, und beim Speichern erscheint eine Warnung.
+Nur im Kompatibilitätsmodus sichtbar; der JSON-Modus verwendet immer UTF-8. Die Kodierung Ihrer Website. Die Evangelischen Termine liefern die Daten in dieser Kodierung. UTF-8 stimmt für fast alle WordPress-Websites; ändern Sie den Wert nur, wenn Umlaute falsch angezeigt werden.
 
 ## Host des Kalenderbetreibers
 
@@ -83,7 +117,11 @@ Aus Sicherheitsgründen gelten diese Einschränkungen:
 
 Die Prüfung wird bei jedem Abruf wiederholt. Wird ein unzulässiger Host erkannt, erscheint „Der Veranstaltungskalender ist derzeit nicht verfügbar.“ statt der Termine.
 
-Das HTML, das der Kalenderserver liefert, wird ungefiltert auf Ihrer Website ausgegeben. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
+Im Kompatibilitätsmodus und bei Terminen ohne eigene Seite wird das HTML des Kalenderservers ungefiltert auf Ihrer Website ausgegeben; im JSON-Modus wird es gefiltert. Tragen Sie deshalb nur einen Host ein, dem Sie vertrauen.
+
+## Protokoll
+
+Das Protokoll, mit dem Ihr Server die Termine abruft. Standard ist `https://`, unabhängig davon, ob Ihre eigene Website verschlüsselt ist. Wählen Sie `http://` nur, wenn der Kalenderbetreiber kein `https://` anbietet. Die Verbindung ist dann unverschlüsselt, und beim Speichern erscheint eine Warnung.
 
 ## Cache
 
@@ -92,15 +130,17 @@ Das Plugin speichert die abgerufenen Termine für eine einstellbare Zeit auf Ihr
 - **Cache-Dauer der Terminlisten:** Standard 15 Minuten. Listen mit Eingaben von Besuchern (Filter, Suche) werden höchstens 5 Minuten gehalten.
 - **Cache-Dauer der einzelnen Termine:** Standard 60 Minuten.
 
-Diese beiden Werte gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Die bisherige Ausgabe von Teaser, Widget und Mini-Kalender wird weiterhin 5 Minuten gespeichert (Filter `evangtermine_cache_ttl`, siehe [Häufige Fragen](faq.md)). „Cache leeren“ leert beides.
+Diese beiden Werte gelten für die Daten, die das Plugin über die JSON-Schnittstelle abruft. Der Mini-Kalender und im Kompatibilitätsmodus auch Teaser und Widget werden immer 5 Minuten gespeichert (Filter `evangtermine_cache_ttl`, siehe [Häufige Fragen](faq.md)). „Cache leeren“ leert beides.
 
 Fällt der Kalenderserver aus, zeigt das Plugin die zuletzt gespeicherten Daten (bis zu 7 Tage alt) weiter an.
 
 Erkennt das Plugin ein Cache-Plugin für ganze Seiten (WP Rocket, LiteSpeed Cache, WP Super Cache, W3 Total Cache, WP Fastest Cache, Cache Enabler, SiteGround Speed Optimizer, Breeze), weist die Einstellungsseite darauf hin: Wie alt die Daten auf einer Seite höchstens sein können, ergibt sich aus der Cache-Dauer des Plugins plus der Lebensdauer des Seiten-Caches.
 
+Nach jedem Update des Plugins leert es seinen eigenen Cache und den Seiten-Cache dieser Cache-Plugins, sobald WordPress das erste Mal wieder geladen wird, zum Beispiel beim nächsten Klick in der Verwaltung. Den Seiten-Cache leert es auch, wenn Sie eine Einstellung ändern, die die Ausgabe betrifft. Einen Cache Ihres Hosters oder eines CDN kann es nicht leeren; das erledigen Sie dort selbst.
+
 ### Cache-Diagnose und „Cache leeren“
 
-Unter den Einstellungen zeigt die Seite:
+Am Ende des Bereichs „Für Experten“ zeigt die Cache-Diagnose:
 
 - die Anzahl der gespeicherten Einträge je Art (Terminlisten, Anzahlen, einzelne Termine, Tagesprüfungen, Auswahllisten) und ihre Größe,
 - den ältesten und den neuesten Eintrag,

@@ -135,8 +135,24 @@ class EventpageTest extends Et_Test_Case {
 			'start_date' => '2026-12-01',
 		);
 		$this->assertSame( 'https://example.test/kalender/veranstaltung/2026-12-01-kirchenfuehrung-5/', Evangtermine_Eventpage::url_for( $event ) );
+		// The short address needs five digits: /<page>/5/ is the fifth part of a page, /<page>/2026/ can be a year archive.
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '2026' ) ) );
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( $event ) );
+		$this->assertSame( 'https://example.test/kalender/veranstaltung/8160643/', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643' ) ) );
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643/x' ) ) );
 		$this->options['evangtermine_page_id'] = '';
 		$this->assertSame( '', Evangtermine_Eventpage::url_for( $event ) );
+		$this->assertSame( '', Evangtermine_Eventpage::short_url_for( array( 'id' => '8160643' ) ) );
+	}
+
+	public function test_new_rules_are_flushed_after_an_update(): void {
+		$this->options['permalink_structure'] = '/%postname%/';
+		$old = md5( wp_json_encode( array( Evangtermine_Eventpage::is_enabled(), Evangtermine_Basepage::path(), Evangtermine_Basepage::old_paths() ) ) );
+		$this->assertNotSame( $old, Evangtermine_Basepage::rules_signature() );
+	}
+
+	public function test_other_pages_keep_their_short_link(): void {
+		$this->assertSame( 'https://example.test/?p=7', Evangtermine_Eventpage::shortlink( 'https://example.test/?p=7', 7 ) );
 	}
 
 	private function page( $id, $status = 'publish', $uri = 'veranstaltung' ) {
@@ -196,6 +212,134 @@ class EventpageTest extends Et_Test_Case {
 		$this->assertSame( 'ok', Evangtermine_Basepage::state() );
 		Functions\when( 'get_post' )->justReturn( null );
 		$this->assertSame( 'missing', Evangtermine_Basepage::state() );
+	}
+
+	/**
+	 * Links to all events (#296): setting, parent page, page with a list, home page.
+	 */
+	public function test_calendar_url() {
+		$this->options['evangtermine_page_id'] = '7';
+		$this->options['page_on_front']        = '3';
+		$base              = $this->page( 7 );
+		$base->post_parent = 0;
+		$published         = array( 3, 5, 6, 7, 8, 9 );
+		$searches          = 0;
+		$pages             = array(
+			array( 3, '[et_teaser]' ),
+			array( 5, '[et_teaser dest="intern"]' ),
+			array( 6, 'Text [[et_teaser]]' ),
+			array( 8, '[et_teaser dest="intern"] [et_teaser vid="1"]' ),
+		);
+		Functions\when( 'delete_option' )->alias(
+			function ( $name ) {
+				unset( $this->options[ $name ] );
+				return true;
+			}
+		);
+		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
+		Functions\when( 'get_permalink' )->alias( fn( $id ) => 'https://example.test/' . $id . '/' );
+		Functions\when( 'get_post_type' )->justReturn( 'page' );
+		Functions\when( 'get_post_status' )->alias(
+			function ( $id ) use ( &$published ) {
+				return in_array( $id, $published, true ) ? 'publish' : 'draft';
+			}
+		);
+		Functions\when( 'get_shortcode_regex' )->alias( fn( $tags ) => '(\\[?)\\[(' . implode( '|', $tags ) . ')\\b([^\\]]*)()()\\](\\]?)' );
+		Functions\when( 'shortcode_parse_atts' )->alias(
+			function ( $text ) {
+				preg_match_all( '/(\w+)="([^"]*)"/', $text, $m );
+				return array_combine( $m[1], $m[2] );
+			}
+		);
+		Functions\when( 'get_posts' )->alias(
+			function ( $args ) use ( &$pages, &$searches ) {
+				++$searches;
+				$found = array();
+				foreach ( $pages as $entry ) {
+					if ( false !== strpos( $entry[1], $args['s'] ) ) {
+						$page               = new WP_Post();
+						$page->ID           = $entry[0];
+						$page->post_content = $entry[1];
+						$found[]            = $page;
+					}
+				}
+				return $found;
+			}
+		);
+
+		$this->assertSame( 'https://example.test/8/', Evangtermine_Basepage::calendar_url(), 'Not the home page, no internal list, no escaped shortcode.' );
+		$count = $searches;
+		Evangtermine_Basepage::calendar_url();
+		$this->assertSame( $count, $searches, 'The result is stored.' );
+
+		$pages[] = array( 9, '[et_veranstalter]' );
+		Evangtermine_Basepage::forget_calendar();
+		$this->assertSame( 'https://example.test/9/', Evangtermine_Basepage::calendar_url(), 'The full list goes first.' );
+
+		$base->post_parent = 5;
+		$this->assertSame( 'https://example.test/5/', Evangtermine_Basepage::calendar_url() );
+		$this->options['evangtermine_calendar_page'] = '6';
+		$this->assertSame( 'https://example.test/6/', Evangtermine_Basepage::calendar_url() );
+		$published = array( 7 );
+		$this->assertSame( 'https://example.test/', Evangtermine_Basepage::calendar_url(), 'Drafts are never linked.' );
+
+		$this->options['evangtermine_calendar_page'] = '7';
+		$this->assertSame( 'https://example.test/', Evangtermine_Basepage::calendar_url(), 'Not the event page itself.' );
+		$this->assertSame( 0, Evangtermine_Basepage::sanitize_calendar( '7' ), 'Not the event page itself.' );
+		$this->assertSame( 0, Evangtermine_Basepage::sanitize_calendar( '6' ) );
+		$published = array( 6 );
+		$this->assertSame( 6, Evangtermine_Basepage::sanitize_calendar( '6' ) );
+	}
+
+	/**
+	 * @dataProvider own_contents
+	 */
+	public function test_own_content_has_no_halves_of_paragraphs( $content, string $expected ): void {
+		Functions\when( 'force_balance_tags' )->alias( fn( $html ) => 'balanced:' . $html );
+		$this->assertSame( $expected, Evangtermine_Eventpage::own_content( $content ) );
+	}
+
+	public static function own_contents(): array {
+		return array(
+			'plain placeholder'     => array( null, '' ),
+			'nothing in between'    => array( "</p>\n<p>", '' ),
+			'only line breaks'      => array( "<br />\n", '' ),
+			'blocks'                => array( "</p>\n<p class=\"a\">Text</p>\n<ul><li>x</li></ul>\n<p>", "<p class=\"a\">Text</p>\n<ul><li>x</li></ul>" ),
+			'same line'             => array( 'Text', 'Text' ),
+			'pre is no paragraph'   => array( '<pre>x</pre>', '<pre>x</pre>' ),
+			'only a hard space'     => array( "</p>\n<p>&nbsp;</p>\n<p>", '' ),
+			'hard space as character' => array( "</p>\n<p>\u{00A0}</p>\n<p>", '' ),
+			'first half missing'    => array( "<br />\nText</p>\n<p>More</p>\n<p>", "<p>Text</p>\n<p>More</p>" ),
+			'last half missing'     => array( "</p>\n<p>Text</p>\n<p>More<br />\n", "<p>Text</p>\n<p>More</p>" ),
+			'both halves missing'   => array( "<br />\nText</p>\n<p>More<br />\n", "<p>Text</p>\n<p>More</p>" ),
+			'broken in the middle'  => array( '<p>a<p>b</p>', 'balanced:<p>a<p>b</p>' ),
+		);
+	}
+
+	public function test_redirect_of_the_base_page(): void {
+		$base                                  = $this->page( 7, 'publish' );
+		$this->options['evangtermine_page_id'] = '7';
+		$this->options['evangtermine_calendar_found'] = '0';
+		Functions\when( 'get_post_type' )->justReturn( 'page' );
+		Functions\when( 'get_post_status' )->justReturn( 'publish' );
+		Functions\when( 'untrailingslashit' )->alias( fn( $url ) => rtrim( $url, '/' ) );
+		Functions\when( 'wp_validate_redirect' )->alias( fn( $url, $fallback ) => 0 === strpos( $url, 'https://example.test/' ) ? $url : $fallback );
+		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
+		$front = false;
+		Functions\when( 'get_permalink' )->alias(
+			function ( $id ) use ( &$front ) {
+				return $front && 7 === $id ? 'https://example.test/' : 'https://example.test/' . $id . '/';
+			}
+		);
+
+		$this->options['evangtermine_calendar_page'] = '6';
+		$this->assertSame( '', Evangtermine_Basepage::redirect_url(), 'Off by default.' );
+		$this->options['evangtermine_base_view'] = 'redirect';
+		$this->assertSame( 'https://example.test/6/', Evangtermine_Basepage::redirect_url() );
+		unset( $this->options['evangtermine_calendar_page'] );
+		$this->assertSame( 'https://example.test/', Evangtermine_Basepage::redirect_url() );
+		$front = true;
+		$this->assertSame( '', Evangtermine_Basepage::redirect_url(), 'The base page is the home page: no loop.' );
 	}
 
 	public function test_setting_only_accepts_an_existing_page() {

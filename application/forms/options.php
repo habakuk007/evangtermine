@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/cache-settings.php';
+require_once __DIR__ . '/scope-settings.php';
+require_once __DIR__ . '/settings-page.php';
 
 // TODO Thumbnail in der Detailansicht ja/nein integrieren.
 
@@ -21,13 +23,6 @@ function evangtermine_menu() {
 	add_options_page( __( 'Evangelische Termine – Settings', 'evangtermine' ), 'Evangelische Termine', 'manage_options', 'options.php', 'evangtermine_options' );
 }
 add_action( 'admin_menu', 'evangtermine_menu' );
-
-/**
- * Gibt die Beschreibung der Einstellungsseite aus.
- */
-function evangtermine_show_section() {
-	echo '<p>' . esc_html__( 'Here you set the basic settings for the plugin. They apply to all shortcodes and the widget unless a value is given there: the shortcode parameters and the widget settings take precedence.', 'evangtermine' ) . '</p>';
-}
 
 /**
  * Gibt den Hilfetext unter einem Feld aus. Das Feld verweist mit aria-describedby auf die ID des Textes.
@@ -46,9 +41,10 @@ function evangtermine_show_description( $id, $text ) {
  * @param string $name    Name der Option.
  * @param array  $items   Wert => Beschriftung.
  * @param string $current Gespeicherter Wert.
+ * @param bool   $described Ob unter dem Feld ein Hilfetext steht.
  */
-function evangtermine_show_select( $id, $name, $items, $current ) {
-	echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" aria-describedby="' . esc_attr( $id . '_description' ) . '">';
+function evangtermine_show_select( $id, $name, $items, $current, $described = true ) {
+	echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . ( $described ? ' aria-describedby="' . esc_attr( $id . '_description' ) . '"' : '' ) . '>';
 	foreach ( $items as $value => $label ) {
 		echo '<option value="' . esc_attr( $value ) . '"' . selected( $current, (string) $value, false ) . '>' . esc_html( $label ) . '</option>';
 	}
@@ -64,24 +60,27 @@ function evangtermine_show_mode() {
 		Evangtermine_Mode::COMPAT => __( 'Compatibility mode (remote HTML, deprecated)', 'evangtermine' ),
 	);
 	evangtermine_show_select( 'et_option_mode', Evangtermine_Mode::OPTION, $items, Evangtermine_Mode::get_global() );
-	evangtermine_show_description( 'et_option_mode', __( 'The JSON mode builds the lists from the data of Evangelische Termine with the templates of this plugin. The compatibility mode shows the HTML of the calendar server unchanged, as the earlier versions did. A shortcode attribute mode="json" or mode="compat" and the widget field “Output mode” override this setting for a single place.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_mode', __( 'JSON is the right choice: the plugin builds the lists itself, and every event gets its own page. The compatibility mode shows the output of the earlier versions; it will be removed in version 5.0. For a single place use the shortcode attribute mode="json" or mode="compat" or the field of the widget.', 'evangtermine' ) );
 }
 
 /**
  * Seite für die Veranstaltungen (Basisseite mit dem Platzhalter [et_detail]).
  */
 function evangtermine_show_page() {
+	// A page that is not published stays selected, else saving another setting would lose it.
+	$current = get_post_status( Evangtermine_Basepage::page_id() );
 	echo wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the markup of its own dropdown.
 		array(
 			'name'              => esc_attr( Evangtermine_Basepage::OPTION_PAGE ),
 			'id'                => 'et_option_page',
 			'selected'          => Evangtermine_Basepage::page_id(),
+			'post_status'       => in_array( $current, array( 'draft', 'pending', 'private', 'future' ), true ) ? array( 'publish', $current ) : 'publish',
 			'show_option_none'  => esc_html__( '— None —', 'evangtermine' ),
 			'option_none_value' => '0',
 			'echo'              => false,
 		)
 	);
-	evangtermine_show_description( 'et_option_page', __( 'The page that shows every event under its own address, for example /event/2026-11-23-title-8160643/. It must contain the placeholder [et_detail]; text around it appears on every event page. If you rename or move the page, the old addresses forward to the new ones.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_page', __( 'The plugin creates this page itself; every event gets an address below it. The page needs the placeholder [et_detail]. Text around it appears with every event, text between [et_detail] and [/et_detail] only without an event. If you rename the page, old addresses lead to the new ones.', 'evangtermine' ) );
 }
 
 /**
@@ -91,7 +90,7 @@ function evangtermine_show_page() {
 function evangtermine_show_vid() {
 	$vid = get_option( 'vid' );
 	echo '<input id="et_option_vid" name="vid" type="text" value="' . esc_attr( $vid ) . '" aria-describedby="et_option_vid_description" />';
-	evangtermine_show_description( 'et_option_vid', __( 'The ID of your organizer at Evangelische Termine. It is shown at the top right after you log in there. Enter several IDs separated by commas and without spaces, for example 952,988. Without an organizer ID no events are shown.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_vid', __( 'You find this number at the top right after you log in at Evangelische Termine. For several organizers separate the numbers with commas, for example 952,988.', 'evangtermine' ) );
 }
 
 /**
@@ -100,7 +99,7 @@ function evangtermine_show_vid() {
 function evangtermine_show_region() {
 	$region = get_option( 'region' );
 	echo '<input id="et_option_region" name="region" type="text" value="' . esc_attr( $region ) . '" aria-describedby="et_option_region_description" />';
-	evangtermine_show_description( 'et_option_region', __( 'The number of a deanery (Dekanat) at Evangelische Termine. The events of all organizers of this deanery are shown. Enter several numbers separated by commas. Leave the field empty if only the events of the organizers above should appear.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_region', __( 'Only if you want to show the events of a whole deanery: enter its number here and the word all as organizer ID. Otherwise leave the field empty.', 'evangtermine' ) );
 }
 
 /**
@@ -113,11 +112,10 @@ function evangtermine_show_until() {
 		$until = ET_OPTION_UNTIL;
 	}
 	$items = array(
-		'yes' => __( 'yes', 'evangtermine' ),
-		'no'  => __( 'no', 'evangtermine' ),
+		'yes' => __( 'Show until they end (default)', 'evangtermine' ),
+		'no'  => __( 'Hide as soon as they start', 'evangtermine' ),
 	);
-	evangtermine_show_select( 'et_option_until', 'until', $items, $until );
-	evangtermine_show_description( 'et_option_until', __( 'With “yes” an event stays visible until it has ended. With “no” it disappears from the list as soon as it has started. Default: yes.', 'evangtermine' ) );
+	evangtermine_show_select( 'et_option_until', 'until', $items, $until, false );
 }
 
 /**
@@ -126,7 +124,7 @@ function evangtermine_show_until() {
 function evangtermine_show_css() {
 	$css = get_option( 'css' );
 	echo '<input id="et_option_css" name="css" type="text" value="' . esc_attr( $css ) . '" size="40" aria-describedby="et_option_css_description" />';
-	evangtermine_show_description( 'et_option_css', __( 'The address (URL) of your own CSS file. It is loaded instead of the Evangelische Termine stylesheet. Empty: the Evangelische Termine stylesheet is used. With the value nocss no stylesheet is loaded at all, for example if the styling is already part of your theme.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_css', __( 'The address (URL) of your own CSS file. It replaces the stylesheet of Evangelische Termine. Empty: the normal stylesheet. With the value nocss no stylesheet is loaded.', 'evangtermine' ) );
 }
 
 /**
@@ -142,7 +140,7 @@ function evangtermine_show_encoding() {
 		'latin1' => 'ISO-8859-1 (Latin-1)',
 	);
 	evangtermine_show_select( 'et_option_encoding', 'encoding', $items, $encoding );
-	evangtermine_show_description( 'et_option_encoding', __( 'The character encoding of your website. Evangelische Termine delivers the data in this encoding. UTF-8 is correct for almost all WordPress sites; only change the value if umlauts are displayed incorrectly. Default: UTF-8.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_encoding', __( 'Only change this if umlauts are displayed incorrectly. Default: UTF-8.', 'evangtermine' ) );
 }
 
 /**
@@ -158,7 +156,7 @@ function evangtermine_show_etprotocol() {
 		'http://'  => 'http://',
 	);
 	evangtermine_show_select( 'et_option_protocol', 'etprotocol', $items, $etprotocol );
-	evangtermine_show_description( 'et_option_protocol', __( 'The protocol your server uses to fetch the events from the calendar operator. Choose http:// only if the calendar operator does not offer https://; the connection is then unencrypted.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_protocol', __( 'How your server connects to the calendar. Choose http:// only if the calendar does not offer https://; the connection is then unencrypted.', 'evangtermine' ) );
 }
 
 /**
@@ -168,37 +166,24 @@ function evangtermine_show_ethost() {
 	$ethost = get_option( 'ethost' );
 	echo '<input id="et_option_ethost" name="ethost" type="text" value="' . esc_attr( $ethost ) . '" size="40" aria-describedby="et_option_ethost_description" />';
 	/* translators: %s: host name, e.g. www.evangelische-termine.de */
-	$description = __( 'The server the events are fetched from: the host name only, without http:// and without a path. Empty: %s. Another value is only needed if your regional church (Landeskirche) runs its own calendar.', 'evangtermine' );
+	$description = __( 'Only if your regional church (Landeskirche) runs its own calendar: the name of its server, without https:// and without a path. Empty: %s', 'evangtermine' );
 	evangtermine_show_description( 'et_option_ethost', sprintf( $description, ET_DEFAULT_HOST ) );
 }
 
 /**
- * Aufbau der Optionen.
+ * Version und Build-Nummer für den Hinweis am Ende der Einstellungsseite.
+ *
+ * @param string $version Version des Plugins.
+ * @param string $build   Build-Nummer der ZIP-Datei, leer bei der Version von WordPress.org und bei einer Kopie aus Git.
+ * @return string
  */
-function evangtermine_options() {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'evangtermine' ) );
+function evangtermine_version_text( $version, $build ) {
+	if ( '' === $build ) {
+		/* translators: %s: version number */
+		return sprintf( __( 'Version %s', 'evangtermine' ), $version );
 	}
-	?>
-<div class="wrap">
-	<h1>Evangelische Termine</h1>
-	<p><a href="<?php echo esc_url( ET_DOCS_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'evangtermine' ); ?></a></p>
-	<?php if ( isset( $_GET['et_cache_cleared'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message. ?>
-	<div class="notice notice-success is-dismissible" role="status"><p><?php esc_html_e( 'The cache was cleared.', 'evangtermine' ); ?></p></div>
-	<?php endif; ?>
-	<?php
-	// Das Formular merkt sich die Adresse für den Rücksprung (_wp_http_referer): ohne den Parameter der Meldung,
-	// sonst erscheint sie nach "Änderungen speichern" erneut.
-	$_SERVER['REQUEST_URI'] = remove_query_arg( 'et_cache_cleared' );
-	?>
-	<form method="post" action="options.php">
-		<?php settings_fields( 'et_group' ); ?>
-		<?php do_settings_sections( 'et_menu_slug' ); ?>
-		<?php submit_button(); ?>
-	</form>
-	<?php evangtermine_show_diagnostics(); ?>
-</div>
-	<?php
+	/* translators: 1: version number, 2: build number */
+	return sprintf( __( 'Version %1$s (build %2$s)', 'evangtermine' ), $version, $build );
 }
 
 /**
@@ -261,6 +246,122 @@ function evangtermine_sanitize_encoding( $value ) {
  */
 function evangtermine_sanitize_mode( $value ) {
 	return evangtermine_sanitize_choice( $value, array( Evangtermine_Mode::JSON, Evangtermine_Mode::COMPAT ), Evangtermine_Mode::get_global() );
+}
+
+/**
+ * Auswahl: Wann ein Klick auf eine Veranstaltung das Popup öffnet (#118).
+ *
+ * @return void
+ */
+function evangtermine_show_popup() {
+	$choices = array(
+		Evangtermine_Eventpopup::AUTO   => __( 'In a pop-up on computers, as a page on phones (default)', 'evangtermine' ),
+		Evangtermine_Eventpopup::ALWAYS => __( 'Always in a pop-up', 'evangtermine' ),
+		Evangtermine_Eventpopup::NEVER  => __( 'Always as a page', 'evangtermine' ),
+	);
+	evangtermine_show_select( 'et_option_popup', Evangtermine_Eventpopup::OPTION, $choices, Evangtermine_Eventpopup::stored() );
+	evangtermine_show_description( 'et_option_popup', __( 'In the pop-up visitors stay on the list. Every event also has its own page, for example for search engines and for sharing.', 'evangtermine' ) );
+}
+
+/**
+ * Schalter: Aufrufe im Pop-up an Matomo melden (#340).
+ *
+ * @return void
+ */
+function evangtermine_show_matomo() {
+	$name = Evangtermine_Eventpopup::OPTION_MATOMO;
+	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />';
+	echo '<label for="et_option_matomo"><input id="et_option_matomo" name="' . esc_attr( $name ) . '" type="checkbox" value="1"' . checked( Evangtermine_Eventpopup::counts_in_matomo(), true, false ) . ' aria-describedby="et_option_matomo_description" /> ' . esc_html__( 'Report views in the pop-up to Matomo', 'evangtermine' ) . '</label>';
+	evangtermine_show_description( 'et_option_matomo', __( 'Only if your website uses Matomo. Without this Matomo does not count events that are opened in the pop-up. This applies to events with their own page. Do not use it together with your own script for this purpose, otherwise every view counts twice.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_matomo.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_matomo( $value ) {
+	return evangtermine_sanitize_choice( $value, array( '0', '1' ), '0' );
+}
+
+/**
+ * Seite mit allen Terminen: Ziel der Links „Alle Termine anzeigen“ (#296).
+ *
+ * @return void
+ */
+function evangtermine_show_calendar_page() {
+	echo wp_dropdown_pages( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes the markup of its own dropdown.
+		array(
+			'name'              => esc_attr( Evangtermine_Basepage::OPTION_CALENDAR ),
+			'id'                => 'et_option_calendar_page',
+			'selected'          => absint( get_option( Evangtermine_Basepage::OPTION_CALENDAR ) ),
+			'exclude'           => array( Evangtermine_Basepage::page_id() ),
+			'show_option_none'  => esc_html__( '— Automatic —', 'evangtermine' ),
+			'option_none_value' => '0',
+			'echo'              => false,
+		)
+	);
+	/* translators: %s: address of a page */
+	evangtermine_show_description( 'et_option_calendar_page', sprintf( __( 'The link “Show all events” leads to this page. At the moment: %s', 'evangtermine' ), Evangtermine_Basepage::calendar_url() ) );
+}
+
+/**
+ * Auswahl: was geschieht, wenn jemand die Veranstaltungsseite ohne einen Termin aufruft (#324).
+ *
+ * @return void
+ */
+function evangtermine_show_base_view() {
+	$choices = array(
+		Evangtermine_Basepage::VIEW_PAGE     => __( 'Show the page (default)', 'evangtermine' ),
+		Evangtermine_Basepage::VIEW_REDIRECT => __( 'Redirect to the page with all events', 'evangtermine' ),
+	);
+	evangtermine_show_select( 'et_option_base_view', Evangtermine_Basepage::OPTION_VIEW, $choices, evangtermine_sanitize_base_view( get_option( Evangtermine_Basepage::OPTION_VIEW ) ) );
+	evangtermine_show_description( 'et_option_base_view', __( 'What visitors see who open the event page without an event: the next events (or your own text), or the page with all events.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_base_view.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_base_view( $value ) {
+	return evangtermine_sanitize_choice( $value, array( Evangtermine_Basepage::VIEW_PAGE, Evangtermine_Basepage::VIEW_REDIRECT ), Evangtermine_Basepage::VIEW_PAGE );
+}
+
+/**
+ * Auswahl: ob Suchmaschinen die Seiten interner Termine aufnehmen dürfen (#297).
+ *
+ * @return void
+ */
+function evangtermine_show_internal() {
+	$choices = array(
+		Evangtermine_Seo::INTERNAL_NOINDEX => __( 'Do not show in search engines (default)', 'evangtermine' ),
+		Evangtermine_Seo::INTERNAL_INDEX   => __( 'Show in search engines', 'evangtermine' ),
+	);
+	evangtermine_show_select( 'et_option_internal', Evangtermine_Seo::INTERNAL_OPTION, $choices, Evangtermine_Seo::index_internal() ? Evangtermine_Seo::INTERNAL_INDEX : Evangtermine_Seo::INTERNAL_NOINDEX );
+	evangtermine_show_description( 'et_option_internal', __( 'Events that are entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only decides whether search engines may list it.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_internal_robots.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_internal( $value ) {
+	return evangtermine_sanitize_choice( $value, array( Evangtermine_Seo::INTERNAL_NOINDEX, Evangtermine_Seo::INTERNAL_INDEX ), Evangtermine_Seo::INTERNAL_NOINDEX );
+}
+
+/**
+ * Bereinigt die Option evangtermine_popup.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_popup( $value ) {
+	return evangtermine_sanitize_choice( $value, array( Evangtermine_Eventpopup::AUTO, Evangtermine_Eventpopup::ALWAYS, Evangtermine_Eventpopup::NEVER ), Evangtermine_Eventpopup::AUTO );
 }
 
 /**
@@ -328,32 +429,59 @@ function evangtermine_sanitize_ethost( $value ) {
  * Optionsseite initialisieren.
  */
 function evangtermine_admin_init() {
-	add_settings_section( 'et_section', __( 'Basic settings', 'evangtermine' ), 'evangtermine_show_section', 'et_menu_slug' );
+	$field = static function ( $page, $section, $option, $title, $callback, $id ) {
+		add_settings_field( $option, $title, $callback, $page, $section, '' === $id ? array() : array( 'label_for' => $id ) );
+	};
 
-	add_settings_field( Evangtermine_Mode::OPTION, __( 'Output mode', 'evangtermine' ), 'evangtermine_show_mode', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_mode' ) );
-	add_settings_field( 'vid', __( 'Organizer ID', 'evangtermine' ), 'evangtermine_show_vid', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_vid' ) );
-	add_settings_field( 'region', __( 'Deanery ID', 'evangtermine' ), 'evangtermine_show_region', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_region' ) );
-	add_settings_field( 'until', __( 'Show events until they end', 'evangtermine' ), 'evangtermine_show_until', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_until' ) );
-	add_settings_field( 'css', __( 'CSS file', 'evangtermine' ), 'evangtermine_show_css', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_css' ) );
-	// In 3.7.0 liefert auch der JSON-Modus noch das HTML des Kalenderservers, die Zeichenkodierung wird also in beiden
-	// Modi gebraucht. Ausblenden erst mit den JSON-Templates (#116, #120); JSON ist immer UTF-8.
-	add_settings_field( 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_encoding' ) );
-	add_settings_field( 'etprotocol', __( 'Protocol', 'evangtermine' ), 'evangtermine_show_etprotocol', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_protocol' ) );
-	add_settings_field( 'ethost', __( 'Calendar operator host', 'evangtermine' ), 'evangtermine_show_ethost', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_ethost' ) );
+	// 1. Required.
+	add_settings_section( 'et_section', '', '__return_null', EVANGTERMINE_PAGE_REQUIRED );
+	$field( EVANGTERMINE_PAGE_REQUIRED, 'et_section', 'vid', __( 'Organizer ID', 'evangtermine' ), 'evangtermine_show_vid', 'et_option_vid' );
+	$field( EVANGTERMINE_PAGE_REQUIRED, 'et_section', 'region', __( 'Deanery ID', 'evangtermine' ), 'evangtermine_show_region', 'et_option_region' );
 
+	// 3. Optional.
+	add_settings_section( 'et_section_display', '', '__return_null', EVANGTERMINE_PAGE_DISPLAY );
+	$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', 'until', __( 'Events that have started', 'evangtermine' ), 'evangtermine_show_until', 'et_option_until' );
+
+	// For experts.
 	if ( Evangtermine_Eventpage::is_enabled( true ) ) {
-		add_settings_field( Evangtermine_Basepage::OPTION_PAGE, __( 'Event page', 'evangtermine' ), 'evangtermine_show_page', 'et_menu_slug', 'et_section', array( 'label_for' => 'et_option_page' ) );
+		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Basepage::OPTION_CALENDAR, __( 'Page with all events', 'evangtermine' ), 'evangtermine_show_calendar_page', 'et_option_calendar_page' );
+		register_setting( 'et_group', Evangtermine_Basepage::OPTION_CALENDAR, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_calendar' ) ) );
+
+		add_settings_section( 'et_section_events', __( 'Pages of the events', 'evangtermine' ), '__return_null', EVANGTERMINE_PAGE_EXPERT );
+		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Eventpopup::OPTION, __( 'Click on an event', 'evangtermine' ), 'evangtermine_show_popup', 'et_option_popup' );
+		register_setting( 'et_group', Evangtermine_Eventpopup::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_popup' ) );
+		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Seo::INTERNAL_OPTION, __( 'Internal events', 'evangtermine' ), 'evangtermine_show_internal', 'et_option_internal' );
+		register_setting( 'et_group', Evangtermine_Seo::INTERNAL_OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_internal' ) );
+		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Eventpopup::OPTION_MATOMO, __( 'Statistics', 'evangtermine' ), 'evangtermine_show_matomo', '' );
+		register_setting( 'et_group', Evangtermine_Eventpopup::OPTION_MATOMO, array( 'sanitize_callback' => 'evangtermine_sanitize_matomo' ) );
+		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Basepage::OPTION_PAGE, __( 'Event page', 'evangtermine' ), 'evangtermine_show_page', 'et_option_page' );
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_PAGE, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_setting' ) ) );
+		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Basepage::OPTION_VIEW, __( 'Event page without an event', 'evangtermine' ), 'evangtermine_show_base_view', 'et_option_base_view' );
+		register_setting( 'et_group', Evangtermine_Basepage::OPTION_VIEW, array( 'sanitize_callback' => 'evangtermine_sanitize_base_view' ) );
+		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Scope::OPTION, __( 'Events with their own page', 'evangtermine' ), 'evangtermine_show_scope', '' );
+		register_setting( 'et_group', Evangtermine_Scope::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_scope' ) );
 	}
+
+	add_settings_section( 'et_section_design', __( 'Design', 'evangtermine' ), '__return_null', EVANGTERMINE_PAGE_EXPERT );
+	$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_design', 'css', __( 'CSS file', 'evangtermine' ), 'evangtermine_show_css', 'et_option_css' );
+
+	add_settings_section( 'et_section_server', __( 'Connection to the calendar', 'evangtermine' ), '__return_null', EVANGTERMINE_PAGE_EXPERT );
+	$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_server', Evangtermine_Mode::OPTION, __( 'Output mode', 'evangtermine' ), 'evangtermine_show_mode', 'et_option_mode' );
+	// The JSON interface always delivers UTF-8. The stored value stays for single places with mode="compat"; a registered
+	// setting without a field in the form would be emptied on saving, so the registration goes with the field.
+	if ( ! Evangtermine_Mode::is_json() ) {
+		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_server', 'encoding', __( 'Character encoding', 'evangtermine' ), 'evangtermine_show_encoding', 'et_option_encoding' );
+		register_setting( 'et_group', 'encoding', array( 'sanitize_callback' => 'evangtermine_sanitize_encoding' ) );
+	}
+	$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_server', 'ethost', __( 'Calendar operator host', 'evangtermine' ), 'evangtermine_show_ethost', 'et_option_ethost' );
+	$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_server', 'etprotocol', __( 'Protocol', 'evangtermine' ), 'evangtermine_show_etprotocol', 'et_option_protocol' );
+
 	register_setting( 'et_group', Evangtermine_Mode::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_mode' ) );
 	register_setting( 'et_group', 'vid', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 	register_setting( 'et_group', 'region', array( 'sanitize_callback' => 'sanitize_text_field' ) );
 	register_setting( 'et_group', 'until', array( 'sanitize_callback' => 'evangtermine_sanitize_until' ) );
 	register_setting( 'et_group', 'css', array( 'sanitize_callback' => 'evangtermine_sanitize_css' ) );
-	register_setting( 'et_group', 'encoding', array( 'sanitize_callback' => 'evangtermine_sanitize_encoding' ) );
 	register_setting( 'et_group', 'etprotocol', array( 'sanitize_callback' => 'evangtermine_sanitize_etprotocol' ) );
 	register_setting( 'et_group', 'ethost', array( 'sanitize_callback' => 'evangtermine_sanitize_ethost' ) );
 }
 add_action( 'admin_init', 'evangtermine_admin_init' );
-
-?>

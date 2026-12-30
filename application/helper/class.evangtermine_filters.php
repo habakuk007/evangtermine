@@ -603,23 +603,17 @@ class Evangtermine_Filters {
 		}
 		$target = self::legacy_redirect_url( $source, get_permalink() );
 		if ( null !== $target ) {
-			wp_safe_redirect( $target, 301, 'Evangelische Termine' );
-			exit;
+			Evangtermine_Datacache::redirect( $target, 301 );
 		}
 	}
 
 	/**
-	 * Hook `wp_robots`: a page with an active filter or search is `noindex, follow`; plain paging stays indexable.
+	 * Whether the current page is a list with an active filter or search: `noindex, follow` (Evangtermine_Seo). Plain paging
+	 * stays indexable.
 	 *
-	 * @param array $robots Directives.
-	 * @return array
+	 * @return bool
 	 */
-	public static function robots( $robots ) {
-		if ( is_array( $robots ) && self::is_json_list_page() && self::is_active() ) {
-			$robots['noindex'] = true;
-			$robots['follow']  = true;
-			unset( $robots['index'] );
-		}
-		return $robots;
+	public static function is_filtered_list() {
+		return self::is_active() && self::is_json_list_page();
 	}
 }

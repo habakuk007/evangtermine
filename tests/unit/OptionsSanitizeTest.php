@@ -109,4 +109,9 @@ class OptionsSanitizeTest extends Et_Test_Case {
 		Functions\expect( 'add_settings_error' )->once()->with( 'ethost', 'et_ethost_unsafe', \Mockery::type( 'string' ) );
 		$this->assertSame( 'old.example', evangtermine_sanitize_ethost( '8.8.8.8:25' ) );
 	}
+
+	public function test_version_text_with_and_without_a_build_number() {
+		$this->assertSame( 'Version 4.0.0', evangtermine_version_text( '4.0.0', '' ) );
+		$this->assertSame( 'Version 4.0.0 (build af43554c8bdb)', evangtermine_version_text( '4.0.0', 'af43554c8bdb' ) );
+	}
 }

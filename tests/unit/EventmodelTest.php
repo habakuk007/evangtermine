@@ -45,6 +45,48 @@ class EventmodelTest extends TestCase {
 		$this->assertFalse( $event['all_day'] );
 	}
 
+	/**
+	 * @dataProvider sundays
+	 */
+	public function test_name_of_the_sunday( string $start, string $end, string $expected ): void {
+		$event = Evangtermine_Eventmodel::normalise(
+			array(
+				'ID'         => '1',
+				'START'      => str_replace( 'T', ' ', substr( $start, 0, 19 ) ),
+				'START_RFC'  => $start,
+				'END_RFC'    => $end,
+				'LITURG_BEZ' => 'Name',
+			)
+		);
+		$this->assertSame( $expected, $event['sunday'] );
+	}
+
+	public static function sundays(): array {
+		return array(
+			'Sunday'                  => array( '2024-07-14T18:00:00.000+02:00', '2024-07-14T19:00:00.000+02:00', 'Name' ),
+			'Sunday just after 0:00'  => array( '2024-07-14T00:30:00.000+02:00', '', 'Name' ),
+			'until Monday morning'    => array( '2024-07-14T22:00:00.000+02:00', '2024-07-15T06:00:00.000+02:00', 'Name' ),
+			'whole day of 25 hours'   => array( '2026-10-25T00:00:00.000+02:00', '2026-10-26T00:00:00.000+01:00', 'Name' ),
+			'longer than a day'       => array( '2026-03-29T00:00:00.000+01:00', '2026-03-30T00:30:00.000+02:00', '' ),
+			'several days'            => array( '2024-07-14T18:00:00.000+02:00', '2024-07-20T19:00:00.000+02:00', '' ),
+			'a feast on a weekday'    => array( '2024-05-09T10:00:00.000+02:00', '2024-05-09T11:00:00.000+02:00', '' ),
+			'Saturday, Sunday in UTC' => array( '2024-07-13T23:30:00.000-02:00', '', '' ),
+		);
+	}
+
+	public function test_internal_events_are_marked(): void {
+		foreach ( array( 'intern' => true, 'öffentlich' => false, 'extern' => false, '' => false ) as $value => $internal ) {
+			$event = Evangtermine_Eventmodel::normalise(
+				array(
+					'ID'                 => '1',
+					'_event_DESTINATION' => $value,
+				)
+			);
+			$this->assertSame( $internal, $event['internal'], $value );
+		}
+		$this->assertFalse( Evangtermine_Eventmodel::normalise( array( 'ID' => '1' ) )['internal'] );
+	}
+
 	public function test_invalid_id_gives_null(): void {
 		$this->assertNull( Evangtermine_Eventmodel::normalise( array( 'ID' => 'abc' ) ) );
 		$this->assertNull( Evangtermine_Eventmodel::normalise( array() ) );

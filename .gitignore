@@ -13,6 +13,9 @@
 /tests/e2e/playwright-report/
 /tests/e2e/.tmp/
 
+# Working files of the screenshot script
+/tests/screenshots/.tmp/
+
 # Release ZIP and file set built by .github/scripts/build-release.sh
 /build/
 

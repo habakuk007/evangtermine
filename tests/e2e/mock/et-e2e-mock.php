@@ -47,6 +47,17 @@ function et_e2e_config() {
 			'locale'  => '',
 			'session' => false,
 			'cold_limit' => null,
+			// false: the event pages stay off in the JSON mode too (links and popup of 3.x).
+			'event_pages' => true,
+			// IDs of events that the organiser has locked since the start of the test.
+			'locked' => array(),
+			// IDs of events that were deleted, and new titles by ID, since the start of the test.
+			'deleted' => array(),
+			'titles'  => array(),
+			// true: 1001, 1006 and 1008 are dates of one series; 1008 is in the future (#312).
+			'series'  => false,
+			// true: the site is updated to 4.0.0 (issue #123).
+			'upgrade' => false,
 		),
 		is_array( $config ) ? $config : array()
 	);
@@ -190,6 +201,8 @@ function et_e2e_events() {
 			'DATUM'                    => 'Donnerstag, 12.11. 14:30-16:30 Uhr',
 			'_event_TITLE'             => 'Offener Kreis',
 			'_event_SHORT_DESCRIPTION' => 'Nachmittag mit Kaffee, Tee und Gespräch',
+			'_poll_ID'                 => '0c296637-8d83-4cc6-81a2-d43208855002',
+			'_webform_LINKNAME'        => 'Zur Rückmeldung',
 			'_person_NAME'             => 'Erika Beispiel',
 			'_person_SURNAME'          => 'Beispiel',
 		),
@@ -229,6 +242,12 @@ function et_e2e_events() {
 			'END_RFC'      => '2026-12-02T11:00:00.000+01:00',
 			'DATUM'        => 'Mittwoch, 2.12. 9:30-11 Uhr',
 			'_event_TITLE' => 'Eltern-Kind-Gruppe',
+			// No image of the event, but one of the place (#311).
+			'_event_IMAGE' => '',
+			'_event_THUMBNAIL' => '',
+			'_place_IMAGE' => 'https://www.evangelische-termine.de/Upload/e2e-image.jpg',
+			'_place_IMAGE_COPYRIGHTS' => 'Ort E2E',
+			'_place_IMAGE_ALT_DESCRIPTION' => 'Gemeindehaus von außen',
 		),
 		array(
 			'ID'               => '1006',
@@ -237,6 +256,8 @@ function et_e2e_events() {
 			'DATUM'            => 'Donnerstag, 3.12. 15 Uhr',
 			'_event_TITLE'     => 'Seniorennachmittag',
 			'_event_PEOPLE'    => 'Senioren',
+			'_event_IMAGE'     => '', // Neither the event nor the place has an image (#311).
+			'_event_THUMBNAIL' => '',
 			'_event_HIGHLIGHT' => 'rhigh',
 		),
 		array(
@@ -254,11 +275,20 @@ function et_e2e_events() {
 			'START'        => '2026-12-06 10:00:00',
 			'START_RFC'    => '2026-12-06T10:00:00.000+01:00',
 			'DATUM'        => 'Sonntag, 6.12. 10 Uhr',
+			'LITURG_BEZ'   => '2. Advent',
 			'_event_TITLE' => 'Gottesdienst zum 2. Advent',
 		),
 	);
 	$result = array();
+	$config = et_e2e_config();
 	foreach ( $events as $fields ) {
+		if ( $config['series'] && in_array( $fields['ID'], array( '1001', '1006', '1008' ), true ) ) {
+			$fields['_event_ID'] = '2001';
+			if ( '1008' === $fields['ID'] ) {
+				$fields['START']     = '2036-12-06 14:30:00';
+				$fields['START_RFC'] = '2036-12-06T14:30:00.000+01:00';
+			}
+		}
 		$result[] = array_merge( $base, $fields );
 	}
 	// Setting "organisers": the event 1002 belongs to a second organiser in another city (issue #230).
@@ -293,9 +323,9 @@ add_filter( 'pre_option_stylesheet', 'et_e2e_theme' );
 add_filter( 'pre_option_template', 'et_e2e_theme' );
 
 /**
- * Events that are not in any list (issue #110): 2001 is locked (`standby`, answers 410), 3001 belongs to another
+ * Events that are not in any list (issue #110): 2001 is locked (`standby`, answers 410), 30010 belongs to another
  * organiser (`ok`, but in no day list of the test scope, answers 404), 4001 has a title with umlauts and more than
- * 60 characters (slug), 4002 a title without any ASCII character.
+ * 60 characters (slug), 40020 a title without any ASCII character.
  *
  * @return array List of field arrays.
  */
@@ -322,7 +352,7 @@ function et_e2e_extra_events() {
 		array_merge(
 			$base,
 			array(
-				'ID'           => '3001',
+				'ID'           => '30010',
 				'START'        => '2026-12-09 19:00:00',
 				'START_RFC'    => '2026-12-09T19:00:00.000+01:00',
 				'DATUM'        => 'Mittwoch, 9.12. 19 Uhr',
@@ -342,11 +372,40 @@ function et_e2e_extra_events() {
 		array_merge(
 			$base,
 			array(
-				'ID'           => '4002',
+				'ID'           => '40020',
 				'START'        => '2026-12-11 18:30:00',
 				'START_RFC'    => '2026-12-11T18:30:00.000+01:00',
 				'DATUM'        => 'Freitag, 11.12. 18:30 Uhr',
 				'_event_TITLE' => 'Лобзанье',
+			)
+		),
+		// Internal event (issue #297): only in lists with dest=all or dest=intern.
+		array_merge(
+			$base,
+			array(
+				'ID'                 => '4003',
+				'START'              => '2026-12-12 18:30:00',
+				'START_RFC'          => '2026-12-12T18:30:00.000+01:00',
+				'DATUM'              => 'Samstag, 12.12. 18:30 Uhr',
+				'_event_TITLE'       => 'Interne Besprechung',
+				'_event_DESTINATION' => 'intern',
+			)
+		),
+		// Input mask with many fields of its own (D59), on a Sunday; the fields are in et_e2e_event_json().
+		array_merge(
+			$base,
+			array(
+				'ID'                      => '4004',
+				'START'                   => '2026-12-13 17:00:00',
+				'START_RFC'               => '2026-12-13T17:00:00.000+01:00',
+				'DATUM'                   => 'Sonntag, 13.12. 17 Uhr',
+				'LITURG_BEZ'              => '3. Advent',
+				'_event_TITLE'            => 'Waldweihnacht',
+				'_event_LONG_DESCRIPTION' => 'Wir gehen mit Laternen durch den Wald.',
+				'_event_PEOPLE'           => 'Alle Zielgruppen',
+				'_event_EVENTTYPE'        => 'Gottesdienste',
+				'_place_STREET_NR'        => 'Am Waldrand 1',
+				'_place_CITY'             => 'Musterstadt',
 			)
 		),
 	);
@@ -362,9 +421,37 @@ function et_e2e_extra_events() {
 function et_e2e_event_json( $id ) {
 	foreach ( array_merge( et_e2e_events(), et_e2e_extra_events() ) as $fields ) {
 		if ( $id === $fields['ID'] ) {
+			$config = et_e2e_config();
+			if ( in_array( $id, array_map( 'strval', (array) $config['deleted'] ), true ) ) {
+				break;
+			}
+			if ( in_array( $id, array_map( 'strval', (array) $config['locked'] ), true ) ) {
+				$fields['_event_STATUS'] = 'standby';
+			}
+			if ( isset( $config['titles'][ $id ] ) ) {
+				$fields['_event_TITLE'] = $config['titles'][ $id ];
+			}
+			$detail = array( 'Zielgruppe' => '<p>Alle Interessierten</p>' );
+			if ( '4004' === $id ) {
+				$detail = array(
+					'Bereich'                      => 'Gottesdienste im Freien',
+					'Pfarramt'                     => 'Pfarramt Musterstadt',
+					'Telefon des Pfarramtes'       => '0911 123456 0',
+					'Emailadresse des Pfarramts'   => 'pfarramt.musterstadt-am-langen-wald@example.org',
+					'politische Gemeinde des Gottesdienstortes' => 'Musterstadt',
+					'Verantwortlich'               => 'Anna Muster',
+					'Mitwirkende'                  => 'Posaunenchor Musterstadt',
+					'Treffpunkt / Wegbeschreibung' => 'Parkplatz am Waldrand',
+					'Eintritt'                     => 'Eintritt frei',
+					'Ausweichtermin und/oder Ort'  => 'Auch bei Schnee (entfällt bei Sturm). Aktuelle Infos auf der Startseite der Gemeinde.',
+					'Bergbahn'                     => 'Nein',
+					'familienfreundlich'           => 'Ja',
+					'Laternen'                     => 'Bitte selbst mitbringen',
+				);
+			}
 			return wp_json_encode(
 				array(
-					'detail' => array( 'Zielgruppe' => '<p>Alle Interessierten</p>' ),
+					'detail' => $detail,
 					'0'      => array( 'Veranstaltung' => $fields ),
 				)
 			);
@@ -374,9 +461,39 @@ function et_e2e_event_json( $id ) {
 }
 
 /**
+ * Events of a sitemap request. Their dates follow the current day, because a sitemap lists upcoming events only: 5001 and
+ * 5002 within the year, and later 5003 (organiser highlight) and 5004 (no highlight, not in the sitemap).
+ *
+ * @param string $start First day of the request (YYYY-MM-DD).
+ * @return string
+ */
+function et_e2e_sitemap_json( $start ) {
+	$near  = strtotime( $start ) < time() + 30 * DAY_IN_SECONDS;
+	$items = array();
+	foreach ( $near ? array( 5001 => 'low', 5002 => 'low' ) : array( 5003 => 'rhigh', 5004 => 'low' ) as $id => $highlight ) {
+		$day     = gmdate( 'Y-m-d', strtotime( $start ) + ( $id - 4990 ) * DAY_IN_SECONDS );
+		$items[] = array(
+			'Veranstaltung' => array_merge(
+				et_e2e_events()[0],
+				array(
+					'ID'               => (string) $id,
+					'_event_TITLE'     => 'Sitemap ' . $id,
+					'START'            => $day . ' 10:00:00',
+					'START_RFC'        => $day . 'T10:00:00.000+01:00',
+					'END_RFC'          => $day . 'T11:00:00.000+01:00',
+					'_event_HIGHLIGHT' => $highlight,
+					'_event_MODIFIED'  => '16.07.2026 15:49',
+				)
+			),
+		);
+	}
+	return wp_json_encode( $items );
+}
+
+/**
  * Answer of a day list (`json?...&date=DD.MM.YYYY&past=2...`): the events of the lists (never the locked or foreign
- * ones, never the extra ones except 4001 and 4002) that cover the day, and only if the scope of the request is the scope
- * of the test site (organiser 952 or region 407). Any other scope gets an empty list, as a calendar would for an
+ * ones, never the extra ones except 4001 and 40020) that cover the day, and only if the scope of the request is the scope
+ * of the test site (organiser 952 or region 407). Organiser 777 has only the event 30010. Any other scope gets an empty list, as a calendar would for an
  * organiser without events.
  *
  * @param array $query Query parameters.
@@ -385,13 +502,22 @@ function et_e2e_event_json( $id ) {
 function et_e2e_day_json( $query ) {
 	$vid    = isset( $query['vid'] ) && is_scalar( $query['vid'] ) ? (string) $query['vid'] : '';
 	$region = isset( $query['region'] ) && is_scalar( $query['region'] ) ? (string) $query['region'] : '';
-	if ( '952' !== $vid && '407' !== $region ) {
+	$vids  = explode( ',', $vid );
+	$own   = in_array( '952', $vids, true ) || in_array( '407', explode( ',', $region ), true );
+	$other = in_array( '777', $vids, true );
+	if ( ! $own && ! $other ) {
 		return '[]';
 	}
+	$extra  = et_e2e_extra_events();
+	$events = array_merge( $own ? array_merge( et_e2e_events(), array_slice( $extra, 2 ) ) : array(), $other ? array( $extra[1] ) : array() );
 	$parts = explode( '.', isset( $query['date'] ) && is_scalar( $query['date'] ) ? (string) $query['date'] : '' );
 	$day   = 3 === count( $parts ) ? $parts[2] . '-' . $parts[1] . '-' . $parts[0] : '';
 	$items = array();
-	foreach ( array_merge( et_e2e_events(), array_slice( et_e2e_extra_events(), 2 ) ) as $fields ) {
+	$dest  = isset( $query['dest'] ) ? $query['dest'] : 'extern';
+	foreach ( $events as $fields ) {
+		if ( isset( $fields['_event_DESTINATION'] ) && 'intern' === $fields['_event_DESTINATION'] && ! in_array( $dest, array( 'all', 'intern' ), true ) ) {
+			continue;
+		}
 		$first = substr( $fields['START'], 0, 10 );
 		$last  = isset( $fields['END_RFC'] ) && preg_match( '/^(\d{4}-\d{2}-\d{2})T/', $fields['END_RFC'], $m ) ? max( $first, $m[1] ) : $first;
 		if ( $day >= $first && $day <= $last ) {
@@ -470,6 +596,10 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	}
 	if ( 'json' === $module && '' !== $get( 'date' ) ) {
 		return et_e2e_day_json( $query );
+	}
+	// Sitemap (data layer): the only requests of the plugin with `end`.
+	if ( 'json' === $module && '' !== $get( 'end' ) && $from_data_layer ) {
+		return et_e2e_sitemap_json( $get( 'start' ) );
 	}
 	// Mini calendar (through the proxy of the plugin, not from the data layer): the events between `start` and `end`.
 	if ( 'json' === $module && '' !== $get( 'start' ) && ! $from_data_layer ) {
@@ -607,7 +737,8 @@ function et_e2e_pre_http_request( $pre, $args, $url ) {
 		}
 	}
 
-	$status = 'http500' === $config['fail'] ? 500 : 200;
+	// "count": only the request for the number of events fails.
+	$status = 'http500' === $config['fail'] || ( 'count' === $config['fail'] && 'xml' === $module ) ? 500 : 200;
 	return array(
 		'headers'  => array( 'content-type' => 'text/html; charset=UTF-8' ),
 		'body'     => 200 === $status ? et_e2e_response_body( $module, $query, $from_data_layer ) : 'Internal Server Error',
@@ -734,8 +865,12 @@ function et_e2e_clear_cache() {
  */
 function et_e2e_set_options( $options ) {
 	foreach ( $options as $name => $value ) {
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ), true ) ) {
-			update_option( $name, (string) $value );
+		if ( 'evangtermine_version' === $name && '' === $value ) {
+			delete_option( $name ); // As before the first request of a version that stores it.
+			continue;
+		}
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots' ), true ) ) {
+			update_option( $name, is_array( $value ) ? $value : (string) $value );
 		}
 	}
 }
@@ -747,7 +882,7 @@ function et_e2e_set_options( $options ) {
  */
 function et_e2e_uninstall_state() {
 	global $wpdb;
-	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'widget_etwidget', 'et_e2e_unrelated');
+	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'widget_etwidget', 'et_e2e_unrelated');
 	$found = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name IN ('" . implode( "','", $names ) . "') ORDER BY option_name" );
 	$cache = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_stream_%' ORDER BY option_name" );
 	$other = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_e2e_unrelated'" );
@@ -792,9 +927,35 @@ add_action( 'admin_footer', 'et_e2e_print_state', 9999 );
  * @return bool
  */
 function et_e2e_event_pages_enabled() {
-	return class_exists( 'Evangtermine_Mode' ) && Evangtermine_Mode::is_json();
+	$config = et_e2e_config();
+	return $config['event_pages'] && class_exists( 'Evangtermine_Mode' ) && Evangtermine_Mode::is_json();
 }
 add_filter( 'evangtermine_event_pages_enabled', 'et_e2e_event_pages_enabled' );
+
+/**
+ * Version that decides about the upgrade to 4.0. Without `upgrade` it is below 4.0.0, so the upgrade does not run in the
+ * middle of the other tests.
+ *
+ * @param string $version Version of the plugin.
+ * @return string
+ */
+function et_e2e_upgrade_version( $version ) {
+	$config = et_e2e_config();
+	return $config['upgrade'] ? '4.0.0' : '3.9.0';
+}
+add_filter( 'evangtermine_upgrade_version', 'et_e2e_upgrade_version' );
+
+/**
+ * Upgrade in a cron job: another plugin builds and stores the rewrite rules later in the same request.
+ *
+ * @return void
+ */
+function et_e2e_flush_in_cron() {
+	if ( wp_doing_cron() && et_e2e_config()['upgrade'] ) {
+		flush_rewrite_rules( false );
+	}
+}
+add_action( 'wp_loaded', 'et_e2e_flush_in_cron' );
 
 /**
  * Cold-miss limit from the settings of the mock.
@@ -979,9 +1140,12 @@ function et_e2e_control() {
 					wp_delete_file( $et_e2e_file );
 				}
 			}
+			// And the memory of failed downloads.
+			$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '%\\_transient\\_%et\\_img\\_f\\_%'" );
+			wp_cache_flush();
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
@@ -1233,6 +1397,9 @@ function et_e2e_control() {
 			if ( isset( $input['slug'] ) ) {
 				$changes['post_name'] = sanitize_title( (string) $input['slug'] );
 			}
+			if ( isset( $input['content'] ) ) {
+				$changes['post_content'] = (string) $input['content'];
+			}
 			if ( isset( $input['parent'] ) ) {
 				$changes['post_parent'] = (int) $input['parent'];
 			}
@@ -1287,6 +1454,126 @@ function et_e2e_control() {
 			}
 			do_action( 'activate_' . plugin_basename( ET_BASE_PATH . '/evangtermine.php' ), false );
 			et_e2e_send( et_e2e_event_page_info() );
+			break;
+
+		// State of the upgrade to 4.0 (issue #123).
+		case 'upgrade-state':
+			et_e2e_send(
+				array(
+					'mode'  => get_option( 'evangtermine_mode' ),
+					'scope' => get_option( 'evangtermine_scope' ),
+					'page'  => Evangtermine_Basepage::state(),
+				)
+			);
+			break;
+
+		// Runs the background job of the sitemap now.
+		case 'sitemap':
+			et_e2e_send(
+				array(
+					'planned' => (bool) wp_next_scheduled( Evangtermine_Sitemap::CRON_HOOK ),
+					'built'   => empty( $input['build'] ) ? null : Evangtermine_Sitemap::build(),
+				)
+			);
+			break;
+
+		case 'plugins':
+			// Activates exactly these of the installed SEO and cache plugins (files below wp-content/plugins).
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			$wanted = isset( $input['active'] ) ? (array) $input['active'] : array();
+			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php', 'schema-and-structured-data-for-wp/structured-data-for-wp.php', 'cache-enabler/cache-enabler.php' );
+			deactivate_plugins( array_diff( $known, $wanted ), true );
+			// Rank Math works only after its setup, or if the registration was skipped there.
+			update_option( 'rank_math_registration_skip', empty( $input['rank_math_setup'] ) ? 0 : 1 );
+			// Schema & Structured Data for WP: takes over the structured data of the SEO plugins, with a breadcrumb.
+			update_option( 'sd_data', array( 'saswp-for-wordpress' => 1, 'saswp-yoast' => 1, 'saswp-rankmath' => 1, 'saswp_breadcrumb_schema' => 1 ) );
+			$errors = array();
+			foreach ( array_intersect( $known, $wanted ) as $file ) {
+				$result = activate_plugin( $file );
+				if ( is_wp_error( $result ) ) {
+					$errors[] = $file . ': ' . $result->get_error_message();
+				}
+			}
+			et_e2e_send( array( 'active' => array_values( array_filter( $known, 'is_plugin_active' ) ), 'errors' => $errors ) );
+			break;
+
+		// "Clear cache" as on the settings page.
+		case 'clear-all':
+			Evangtermine_Cachepurge::clear_all();
+			et_e2e_send( array( 'cleared' => true ) );
+			break;
+
+		// Parallel requests to the real calendar ({ "urls": [ ... ] }), without the filter of this file that switches them off (#124).
+		case 'parallel':
+			remove_filter( 'pre_http_request', 'et_e2e_pre_http_request', 10 );
+			$et_e2e_layer  = new Evangtermine_Datalayer();
+			$et_e2e_method = new ReflectionMethod( $et_e2e_layer, 'request_multiple' );
+			$et_e2e_method->setAccessible( true );
+			$et_e2e_requests = array();
+			foreach ( (array) $input['urls'] as $et_e2e_url ) {
+				$et_e2e_requests[] = array( 'url' => (string) $et_e2e_url, 'timeout' => 20 );
+			}
+			$et_e2e_answers = array();
+			foreach ( $et_e2e_method->invoke( $et_e2e_layer, $et_e2e_requests ) as $et_e2e_answer ) {
+				$et_e2e_answers[] = array( 'code' => $et_e2e_answer['code'], 'error' => $et_e2e_answer['error'], 'json' => is_array( json_decode( $et_e2e_answer['body'], true ) ) );
+			}
+			et_e2e_send( array( 'answers' => $et_e2e_answers ) );
+			break;
+
+		// Switches the theme (it must be installed).
+		case 'theme':
+			if ( empty( $input['slug'] ) || ! wp_get_theme( $input['slug'] )->exists() ) {
+				et_e2e_send( array( 'error' => 'theme not installed' ) );
+			}
+			switch_theme( $input['slug'] );
+			// Without this, WordPress puts its default widgets back on the first page view.
+			delete_option( 'theme_switched' );
+			et_e2e_send( array( 'theme' => get_stylesheet(), 'block' => function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) );
+			break;
+
+		// Upgrade to 4.0 on both sites of a network with different settings (issues #123, #124).
+		case 'upgrade-multisite':
+			if ( ! is_multisite() ) {
+				et_e2e_send( array( 'multisite' => false ) );
+			}
+			require_once ABSPATH . 'wp-admin/includes/ms.php';
+			// Left over from a run that broke off.
+			$et_e2e_old = get_blog_id_from_url( get_network()->domain, get_network()->path . 'et-upgrade/' );
+			if ( $et_e2e_old ) {
+				wpmu_delete_blog( $et_e2e_old, true );
+			}
+			$et_e2e_new = wpmu_create_blog( get_network()->domain, get_network()->path . 'et-upgrade/', 'Upgrade site', 1, array( 'public' => 1 ), get_current_network_id() );
+			if ( is_wp_error( $et_e2e_new ) ) {
+				et_e2e_send( array( 'multisite' => true, 'error' => $et_e2e_new->get_error_message() ) );
+			}
+			$et_e2e_ids = array( get_current_blog_id(), $et_e2e_new );
+			// Outside of cron and WP-CLI the upgrade needs an administrator.
+			wp_set_current_user( 1 );
+			$et_e2e_set = array( array( 'vid' => '952' ), array( 'vid' => '777', 'evangtermine_mode' => 'compat' ) );
+			$et_e2e_modes = array();
+			foreach ( $et_e2e_ids as $et_e2e_index => $et_e2e_id ) {
+				switch_to_blog( $et_e2e_id );
+				update_option( ET_E2E_CONFIG, array( 'mode' => 'mock', 'upgrade' => true ), false );
+				foreach ( array( 'evangtermine_mode', 'evangtermine_upgrade', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope' ) as $et_e2e_name ) {
+					delete_option( $et_e2e_name );
+				}
+				foreach ( $et_e2e_set[ $et_e2e_index ] as $et_e2e_name => $et_e2e_value ) {
+					if ( ! add_option( $et_e2e_name, $et_e2e_value ) ) {
+						update_option( $et_e2e_name, $et_e2e_value );
+					}
+				}
+				Evangtermine_Upgrade::maybe_run();
+				$et_e2e_result = array( 'mode' => get_option( 'evangtermine_mode' ), 'page' => Evangtermine_Basepage::state() );
+				// A second call changes nothing: the upgrade runs once per site.
+				delete_option( 'evangtermine_mode' );
+				Evangtermine_Upgrade::maybe_run();
+				$et_e2e_result['again'] = get_option( 'evangtermine_mode' );
+				update_option( 'evangtermine_mode', $et_e2e_result['mode'] );
+				$et_e2e_modes[] = $et_e2e_result;
+				restore_current_blog();
+			}
+			wpmu_delete_blog( $et_e2e_ids[1], true );
+			et_e2e_send( array( 'multisite' => true, 'sites' => $et_e2e_modes ) );
 			break;
 
 		// Plain permalinks on/off ({ "plain": true }) for the check that the event pages need pretty permalinks.

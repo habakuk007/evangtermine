@@ -133,4 +133,27 @@ async function visit( page, url ) {
 	return response;
 }
 
-module.exports = { test, expect, visit, expectNoPhpMessages, PHP_MESSAGE_IN_PAGE };
+// Avatar in the admin bar of the logged-in test user: WordPress core, not the plugin. Older versions use 0.gravatar.com to 2.gravatar.com.
+const isAvatar = ( href ) => /^(secure|\d)\.gravatar\.com$/.test( new URL( href ).hostname );
+
+// Is the WordPress of the test site older than this version? For features that WordPress itself got later.
+const wpBefore = ( major, minor ) => {
+	const [ siteMajor, siteMinor ] = ( process.env.ET_E2E_WP || 'latest' ).split( '.' ).map( Number );
+	return siteMajor < major || ( siteMajor === major && siteMinor < minor );
+};
+
+/**
+ * Opens the collapsed part "For experts" of the settings page (#342) on every page load of this test.
+ */
+async function openExperts( page ) {
+	await page.addInitScript( () => {
+		document.addEventListener( 'DOMContentLoaded', () => {
+			const experts = document.getElementById( 'et_expert' );
+			if ( experts ) {
+				experts.open = true;
+			}
+		} );
+	} );
+}
+
+module.exports = { test, expect, visit, openExperts, expectNoPhpMessages, PHP_MESSAGE_IN_PAGE, isAvatar, wpBefore };

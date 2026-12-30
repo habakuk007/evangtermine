@@ -29,9 +29,11 @@ class Evangtermine_Datalayer {
 	const TIMEOUT_EVENT = 3;
 	const TIMEOUT_DAY   = 3;
 
+	const RETRY_DATES            = 300;
 	const MAX_ITEMS_PER_PAGE     = 3000;
 	const DEFAULT_ITEMS_PER_PAGE = 20;
 	const MAX_EVENT_FILL         = 100;
+	const MAX_LIST_LENGTH        = 2200;
 	const MAX_RESPONSE_BYTES     = 16777216;
 
 	// Protocol marker of the calendar host (HTTP 200, plain text). If the host ever changes the wording, deleted
@@ -73,12 +75,61 @@ class Evangtermine_Datalayer {
 	 * Event list (`json?<params>`).
 	 *
 	 * @param array $params Query parameters of the calendar (vid, region, date, ...).
-	 * @param array $opts   Options: `visitor_input` (bool, 5 min TTL), `ttl`, `limit_cold` (bool).
+	 * @param array $opts   Options: `visitor_input` (bool, 5 min TTL), `ttl`, `limit_cold` (bool, see resolve()).
 	 * @return array Result; data is a list of normalised events (Evangtermine_Eventmodel).
 	 */
 	public function get_list( array $params, array $opts = array() ) {
 		$results = $this->resolve( array( 'list' => $this->list_job( $params, $opts ) ), $opts );
 		return $results['list'];
+	}
+
+	/**
+	 * Several event lists, requested at the same time.
+	 *
+	 * @param array[] $lists Query parameters of each list.
+	 * @param array   $opts  Options.
+	 * @return array[] Results in the order of the lists.
+	 */
+	public function get_lists( array $lists, array $opts = array() ) {
+		$jobs = array();
+		foreach ( array_values( $lists ) as $index => $params ) {
+			$jobs[ 'list' . $index ] = $this->list_job( $params, $opts );
+		}
+		return empty( $jobs ) ? array() : array_values( $this->resolve( $jobs, $opts ) );
+	}
+
+	/**
+	 * Event list straight from the calendar, without the cache: for the background job of the sitemap, whose lists are large
+	 * and are not needed again.
+	 *
+	 * @param array $params  Query parameters.
+	 * @param int   $timeout Timeout in seconds.
+	 * @return array|null array( 'events' => normalised events, 'sent' => number of entries in the answer, also unusable ones ),
+	 *                    null on an error.
+	 */
+	public function fetch_list( array $params, $timeout ) {
+		$job = $this->list_job( $params, array() );
+		if ( '' === $job['url'] ) {
+			return null;
+		}
+		$responses = $this->http_get_many(
+			array(
+				'list' => array(
+					'url'     => $job['url'],
+					'timeout' => (int) $timeout,
+				),
+			)
+		);
+		$response  = $responses['list'];
+		$parsed    = 200 === $response['code'] && '' === $response['error'] ? $this->parse_list( $response['body'] ) : array( 'kind' => 'error' );
+		if ( 'ok' !== $parsed['kind'] ) {
+			Evangtermine_Cachestats::error( 'sitemap', (int) $response['code'], $response['error'] );
+			return null;
+		}
+		return array(
+			'events' => $parsed['data'],
+			'sent'   => $parsed['sent'],
+		);
 	}
 
 	/**
@@ -118,7 +169,7 @@ class Evangtermine_Datalayer {
 	 *
 	 * @param string|int $id   Event ID (date occurrence).
 	 * @param array      $opts Options: `need_detail` (default true; false also accepts the list-derived copy without
-	 *                         `detail`), `limit_cold` (bool, per-client limit for IDs that are not cached).
+	 *                         `detail`), `limit_cold` and `known_event` (bool, see resolve()).
 	 * @return array Result; data is a normalised event.
 	 */
 	public function get_event( $id, array $opts = array() ) {
@@ -131,28 +182,31 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Single event and the day list of the scope check, requested in parallel.
+	 * Single event and the day lists of the scope check (one per alternative of the scope), requested in parallel.
 	 *
 	 * @param string|int $id         Event ID.
-	 * @param array      $day_params Parameters of the day list, see build_day_params().
+	 * @param array[]    $day_params Parameters of the day lists, see build_day_params().
 	 * @param array      $opts       Options as for get_event().
-	 * @return array array( 'event' => result, 'day' => result ); the day list data is a list of normalised events.
+	 * @return array array( 'event' => result, 'days' => result[] ); the data of a day list is a list of array( 'id' => string ).
 	 */
-	public function get_event_and_day( $id, array $day_params, array $opts = array() ) {
+	public function get_event_and_days( $id, array $day_params, array $opts = array() ) {
 		$job = $this->event_job( $id, $opts );
 		if ( null === $job ) {
 			return array(
 				'event' => $this->result( self::STATUS_INVALID ),
-				'day'   => $this->result( self::STATUS_INVALID ),
+				'days'  => array_fill( 0, count( $day_params ), $this->result( self::STATUS_INVALID ) ),
 			);
 		}
-		$params = $this->normalise_params( $day_params );
-		return $this->resolve(
-			array(
-				'event' => $job,
-				'day'   => $this->make_job( 'day', 'json', $params, 'parse_list', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_event(), Evangtermine_Datacache::STALE_TTL ),
-			),
-			$opts
+		$jobs = array( 'event' => $job );
+		foreach ( array_values( $day_params ) as $index => $params ) {
+			$jobs[ 'day' . $index ] = $this->day_job( $params, $opts );
+		}
+		$results = $this->resolve( $jobs, $opts );
+		$event   = $results['event'];
+		unset( $results['event'] );
+		return array(
+			'event' => $event,
+			'days'  => array_values( $results ),
 		);
 	}
 
@@ -181,11 +235,11 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Parameters of the day list for the scope check: `json?<scope>&date=DD.MM.YYYY&past=2&highlight=all&own=all&itemsPerPage=3000`.
+	 * Parameters of the day list for the scope check: `json?<scope>&date=DD.MM.YYYY&past=2&highlight=all&own=all&dest=all&itemsPerPage=3000`.
 	 *
 	 * @param array  $scope Scope parameters (vid, region, kk).
 	 * @param string $date  Date as YYYY-MM-DD.
-	 * @return array Parameters for get_event_and_day(), empty if the date is invalid.
+	 * @return array Parameters for get_event_and_days(), empty if the date is invalid.
 	 */
 	public static function build_day_params( array $scope, $date ) {
 		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $date, $m ) || ! checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
@@ -198,6 +252,8 @@ class Evangtermine_Datalayer {
 				'past'         => 2,
 				'highlight'    => 'all',
 				'own'          => 'all',
+				// With the events entered as internal (D49), which the calendar leaves out by default.
+				'dest'         => 'all',
 				'itemsPerPage' => self::MAX_ITEMS_PER_PAGE,
 			)
 		);
@@ -221,7 +277,17 @@ class Evangtermine_Datalayer {
 			if ( '' === $value ) {
 				continue;
 			}
-			$clean[ $key ] = substr( $value, 0, 200 );
+			// Lists of organisers and regions can be long. They are only cut between two entries: a cut number would be another one.
+			$is_list = in_array( $key, array( 'vid', 'region' ), true );
+			$max     = $is_list ? self::MAX_LIST_LENGTH : 200;
+			// A long value without a comma is broken: it is sent as it is, without it the request would lose its restriction.
+			if ( strlen( $value ) > $max && ! ( $is_list && false === strpos( substr( $value, 0, $max + 1 ), ',' ) ) ) {
+				$value = substr( $value, 0, $max + ( $is_list ? 1 : 0 ) );
+				$value = $is_list ? (string) substr( $value, 0, (int) strrpos( $value, ',' ) ) : $value;
+			}
+			if ( '' !== $value ) {
+				$clean[ $key ] = $value;
+			}
 		}
 		if ( ! isset( $clean['highlight'] ) ) {
 			$clean['highlight'] = 'all';
@@ -244,7 +310,7 @@ class Evangtermine_Datalayer {
 	 */
 	private function list_job( array $params, array $opts ) {
 		$ttl = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor() );
-		return $this->make_job( 'list', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
+		return $this->make_job( 'list', 'json', $this->normalise_params( $params ), 'parse_list', self::TIMEOUT_LIST, $ttl, $this->stale_ttl( $opts ) );
 	}
 
 	/**
@@ -259,7 +325,103 @@ class Evangtermine_Datalayer {
 		$params                 = $this->normalise_params( $params );
 		$params['itemsPerPage'] = '1';
 		$ttl                    = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : ( empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor() );
-		return $this->make_job( 'count', 'xml', $params, 'parse_count', self::TIMEOUT_LIST, $ttl, Evangtermine_Datacache::STALE_TTL );
+		return $this->make_job( 'count', 'xml', $params, 'parse_count', self::TIMEOUT_LIST, $ttl, $this->stale_ttl( $opts ) );
+	}
+
+	/**
+	 * TTL of the stale copy of a list or count: short for the many possible searches of the visitors.
+	 *
+	 * @param array $opts Options.
+	 * @return int
+	 */
+	private function stale_ttl( array $opts ) {
+		return empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::STALE_TTL : Evangtermine_Datacache::STALE_TTL_VISITOR;
+	}
+
+	/**
+	 * Start date of an event that the plugin knows without asking the calendar: from a list or an earlier request.
+	 *
+	 * @param string|int $id Event ID.
+	 * @return string Date as YYYY-MM-DD, empty if the event is not known.
+	 */
+	public function known_event_date( $id ) {
+		$cache_id = $this->base_url . '|' . $id;
+		$entry    = Evangtermine_Datacache::get_fresh( 'event', $cache_id );
+		$entry    = null === $entry ? Evangtermine_Datacache::get_stale( 'event', $cache_id ) : $entry;
+		// Locked events can belong to anybody: they are never known.
+		return isset( $entry['data']['start_date'], $entry['data']['status'] ) && 'ok' === $entry['data']['status'] ? (string) $entry['data']['start_date'] : '';
+	}
+
+	/**
+	 * Removes an event from the cache (fresh and stale copy).
+	 *
+	 * @param string|int $id Event ID.
+	 * @return void
+	 */
+	public function forget_event( $id ) {
+		Evangtermine_Datacache::delete( 'event', $this->base_url . '|' . $id );
+	}
+
+	/**
+	 * Keeps the stale copies of an allowed event and of the day lists of its start date for the full time. The requests of
+	 * visitors store them for 1 hour only, see event_ttls().
+	 *
+	 * @param string|int $id         Event ID.
+	 * @param array[]    $day_params Parameters of the day lists, see build_day_params().
+	 * @return void
+	 */
+	public function keep_event( $id, array $day_params ) {
+		Evangtermine_Datacache::keep_stale( 'event', $this->base_url . '|' . $id );
+		foreach ( $day_params as $params ) {
+			$job = $this->day_job( $params, array() );
+			Evangtermine_Datacache::keep_stale( $job['type'], $job['cache_id'] );
+		}
+	}
+
+	/**
+	 * How long an event or a day list is kept. Visitors can make up IDs and dates in any number: the entries of their
+	 * requests are kept as short as those of a search, so that they do not fill the database (D35, D45). The scope check
+	 * calls keep_event() for the events of the site.
+	 *
+	 * @param array $opts Options, see resolve().
+	 * @return int[] Fresh TTL and TTL of the stale copy in seconds.
+	 */
+	private static function event_ttls( array $opts ) {
+		$fresh = Evangtermine_Datacache::ttl_event();
+		if ( empty( $opts['limit_cold'] ) ) {
+			return array( $fresh, Evangtermine_Datacache::STALE_TTL );
+		}
+		return array( empty( $opts['known_event'] ) ? min( $fresh, Evangtermine_Datacache::TTL_EVENT ) : $fresh, Evangtermine_Datacache::STALE_TTL_VISITOR );
+	}
+
+	/**
+	 * Builds the job of a day list.
+	 *
+	 * @param array $params Parameters, see build_day_params().
+	 * @param array $opts   Options.
+	 * @return array
+	 */
+	private function day_job( array $params, array $opts ) {
+		list( $fresh, $stale ) = self::event_ttls( $opts );
+		return $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_day', self::TIMEOUT_DAY, $fresh, $stale );
+	}
+
+	/**
+	 * Dates of an organizer with the few fields that a link needs: a small cache entry, and no entries for single events.
+	 *
+	 * @param array $params Query parameters.
+	 * @param array $opts   Options as for get_list().
+	 * @return array Result; data is a list of array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date' ).
+	 */
+	public function get_dates( array $params, array $opts = array() ) {
+		$job     = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_list(), $this->stale_ttl( $opts ) );
+		$results = $this->resolve( array( 'dates' => $job ), $opts );
+		$result  = $results['dates'];
+		if ( self::STATUS_OK === $result['status'] && $result['stale'] ) {
+			// The calendar did not answer: the known dates count as fresh for some minutes, so the next page views do not wait for an optional part.
+			Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $result['data'], self::RETRY_DATES, 0 );
+		}
+		return $result;
 	}
 
 	/**
@@ -274,8 +436,10 @@ class Evangtermine_Datalayer {
 		if ( ! preg_match( '/^[0-9]{1,12}$/', $id ) ) {
 			return null;
 		}
-		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : Evangtermine_Datacache::ttl_event();
-		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, Evangtermine_Datacache::STALE_TTL );
+		list( $fresh, $stale ) = self::event_ttls( $opts );
+
+		$ttl             = isset( $opts['ttl'] ) ? (int) $opts['ttl'] : $fresh;
+		$job             = $this->make_job( 'event', 'json', array( 'ID' => $id ), 'parse_event', self::TIMEOUT_EVENT, $ttl, $stale );
 		$job['cache_id'] = $this->base_url . '|' . $id;
 		$job['detail']   = ! isset( $opts['need_detail'] ) || $opts['need_detail'];
 		return $job;
@@ -326,7 +490,8 @@ class Evangtermine_Datalayer {
 	 * jobs that are missing, parsing, caching, stale copy on errors.
 	 *
 	 * @param array $jobs Jobs by name.
-	 * @param array $opts Options (`limit_cold`).
+	 * @param array $opts Options: `limit_cold` (bool, the visitor can trigger these requests at will: they count towards the
+	 *                    limit of the site; above it only cached data is served), `known_event` (bool, the higher limit).
 	 * @return array Results by name.
 	 */
 	private function resolve( array $jobs, array $opts ) {
@@ -355,23 +520,15 @@ class Evangtermine_Datalayer {
 		}
 
 		$limit_cold = ! empty( $opts['limit_cold'] );
-		$counted    = false;
-		$allowed    = true;
 		$to_fetch   = array();
 
 		foreach ( $pending as $name => $job ) {
 			$stale = Evangtermine_Datacache::get_stale( $job['type'], $job['cache_id'] );
 			$stale = ( null !== $stale && null === $stale['neg'] ) ? $stale['data'] : null;
 
-			if ( $limit_cold && null === $stale ) {
-				if ( ! $counted ) {
-					$counted = true;
-					$allowed = Evangtermine_Datacache::cold_miss_allowed( Evangtermine_Datacache::client_id() );
-				}
-				if ( ! $allowed ) {
-					$results[ $name ] = $this->result( self::STATUS_RATE_LIMITED );
-					continue;
-				}
+			if ( $limit_cold && ! Evangtermine_Datacache::cold_miss_allowed( ! empty( $opts['known_event'] ) ) ) {
+				$results[ $name ] = null === $stale ? $this->result( self::STATUS_RATE_LIMITED ) : $this->result( self::STATUS_OK, $stale, true, true );
+				continue;
 			}
 
 			$locked = Evangtermine_Datacache::acquire_lock( $job['type'], $job['cache_id'] );
@@ -489,7 +646,41 @@ class Evangtermine_Datalayer {
 		return array(
 			'kind' => 'ok',
 			'data' => $events,
+			'sent' => count( $json ),
 		);
+	}
+
+	/**
+	 * Parses a day list. The scope check only needs the IDs, and the lists of a large region are long.
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_day( $body ) {
+		$parsed = $this->parse_list( $body );
+		if ( 'ok' === $parsed['kind'] ) {
+			foreach ( $parsed['data'] as $index => $event ) {
+				$parsed['data'][ $index ] = array( 'id' => (string) $event['id'] );
+			}
+		}
+		return $parsed;
+	}
+
+	/**
+	 * Parses a list for get_dates().
+	 *
+	 * @param string $body Response body.
+	 * @return array
+	 */
+	private function parse_dates( $body ) {
+		$parsed = $this->parse_list( $body );
+		if ( 'ok' === $parsed['kind'] ) {
+			$fields = array_flip( array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date', 'sunday' ) );
+			foreach ( $parsed['data'] as $index => $event ) {
+				$parsed['data'][ $index ] = array_map( 'strval', array_intersect_key( $event, $fields ) );
+			}
+		}
+		return $parsed;
 	}
 
 	/**
@@ -584,7 +775,8 @@ class Evangtermine_Datalayer {
 	/**
 	 * Fetches several URLs, in parallel if possible: `WpOrg\Requests\Requests::request_multiple()` (WordPress 6.2+),
 	 * `Requests::request_multiple()` (Requests 1.x, WordPress 5.8-6.1), sequential `wp_remote_get()` as last fallback
-	 * and for every request that failed in the parallel round.
+	 * and for every request that failed in the parallel round. A timeout is not repeated: the host is slow, and each further
+	 * try would block the page again.
 	 *
 	 * @param array $requests Requests by name: array( 'url' => string, 'timeout' => int ).
 	 * @return array Responses by name: array( 'code' => int, 'body' => string, 'error' => string ).
@@ -595,7 +787,7 @@ class Evangtermine_Datalayer {
 			$responses = $this->request_multiple( $requests );
 		}
 		foreach ( $requests as $name => $request ) {
-			if ( isset( $responses[ $name ] ) && '' === $responses[ $name ]['error'] ) {
+			if ( isset( $responses[ $name ] ) && ( '' === $responses[ $name ]['error'] || preg_match( '/timed out|cURL error 28/i', $responses[ $name ]['error'] ) ) ) {
 				continue;
 			}
 			$responses[ $name ] = $this->request_single( $request );
@@ -632,8 +824,8 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Parallel requests with the Requests library bundled with WordPress. Returns what succeeded; anything missing
-	 * or failed is repeated sequentially by the caller. Never throws.
+	 * Parallel requests with the Requests library bundled with WordPress. Anything that is missing or has an
+	 * error is repeated sequentially by the caller, except a timeout. Never throws.
 	 *
 	 * @param array $requests Requests by name.
 	 * @return array Responses by name.
@@ -652,6 +844,14 @@ class Evangtermine_Datalayer {
 			return array();
 		}
 
+		// Requests sets the certificates of WordPress only for single requests. Without a list of the system (some Windows
+		// servers) every parallel request failed and was repeated one after the other.
+		$hooks_class  = 'Requests' === $class ? 'Requests_Hooks' : 'WpOrg\Requests\Hooks';
+		$certificates = static function ( $handle ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- the handle belongs to the Requests library of WordPress, which has no option for it here.
+			curl_setopt( $handle, CURLOPT_CAINFO, ABSPATH . WPINC . '/certificates/ca-bundle.crt' );
+		};
+
 		$batch = array();
 		foreach ( $requests as $name => $request ) {
 			// URL check of the WordPress HTTP API (reject_unsafe_urls), which does not apply to Requests directly.
@@ -659,6 +859,9 @@ class Evangtermine_Datalayer {
 			if ( ! wp_http_validate_url( $request['url'] ) ) {
 				continue;
 			}
+			// One object per request: Requests adds its own callbacks to it.
+			$hooks = new $hooks_class();
+			$hooks->register( 'curl.before_multi_add', $certificates );
 			$batch[ $name ] = array(
 				'url'     => $request['url'],
 				'headers' => array( 'User-Agent' => $this->user_agent() ),
@@ -667,6 +870,7 @@ class Evangtermine_Datalayer {
 					'timeout'         => $request['timeout'],
 					'connect_timeout' => $request['timeout'],
 					'redirects'       => 0,
+					'hooks'           => $hooks,
 				),
 			);
 		}
@@ -685,6 +889,12 @@ class Evangtermine_Datalayer {
 						'code'  => $code,
 						'body'  => (string) $response->body,
 						'error' => ( $code >= 300 && $code < 400 ) ? 'redirect' : '',
+					);
+				} elseif ( $response instanceof Throwable ) {
+					$responses[ $name ] = array(
+						'code'  => 0,
+						'body'  => '',
+						'error' => 'request failed: ' . $response->getMessage(),
 					);
 				}
 			}

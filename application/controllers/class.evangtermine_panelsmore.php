@@ -52,7 +52,7 @@ class Evangtermine_Panelsmore {
 	 * @return void
 	 */
 	public static function enqueue_script() {
-		wp_enqueue_script( self::SCRIPT_HANDLE, plugins_url( 'assets/scripts/et_panels_more.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION, true );
+		wp_enqueue_script( self::SCRIPT_HANDLE, plugins_url( 'assets/scripts/et_panels_more.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION, true );
 	}
 
 	/**
@@ -101,7 +101,7 @@ class Evangtermine_Panelsmore {
 					'q'   => rawurlencode( http_build_query( $clean, '', '&', PHP_QUERY_RFC3986 ) ), // add_query_arg() does not encode values.
 					'sig' => self::sign( $clean ),
 				),
-				rest_url( self::REST_NAMESPACE . '/panels' )
+				Evangtermine_Datacache::versioned_url( rest_url( self::REST_NAMESPACE . '/panels' ) )
 			),
 			'page' => (int) $page,
 		);
@@ -159,7 +159,12 @@ class Evangtermine_Panelsmore {
 				),
 			)
 		);
-		$response->header( 'Cache-Control', 'public, max-age=' . Evangtermine_Datacache::ttl_list() );
+		if ( $result['complete'] ) {
+			Evangtermine_Datacache::browser_cache( $response, Evangtermine_Datacache::ttl_list() );
+		} else {
+			// Without the number of events there is no "Load more": browsers must not keep this answer (#336).
+			$response->header( 'Cache-Control', 'no-store' );
+		}
 		return $response;
 	}
 }

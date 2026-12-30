@@ -57,14 +57,15 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 
 | Variable | Verwendung | Standard |
 |----------|------------|----------|
-| `--et-accent` | Balken der Highlights, aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
+| `--et-accent` | Aktuelle Seite der Blätterfunktion, Fokusrahmen, Links beim Überfahren | Farbe `primary` aus der Farbpalette des Themes, falls vorhanden (`--wp--preset--color--primary`), sonst Blau (`#0b5cad`) |
 | `--et-accent-text` | Schrift auf der Akzentfarbe | Weiß |
+| `--et-gold` | Highlights: Balken in der Liste, Rand der Kachel (dort am Container `.et_panel`), Kalenderblatt beim einzelnen Termin | Gold (`#ad7b00`) |
 | `--et-border` | Rahmen der Felder und Schaltflächen | aus der Schriftfarbe abgeleitet |
 | `--et-surface` | Hintergrund der ungeraden Zeilen, der Monatszeile und des Filters | aus der Schriftfarbe abgeleitet |
 | `--et-muted` | Nebenangaben, zum Beispiel der Veranstalter | aus der Schriftfarbe abgeleitet |
 | `--et-tap` | Mindestgröße der Schaltflächen und Seitenzahlen | `2.75rem` (44 px) |
 | `--et-gap` | Abstände im Filter | `0.75rem` |
-| `--et-radius` | Rundung der Ecken | `4px` |
+| `--et-radius` | Rundung der Ecken | `4px`, beim einzelnen Termin `6px` |
 
 ```css
 #et_container {
@@ -73,6 +74,18 @@ Die Listen des JSON-Modus übernehmen Schrift und Farben Ihres Themes. Die Schal
 ```
 
 Achten Sie auf den Kontrast: Die Akzentfarbe braucht zum Hintergrund mindestens 3:1, als Schriftfarbe und mit der Schrift darauf 4,5:1 (WCAG AA). Das Blau des Plugins erfüllt das auf hellem Grund; für die Farbe Ihres Themes und eigene Werte sind Sie verantwortlich. Hat Ihr Theme eine helle Farbe `primary`, setzen Sie `--et-accent` oder `--et-accent-text`. Prüfen Sie beide Werte immer zusammen. Für Besucher, die im Betriebssystem mehr Kontrast eingestellt haben, verwendet das Plugin eigene Farben (Dunkelblau mit weißer Schrift).
+
+## Veranstaltungsseite und Pop-up
+
+Der einzelne Termin hat ein eigenes Stylesheet (`et_event.css`), das auf der Veranstaltungsseite und im Pop-up gilt. Er verwendet dieselben Variablen, dazu `--et-line` für Trennlinien und Rahmen und `--et-note` für den Hintergrund der Hinweise. Sie ändern sie am Container `.et_event`:
+
+```css
+.et_event {
+    --et-accent: #6a1b7a;
+}
+```
+
+Teile blenden Sie über ihre Klasse aus, zum Beispiel die Kontaktperson mit `.et_event_contact { display: none; }`. Den Untertitel gestalten Sie mit `.et_event_subtitle`, die Kurzbeschreibung mit `.et_event_lead` (bis 80 Zeichen in einer Zeile hat sie zusätzlich `.et_event_lead_line` und ist fett; den Abstand zum Text darunter vergrößern Sie mit der Variable `--et-lead-gap`, zum Beispiel `1.5rem`), die Überschriften der Abschnitte (Ort, Kontakt) mit `.et_event .et_event_heading`.
 
 ## Farben des Mini-Kalenders
 
@@ -99,5 +112,18 @@ Wenn Sie keine eigene CSS-Datei eingebunden haben, tragen Sie die Regel in „De
 
 ## Hinweise
 
-- Eine geänderte CSS-Datei sehen Besucher erst, wenn ihr Browser sie neu lädt. Der Zwischenspeicher des Plugins (5 Minuten bei Teaser und Widget) betrifft nur die Termine, nicht die CSS-Datei.
+- Eine geänderte CSS-Datei sehen Besucher erst, wenn ihr Browser sie neu lädt. Der Zwischenspeicher des Plugins betrifft nur die Termine, nicht die CSS-Datei.
 - Ob und von welchem Server der Browser der Besucher ein Stylesheet direkt lädt, steht im Abschnitt „External service“ der `readme.txt`. Mit einer eigenen CSS-Datei oder mit `nocss` in den Einstellungen wird das Standard-Stylesheet von Evangelische Termine nicht mehr eingebunden.
+
+## Platzhalter der Kacheln
+
+`[et_panels]` zeigt im JSON-Modus ein Kalendersymbol, wenn weder der Termin noch der Ort ein Bild hat. So verwenden Sie stattdessen ein eigenes Bild:
+
+```css
+.et_panel .imagecontainer .et_placeholder {
+    background-image: url("/wp-content/uploads/mein-bild.jpg");
+}
+.et_panel .imagecontainer .et_placeholder::before {
+    content: none;
+}
+```

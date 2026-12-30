@@ -13,6 +13,8 @@ class ListviewTest extends Et_Test_Case {
 
 	protected function setUp(): void {
 		parent::setUp();
+		Functions\when( 'nocache_headers' )->justReturn( null );
+		Functions\when( 'do_action' )->justReturn( null );
 		Functions\when( 'add_query_arg' )->alias(
 			function ( $args, $url ) {
 				return $url . '?' . http_build_query( $args );
@@ -62,6 +64,25 @@ class ListviewTest extends Et_Test_Case {
 			)
 		);
 		return $layer;
+	}
+
+	/** Incomplete data must not stay in a page cache (#336); LiteSpeed Cache is told with an action, which a test can see. */
+	public function test_missing_data_is_kept_out_of_the_page_caches(): void {
+		$told = 0;
+		Functions\when( 'do_action' )->alias(
+			function ( $hook ) use ( &$told ) {
+				$told += 'litespeed_control_set_nocache' === $hook ? 1 : 0;
+			}
+		);
+		Evangtermine_Listview::organisers( $this->layer( array(), array( $this->event() ), 1 ), array( 'vid' => 'all' ) );
+		$this->assertSame( 0, $told );
+		Evangtermine_Listview::organisers( $this->layer( array() ), array( 'vid' => 'all' ) );
+		$this->assertSame( 1, $told );
+		// A filter without its entries; the channels are an exception, some organisers have none and the calendar answers with an error.
+		Evangtermine_Listview::filter_fields( array( 'channel' ), array(), array( 'vid' => '952' ), $this->layer( array(), array( $this->event() ), 1 ), null );
+		$this->assertSame( 1, $told );
+		Evangtermine_Listview::filter_fields( array( 'eventtype' ), array( 'et_type' => '5' ), array( 'vid' => '952' ), $this->layer( array(), array( $this->event() ), 1 ), null );
+		$this->assertSame( 2, $told );
 	}
 
 	private function field( array $fields, string $name ): ?array {
@@ -269,6 +290,30 @@ class ListviewTest extends Et_Test_Case {
 		$this->assertSame( '', $link['url'] );
 	}
 
+	public function test_event_pages_change_the_click_target(): void {
+		$this->options['evangtermine_page_id'] = 7;
+		Functions\when( 'absint' )->alias( 'intval' );
+		Functions\when( 'sanitize_title' )->alias( fn( $t ) => strtolower( str_replace( ' ', '-', $t ) ) );
+		Functions\when( 'remove_accents' )->returnArg();
+		Functions\when( 'trailingslashit' )->alias( fn( $u ) => rtrim( $u, '/' ) . '/' );
+		$context = array(
+			'remote'    => 'https://www.evangelische-termine.de',
+			'link_args' => array(),
+			'base_url'  => 'https://example.test/termine/',
+		);
+		$event   = array_merge( $this->event(), array( 'start_date' => '2026-11-23' ) );
+		foreach ( array( Evangtermine_Listview::KIND_VERANSTALTER, Evangtermine_Listview::KIND_TEASER, Evangtermine_Listview::KIND_PANELS ) as $kind ) {
+			$link = Evangtermine_Listview::event_url( $event, array_merge( $context, array( 'kind' => $kind, 'link_target' => 'page' ) ) );
+			$this->assertStringStartsWith( 'https://example.test/termine/2026-11-23-', $link['url'], $kind );
+			$this->assertFalse( $link['new_window'], $kind );
+
+			// Outside the scope: the remote page, also for et_veranstalter.
+			$link = Evangtermine_Listview::event_url( $event, array_merge( $context, array( 'kind' => $kind, 'link_target' => 'remote' ) ) );
+			$this->assertSame( 'https://www.evangelische-termine.de/veranstaltung_im_detail8160643.html', $link['url'], $kind );
+			$this->assertTrue( $link['new_window'], $kind );
+		}
+	}
+
 	public function test_teaser_link_carries_the_signed_popup_url(): void {
 		Functions\when( 'wp_salt' )->justReturn( 'test-salt' );
 		$context = array(
@@ -325,6 +370,16 @@ class ListviewTest extends Et_Test_Case {
 			)
 		);
 		$this->assertSame( 'Di, 1.12. - Do, 24.12. 24 Uhr', Evangtermine_Listview::date_parts( $multi )['text'] );
+		// Only the space between a time and "Uhr" does not break.
+		Functions\when( 'esc_html' )->alias( 'htmlspecialchars' );
+		$time = static function ( $clock ) {
+			return '<span class="et_time" style="white-space:nowrap">' . $clock . "\u{00A0}Uhr</span>";
+		};
+		$this->assertSame( 'Di, 1.12. - Do, 24.12. ' . $time( '24' ) . ', ' . $time( '9:30' ) . ', Die Uhr, 5 Uhren', Evangtermine_Listview::time_html( 'Di, 1.12. - Do, 24.12. 24 Uhr, 9:30 Uhr, Die Uhr, 5 Uhren' ) );
+		$this->assertSame( 'Mo, 11.1.2027 ' . $time( '19:30-21:30' ), Evangtermine_Listview::time_html( 'Mo, 11.1.2027 19:30-21:30 Uhr' ) );
+		$this->assertSame( $time( '18.00 - 20.30' ), Evangtermine_Listview::time_html( '18.00 - 20.30 Uhr' ) );
+		$this->assertSame( 'So, 15.11. ' . $time( '10' ) . ' - Di, 17.11. ' . $time( '12' ), Evangtermine_Listview::time_html( 'So, 15.11. 10 Uhr - Di, 17.11. 12 Uhr' ) );
+		$this->assertSame( '&lt;b&gt;' . $time( '18' ), Evangtermine_Listview::time_html( '<b>18 Uhr' ) );
 	}
 
 	public function test_several_days_and_jeweils_use_the_text_of_the_calendar(): void {

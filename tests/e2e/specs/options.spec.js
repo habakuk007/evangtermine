@@ -1,7 +1,9 @@
 // Options page (Settings > Evangelische Termine) and the output of the "css" option.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, openExperts } = require( '../helpers' );
 
 const OPTIONS_PAGE = '/wp-admin/options-general.php?page=options.php';
+
+test.beforeEach( ( { page } ) => openExperts( page ) );
 const HOST = 'www.evangelische-termine.de';
 
 async function save( page ) {
@@ -19,14 +21,6 @@ test.describe( 'options page', () => {
 		await expect( page.locator( 'input[name="vid"]' ) ).toHaveValue( '1474' );
 	} );
 
-	test( 'the Cache section comes after the basic settings', async ( { page } ) => {
-		await visit( page, OPTIONS_PAGE );
-
-		const headings = await page.locator( 'form h2' ).allTextContents();
-		expect( headings.indexOf( 'Basic settings' ) ).toBeGreaterThanOrEqual( 0 );
-		expect( headings.indexOf( 'Cache' ) ).toBeGreaterThan( headings.indexOf( 'Basic settings' ) );
-	} );
-
 	test( 'links to the documentation on the settings page and in the plugin row', async ( { page } ) => {
 		const DOCS = 'https://habakuk007.github.io/evangtermine/';
 		for ( const url of [ OPTIONS_PAGE, '/wp-admin/plugins.php' ] ) {
@@ -36,6 +30,12 @@ test.describe( 'options page', () => {
 			await expect( link ).toHaveAttribute( 'target', '_blank' );
 			await expect( link ).toHaveAttribute( 'rel', 'noopener noreferrer' );
 		}
+	} );
+
+	test( 'a note at the end names the version (#318)', async ( { page } ) => {
+		await visit( page, OPTIONS_PAGE );
+		// The build number is only in the ZIP.
+		await expect( page.locator( '.wrap > #et_version:last-child' ) ).toHaveText( /^Version \d+\.\d+\.\d+$/ );
 	} );
 
 	test( 'values with quotes and HTML are cleaned when saved and escaped when shown', async ( { page } ) => {

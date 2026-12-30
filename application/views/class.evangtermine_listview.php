@@ -18,8 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Images: the 3.x lists show no event images, so the list templates do not use the image proxy. Rendering a list
  * therefore never downloads an image (see "Images in lists" in docs/specs/4.0-event-pages.md, section 13).
  *
- * Click target in 3.7.0 (D29): every event keeps the target of 3.x. It is built in event_url() and nowhere else, so
- * 4.0.0 switches it there (event page for events in scope, remote page otherwise).
+ * The click target of an event is built in event_url() and nowhere else.
  */
 class Evangtermine_Listview {
 
@@ -188,14 +187,18 @@ class Evangtermine_Listview {
 				return $result;
 			}
 			self::maybe_enqueue_style( $kind, $query );
-			self::maybe_enqueue_popup( $result['popup_url'] );
+			self::maybe_enqueue_popup( $result['popup_url'], $result['link_target'] );
 			if ( $result['has_next'] ) {
 				Evangtermine_Panelsmore::enqueue_script();
 			}
 			return self::template( 'panels', $result );
 		}
 
-		$opts  = array( 'visitor_input' => (bool) $context['visitor_input'] );
+		$opts  = array(
+			'visitor_input' => (bool) $context['visitor_input'],
+			// A visitor can think up any number of searches; the list of the page itself is never limited.
+			'limit_cold'    => (bool) $context['visitor_input'],
+		);
 		$layer = new Evangtermine_Datalayer();
 		$pager = self::KIND_VERANSTALTER === $kind;
 
@@ -211,7 +214,7 @@ class Evangtermine_Listview {
 		}
 
 		if ( $pager ) {
-			$results = $layer->get_list_and_count( $params, $opts );
+			$results = self::list_and_count( $layer, $params, $organizer_highlights ? 1 : (int) $context['page'], $per_page, $opts );
 			$list    = $results['list'];
 			$count   = $results['count'];
 		} else {
@@ -219,7 +222,16 @@ class Evangtermine_Listview {
 			$count = null;
 		}
 
-		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+		$context['limited'] = Evangtermine_Datalayer::STATUS_RATE_LIMITED === $list['status'];
+		// Temporary output: a message, or a list without its number of results and pager.
+		self::not_for_page_cache( $list );
+		if ( null !== $count ) {
+			self::not_for_page_cache( $count );
+		}
+		if ( $context['limited'] ) {
+			// The page keeps its status 200 (the headers are sent already) and the form its entries.
+			$list['data'] = array();
+		} elseif ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
 
@@ -228,13 +240,14 @@ class Evangtermine_Listview {
 		$context['filter_form'] = '';
 		if ( $pager && ! empty( $context['filters'] ) ) {
 			$context['filter_form'] = self::filter_form( $context, $params, $layer, $count );
-			wp_enqueue_script( 'evangtermine-count', plugins_url( 'assets/scripts/et_count.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION, true );
+			wp_enqueue_script( 'evangtermine-count', plugins_url( 'assets/scripts/et_count.js', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION, true );
 		}
 
-		$context['kind']      = $kind;
-		$context['remote']    = $query->getRemoteBaseUrl();
-		$context['popup_url'] = self::KIND_VERANSTALTER === $kind ? '' : self::popup_base( $context['remote'] );
-		self::maybe_enqueue_popup( $context['popup_url'] );
+		$context['kind']        = $kind;
+		$context['remote']      = $query->getRemoteBaseUrl();
+		$context['link_target'] = Evangtermine_Eventpage::link_target( $params, $context['remote'] );
+		$context['popup_url']   = 'page' === $context['link_target'] || ( '' === $context['link_target'] && self::KIND_VERANSTALTER === $kind ) ? '' : self::popup_base( $context['remote'] );
+		self::maybe_enqueue_popup( $context['popup_url'], $context['link_target'] );
 		$context['events']   = $list['data'];
 		$context['per_page'] = $per_page;
 		$context['total']    = ( null !== $count && Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
@@ -257,6 +270,116 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * The next events of the scope of the site, for the base page without an event (#296). Only public events.
+	 *
+	 * @param int $limit Highest number of events.
+	 * @return string|null HTML, empty if there are no events, null if the calendar does not answer.
+	 */
+	public static function render_upcoming( $limit = 10 ) {
+		$query = new Evangtermine_Query( ET_TEMPLATE_TEASER_SHORTCODE );
+		$query->setEtParameters( array( 'itemsPerPage' => $limit ) );
+		$result = self::upcoming_events( new Evangtermine_Datalayer(), self::build_params( $query ), $limit );
+		$events = $result['events'];
+		if ( $result['failed'] ) {
+			// Temporary output: an incomplete list or a note.
+			Evangtermine_Cachepurge::prevent_page_cache();
+		}
+		if ( empty( $events ) ) {
+			return $result['failed'] ? null : '';
+		}
+		self::maybe_enqueue_style( self::KIND_TEASER, $query );
+		self::maybe_enqueue_popup( '', 'page' );
+		$view = new Evangtermine_View( 'et_teaser' );
+		return $view->buildView(
+			self::template(
+				'list',
+				array(
+					'kind'        => self::KIND_TEASER,
+					'events'      => $events,
+					'show'        => self::shown_fields( $events, array() ),
+					'per_page'    => $limit,
+					'total'       => 0,
+					'page'        => 1,
+					'link_args'   => array(),
+					'compact'     => false,
+					'remote'      => $query->getRemoteBaseUrl(),
+					'link_target' => 'page',
+					'popup_url'   => '',
+				)
+			)
+		);
+	}
+
+	/**
+	 * The next events of all alternatives of the scope: each event once, in the order of their start.
+	 *
+	 * @param Evangtermine_Datalayer $layer  Data layer.
+	 * @param array                  $params Query parameters; the scope replaces organizer, region and church district.
+	 * @param int                    $limit  Highest number of events.
+	 * @return array array( 'events' => normalised events, 'failed' => bool, whether a request failed ).
+	 */
+	public static function upcoming_events( Evangtermine_Datalayer $layer, array $params, $limit ) {
+		$base   = array_diff_key( $params, array_flip( array( 'vid', 'region', 'kk' ) ) );
+		$lists  = array();
+		$events = array();
+		$failed = false;
+		foreach ( Evangtermine_Scope::from_options()->alternatives() as $alternative ) {
+			$lists[] = array_merge( $base, $alternative );
+		}
+		foreach ( $layer->get_lists( $lists ) as $list ) {
+			if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
+				$failed = true;
+				continue;
+			}
+			foreach ( $list['data'] as $event ) {
+				$events[ (string) $event['id'] ] = $event;
+			}
+		}
+		usort(
+			$events,
+			static function ( $a, $b ) {
+				return strcmp( (string) $a['start'], (string) $b['start'] );
+			}
+		);
+		return array(
+			'events' => array_slice( $events, 0, $limit ),
+			'failed' => $failed,
+		);
+	}
+
+	/**
+	 * List and total of one page. A visitor can put any page number into the address, so for a page above 1 the total is read
+	 * first (one cached entry for all pages), and a page behind the last one is empty without a request for the list.
+	 *
+	 * @param Evangtermine_Datalayer $layer    Data layer.
+	 * @param array                  $params   Query parameters.
+	 * @param int                    $page     Page number.
+	 * @param int                    $per_page Events per page.
+	 * @param array                  $opts     Options of the data layer.
+	 * @return array array( 'list' => result, 'count' => result ).
+	 */
+	private static function list_and_count( Evangtermine_Datalayer $layer, array $params, $page, $per_page, array $opts ) {
+		if ( $page <= 1 ) {
+			return $layer->get_list_and_count( $params, $opts );
+		}
+		$count = $layer->get_count( $params, $opts );
+		if ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) && ( $page - 1 ) * $per_page >= (int) $count['data']['total'] ) {
+			$list         = $count;
+			$list['data'] = array();
+		} else {
+			if ( Evangtermine_Datalayer::STATUS_OK !== $count['status'] ) {
+				// Without the total every page number would cause a request, so these requests count towards the limit.
+				$opts['limit_cold'] = true;
+			}
+			$list = $layer->get_list( $params, $opts );
+		}
+		return array(
+			'list'  => $list,
+			'count' => $count,
+		);
+	}
+
+	/**
 	 * Data of one page of tiles for the panels template (#206): the shortcode renders page 1 (or the page of `et_page`) with it,
 	 * the REST route of "load more" renders the next ones. The count request (cached, like the one of the pager) tells whether
 	 * there is a next page.
@@ -273,33 +396,37 @@ class Evangtermine_Listview {
 		if ( $page > 1 ) {
 			$params['pageID'] = (string) $page;
 		}
-		$layer   = new Evangtermine_Datalayer();
-		$results = $layer->get_list_and_count( $params, array( 'visitor_input' => false ) );
-		$list    = $results['list'];
-		$count   = $results['count'];
+		$layer    = new Evangtermine_Datalayer();
+		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
+		$results  = self::list_and_count( $layer, $params, $page, $per_page, array( 'visitor_input' => false ) );
+		$list     = $results['list'];
+		$count    = $results['count'];
+		self::not_for_page_cache( $list );
+		self::not_for_page_cache( $count );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return '<p class="et_message et_unavailable">' . esc_html__( 'The event calendar is currently unavailable.', 'evangtermine' ) . '</p>';
 		}
 
-		$per_page = (int) $layer->normalise_params( $params )['itemsPerPage'];
-		$total    = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
+		$total = ( Evangtermine_Datalayer::STATUS_OK === $count['status'] && isset( $count['data']['total'] ) ) ? (int) $count['data']['total'] : 0;
 
-		$context              = wp_parse_args(
+		$context                = wp_parse_args(
 			$context,
 			array(
 				'link_args' => array(),
 				'base_url'  => '',
 			)
 		);
-		$context['kind']      = self::KIND_PANELS;
-		$context['remote']    = $remote;
-		$context['popup_url'] = self::popup_base( $remote );
-		$context['events']    = $list['data'];
-		$context['per_page']  = $per_page;
-		$context['total']     = $total;
-		$context['page']      = $page;
-		$context['has_next']  = $per_page > 0 && $total > $page * $per_page;
-		$context['more']      = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
+		$context['kind']        = self::KIND_PANELS;
+		$context['remote']      = $remote;
+		$context['link_target'] = Evangtermine_Eventpage::link_target( $params, $remote );
+		$context['popup_url']   = 'page' === $context['link_target'] ? '' : self::popup_base( $remote );
+		$context['events']      = $list['data'];
+		$context['per_page']    = $per_page;
+		$context['total']       = $total;
+		$context['complete']    = Evangtermine_Datalayer::STATUS_OK === $count['status'];
+		$context['page']        = $page;
+		$context['has_next']    = $per_page > 0 && $total > $page * $per_page;
+		$context['more']        = $context['has_next'] ? Evangtermine_Panelsmore::more_args( $params, $page + 1 ) : array();
 		return $context;
 	}
 
@@ -539,6 +666,10 @@ class Evangtermine_Listview {
 	 */
 	private static function lookup_field( Evangtermine_Datalayer $layer, $lookup, $vid, $name, $label, $all_label, $value ) {
 		$result = $layer->get_lookup( $lookup, $vid );
+		// Not the channels: for organisers without channels the calendar always answers with an error.
+		if ( 'channels' !== $lookup ) {
+			self::not_for_page_cache( $result );
+		}
 		if ( Evangtermine_Datalayer::STATUS_OK !== $result['status'] || empty( $result['data'] ) ) {
 			return array();
 		}
@@ -552,6 +683,19 @@ class Evangtermine_Listview {
 	}
 
 	/**
+	 * Keeps the page out of the page caches if data is missing, because the calendar does not answer or too many requests
+	 * were sent (#336). Otherwise visitors see the message or the incomplete list long after the calendar works again.
+	 *
+	 * @param array $result Result of the data layer. A stale copy counts as complete.
+	 * @return void
+	 */
+	private static function not_for_page_cache( array $result ) {
+		if ( Evangtermine_Datalayer::STATUS_OK !== $result['status'] ) {
+			Evangtermine_Cachepurge::prevent_page_cache();
+		}
+	}
+
+	/**
 	 * Events of the scope, if there are not more than MAX_SCOPE_EVENTS. Both requests are cached; without a visitor
 	 * filter the count is the one of the pager.
 	 *
@@ -561,10 +705,12 @@ class Evangtermine_Listview {
 	 */
 	private static function scope_events( Evangtermine_Datalayer $layer, array $scope ) {
 		$count = $layer->get_count( $scope );
+		self::not_for_page_cache( $count );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $count['status'] || ! isset( $count['data']['total'] ) || (int) $count['data']['total'] > self::MAX_SCOPE_EVENTS ) {
 			return null;
 		}
 		$list = $layer->get_list( $scope );
+		self::not_for_page_cache( $list );
 		return Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
 	}
 
@@ -634,7 +780,8 @@ class Evangtermine_Listview {
 			// Large scope: the next events are enough for the names and the request stays small.
 			$scope['itemsPerPage'] = (string) self::MAX_SCOPE_EVENTS;
 			$list                  = $layer->get_list( $scope );
-			$events                = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
+			self::not_for_page_cache( $list );
+			$events = Evangtermine_Datalayer::STATUS_OK === $list['status'] ? $list['data'] : null;
 		}
 		$organisers = array();
 		foreach ( (array) $events as $event ) {
@@ -656,7 +803,8 @@ class Evangtermine_Listview {
 	 * @return array value => label
 	 */
 	private static function place_options( Evangtermine_Datalayer $layer, array $scope ) {
-		$list    = $layer->get_list( $scope );
+		$list = $layer->get_list( $scope );
+		self::not_for_page_cache( $list );
 		$options = array( '' => __( 'All places', 'evangtermine' ) );
 		if ( Evangtermine_Datalayer::STATUS_OK !== $list['status'] ) {
 			return $options;
@@ -675,7 +823,7 @@ class Evangtermine_Listview {
 	/**
 	 * Loads the bundled stylesheet of the 3.x layout, as the remote HTML did, unless the site has its own stylesheet
 	 * (option `css`). The sidebar output is unstyled, as in 3.x (`css=nocss`). The mobile-first stylesheet of the JSON mode
-	 * (et_json.css, #122) is loaded after it and in the same cases; the event detail loads it alone, whatever the option says.
+	 * (et_json.css, #122) is loaded after it and in the same cases.
 	 *
 	 * @param string             $kind  List kind.
 	 * @param Evangtermine_Query $query Query object.
@@ -685,7 +833,7 @@ class Evangtermine_Listview {
 	private static function maybe_enqueue_style( $kind, Evangtermine_Query $query, $compact = false ) {
 		// The panels need their own layout (grid of tiles) whatever the option says: it replaces the Bootstrap grid of the remote module (#120).
 		if ( self::KIND_PANELS === $kind ) {
-			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+			wp_enqueue_style( 'evangtermine-panels', plugins_url( 'assets/styles/et_panels.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 			return;
 		}
 		if ( '' !== (string) get_option( 'css' ) ) {
@@ -693,24 +841,33 @@ class Evangtermine_Listview {
 		}
 		// The widget has no list stylesheet (as in 3.x), the compact list needs its own.
 		if ( $compact && ( self::KIND_TEASER !== $kind || 'nocss' !== $query->getEtParameter( 'css' ) ) ) {
-			wp_enqueue_style( 'evangtermine-compact', plugins_url( 'assets/styles/et_compact.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+			wp_enqueue_style( 'evangtermine-compact', plugins_url( 'assets/styles/et_compact.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 		}
 		if ( self::KIND_VERANSTALTER !== $kind && 'nocss' === $query->getEtParameter( 'css' ) ) {
 			return;
 		}
 		// Enqueued while the shortcode runs: WordPress prints it in the footer, as it does for every late enqueue.
-		wp_enqueue_style( 'evangtermine-lists', plugins_url( 'assets/styles/publicintegration.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_VERSION );
+		wp_enqueue_style( 'evangtermine-lists', plugins_url( 'assets/styles/publicintegration.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 		self::enqueue_json_style( array( 'evangtermine-lists' ) );
 	}
 
 	/**
-	 * Loads the mobile-first stylesheet of the JSON mode (#122). Lists load it after the 3.x stylesheet, the event detail alone.
+	 * Loads the mobile-first stylesheet of the JSON mode (#122). Lists load it after the 3.x stylesheet.
 	 *
 	 * @param string[] $deps Handles that must load first.
 	 * @return void
 	 */
 	public static function enqueue_json_style( array $deps = array() ) {
-		wp_enqueue_style( 'evangtermine-json', plugins_url( 'assets/styles/et_json.css', ET_BASE_PATH . '/evangtermine.php' ), $deps, ET_VERSION );
+		wp_enqueue_style( 'evangtermine-json', plugins_url( 'assets/styles/et_json.css', ET_BASE_PATH . '/evangtermine.php' ), $deps, ET_ASSET_VERSION );
+	}
+
+	/**
+	 * Loads the stylesheet of the event detail (event page and popup), whatever stylesheet the lists use.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_event_style() {
+		wp_enqueue_style( 'evangtermine-event', plugins_url( 'assets/styles/et_event.css', ET_BASE_PATH . '/evangtermine.php' ), array(), ET_ASSET_VERSION );
 	}
 
 	/**
@@ -731,18 +888,32 @@ class Evangtermine_Listview {
 	 *
 	 * 3.7.0, as in 3.x: in `et_veranstalter` the detail view on the same page (`?etID=<ID>`, plus the request values
 	 * that the list keeps), in the teaser and the widget the remote detail page of the calendar.
-	 * 4.0.0 switches this function: event page for events in scope, remote page otherwise.
+	 * With active event pages (4.0.0): the event page for lists inside the scope, the remote page otherwise.
 	 *
 	 * Teaser, widget and panels also carry `popup`: the detail view on the own site (route of the mini calendar, signed ID)
 	 * that the script assets/scripts/et_popup.js shows in a dialog on a plain left click. The link itself stays the remote
 	 * page in a new window, for right click, modifier keys and visitors without JavaScript.
 	 *
 	 * @param array $event   Normalised event.
-	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`, optional `popup_url`).
-	 * @return array array( 'url' => string, 'new_window' => bool, 'popup' => string )
+	 * @param array $context Template context (`kind`, `remote`, `link_args`, `base_url`, optional `popup_url` and `link_target`,
+	 *                       see Evangtermine_Eventpage::link_target()).
+	 * @return array array( 'url' => string, 'new_window' => bool, 'popup' => string, 'event' => string ), `event`: value of
+	 *               `data-et-event`, see Evangtermine_Eventpopup.
 	 */
 	public static function event_url( array $event, array $context ) {
-		if ( self::KIND_VERANSTALTER === $context['kind'] ) {
+		$target = isset( $context['link_target'] ) ? $context['link_target'] : '';
+		if ( 'page' === $target ) {
+			$url = Evangtermine_Eventpage::url_for( $event );
+			if ( '' !== $url ) {
+				return array(
+					'url'        => $url,
+					'new_window' => false,
+					'popup'      => '',
+					'event'      => Evangtermine_Eventpopup::attribute( $event ),
+				);
+			}
+		}
+		if ( '' === $target && self::KIND_VERANSTALTER === $context['kind'] ) {
 			$args = $context['link_args'];
 			if ( isset( $context['page'] ) && $context['page'] > 1 ) {
 				$args['et_page'] = $context['page'];
@@ -752,6 +923,7 @@ class Evangtermine_Listview {
 				'url'        => Evangtermine_Query::add_args( self::base_url( $context ), $args, Evangtermine_Query::ANCHOR ),
 				'new_window' => false,
 				'popup'      => '',
+				'event'      => '',
 			);
 		}
 		$url   = '' === $context['remote'] ? '' : $context['remote'] . '/veranstaltung_im_detail' . $event['id'] . '.html';
@@ -769,6 +941,7 @@ class Evangtermine_Listview {
 			'url'        => $url,
 			'new_window' => true,
 			'popup'      => $popup,
+			'event'      => '',
 		);
 	}
 
@@ -782,7 +955,7 @@ class Evangtermine_Listview {
 	 */
 	private static function popup_base( $remote ) {
 		$settings = new Evangtermine_Query();
-		if ( '' === $remote || $settings->getRemoteBaseUrl() !== $remote ) {
+		if ( '' === $remote || $settings->getRemoteBaseUrl() !== $remote || Evangtermine_Eventpopup::NEVER === Evangtermine_Eventpopup::mode() ) {
 			return '';
 		}
 		$urls = Evangtermine_MinicalProxy::getUrls();
@@ -793,17 +966,31 @@ class Evangtermine_Listview {
 	 * Script and stylesheet of the popup, once per page. Only the shortcodes (also `et_minical`) and the widget call this, not the REST route of
 	 * "load more" (its tiles land on a page that has them already).
 	 *
-	 * @param string $popup_url Address of the detail route (empty: no popup on this list).
+	 * @param string $popup_url   Address of the detail route (empty: no popup with the remote detail view on this list).
+	 * @param string $link_target Target of the links, see Evangtermine_Eventpage::link_target().
 	 * @return void
 	 */
-	public static function maybe_enqueue_popup( $popup_url ) {
-		if ( '' === $popup_url ) {
+	public static function maybe_enqueue_popup( $popup_url, $link_target = '' ) {
+		if ( '' === $popup_url && ( 'page' !== $link_target || Evangtermine_Eventpopup::NEVER === Evangtermine_Eventpopup::mode() ) ) {
 			return;
 		}
+		self::enqueue_popup_script();
+	}
+
+	/**
+	 * Script, stylesheet and texts of the popup and the print button.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_popup_script() {
 		$base = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
-		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_VERSION );
+		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_ASSET_VERSION );
+		if ( Evangtermine_Eventpage::is_enabled() ) {
+			self::enqueue_event_style();
+		}
 		if ( ! wp_script_is( 'evangtermine-popup', 'enqueued' ) ) {
-			wp_enqueue_script( 'evangtermine-popup', $base . 'scripts/et_popup.js', array(), ET_VERSION, true );
+			$proxy = Evangtermine_MinicalProxy::getUrls();
+			wp_enqueue_script( 'evangtermine-popup', $base . 'scripts/et_popup.js', array(), ET_ASSET_VERSION, true );
 			wp_localize_script(
 				'evangtermine-popup',
 				'etPopupL10n',
@@ -813,8 +1000,15 @@ class Evangtermine_Listview {
 					'copy'       => __( 'Copy link', 'evangtermine' ),
 					'copied'     => __( 'Link copied', 'evangtermine' ),
 					'copyFailed' => __( 'The link could not be copied.', 'evangtermine' ),
-					// The script builds the iframe address from this route, never from the markup.
-					'detailUrl'  => $popup_url,
+					'ownPage'    => __( 'Open as its own page', 'evangtermine' ),
+					'loading'    => __( 'Loading …', 'evangtermine' ),
+					'loaded'     => __( 'The event has been loaded.', 'evangtermine' ),
+					'failed'     => __( 'The event could not be loaded.', 'evangtermine' ),
+					// The script builds the addresses it loads from these routes, never from the markup.
+					'detailUrl'  => $proxy['detailUrl'],
+					'eventUrl'   => Evangtermine_Eventpage::is_enabled() ? Evangtermine_Eventpopup::route_url() : '',
+					'wideOnly'   => Evangtermine_Eventpopup::AUTO === Evangtermine_Eventpopup::mode() ? '1' : '',
+					'matomo'     => Evangtermine_Eventpopup::counts_in_matomo() ? '1' : '',
 				)
 			);
 		}
@@ -853,6 +1047,28 @@ class Evangtermine_Listview {
 		// Only et_veranstalter has the anchor (#254): the page opens at the calendar.
 		$anchor = isset( $context['kind'] ) && self::KIND_VERANSTALTER === $context['kind'] ? Evangtermine_Query::ANCHOR : '';
 		return Evangtermine_Query::add_args( self::base_url( $context ), $args, $anchor );
+	}
+
+	/**
+	 * Whether an event is a highlight, of the region (`high`) or of the organiser (`rhigh`).
+	 *
+	 * @param array $event Normalised event.
+	 * @return bool
+	 */
+	public static function is_highlight( array $event ) {
+		return isset( $event['highlight'] ) && in_array( $event['highlight'], array( 'high', 'rhigh' ), true );
+	}
+
+	/**
+	 * Escaped text for the output in which a time stays on one line, for example "18-20:30 Uhr". The style is inline, because
+	 * the widget and lists with own CSS load no stylesheet of the plugin. The dates of the calendar are always German.
+	 *
+	 * @param string $text Text with times, for example "Di, 1.12. 18-20:30 Uhr".
+	 * @return string Escaped HTML.
+	 */
+	public static function time_html( $text ) {
+		$clock = '\d{1,2}(?:[:.]\d{2})?';
+		return (string) preg_replace( '/(?<![\d:.])(' . $clock . '(?: ?- ?' . $clock . ')?) Uhr\b/', "<span class=\"et_time\" style=\"white-space:nowrap\">\$1\xC2\xA0Uhr</span>", esc_html( (string) $text ) );
 	}
 
 	/**

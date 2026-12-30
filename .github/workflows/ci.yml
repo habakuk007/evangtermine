@@ -160,6 +160,10 @@ jobs:
       matrix:
         php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
         wp: ['latest']
+        include:
+          # Oldest supported WordPress ("Requires at least").
+          - php: '7.4'
+            wp: '5.8'
 
     steps:
       - name: Checkout
@@ -178,14 +182,16 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run the E2E tests
-        run: npm run test:e2e
+        # Two test sites side by side, each with half of the tests.
+        run: npm run test:e2e:parallel
         env:
+          ET_E2E_PARTS: '2'
           ET_E2E_PHP: ${{ matrix.php }}
           ET_E2E_WP: ${{ matrix.wp }}
 
       # Playground needs port 80 for a multisite (no custom ports); one PHP version is enough.
       - name: Run the multisite E2E test
-        if: ${{ matrix.php == '8.3' }}
+        if: ${{ matrix.php == '8.3' && matrix.wp == 'latest' }}
         run: |
           sudo sysctl -w net.ipv4.ip_unprivileged_port_start=80
           npm run test:e2e:multisite
@@ -198,6 +204,43 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-php${{ matrix.php }}-wp${{ matrix.wp }}
+          path: |
+            tests/e2e/playwright-report/
+            tests/e2e/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ── End-to-end tests with other plugins and a block theme (issues #113, #124) ──
+  # Installs current versions from WordPress.org: a failure can come from a new release of one of them.
+  e2e-plugins:
+    name: E2E with SEO and cache plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Install the browser for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the E2E tests with other plugins
+        run: npm run test:e2e:seo
+
+      - name: Upload the Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-plugins
           path: |
             tests/e2e/playwright-report/
             tests/e2e/test-results/

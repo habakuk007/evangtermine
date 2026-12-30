@@ -2,11 +2,11 @@
 // The server fetches "json" and "detail-bt" from the calendar host (host and protocol from the settings).
 // The routes only answer requests the shortcode created (issue #147): a signed parameter set, d=0, a month near today,
 // and event IDs signed by the events route.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
 const HOST = 'www.evangelische-termine.de';
 // WordPress core, not the plugin: the admin bar of the logged-in test user shows a Gravatar.
-const isCore = ( href ) => 'secure.gravatar.com' === new URL( href ).hostname;
+const isCore = ( href ) => isAvatar( href );
 const ROUTE = '/?rest_route=/evangtermine/v1/minical/';
 
 // Month as "M.YY", relative to the current month (the routes accept 12 months back and 24 ahead).
@@ -53,6 +53,50 @@ async function remoteRequests( site, module ) {
 async function allRemoteRequests( site ) {
 	return ( await site.call( 'state' ) ).requests;
 }
+
+test.describe( 'et_minical with event pages (#119)', () => {
+	const PAGE = /\/veranstaltung\/\d{4}-\d{2}-05-mock-event-1001-1001\/$/;
+
+	async function openDay( page ) {
+		await visit( page, '/et-minical/' );
+		const days = page.locator( '#et_minicalendar .ui-datepicker-calendar td a' );
+		await expect( days ).toHaveCount( 2, { timeout: 60000 } );
+		await days.first().click();
+		return page.locator( '.et_minical_list .et_minical_link' ).first();
+	}
+
+	test( 'events in the scope link to their page and open in the popup, without the calendar host', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '', evangtermine_scope: [ { region: '407' } ] } } );
+		await site.call( 'event-page' );
+		const link = await openDay( page );
+		expect( await link.getAttribute( 'href' ) ).toMatch( PAGE );
+		await expect( link ).not.toHaveAttribute( 'target', /.*/ );
+		await expect( link ).not.toHaveAttribute( 'data-et-popup', /.*/ );
+		await link.click();
+		const dialog = page.locator( 'dialog.et_popup' );
+		await expect( dialog.locator( 'article.et_event' ) ).toBeVisible();
+		// The list and the single event of the mock have different titles: the address follows the answer.
+		expect( page.url() ).toMatch( /\/veranstaltung\/[a-z0-9-]*-1001\/$/ );
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toBeHidden();
+		await expect( link ).toBeFocused();
+		await expect.poll( () => new URL( page.url() ).pathname ).toBe( '/et-minical/' );
+		expect( page.externalRequests.filter( ( href ) => ! isCore( href ) ) ).toEqual( [] );
+	} );
+
+	test( 'events outside the scope keep the page of the calendar', async ( { page, site } ) => {
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '', evangtermine_scope: [ { vid: '777' } ] } } );
+		await site.call( 'event-page' );
+		const link = await openDay( page );
+		await expect( link ).toHaveAttribute( 'href', `https://${ HOST }/veranstaltung_im_detail1001.html` );
+		await expect( link ).toHaveAttribute( 'data-et-popup', /ID=1001/ );
+		// Also on a narrow screen: without the popup the browser would contact the calendar (D42).
+		await page.setViewportSize( { width: 375, height: 667 } );
+		await link.click();
+		await expect( page.locator( 'dialog.et_popup iframe' ) ).toBeVisible();
+		expect( page.externalRequests.filter( ( href ) => ! isCore( href ) ) ).toEqual( [] );
+	} );
+} );
 
 test.describe( 'et_minical in the browser', () => {
 	for ( const { path, query, absent } of [
@@ -188,10 +232,62 @@ test.describe( 'et_minical in the browser', () => {
 		} );
 	}
 
+	test( 'a month that is loading says so, a loaded one appears at once (#299)', async ( { page } ) => {
+		let release;
+		let requests = 0;
+		await page.route( /minical(\/|%2F)events/, async ( route ) => {
+			requests++;
+			await new Promise( ( resolve ) => {
+				release = resolve;
+			} );
+			await route.continue();
+		} );
+		await visit( page, '/et-minical/' );
+		const calendar = page.locator( '#et_minicalendar' );
+		const spinner = page.locator( '.et_minical_spinner' );
+		const status = page.locator( '.et_minical' ).getByRole( 'status' );
+		await expect( spinner ).toBeVisible();
+		await expect( calendar ).toHaveAttribute( 'aria-busy', 'true' );
+		await expect( status ).toHaveText( 'Loading the events …' );
+		release();
+		await expect( spinner ).toBeHidden();
+		await expect( calendar ).toHaveAttribute( 'aria-busy', 'false' );
+		await expect( status ).toHaveText( '' );
+
+		// Another month, and back: the first month is not requested again.
+		await page.locator( '#et_minicalendar .ui-datepicker-next' ).click();
+		await expect( spinner ).toBeVisible();
+		expect( requests ).toBe( 2 );
+		await page.locator( '#et_minicalendar .ui-datepicker-prev' ).click();
+		await expect( spinner ).toBeHidden();
+		await expect( calendar ).toHaveAttribute( 'aria-busy', 'false' );
+		// Forward again: the request of that month is still running, its answer is enough.
+		await page.locator( '#et_minicalendar .ui-datepicker-next' ).click();
+		await expect( spinner ).toBeVisible();
+		release();
+		await expect( spinner ).toBeHidden();
+		await expect( status ).toHaveText( '' );
+		expect( requests ).toBe( 2 );
+	} );
+
 	test( 'a failed request says so instead of showing an empty month (#256)', async ( { page, site } ) => {
 		await site.config( { fail: 'http500' } );
 		await visit( page, '/et-minical/' );
 		await expect( page.locator( '.et_minical' ).getByRole( 'status' ) ).toHaveText( 'The events could not be loaded.' );
+		await expect( page.locator( '.et_minical_spinner' ) ).toBeHidden();
+	} );
+
+	test( 'the list of a Sunday names it, that of a weekday does not', async ( { page } ) => {
+		await page.clock.setFixedTime( new Date( '2027-02-01T12:00:00Z' ) );
+		await page.route( /minical(\/|%2F)events/, ( route ) => route.fulfill( { json: [ 7, 10 ].map( ( day ) => ( { Veranstaltung: {
+			ID: String( day ), START: `2027-02-${ String( day ).padStart( 2, '0' ) } 10:00:00`, START_UHRZEIT: '10:00', LITURG_BEZ: 7 === day ? 'Estomihi <b>' : 'Aschermittwoch', _event_TITLE: 'Andacht',
+		} } ) ) } ) );
+		await visit( page, '/et-minical/' );
+		const heading = page.locator( '.et_minical_list .et_minical_day' );
+		await page.locator( '#et_minicalendar td a', { hasText: /^7$/ } ).click();
+		await expect( heading ).toHaveText( '7. Februar 2027 Estomihi <b>' );
+		await page.locator( '#et_minicalendar td a', { hasText: /^10$/ } ).click();
+		await expect( heading ).toHaveText( '10. Februar 2027' );
 	} );
 
 	test.describe( 'marked days (#256)', () => {
@@ -297,7 +393,8 @@ test.describe( 'minical proxy', () => {
 			evil: '1',
 			url: 'https://evil.example/x',
 			ID: '5',
-			itemsPerPage: 'y'.repeat( 500 ),
+			itemsPerPage: 'many',
+			people: 'y'.repeat( 500 ),
 		};
 		const params = new URLSearchParams( { ...parameters, sig: await sign( site, parameters ), month: MONTH, d: '0' } );
 		params.append( 'region[]', '1' );
@@ -313,7 +410,8 @@ test.describe( 'minical proxy', () => {
 		const [ sent ] = await remoteRequests( site, 'json' );
 		expect( sent.host ).toBe( HOST );
 		expect( sent.query ).toEqual( {
-			itemsPerPage: 'y'.repeat( 200 ),
+			itemsPerPage: '1000',
+			people: 'y'.repeat( 200 ),
 			place: "St. Mary's",
 			q: 'Konzert abend',
 			vid: '952',
@@ -324,7 +422,11 @@ test.describe( 'minical proxy', () => {
 	} );
 
 	test( 'events: every event carries the signature of its ID for the detail route', async ( { request, site } ) => {
-		const data = await ( await request.get( await eventsUrl( site, { vid: '952' } ) ) ).json();
+		const response = await request.get( await eventsUrl( site, { vid: '952' } ) );
+		// Browsers keep a month as long as `max-age` says; without `Expires` mod_expires adds 30 days (#309).
+		const seconds = Number( response.headers()[ 'cache-control' ].match( /^public, max-age=(\d+)$/ )[ 1 ] );
+		expect( Math.abs( Date.parse( response.headers().expires ) - Date.now() - seconds * 1000 ) ).toBeLessThan( 60000 );
+		const data = await response.json();
 		const { ids } = await site.call( 'minical-sign', { ids: [ 1001, 1002 ] } );
 		expect( data.map( ( item ) => [ item.Veranstaltung.ID, item.Veranstaltung.sig ] ) ).toEqual( [
 			[ '1001', ids[ '1001' ] ],
@@ -493,11 +595,17 @@ test.describe( 'minical proxy', () => {
 	test.describe( 'errors of the calendar host', () => {
 		test.use( { setup: { fail: 'http500' } } );
 
-		test( 'are answered with 502 and not cached', async ( { request, site } ) => {
+		test( 'are answered with 502 and remembered for a short time (#270)', async ( { request, site } ) => {
 			const events = await eventsUrl( site );
-			expect( ( await request.get( events ) ).status() ).toBe( 502 );
+			const response = await request.get( events );
+			expect( response.status() ).toBe( 502 );
+			expect( response.headers()[ 'cache-control' ] ).toContain( 'no-store' );
 			await site.config( { fail: '' } );
-			expect( ( await request.get( events ) ).status() ).toBe( 200 );
+			// The calendar works again, but it is not asked before the time is over (unit test).
+			expect( ( await request.get( events ) ).status() ).toBe( 502 );
+			expect( await remoteRequests( site, 'json' ) ).toHaveLength( 1 );
+			// Another month is another entry.
+			expect( ( await request.get( await eventsUrl( site, {}, { month: month( 1 ) } ) ) ).status() ).toBe( 200 );
 		} );
 	} );
 } );

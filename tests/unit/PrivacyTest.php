@@ -8,6 +8,7 @@
 use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_privacy.php';
 
 class PrivacyTest extends Et_Test_Case {
@@ -102,6 +103,20 @@ class PrivacyTest extends Et_Test_Case {
 		$html = Evangtermine_Privacy::getContent();
 		$this->assertStringContainsString( 'Your IP address is not passed on', $html );
 		$this->assertStringContainsString( 'sets no cookies', $html );
+	}
+
+	public function test_event_pages_serve_the_images_themselves() {
+		$this->assertStringContainsString( 'in the detail view of an event', Evangtermine_Privacy::getContent() );
+		$this->options = array( 'permalink_structure' => '/%postname%/' );
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) {
+				return 'evangtermine_event_pages_enabled' === $hook ? true : $value;
+			}
+		);
+		$html = Evangtermine_Privacy::getContent();
+		$this->assertStringContainsString( 'delivers them itself', $html );
+		$this->assertStringContainsString( 'the detail view of an event that has no page', $html );
+		$this->assertStringNotContainsString( 'Except for the mini calendar', $html );
 	}
 
 	public function test_registers_the_text_with_the_privacy_guide() {

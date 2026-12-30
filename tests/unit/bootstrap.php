@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__, 2 ) . '/' );
 }
 define( 'ET_VERSION', '0.0.0-test' );
+define( 'ET_BUILD', 'abc123' );
+define( 'ET_ASSET_VERSION', ET_VERSION );
 define( 'ET_BASE_PATH', dirname( __DIR__, 2 ) );
 
 require_once ET_BASE_PATH . '/application/configs/defaults.php';
@@ -29,6 +31,8 @@ require_once ET_BASE_PATH . '/application/models/class.evangtermine_eventmodel.p
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_datalayer.php';
 require_once ET_BASE_PATH . '/application/views/class.evangtermine_listview.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_scope.php';
+require_once ET_BASE_PATH . '/application/models/class.evangtermine_series.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_sitemap.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_filters.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_mode.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_modenotice.php';

@@ -2,10 +2,10 @@
 
 Contributors: habakuk
 Tags: events, calendar, church, evangelische termine, elkb
-Requires at least: 5.0
+Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.8.0
+Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://trumpkin.de/donate
@@ -29,18 +29,30 @@ The widget "Evangelische Termine" shows the next events in a widget area. Shortc
 
 To hide the "Mehr laden" (load more) panel of `[et_panels]`, use the CSS `#load1 { display: none; }`. In the JSON mode the "Load more events" button of `[et_panels]` has the class `et_loadbutton` (it loads the next tiles from your own site, and is a link to the next page without JavaScript).
 
+= A page for every event =
+
+Every event gets its own page on your site, for example `/veranstaltung/2026-11-23-orgelkonzert-8160643/`, with structured data for search engines and an entry in the sitemap. The plugin creates one page, "Veranstaltung", with the placeholder `[et_detail]`; you can add your own text to it. The pages of the events are generated from the calendar data and cannot be edited in WordPress.
+
+* **Which events:** those of the organiser ID and deanery ID in the settings, or of the table "Events with their own page". Other events keep the link to the calendar.
+* **Popup:** on wide screens an event opens in a popup above the list, on phones its page opens. The setting "Click on an event" changes that.
+* **For visitors:** further dates of the same event, a button to the web form, buttons to share, print and add the event to a calendar, and a short permanent address for flyers and QR codes.
+* **Without an event:** the page "Veranstaltung" shows the next events, your own content between `[et_detail]` and `[/et_detail]`, or redirects to your list.
+* **SEO plugins:** Yoast SEO and Rank Math are supported. With any other SEO plugin the event pages work but are `noindex`.
+* **Requirements:** the JSON mode and pretty permalinks.
+
 = Output mode =
 
-Under "Settings" > "Evangelische Termine" > "Output mode" you choose between the JSON mode and the compatibility mode (the HTML of the calendar server, as in the versions up to 3.6). A new install starts in the JSON mode; a site updated from 3.6.x keeps the compatibility mode until you switch. In the JSON mode the plugin builds the lists of `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` and the widget itself from the JSON data of the calendar; the detail view and `[et_minical]` still show the output of the calendar server. The shortcode attribute `mode` and the widget field "Output mode" override the setting for one place.
+In the JSON mode the plugin builds the lists, tiles and event pages itself from the data of the calendar. The compatibility mode shows the HTML of the calendar server, as in the versions up to 3.6; it has no event pages and will be removed in version 5.0. An update from 3.x switches to the JSON mode unless you chose the compatibility mode before; a notice leads back. The shortcode attribute `mode` and the widget field "Output mode" override the setting for one place.
 
 == External service ==
 
 This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
 
-* **When:** every time `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` or the widget is shown. The event lists of the JSON mode are cached for the duration set under "Cache" in the settings (default 15 minutes), the output of `[et_teaser]` and of the widget for 5 minutes, so the service is not asked on every view. `[et_minical]` loads its data from your own site: its JavaScript calls public REST routes of this plugin (`/wp-json/evangtermine/v1/minical/`). In the JSON mode the "Load more events" button of `[et_panels]` (`/wp-json/evangtermine/v1/panels`) and the event popups of `[et_teaser]`, `[et_panels]` and the widget (`/wp-json/evangtermine/v1/minical/detail`) do the same. Your server fetches the data from the host in the settings (cached for 5 minutes too).
-* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID), the URL of the requesting page as Referer (not for `[et_minical]` and the event popups) and the plugin version in the User-Agent. Your server makes this request, so it contains no visitor IP addresses. For `[et_minical]` only known filters, the first and last day of the month and the ID of an event are passed on, for the event popups only the ID of the event.
-* **Returned content:** the HTML delivered by the service is shown on your site as it is, without filtering. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin, not from the service.
-* **What the visitor's browser loads directly:** the images of events in the detail view and in the event popups (of `[et_minical]`, and in the JSON mode of `[et_teaser]`, `[et_panels]` and the widget), and in the compatibility mode in `[et_panels]`. They come from a server of the calendar host in the settings, which receives the IP address and the user agent of the visitor. In the JSON mode your server downloads the images of the lists once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. The calendar and the list of events of `[et_minical]`, `[et_teaser]` and the widget load nothing from other servers.
+* **When:** when a page shows events and the data stored by the plugin has expired. In the JSON mode lists are kept for 15 minutes and single events for 60 minutes (see "Cache" in the settings), in the compatibility mode `[et_teaser]` and the widget for 5 minutes. The data of `[et_minical]` and the popups of events without their own page are always kept for 5 minutes. A background job fetches the upcoming events for the sitemap about every six hours. `[et_minical]`, the event popups and "Load more events" call public REST routes of your own site (`/wp-json/evangtermine/v1/`); your server then asks the calendar.
+* **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (`?etID=`) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
+* **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (`?etID=`) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
+* **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
+* **Links:** an event page can link to the place on OpenStreetMap and to the web form of the event on the calendar. Nothing is loaded from there before a visitor clicks the link.
 * **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
 * **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
@@ -84,11 +96,32 @@ The request to the calendar failed or took too long. Check that your server may 
 
 = New events do not show up in the widget immediately. =
 
-Event lists from the JSON interface are cached for the duration set in the "Cache" section of "Settings" > "Evangelische Termine" (default 15 minutes). The output of the widget, of `[et_teaser]` and of `[et_minical]` is cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
+In the JSON mode, lists are cached for the duration set in the "Cache" section of "Settings" > "Evangelische Termine" (default 15 minutes). `[et_minical]`, and in the compatibility mode also `[et_teaser]` and the widget, are cached for 5 minutes; the filter `evangtermine_cache_ttl` changes that lifetime in seconds, 0 switches it off. "Clear cache" empties both.
 
 = How do I clear the cache, for example after an update? =
 
 Go to "Settings" > "Evangelische Termine", find the "Cache" section and click "Clear cache". It deletes the data the plugin has stored and empties the page cache of a detected caching plugin. Also clear the cache of your hoster or a CDN, which the plugin cannot reach.
+
+= How do the event pages help my site in search engines? =
+
+Without them an event links to the calendar, or to a detail view that search engines take for your list page. With them each event is a page of your own site:
+
+* **More ways in:** a search for a concert in your town can lead straight to the page of that concert, with your menu and your other offers around it.
+* **Own title and description** for every event; the description starts with date, place and organiser.
+* **Structured data** (schema.org Event) with date, place, organiser and image, so search engines can recognise the event.
+* **Sitemap:** upcoming events are listed automatically. Yoast SEO and Rank Math are supported.
+* **Lasting links:** links from newspapers, newsletters and social media lead to your site, also after the title or the date has changed.
+* **Preview:** messengers and social networks get the title, text and image of the event.
+
+There is no guarantee: the same events are also in the calendar and often on regional portals, and search engines decide which version they show. Own text on the page "Veranstaltung" helps. [More about search engines (German)](https://habakuk007.github.io/evangtermine/de/suchmaschinen/)
+
+= Why does an event link to the calendar and not to a page on my site? =
+
+It is not one of the "Events with their own page" in the settings. The settings page names the pages and widgets with such events.
+
+= Can I go back to the output of version 3? =
+
+Yes. Choose "Compatibility mode" under "Settings" > "Evangelische Termine" > "Output mode". The event pages are then switched off.
 
 = How do I use my own styles? =
 
@@ -146,7 +179,11 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 = Filters for developers =
 
 * `evangtermine_http_timeout`: request timeout in seconds (default 15, 1 to 30).
-* `evangtermine_cache_ttl`: cache lifetime of `[et_teaser]`, `[et_minical]` and the widget in seconds (default 300, 0 = off).
+* `evangtermine_event_fields`: sections of the event page (add, remove, reorder).
+* `evangtermine_event_head`: title, description, meta tags and structured data of the event page.
+* `evangtermine_cold_miss_limit`, `evangtermine_known_event_limit`: page views per minute that may ask the calendar (default 120, and 600 for events the plugin already knows).
+* `evangtermine_cache_cleared` (action): runs after "Clear cache".
+* `evangtermine_cache_ttl`: cache lifetime of `[et_minical]`, and in the compatibility mode of `[et_teaser]` and the widget, in seconds (default 300, 0 = off).
 
 = Credits =
 
@@ -154,13 +191,59 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Screenshots ==
 
-1. Settings of the plugin
-2. Output of the shortcode `[et_veranstalter]`
-3. Output of the shortcode `[et_teaser]`
-4. Widget settings
-5. Output of the widget
+1. The page of an event on your site
+2. Event list with filters: `[et_veranstalter]`
+3. Events as tiles with images: `[et_panels]`
+4. Small calendar, a click opens the event in a popup: `[et_minical]`
+5. Short list of the next events: `[et_teaser]`
+6. The page of an event on a phone
+7. Settings of the plugin
+8. Widget: settings and output
 
 == Changelog ==
+
+= 4.0.0 =
+* Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.
+* Added: the setting "Events with their own page" for sites with several organisers or deaneries. Other events keep the link to the calendar; a button in the settings includes them.
+* Added: events entered as internal have a page too. Search engines are asked not to list it (setting "Internal events").
+* Added: the links to all events lead to the page with your list, found by the plugin or chosen in the setting "Page with all events".
+* Added: after every update of the plugin, and after a change of its settings, the page cache of a detected caching plugin is emptied.
+* Added: on wide screens events open in a popup above the list, on phones their page opens (setting "Click on an event"). The address bar shows the address of the event, and the event `evangtermine:pageview` lets your statistics count it.
+* Added: support for Yoast SEO and Rank Math. With another SEO plugin the event pages are `noindex`, and a notice says so.
+* Changed: an update from 3.x switches most sites to the JSON mode. Your site keeps the compatibility mode if you switched back to it or dismissed the notice about the new mode. A notice names the result and has a link back. The compatibility mode will be removed in version 5.0.
+* Changed: `[et_minical]` links to the event pages. It fetches up to 1000 events per month (with `itemsperpage` up to 3000), and a failed request is not repeated for 45 seconds.
+* Added: the page of an event taken over from another organizer names both organizers.
+* Added: event pages also have their structured data if another plugin replaces those of Yoast SEO or Rank Math, for example Schema & Structured Data for WP.
+* Added: `[et_minical]` shows a loading ring while the events of a month are fetched.
+* Added: a button to the web form of an event, for example the registration, on its page and in the popup.
+* Added: tiles of `[et_panels]` without an event image show the image of the place or a placeholder.
+* Added: further dates of the same event on its page and in the popup.
+* Added: a short permanent address for every event, for example `/veranstaltung/8160643/`. It stays the same when title or date change.
+* Added: a share button for events on phones and tablets.
+* Changed: screen readers announce the titles of `[et_panels]` as headings of level 2.
+* Changed: tiles of `[et_panels]` show the date below the image; the credits are in the popup and on the event page.
+* Added: the settings page shows the version of the plugin, and the build number if you installed the ZIP file from GitHub.
+* Changed: the detail view of an event no longer shows its channels.
+* Changed: the detail view of an event sorts the further fields of the calendar: price, bad weather and families under "Good to know", meeting point at the place, person in charge and parish office at the contact. Fields that are only for the work with the calendar are left out.
+* Changed: on event pages the text flows around the image and uses the whole width below it.
+* Added: own content for the event page without an event, between `[et_detail]` and `[/et_detail]`, or a redirect to the page with all events.
+* Added: dates on a Sunday show its name in the church year, for example "7. Sonntag nach Trinitatis"; in the compatibility mode only in the mini calendar.
+* Fixed: on some servers browsers kept the lists, redirects, the events of `[et_minical]` and the popup for up to 30 days.
+* Fixed: with the plugin wp-typography, copied e-mail addresses of events contained special hyphens.
+* Fixed: on pages of the AMP plugin the detail view of an event missed some of its styles.
+* Fixed: a page cache no longer keeps the message "The event calendar is currently unavailable." after the calendar works again.
+* Fixed: in the JSON mode the arrows of the page numbers had a box inside the button.
+* Changed: in the JSON mode the subtitle and the short description of an event are easier to tell from the text.
+* Changed: the settings page is sorted by what everybody needs, what is optional and what is only for experts, and says what is missing.
+* Added: the setting "Statistics" reports events opened in the popup to Matomo. It is off by default.
+* Added: the page and the popup of an event entered as internal say "Internal event".
+* Added: in the JSON mode highlights are golden: the bar in lists, the edge of tiles, and the calendar leaf on the page of the event and in the popup.
+* Fixed: the time of an event stays on one line, for example "18-20:30 Uhr".
+* Changed: page views that need new data from the calendar (searches, filters, unknown events) are limited to 120 per minute for the whole site (filter `evangtermine_cold_miss_limit`).
+* Changed: the suggested privacy text describes the event pages. Please update your privacy policy.
+* Fixed: on servers without their own list of certificates, parallel requests to the calendar failed and were repeated one after the other.
+* Changed: requires WordPress 5.8.
+* Removed: the setting "Character encoding" in the JSON mode, which always uses UTF-8.
 
 = 3.8.0 =
 * Fixed: the detail view of `[et_veranstalter]` is usable again and readable on phones. After a click on an event, a filter or a page number the page opens at the calendar, not at its top.
@@ -174,34 +257,12 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Changed: buttons, links and month headings of the JSON mode follow the colours of the theme. The CSS variables `--et-accent` and `--et-accent-text` set your own accent colour (highlights, current page, focus).
 * Added: a field for the organiser in the filter form of the JSON mode. `filters` now also sets the order of the fields; fields without a choice are left out.
 
-= 3.7.2 =
-* Fixed: on smartphones the event popup could be cut off at the top, and its close button moved to a second row. The "Open in a new window" link of the popup is also easier to tap.
-* Fixed: on German sites parts of the interface were English when the language pack of WordPress.org was older than the plugin. Missing texts now come from the translations of the plugin.
-* Fixed: the contact person was shown with the surname twice. Lists are corrected as soon as the cached data expires.
-* Fixed: lists in the JSON mode showed blank lines between subtitle and description and for empty fields. The contact person now has its own line. If your own CSS uses `span.et_...` selectors, change them: subtitle, description, person and organiser are now `div` elements.
-* Fixed: a stray comma before the town in the event popup when the place has no street.
-* Fixed: the suggested privacy text now says that the event popups, like the mini calendar, send no address of the viewed page.
-* Fixed: after "Clear cache" the notice no longer shows again when the settings page is reloaded or saved.
-* Added: icons for the calendar, e-mail and "Open in a new window" links of the event popup.
-
-= 3.7.1 =
-* Fixed: in the JSON mode a click on an event of `[et_teaser]`, `[et_panels]` or the widget opened a new window. It now opens the detail view in a popup on the page; right click, middle click and visitors without JavaScript still get the page of the calendar in a new window. The suggested privacy text names these popups.
-* Fixed: in the JSON mode events over several days showed a long date ("Dienstag, 1.12. - …") instead of the short form of the other events.
-* Fixed: in the JSON mode events without an end time showed an end time one hour after the start.
-* Changed: the settings page shows the "Cache" section after the basic settings.
-
-= 3.7.0 =
-* Added: the JSON mode. The plugin builds the lists of `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` and the widget itself from the JSON data of the calendar, with a new mobile-first stylesheet. A new install starts in it; after an update your site stays in the compatibility mode until you switch under "Settings" > "Evangelische Termine" (or with the shortcode attribute `mode` and the widget field "Output mode"). The detail view and `[et_minical]` stay as they are.
-* Added: a filter form and numbered paging for `[et_veranstalter]` in the JSON mode (attribute `filters`). The filters of a visitor are passed in the address as `et_` parameters; visitors cannot change the scope of the shortcode, and pages with a filter are not indexed.
-* Added: the "Load more events" button of `[et_panels]` in the JSON mode loads the next tiles from your own site; without JavaScript it is a link to the next page.
-* Added: in the JSON mode your server downloads the images of the lists once and stores them in `wp-content/uploads/evangtermine/`; visitors no longer load them from the calendar host.
-* Added: a cache for the JSON data with a setting for its lifetime, a "Clear cache" button and diagnostics on the settings page.
-* Added: German translations of the plugin (informal and formal address).
-* Changed: the code of the event pages planned for version 4.0.0 is part of the plugin but switched off. This version creates no page, no address and no setting for it.
-
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 4.0.0 =
+Every event gets its own page on your site. Most sites switch to the JSON mode; a notice then has a link back. Check the pages with your events, above all if you use your own CSS, and update your privacy policy. Requires WordPress 5.8.
 
 = 3.8.0 =
 JSON mode: lists no longer show the contact person, and organiser and city only if they differ. In your own CSS for [et_panels] use .et_subtitle instead of h5 .et_subtitle. The mini calendar shows past events (past="no" hides them); CSS for #colorbox and .ui-tooltip has no effect any more.

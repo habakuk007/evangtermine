@@ -140,11 +140,22 @@ class Evangtermine_Mode {
 		if ( false !== get_option( self::OPTION ) ) {
 			return;
 		}
+		if ( ! self::has_legacy_options() ) {
+			add_option( self::OPTION, self::JSON );
+		}
+	}
+
+	/**
+	 * Whether the site has a setting of 3.x.
+	 *
+	 * @return bool
+	 */
+	public static function has_legacy_options() {
 		foreach ( self::LEGACY_OPTIONS as $name ) {
 			if ( false !== get_option( $name ) ) {
-				return;
+				return true;
 			}
 		}
-		add_option( self::OPTION, self::JSON );
+		return false;
 	}
 }

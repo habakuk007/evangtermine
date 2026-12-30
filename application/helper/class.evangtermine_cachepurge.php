@@ -15,6 +15,91 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Evangtermine_Cachepurge {
 
 	/**
+	 * Options that change the output of the lists and pages; `evangtermine_base_path` is the address of the event pages.
+	 */
+	const OUTPUT_OPTIONS = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_page_id', 'evangtermine_base_path', 'evangtermine_popup', 'evangtermine_scope', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots', 'evangtermine_matomo' );
+
+	/**
+	 * Version and build of the plugin at the last request.
+	 */
+	const OPTION_VERSION = 'evangtermine_version';
+
+	/**
+	 * Registers the hooks: a changed setting empties the page caches, otherwise visitors keep the old output.
+	 *
+	 * @return void
+	 */
+	public static function register() {
+		// Late: after the upgrade to 4.0, whose result the new pages show.
+		add_action( 'init', array( __CLASS__, 'check_version' ), 30 );
+		foreach ( self::OUTPUT_OPTIONS as $name ) {
+			add_action( 'add_option_' . $name, array( __CLASS__, 'purge_later' ), 10, 0 );
+			add_action( 'update_option_' . $name, array( __CLASS__, 'on_update' ), 10, 2 );
+		}
+	}
+
+	/**
+	 * First request after an update of the plugin: clears everything, like the button. The request that installs the update
+	 * still runs the old code, and WordPress does not call the activation hook for an update.
+	 *
+	 * The build tells two ZIPs with the same version number apart (#305). It is part of the code, so this works however the
+	 * files got there, also on a site of a network whose main site does not use the plugin.
+	 *
+	 * @return void
+	 */
+	public static function check_version() {
+		$installed = ET_VERSION . '|' . ET_BUILD;
+		if ( get_option( self::OPTION_VERSION ) === $installed ) {
+			return;
+		}
+		// Stored first and only once: another request at the same time does not clear again.
+		if ( update_option( self::OPTION_VERSION, $installed ) ) {
+			self::clear_all();
+		}
+	}
+
+	/**
+	 * A setting was stored. A number and the same number as text are no change (the ID of the event page from the form).
+	 *
+	 * @param mixed $old   Old value.
+	 * @param mixed $value New value.
+	 * @return void
+	 */
+	public static function on_update( $old, $value ) {
+		if ( (string) maybe_serialize( $old ) !== (string) maybe_serialize( $value ) ) {
+			self::purge_later();
+		}
+	}
+
+	/**
+	 * Empties the page caches at the end of the request, once for all changes.
+	 *
+	 * @return void
+	 */
+	public static function purge_later() {
+		if ( ! has_action( 'shutdown', array( __CLASS__, 'purge_page_caches' ) ) ) {
+			add_action( 'shutdown', array( __CLASS__, 'purge_page_caches' ), 5, 0 );
+		}
+	}
+
+	/**
+	 * Keeps a temporary message ("too many requests", "currently unavailable") or an incomplete list out of the page
+	 * caches. A shortcode runs after the headers were sent, so the constant is the part that works there: the common page
+	 * cache plugins read it at the end of the request.
+	 *
+	 * @return void
+	 */
+	public static function prevent_page_cache() {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Constant of the page cache plugins.
+		}
+		do_action( 'litespeed_control_set_nocache', 'evangtermine' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hook of the LiteSpeed Cache plugin.
+		if ( ! headers_sent() ) {
+			nocache_headers();
+		}
+	}
+
+	/**
 	 * Page-cache plugins: label => array( detection, purge ). Both are callables.
 	 *
 	 * The hook names of other plugins cannot carry our prefix.

@@ -41,6 +41,17 @@ class Evangtermine_Eventpage {
 	const SEGMENT_PATTERN = '/^(\d{4}-\d{2}-\d{2})-(?:([a-z0-9-]*?)-)?([0-9]{1,12})$/iD';
 
 	/**
+	 * Raise it when add_rules() changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
+	 */
+	const RULES_VERSION = 2;
+
+	/**
+	 * Pattern of the short address: the ID alone. At least five digits: `/<page>/2/` is a part of a page and `/<page>/2026/` can be a year archive.
+	 * The IDs of the calendar have seven.
+	 */
+	const SHORT_PATTERN = '/^[0-9]{5,12}$/D';
+
+	/**
 	 * Context of the current request, null while no event page request was resolved.
 	 *
 	 * @var array|null
@@ -61,7 +72,7 @@ class Evangtermine_Eventpage {
 		add_filter( 'document_title_parts', array( __CLASS__, 'document_title_parts' ) );
 		add_filter( 'the_title', array( __CLASS__, 'the_title' ), 10, 2 );
 		add_filter( 'get_canonical_url', array( __CLASS__, 'canonical_url' ) );
-		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
+		add_filter( 'get_shortlink', array( __CLASS__, 'shortlink' ), 10, 2 );
 	}
 
 	/**
@@ -100,7 +111,8 @@ class Evangtermine_Eventpage {
 
 	/**
 	 * Registers the rewrite rules: below the current base path and below the previous base paths (those only to redirect).
-	 * Only the specific form date-title-ID matches, so real child pages of the base page keep working.
+	 * Only the form date-title-ID and the ID alone match, so real child pages of the base page keep working (WordPress gives no
+	 * page a slug of digits only).
 	 *
 	 * @return void
 	 */
@@ -115,6 +127,7 @@ class Evangtermine_Eventpage {
 			$prefix = '^(?i)' . preg_quote( $base, '#' ) . '/' . $segment;
 			add_rewrite_rule( $prefix . '/ical/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]&' . self::QUERY_ICAL . '=1', 'top' );
 			add_rewrite_rule( $prefix . '/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]', 'top' );
+			add_rewrite_rule( '^(?i)' . preg_quote( $base, '#' ) . '/([0-9]{5,12})/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_EVENT . '=$matches[1]', 'top' );
 		}
 	}
 
@@ -187,6 +200,39 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
+	 * Short address of an event, which stays the same when its title or date changes. It redirects to the event page.
+	 *
+	 * @param array $event Normalised event.
+	 * @return string Empty if there is no base page or the ID is too short (SHORT_PATTERN).
+	 */
+	public static function short_url_for( array $event ) {
+		$id   = isset( $event['id'] ) ? (string) $event['id'] : '';
+		$page = Evangtermine_Basepage::page_id();
+		if ( 0 === $page || ! preg_match( self::SHORT_PATTERN, $id ) ) {
+			return '';
+		}
+		$base = get_permalink( $page );
+		return is_string( $base ) && '' !== $base ? trailingslashit( $base ) . $id . '/' : '';
+	}
+
+	/**
+	 * Where the events of a list link to.
+	 *
+	 * @param array  $params Effective query parameters of the list (`vid`, `region`, `kk`).
+	 * @param string $remote Base URL of the calendar host of the list.
+	 * @return string `page` (event pages of this site), `remote` (the event pages are active, but the list is outside the
+	 *                scope or there is no usable base page) or empty (the event pages are inactive: target of 3.x).
+	 */
+	public static function link_target( array $params, $remote ) {
+		if ( ! self::is_enabled() ) {
+			return '';
+		}
+		$settings = new Evangtermine_Query();
+		$own      = '' !== $remote && $settings->getRemoteBaseUrl() === $remote;
+		return $own && 'ok' === Evangtermine_Basepage::state() && Evangtermine_Scope::from_options()->covers( $params ) ? 'page' : 'remote';
+	}
+
+	/**
 	 * Context of the current request when it is an event page that answers 200, else null.
 	 *
 	 * @return array|null Keys: `status` (200), `event` (normalised event, see Evangtermine_Eventmodel), `url` (canonical
@@ -217,6 +263,7 @@ class Evangtermine_Eventpage {
 		$segment = (string) get_query_var( self::QUERY_EVENT );
 		if ( '' === $segment ) {
 			self::redirect_legacy_link();
+			self::redirect_base_page();
 			return;
 		}
 		if ( ! self::is_base_page() ) {
@@ -225,8 +272,7 @@ class Evangtermine_Eventpage {
 		$ical    = '' !== (string) get_query_var( self::QUERY_ICAL );
 		$context = self::resolve( $segment, $ical );
 		if ( 'redirect' === $context['action'] ) {
-			wp_safe_redirect( self::keep_query( $context['url'] ), 301, 'Evangelische Termine' );
-			exit;
+			Evangtermine_Datacache::redirect( self::keep_query( $context['url'] ), 301 );
 		}
 		self::$context = $context;
 		self::send_status( $context['status'] );
@@ -273,27 +319,22 @@ class Evangtermine_Eventpage {
 			'ical_url' => '',
 			'ical'     => $ical,
 		);
-		if ( ! preg_match( self::SEGMENT_PATTERN, $segment, $m ) ) {
+		if ( preg_match( self::SHORT_PATTERN, $segment ) ) {
+			$id   = $segment;
+			$date = '';
+		} elseif ( preg_match( self::SEGMENT_PATTERN, $segment, $m ) ) {
+			$id   = $m[3];
+			$date = $m[1];
+		} else {
 			return $context;
 		}
 		$scope  = Evangtermine_Scope::from_options();
-		$result = $scope->check_event( $m[3], $m[1] );
+		$result = $scope->check_event( $id, $date );
 
-		switch ( $result['decision'] ) {
-			case Evangtermine_Scope::GONE:
-			case Evangtermine_Scope::DELETED:
-				$context['status'] = 410;
-				return $context;
-			case Evangtermine_Scope::RATE_LIMITED:
-				$context['status'] = 429;
-				return $context;
-			case Evangtermine_Scope::UNAVAILABLE:
-				$context['status'] = 503;
-				return $context;
-			case Evangtermine_Scope::ALLOW:
-				break;
-			default:
-				return $context;
+		$status = self::status_of( $result['decision'] );
+		if ( 200 !== $status ) {
+			$context['status'] = $status;
+			return $context;
 		}
 
 		$event = $result['event'];
@@ -315,6 +356,46 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
+	 * HTTP status for a decision of the scope check.
+	 *
+	 * @param string $decision Decision, see Evangtermine_Scope::check_event().
+	 * @return int 200, 404, 410, 429 or 503.
+	 */
+	public static function status_of( $decision ) {
+		switch ( $decision ) {
+			case Evangtermine_Scope::ALLOW:
+				return 200;
+			case Evangtermine_Scope::GONE:
+			case Evangtermine_Scope::DELETED:
+				return 410;
+			case Evangtermine_Scope::RATE_LIMITED:
+				return 429;
+			case Evangtermine_Scope::UNAVAILABLE:
+				return 503;
+		}
+		return 404;
+	}
+
+	/**
+	 * Text for a request without an event to show, for the page and the popup.
+	 *
+	 * @param int $status HTTP status (0: the base page without an event).
+	 * @return string
+	 */
+	public static function notice_text( $status ) {
+		switch ( $status ) {
+			case 404:
+			case 410:
+				return __( 'This event is no longer available.', 'evangtermine' );
+			case 429:
+				return __( 'Too many requests. Please try again in a minute.', 'evangtermine' );
+			case 503:
+				return __( 'The events are currently not available. Please try again later.', 'evangtermine' );
+		}
+		return __( 'Please choose an event from the calendar.', 'evangtermine' );
+	}
+
+	/**
 	 * Whether the path of the current request is the path of this URL (case of percent escapes and the trailing slash count).
 	 *
 	 * @param string $url Canonical URL.
@@ -329,7 +410,7 @@ class Evangtermine_Eventpage {
 
 	/**
 	 * Adds the query string of the request (campaign parameters and the like) to a redirect target. The internal
-	 * variables and the 3.x parameter are removed.
+	 * variables, the 3.x parameter and the page variables of WordPress (they name the page that is left) are removed.
 	 *
 	 * @param string $url Target URL.
 	 * @return string
@@ -340,7 +421,7 @@ class Evangtermine_Eventpage {
 			return $url;
 		}
 		parse_str( $query, $args );
-		unset( $args[ self::QUERY_EVENT ], $args[ self::QUERY_ICAL ], $args['etID'] );
+		unset( $args[ self::QUERY_EVENT ], $args[ self::QUERY_ICAL ], $args['etID'], $args['p'], $args['page_id'], $args['pagename'] );
 		// Plain keys only: add_query_arg() does not encode keys, and a decoded key could carry a separator.
 		foreach ( array_keys( $args ) as $key ) {
 			if ( ! preg_match( '/^[A-Za-z0-9_-]+$/D', (string) $key ) ) {
@@ -372,8 +453,23 @@ class Evangtermine_Eventpage {
 		}
 		$url = self::url_for( $result['event'] );
 		if ( '' !== $url ) {
-			wp_safe_redirect( self::keep_query( $url ), 301, 'Evangelische Termine' );
-			exit;
+			Evangtermine_Datacache::redirect( self::keep_query( $url ), 301 );
+		}
+	}
+
+	/**
+	 * The base page without an event goes to the page with all events, if the setting says so. A 302: the setting can change.
+	 *
+	 * @return void
+	 */
+	private static function redirect_base_page() {
+		if ( ! self::is_base_page() || is_preview() || is_customize_preview() || is_feed() || is_embed() ) {
+			return;
+		}
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
+		$url    = in_array( $method, array( 'GET', 'HEAD' ), true ) ? Evangtermine_Basepage::redirect_url() : '';
+		if ( '' !== $url ) {
+			Evangtermine_Datacache::redirect( self::keep_query( $url ), 302 );
 		}
 	}
 
@@ -397,7 +493,7 @@ class Evangtermine_Eventpage {
 		}
 		status_header( $status );
 		if ( 429 === $status || 503 === $status ) {
-			nocache_headers();
+			Evangtermine_Cachepurge::prevent_page_cache();
 			header( 'Retry-After: ' . ( 429 === $status ? '60' : '120' ) );
 		}
 	}
@@ -420,6 +516,7 @@ class Evangtermine_Eventpage {
 		header( 'Content-Type: text/calendar; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="event-' . absint( $context['event']['id'] ) . '.ics"' );
 		header( 'X-Content-Type-Options: nosniff' );
+		header( 'X-Robots-Tag: noindex' ); // A file for the calendar of the visitor, not a search result.
 		echo $ics; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Calendar text, escaped by Evangtermine_Ical.
 		exit;
 	}
@@ -477,62 +574,101 @@ class Evangtermine_Eventpage {
 	}
 
 	/**
-	 * The base page without an event is a thin page: no index (the links on it are still followed).
+	 * Short link of an event page: core prints the one of the base page (`?p=`), which does not lead to the event.
 	 *
-	 * @param array $robots Directives.
-	 * @return array
+	 * @param string $shortlink Short link.
+	 * @param int    $post_id   Post ID, 0 for the current page.
+	 * @return string
 	 */
-	public static function robots( $robots ) {
-		if ( self::is_enabled() && self::is_base_page() && null === self::$context ) {
-			$robots['noindex'] = true;
-			unset( $robots['index'], $robots['max-image-preview'] );
+	public static function shortlink( $shortlink, $post_id = 0 ) {
+		$context = self::get_current();
+		if ( null === $context || ! in_array( (int) $post_id, array( 0, Evangtermine_Basepage::page_id() ), true ) ) {
+			return $shortlink;
 		}
-		return $robots;
+		return self::short_url_for( $context['event'] );
 	}
 
 	/**
-	 * Placeholder `[et_detail]`: the event, or a note for the status of the request.
+	 * Whether the current page is the base page without an event: only a list of the next events, not to be indexed (Evangtermine_Seo).
 	 *
+	 * @return bool
+	 */
+	public static function is_empty_base_page() {
+		return null === self::$context && self::is_enabled() && self::is_base_page();
+	}
+
+	/**
+	 * Content between `[et_detail]` and `[/et_detail]`, without the halves of the paragraphs that WordPress puts around the two
+	 * placeholders ("<p>[et_detail]</p> ... <p>[/et_detail]</p>").
+	 *
+	 * @param string|null $content Content.
+	 * @return string Empty if there is nothing to show.
+	 */
+	public static function own_content( $content ) {
+		$content = (string) preg_replace( '#^(?:\s|&nbsp;|\xC2\xA0|<p>(?:\s|&nbsp;|\xC2\xA0)*</p>|</p>|<br\s*/?>)+|(?:\s|&nbsp;|\xC2\xA0|<p>(?:\s|&nbsp;|\xC2\xA0)*</p>|<p>|<br\s*/?>)+$#i', '', (string) $content );
+		// Text on the line of a placeholder: WordPress took away the start of the first paragraph, or the end of the last one.
+		if ( preg_match_all( '#<(/?)p(?:\s[^>]*)?>#i', $content, $tags ) ) {
+			$content = ( '/' === $tags[1][0] ? '<p>' : '' ) . $content . ( '' === end( $tags[1] ) ? '</p>' : '' );
+		}
+		return preg_match_all( '#<p[\s>]#i', $content ) === preg_match_all( '#</p>#i', $content ) ? $content : force_balance_tags( $content );
+	}
+
+	/**
+	 * Placeholder `[et_detail]`: the event, or a note for the status of the request. `[et_detail]...[/et_detail]`: the content in
+	 * between is shown when the page is opened without an event, instead of the next events (D62).
+	 *
+	 * @param array|string $attributes Attributes, not used.
+	 * @param string|null  $content    Content of the enclosing form.
 	 * @return string HTML.
 	 */
-	public static function shortcode() {
+	public static function shortcode( $attributes = array(), $content = null ) {
 		// Only on the base page: elsewhere (another page, an excerpt) the placeholder prints nothing.
 		if ( ! self::is_enabled() || ! self::is_base_page() ) {
 			return '';
 		}
 		$status = self::get_status();
-		// The mobile-first stylesheet of the JSON mode is loaded for the event and the notices below (#122).
-		Evangtermine_Listview::enqueue_json_style();
+		Evangtermine_Listview::enqueue_event_style();
+		if ( $status > 0 ) {
+			// Print button, and going back to the list after a reload of the address that the popup had set.
+			Evangtermine_Listview::enqueue_popup_script();
+		}
 		if ( 200 === $status ) {
 			$context = self::get_current();
 			return Evangtermine_Eventdetail::render(
 				$context['event'],
 				array(
-					'title_level' => 1,
-					'show_title'  => false,
-					'ical_url'    => $context['ical_url'],
+					'title_level'      => 1,
+					'show_title'       => false,
+					'url'              => $context['url'],
+					'dates'            => Evangtermine_Series::dates( $context['event'] ),
+					'ical_url'         => $context['ical_url'],
+					'calendar_url'     => Evangtermine_Basepage::calendar_url(),
+					'second_organiser' => Evangtermine_Scope::from_options()->second_organiser( $context['event'] ),
 				)
 			);
 		}
-		switch ( $status ) {
-			case 410:
-				$text = __( 'This event is no longer available.', 'evangtermine' );
-				break;
-			case 429:
-				$text = __( 'Too many requests. Please try again in a minute.', 'evangtermine' );
-				break;
-			case 503:
-				$text = __( 'The events are currently not available. Please try again later.', 'evangtermine' );
-				break;
-			case 404:
-				return '';
-			default:
-				$text = __( 'Please choose an event from the calendar.', 'evangtermine' );
+		if ( 404 === $status ) {
+			return '';
 		}
-		$html = '<p class="et_event_notice">' . esc_html( $text ) . '</p><p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">'
-			. esc_html__( 'Show the upcoming events', 'evangtermine' ) . '</a></p>';
+		$own = 0 === $status ? self::own_content( $content ) : '';
+		if ( '' !== $own ) {
+			// WordPress took only the outer placeholder out of its paragraph, not the shortcodes in between.
+			/** This filter is documented at the end of this method. */
+			return (string) apply_filters( 'evangtermine_event_notice_html', '<div class="et_base_content">' . do_shortcode( shortcode_unautop( $own ) ) . '</div>', 0 );
+		}
+		// The base page without an event: the next events, so that the page is of use when somebody opens it.
+		$list = 0 === $status ? Evangtermine_Listview::render_upcoming() : '';
+		if ( null !== $list && '' !== $list ) {
+			$html  = '<h2 class="et_upcoming_title">' . esc_html__( 'Upcoming events', 'evangtermine' ) . '</h2>' . $list;
+			$label = __( 'Show all events', 'evangtermine' );
+		} else {
+			// Null: the calendar does not answer.
+			$html  = '<p class="et_event_notice">' . esc_html( self::notice_text( null === $list ? 503 : $status ) ) . '</p>';
+			$label = __( 'Show the upcoming events', 'evangtermine' );
+		}
+		$html .= '<p class="et_event_calendar_link"><a href="' . esc_url( Evangtermine_Basepage::calendar_url() ) . '">' . esc_html( $label ) . '</a></p>';
 		/**
-		 * Filters the note that the placeholder prints when there is no event to show.
+		 * Filters what the placeholder prints when there is no event to show: the next events (status 0) or a note.
 		 *
 		 * @param string $html   HTML.
 		 * @param int    $status HTTP status of the request (0: not an event request).

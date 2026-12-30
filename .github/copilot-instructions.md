@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Evangelische Termine** is a WordPress plugin (v3.4) that embeds the Protestant events database
+**Evangelische Termine** is a WordPress plugin (v4.0) that embeds the Protestant events database
 from [www.evangelische-termine.de](https://www.evangelische-termine.de) into any WordPress site.
 It provides shortcodes and a sidebar widget; the event HTML is fetched live from the remote host
 with the WordPress HTTP API (`wp_remote_get()`).
@@ -21,12 +21,14 @@ application/
   configs/defaults.php      <- ET_DEFAULT_HOST, ET_DEFAULT_PROTOCOL, ET_OPTION_* defaults
   controllers/              <- Evangtermine_ShortcodeVeranstalter/Teaser/Panels/Minical, EtWidget
   models/class.evangtermine_query.php  <- Evangtermine_Query: query string, wp_remote_get, HTML post-processing
+  models/class.evangtermine_eventfields.php  <- Evangtermine_Eventfields: which field of the calendar stands where on the event page (by label)
   views/class.evangtermine_view.php    <- Evangtermine_View: <div> wrapper
   helper/                   <- Evangtermine_IncludeCSS, Evangtermine_Debugging
   forms/                    <- options.php (Settings API), widget form
 assets/                     <- bundled Bootstrap, jQuery, Font Awesome, CSS
 languages/readme-translations/     <- readme.txt translations (de, de formal) for translate.wordpress.org (not in the release)
 tests/e2e/                  <- Playwright tests against WordPress Playground (not in the release)
+tests/screenshots/          <- script, made-up events and drawings for the screenshots (WordPress.org, docs); not in the release
 docs/specs/                 <- design specs, e.g. 4.0-event-pages.md for epic #107 (not in the release)
 readme.txt                  <- WordPress.org listing
 ```
@@ -89,6 +91,9 @@ npm run test:e2e:live
 
 # Start the test site for manual testing: http://127.0.0.1:8881
 npm run playground
+
+# Take the screenshots for WordPress.org and the docs with made-up events, see tests/screenshots/README.md
+npm run screenshots
 
 # Generate .pot translation file (requires WP-CLI)
 composer make:pot   # -> languages/evangtermine.pot (WP-CLI i18n from Composer, no global wp)

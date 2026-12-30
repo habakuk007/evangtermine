@@ -21,6 +21,7 @@ theme:
     - search.highlight
 
 # Cookieless Matomo statistics (self-hosted, Site ID 30), explained in de/datenschutz.md.
+# The published site replaces this list and extra_css: enter a new file in .github/docs-site/build.sh too.
 extra_javascript:
   - assets/matomo.js
 
@@ -35,6 +36,8 @@ nav:
   - Benutzerhandbuch:
       - Installation: de/installation.md
       - Einstellungen: de/einstellungen.md
+      - Veranstaltungsseiten: de/veranstaltungsseiten.md
+      - Suchmaschinen (SEO): de/suchmaschinen.md
       - Shortcodes: de/shortcodes.md
       - Widget: de/widget.md
       - Parameter: de/parameter.md
@@ -47,6 +50,7 @@ nav:
       - Event pages API: dev/event-page-api.md
       - Security model: dev/security-model.md
       - Release process: dev/release.md
+      - Pilot of 4.0.0: dev/pilot-4.0.md
       - Platform background: dev/et-platform.md
 
 # Keep umlauts in heading anchors (like GitHub), so existing #anchor links keep working.

@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Evangelische Termine** (v3.4) — WordPress plugin that embeds the Protestant events calendar from [www.evangelische-termine.de](https://www.evangelische-termine.de) via shortcodes and a sidebar widget. The event HTML is fetched live from the remote host with the WordPress HTTP API (`wp_remote_get()`) and injected into the page. There is no build system; Composer (PHPCS) and npm (end-to-end tests) are used for dev tooling only, the plugin has no runtime dependencies.
+**Evangelische Termine** (v4.0) — WordPress plugin that embeds the Protestant events calendar from [www.evangelische-termine.de](https://www.evangelische-termine.de) via shortcodes and a sidebar widget. In the JSON mode (default since 4.0) the plugin renders the lists and one page per event from the JSON interface of the calendar with its own templates; in the compatibility mode the HTML of the remote host is fetched live and injected into the page. All requests use the WordPress HTTP API. There is no build system; Composer (PHPCS) and npm (end-to-end tests) are used for dev tooling only, the plugin has no runtime dependencies.
 
-The plugin was closed on WordPress.org on 2025-05-01 (security issue). The git history was imported from the WordPress.org SVN. The security issues (#1–#6) are fixed, the plugin is PHP 8 compatible and it has been re-opened on WordPress.org (version 3.4). Further work is tracked in the GitHub issues (milestones 3.5.0 and 3.6.0). A release goes live on WordPress.org as soon as the deploy workflow pushes the tag to SVN.
+The plugin was closed on WordPress.org on 2025-05-01 (security issue). The git history was imported from the WordPress.org SVN. The security issues (#1–#6) are fixed, the plugin is PHP 8 compatible and it has been re-opened on WordPress.org (version 3.4). Further work is tracked in the GitHub issues and milestones. A release goes live on WordPress.org as soon as the deploy workflow pushes the tag to SVN.
 
 ## Commands
 
@@ -38,7 +38,10 @@ npm run test:e2e:live
 # Start the test site for manual testing: http://127.0.0.1:8881
 npm run playground
 
-# Docs site (MkDocs Material, versions pinned in docs/requirements.txt); the strict build is the CI check, master deploys to GitHub Pages
+# Take the screenshots for WordPress.org and the docs with made-up events, see tests/screenshots/README.md
+npm run screenshots
+
+# Docs site (MkDocs Material, versions pinned in docs/requirements.txt); the strict build is the CI check, master (root) and develop (/next/) deploy to GitHub Pages
 pip install -r docs/requirements.txt && mkdocs build --strict
 
 # Generate translations (WP-CLI comes from Composer)
@@ -59,37 +62,46 @@ autoloader.php                           ← Evangtermine_Autoloader
 application/
   configs/defaults.php                   ← ET_DEFAULT_HOST, ET_DEFAULT_PROTOCOL, ET_OPTION_* defaults
   controllers/class.evangtermine_shortcode*.php       ← Evangtermine_ShortcodeVeranstalter, Evangtermine_ShortcodeTeaser, Evangtermine_ShortcodePanels, Evangtermine_ShortcodeMinical
+  controllers/class.evangtermine_eventpopup.php       ← Evangtermine_Eventpopup: setting and REST route of the popup (script: assets/scripts/et_popup.js)
+  controllers/class.evangtermine_seo.php              ← Evangtermine_Seo: meta tags, JSON-LD, canonical and noindex with core, Yoast SEO and Rank Math
+  controllers/class.evangtermine_sitemap*.php         ← Evangtermine_Sitemap: event set built by WP-Cron; providers for core, Yoast SEO and Rank Math
   controllers/class.etwidget.php         ← EtWidget (WP_Widget)
   models/class.evangtermine_query.php               ← Evangtermine_Query: builds the query string, fetches and post-processes the remote HTML
+  models/class.evangtermine_eventfields.php        ← Evangtermine_Eventfields: which field of the calendar stands where on the event page (by label)
   views/class.evangtermine_view.php                 ← Evangtermine_View: wraps the content in a <div>
   views/class.evangtermine_listview.php             ← Evangtermine_Listview: JSON mode, renders et_veranstalter/et_teaser/widget lists from the data layer; event_url() is the one place that builds the click target
   views/templates/{list,list-item,pager}.php        ← list templates (markup and .et_ classes like 3.x)
   helper/class.evangtermine_includecss.php            ← Evangtermine_IncludeCSS: <link> tag in wp_head
   helper/class.evangtermine_mode.php                  ← Evangtermine_Mode: JSON mode or compatibility mode (option evangtermine_mode)
+  helper/class.evangtermine_upgrade.php               ← Evangtermine_Upgrade: one-time upgrade to 4.0 (mode, base page, scope) and its notice
   helper/class.evangtermine_modenotice.php            ← Evangtermine_ModeNotice: one-time admin notice about the mode
+  helper/class.evangtermine_places.php                ← Evangtermine_Places: finds the shortcodes and widgets of the site (administration only)
   helper/class.evangtermine_debugging.php             ← Evangtermine_Debugging (only active if ET_DEBUG is true)
   helper/class.evangtermine_translations.php          ← Evangtermine_Translations: loads the bundled languages/*.mo behind the WordPress.org language pack
   forms/options.php                      ← Settings API page (loaded in wp-admin only)
+  forms/settings-page.php                ← layout of the settings page: status, required, optional, expert part
+  forms/scope-settings.php               ← setting "Events with their own page" (scope of the event pages, option evangtermine_scope)
   forms/class.evangtermine_pluginoptionspage.php      ← "Einstellungen" link on the plugins page
   forms/form.etwidget.php                ← widget form
 assets/                                  ← bundled Bootstrap 3.3.7, jQuery, Font Awesome 4.7.0, CSS
 languages/readme-translations/                     ← readme.txt translations (de, de formal) for translate.wordpress.org; not in the release
 tests/e2e/                               ← Playwright tests against WordPress Playground (blueprint, mock of the calendar host, fixtures); not in the release
+tests/screenshots/                       ← script, made-up events and drawings for the screenshots (WordPress.org, docs); not in the release
 docs/specs/                              ← design specs; not in the release, not published on Pages
 mkdocs.yml                               ← MkDocs Material config for the docs site (GitHub Pages); not in the release
 ```
 
-**4.0.0 (planned, epic #107):** every event gets its own page on the WordPress site, data from the JSON interface, own templates. The design and all decisions are in [docs/specs/4.0-event-pages.md](docs/specs/4.0-event-pages.md); read it before working on any 4.0 issue and change decisions only through a PR against that file.
+**4.0.0 (epic #107):** every event gets its own page on the WordPress site, data from the JSON interface, own templates. The design and all decisions are in [docs/specs/4.0-event-pages.md](docs/specs/4.0-event-pages.md); read it before working on any 4.0 issue and change decisions only through a PR against that file.
 
 **Platform background:** how the calendar platform works (roles, event/date model, highlights, interfaces, import fields, privacy facts) is summarised from the handbook in [docs/dev/et-platform.md](docs/dev/et-platform.md); parameter value tables (German) in [docs/de/parameter-werte.md](docs/de/parameter-werte.md). Read them before changing query building or the 4.0 data model; the handbook has no version date, re-check details at https://handbuch.evangelische-termine.de.
 
-**Data flow (JSON mode, lists):** shortcode/widget attributes → `Evangtermine_Query` (parameters) → `Evangtermine_Listview::render()` → `Evangtermine_Datalayer::get_list_and_count()` (cached JSON/XML) → templates in `application/views/templates/`. Compatibility mode and the detail view use the flow below.
+**Data flow (JSON mode, lists):** shortcode/widget attributes → `Evangtermine_Query` (parameters) → `Evangtermine_Listview::render()` → `Evangtermine_Datalayer::get_list_and_count()` (cached JSON/XML) → templates in `application/views/templates/`. Compatibility mode and the detail view (`?etID=`) of events without their own page use the flow below.
 
 **Data flow:** shortcode/widget attributes → `Evangtermine_Query::setEtParameters()` → request values (`$_REQUEST`, `$_GET['etID']`) are merged in → `Evangtermine_Query::getQuerystring()` → `Evangtermine_Query::retrieveStream()` (`wp_remote_get` to `{etprotocol}{ethost}/{veranstaltungen-php|detail-php|teaser|…}`) → `filterStream()` string-replace post-processing → `Evangtermine_View::buildView()`.
 
 **Filter state:** the user's filters travel in the URL only, the plugin does not use a PHP session. `Evangtermine_ShortcodeVeranstalter` reads the filter values from the request (`getRequestValue()`) and passes them to `Evangtermine_Query::setEtParameter()`; `filterStream()` rewrites the links in the remote HTML to the permalink plus the current query string. `reset=1` returns to the shortcode defaults.
 
-**Settings:** `application/forms/options.php` registers eight options (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost` and the newer, prefixed `evangtermine_mode`) in the group `et_group`. Shortcode attributes override them per call. `evangtermine_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation, an update keeps `compat`; the JSON mode renders the lists of `et_veranstalter`, `et_teaser` and the widget with `Evangtermine_Listview` (#116); the detail view (`?etID=`) and `et_panels`/`et_minical` stay on the remote output until later (#117, #120).
+**Settings:** `application/forms/options.php` registers the options in the group `et_group`: the seven of 3.x (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost`) and the prefixed `evangtermine_mode`, `evangtermine_page_id`, `evangtermine_popup`, `evangtermine_matomo`, `evangtermine_scope`, `evangtermine_ttl_list`, `evangtermine_ttl_event`. Shortcode attributes override them per call. `evangtermine_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation; the update to 4.0 switches a site to `json` once unless it chose `compat` (`Evangtermine_Upgrade`). In the JSON mode all lists, tiles and event pages use the data layer and the plugin's templates; the mini calendar fetches through `Evangtermine_MinicalProxy` in both modes.
 
 **Security-critical spots:** everything that takes request data and puts it into the remote URL or into the returned HTML (`Evangtermine_ShortcodeVeranstalter`, `Evangtermine_Query::getQuerystring`, `Evangtermine_Query::filterStream`), and everything that prints option values (`options.php`, `Evangtermine_IncludeCSS`). The remote HTML is returned unfiltered by design.
 

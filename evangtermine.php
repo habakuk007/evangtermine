@@ -3,7 +3,7 @@
  * Entry point of the plugin: constants, shortcodes, widget and CSS hook.
  *
  * @package evangtermine
- * @version 3.8.0
+ * @version 4.0.0
  */
 
 /*
@@ -11,8 +11,8 @@
  * Plugin URI: https://github.com/habakuk007/evangtermine
  * Description: Shows the events of the German Protestant event calendar "Evangelische Termine" (www.evangelische-termine.de) with shortcodes and a widget.
  * Author: habakuk
- * Version: 3.8.0
- * Requires at least: 5.0
+ * Version: 4.0.0
+ * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author URI: https://profiles.wordpress.org/habakuk/
  * License: GPLv2 or later
@@ -40,7 +40,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ET_VERSION', '3.8.0' );
+define( 'ET_VERSION', '4.0.0' );
+
+// Identifies the content of a ZIP: .github/scripts/build-release.sh fills it in. So two ZIPs with the same version number differ.
+define( 'ET_BUILD', '' );
+
+// Version of the scripts and stylesheets in their addresses.
+define( 'ET_ASSET_VERSION', '' === ET_BUILD ? ET_VERSION : ET_VERSION . '.' . ET_BUILD );
 
 define( 'ET_DEBUG', false );
 
@@ -86,9 +92,9 @@ class evangtermine {
 		// Skripte und Stylesheets des Mini-Kalenders registrieren.
 		add_action( 'wp_enqueue_scripts', array( 'Evangtermine_ShortcodeMinical', 'registerAssets' ) );
 
-		// Filter der Besucher im JSON-Modus: 3.x-Parameter weiterleiten, Seiten mit Filter nicht indexieren.
+		// Filter der Besucher im JSON-Modus: 3.x-Parameter weiterleiten.
 		add_action( 'template_redirect', array( 'Evangtermine_Filters', 'maybe_redirect_legacy' ) );
-		add_filter( 'wp_robots', array( 'Evangtermine_Filters', 'robots' ) );
+		add_action( 'template_redirect', array( 'Evangtermine_Datacache', 'browsers_ask_again' ), 20 );
 
 		// shortcode für den Teaser einbinden.
 		add_shortcode( 'et_teaser', array( 'Evangtermine_ShortcodeTeaser', 'etTeaser' ) );
@@ -108,9 +114,20 @@ class evangtermine {
 		// Bild-Proxy (Issue #121): täglicher Aufräum-Job für die lokal gespeicherten Bilder.
 		Evangtermine_Imageproxy::registerHooks();
 
+		// Einmaliges Upgrade auf 4.0: Modus, Basisseite, Auswahl der Veranstaltungen mit eigener Seite (#123).
+		Evangtermine_Upgrade::register();
+		// Caches leeren: nach einem Update und nach geänderten Einstellungen (#292).
+		Evangtermine_Cachepurge::register();
+
 		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
 		Evangtermine_Basepage::register();
 		Evangtermine_Eventpage::register();
+		// Popup der Veranstaltungsseiten (#118).
+		Evangtermine_Eventpopup::register();
+		// Meta-Angaben und strukturierte Daten der Veranstaltungsseiten, noindex (#113, #114).
+		Evangtermine_Seo::register();
+		// Sitemap der Veranstaltungsseiten (#115).
+		Evangtermine_Sitemap::register();
 
 		// shortcode für den Mini-Kalender.
 		add_shortcode( 'et_minical', array( 'Evangtermine_ShortcodeMinical', 'etMinical' ) );
@@ -132,6 +149,7 @@ function evangtermine_register_widget() { // phpcs:ignore Universal.Files.Separa
 // Aufräum-Job der Bilder beim Deaktivieren entfernen (Issue #121).
 register_deactivation_hook( __FILE__, array( 'Evangtermine_Imageproxy', 'unscheduleCleanup' ) );
 register_deactivation_hook( __FILE__, array( 'Evangtermine_Basepage', 'on_deactivation' ) );
+register_deactivation_hook( __FILE__, array( 'Evangtermine_Sitemap', 'unschedule' ) );
 
 new evangtermine();
 

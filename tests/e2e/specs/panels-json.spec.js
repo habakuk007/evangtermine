@@ -1,8 +1,9 @@
 // JSON mode (issue #120): et_panels renders from the JSON interface with the own template. No remote script, no request of
 // the browser to the calendar host, images from the image proxy, the click target is the one of 3.x (D29).
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
-test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
+// Without event pages: the links are those of 3.x. The links to the event pages are tested in scope.spec.js.
+test.use( { setup: { event_pages: false, options: { evangtermine_mode: 'json' } } } );
 
 const PANELS = '/et-panels/';
 const HOST = 'www.evangelische-termine.de';
@@ -24,11 +25,25 @@ test.describe( 'et_panels in the JSON mode', () => {
 		const tiles = page.locator( '.et_panel .thumbnail' );
 		await expect( tiles.nth( 0 ).locator( '.et-datum' ) ).toHaveText( 'Do, 12.11.2026 14:30-16:30 Uhr' );
 		await expect( tiles.nth( 0 ).locator( 'h5' ) ).toHaveText( 'Offener Kreis' );
+		// Browsers tell screen readers this level; getByRole() of Playwright only knows the one of the tag.
+		await expect( tiles.nth( 0 ).locator( 'h5' ) ).toHaveAttribute( 'aria-level', '2' );
+		// The time stays on one line in a narrow tile (#345).
+		const lines = await tiles.nth( 0 ).evaluate( ( tile ) => {
+			tile.style.width = '9rem';
+			const count = tile.querySelector( '.et_time' ).getClientRects().length;
+			tile.style.width = '';
+			return count;
+		} );
+		expect( lines ).toBe( 1 );
 		await expect( tiles.nth( 0 ).locator( '.caption p' ).first() ).toHaveText( 'Gemeindehaus Musterstadt' );
 		await expect( tiles.nth( 1 ).locator( '.et-datum' ) ).toHaveText( 'Do, 12.11.2026 19:30 Uhr' );
 		// Several days: the text of the calendar.
 		await expect( tiles.nth( 3 ).locator( '.et-datum' ) ).toHaveText( 'Sonntag, 15.11. 10 Uhr - Dienstag, 17.11. 12 Uhr' );
 		await expect( tiles.nth( 2 ).locator( '.et_subtitle' ) ).toHaveText( 'Bach & Buxtehude' );
+		// Only highlights (regional and of the organiser) have the golden edge (#343).
+		await expect( page.locator( '.et_panel .et_tile_highlight h5' ) ).toHaveText( [ 'Freizeit am Meer', 'Seniorennachmittag' ] );
+		await expect( tiles.nth( 3 ) ).toHaveCSS( 'border-top-color', 'rgb(173, 123, 0)' );
+		await expect( tiles.nth( 0 ) ).toHaveCSS( 'border-top-color', 'rgb(221, 221, 221)' );
 	} );
 
 	test( 'every tile links to the event on the calendar host in a new window, as in 3.x', async ( { page } ) => {
@@ -66,13 +81,13 @@ test.describe( 'et_panels in the JSON mode', () => {
 			expect( new URL( src ).origin ).toBe( new URL( baseURL ).origin );
 			expect( src ).toContain( '/uploads/evangtermine/' );
 		}
-		// The copyright is always shown, the alt text falls back to the title.
-		await expect( page.locator( '.et_panel .et_caption' ).first() ).toHaveText( '© E2E' );
+		// The credits are on the event page and in the popup; the alt text falls back to the title.
+		await expect( page.locator( '.et_panel .et_caption' ) ).toHaveCount( 0 );
 		await expect( images.first() ).toHaveAttribute( 'alt', 'Offener Kreis' );
 		// All events of the mock share one image URL: one download, and the page never needs the calendar host in the browser.
 		expect( await site.requests( page, { module: 'image' } ) ).toHaveLength( 1 );
 		// Only WordPress core's own avatar requests (admin bar of the logged-in test user) are allowed.
-		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
+		expect( page.externalRequests.filter( ( href ) => ! isAvatar( href ) ) ).toEqual( [] );
 	} );
 
 	test( 'tiles without a usable image show the date and no broken image', async ( { page, site } ) => {
@@ -80,7 +95,19 @@ test.describe( 'et_panels in the JSON mode', () => {
 		await visit( page, PANELS );
 		await expect( page.locator( '.et_panel .thumbnail' ) ).toHaveCount( 6 );
 		await expect( page.locator( '.et_panel img' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.et_panel .et_placeholder' ) ).toHaveCount( 6 );
 		await expect( page.locator( '.et_panel .et-datum' ).first() ).toBeVisible();
+	} );
+
+	test( 'without an event image: the image of the place, else a placeholder (#311)', async ( { page } ) => {
+		await visit( page, PANELS );
+		const place = page.locator( '.et_panel .pan1', { hasText: 'Eltern-Kind-Gruppe' } );
+		await expect( place.locator( 'img' ) ).toHaveAttribute( 'alt', 'Gemeindehaus von außen' );
+
+		const none = page.locator( '.et_panel .pan1', { hasText: 'Seniorennachmittag' } );
+		await expect( none.locator( 'img' ) ).toHaveCount( 0 );
+		await expect( none.locator( '.et_placeholder' ) ).toBeVisible();
+		await expect( none.locator( '.et_placeholder' ) ).toHaveAttribute( 'aria-hidden', 'true' );
 	} );
 
 	test( 'a failing calendar host shows a message', async ( { page, site } ) => {
@@ -108,8 +135,8 @@ test.describe( 'et_panels in the JSON mode: tiles', () => {
 				const link = tile.querySelector( '.detailbutton' ).getBoundingClientRect();
 				const above = tile.querySelector( '.et_details' ).previousElementSibling.getBoundingClientRect();
 				const date = tile.querySelector( '.et-datum' ).getBoundingClientRect();
-				const credit = tile.querySelector( '.et_caption' );
-				if ( credit && credit.getBoundingClientRect().top < date.bottom - 0.5 ) {
+				// The date does not cover the image (#312).
+				if ( date.top < tile.querySelector( '.imagecontainer' ).getBoundingClientRect().bottom - 0.5 ) {
 					return true;
 				}
 				return link.bottom > tile.getBoundingClientRect().bottom + 0.5 || above.bottom > link.top + 0.5;
@@ -126,12 +153,9 @@ test.describe( 'et_panels in the JSON mode: tiles', () => {
 			canvas.height = 500;
 			const image = new Image();
 			image.src = canvas.toDataURL();
-			const credit = document.createElement( 'div' );
-			credit.className = 'et_caption';
-			credit.textContent = '© Fotografin Erika Beispiel, Musterstadt, CC BY-SA 4.0';
 			const area = document.querySelector( '.et_panel .imagecontainer' );
-			area.querySelectorAll( 'img, .et_caption' ).forEach( ( old ) => old.remove() );
-			area.append( image, credit );
+			area.querySelectorAll( 'img' ).forEach( ( old ) => old.remove() );
+			area.append( image );
 			await image.decode();
 			document.querySelectorAll( '.et_panel h5' )[ 4 ].textContent = 'Ein sehr langer Titel, der niemals in drei Zeilen passt '.repeat( 6 );
 			document.querySelector( '.et_panel .et_subtitle' ).textContent = 'Ein langer Untertitel '.repeat( 12 );
@@ -221,7 +245,7 @@ test.describe( 'et_panels in the JSON mode: load more', () => {
 		expect( routeRequests ).toHaveLength( 1 );
 		expect( routeRequests[ 0 ] ).toContain( 'page=2' );
 		// Only the own site: no request of the browser to the calendar host, the page of the browser is the same.
-		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
+		expect( page.externalRequests.filter( ( href ) => ! isAvatar( href ) ) ).toEqual( [] );
 		expect( page.url() ).toMatch( /\/et-panels\/$/ );
 		// The new tiles are the same as the others (class names, links to the event).
 		await expect( page.locator( '.et_panel a.detailbutton' ).nth( 7 ) ).toHaveAttribute( 'href', /veranstaltung_im_detail\d+\.html$/ );
@@ -233,6 +257,17 @@ test.describe( 'et_panels in the JSON mode: load more', () => {
 		await expect( page.locator( '.et_panel a.et_loadbutton' ) ).toHaveCount( 0 );
 		await expect( page.locator( 'script[src*="et_panels_more.js"]' ) ).toHaveCount( 0 );
 		await expect( page.locator( '.et_panel a.et_loadprev' ) ).toHaveAttribute( 'href', /\/et-panels\/$/ );
+	} );
+
+	test( 'browsers do not keep an answer without the number of events (#336)', async ( { page, request, site } ) => {
+		await visit( page, PANELS );
+		const url = await page.locator( '.et_panel a.et_loadbutton' ).getAttribute( 'data-et-url' );
+		expect( ( await request.get( `${ url }&page=2` ) ).headers()[ 'cache-control' ] ).toMatch( /^public, max-age=\d+$/ );
+		await site.call( 'clear-all' );
+		await site.config( { fail: 'count' } );
+		const incomplete = await request.get( `${ url }&page=2` );
+		expect( incomplete.status() ).toBe( 200 );
+		expect( incomplete.headers()[ 'cache-control' ] ).toContain( 'no-store' );
 	} );
 
 	test( 'the route answers only signed requests and valid pages', async ( { page, request } ) => {

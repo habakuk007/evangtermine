@@ -45,6 +45,7 @@ class Evangtermine_Eventmodel {
 			'subtitle'          => self::str( $raw, 'SUBTITLE' ),
 			'status'            => self::str( $raw, '_event_STATUS' ),
 			'highlight'         => self::str( $raw, '_event_HIGHLIGHT' ),
+			'internal'          => 0 === stripos( self::str( $raw, '_event_DESTINATION' ), 'intern' ), // The calendar sends "intern" or "öffentlich" (checked 2026-12-26).
 			'mode'              => 'jeweils' === $mode ? 'jeweils' : 'vonbis',
 			'all_day'           => '' !== self::str( $raw, 'allDay' ) && '0' !== self::str( $raw, 'allDay' ),
 			'start'             => self::str( $raw, 'START' ),
@@ -57,6 +58,10 @@ class Evangtermine_Eventmodel {
 			'description'       => self::str( $raw, '_event_LONG_DESCRIPTION' ),
 			'description_short' => self::str( $raw, '_event_SHORT_DESCRIPTION' ),
 			'link'              => self::str( $raw, '_event_LINK' ),
+			'form'              => array( // Web form of the event, for example a registration (#308).
+				'id'    => self::str( $raw, '_poll_ID' ),
+				'label' => self::str( $raw, '_webform_LINKNAME' ),
+			),
 			'type'              => self::str( $raw, '_event_EVENTTYPE' ),
 			'course_type'       => self::str( $raw, '_event_COURSETYPE' ),
 			'people'            => self::str( $raw, '_event_PEOPLE' ),
@@ -113,6 +118,8 @@ class Evangtermine_Eventmodel {
 			'detail'            => null,
 		);
 
+		$event['sunday'] = self::sunday_name( $event, self::str( $raw, 'LITURG_BEZ' ) );
+
 		if ( null !== $detail ) {
 			$event['detail'] = array();
 			foreach ( $detail as $label => $html ) {
@@ -122,6 +129,35 @@ class Evangtermine_Eventmodel {
 			}
 		}
 		return $event;
+	}
+
+	/**
+	 * Name of the Sunday in the church year ("7. Sonntag nach Trinitatis"), which the calendar sends with the date.
+	 *
+	 * Not for weekdays, which the calendar names on some feasts, and not for an event of several days: the name belongs to the first
+	 * day only, beside a range of dates it would be wrong. A night until Monday morning still is one day.
+	 *
+	 * @param array  $event Event with `start_date`, `start_rfc` and `end_rfc`.
+	 * @param string $name  Name from the calendar.
+	 * @return string Empty if there is nothing to show.
+	 */
+	private static function sunday_name( array $event, $name ) {
+		if ( '' === $name || '' === $event['start_date'] || '0' !== gmdate( 'w', (int) strtotime( $event['start_date'] . ' 12:00:00 UTC' ) ) ) {
+			return '';
+		}
+		if ( ! self::valid_rfc( $event['start_rfc'] ) || ! self::valid_rfc( $event['end_rfc'] ) ) {
+			return $name;
+		}
+		try {
+			// At most until the same time on Monday: an event that lasts the whole day may be sent with the end 24:00. By the clock,
+			// not in seconds: the Sunday on which summer time ends has 25 hours.
+			$zone  = new DateTimeZone( self::TIMEZONE );
+			$start = ( new DateTimeImmutable( $event['start_rfc'] ) )->setTimezone( $zone );
+			$end   = ( new DateTimeImmutable( $event['end_rfc'] ) )->setTimezone( $zone );
+			return $end > $start->modify( '+1 day' ) ? '' : $name;
+		} catch ( Exception $e ) {
+			return $name;
+		}
 	}
 
 	/**
@@ -183,5 +219,41 @@ class Evangtermine_Eventmodel {
 	 */
 	private static function str( array $raw, $name ) {
 		return ( isset( $raw[ $name ] ) && is_scalar( $raw[ $name ] ) ) ? trim( (string) $raw[ $name ] ) : '';
+	}
+
+	/**
+	 * Date text of the calendar (`DATUM`, "Montag, 11.1. 19:30-21:30 Uhr") with the year, which it leaves out.
+	 *
+	 * @param array $event Normalised event.
+	 * @return string Empty if there is no text.
+	 */
+	public static function date_with_year( array $event ) {
+		$text  = isset( $event['date_text'] ) && is_scalar( $event['date_text'] ) ? trim( (string) $event['date_text'] ) : '';
+		$year  = static function ( $key ) use ( $event ) {
+			return isset( $event[ $key ] ) && is_string( $event[ $key ] ) && preg_match( '/^([1-9]\d{3})-/', $event[ $key ], $found ) ? $found[1] : '';
+		};
+		$start = $year( 'start_rfc' );
+		$end   = $year( 'end_rfc' );
+		if ( '' === $text || '' === $start ) {
+			return $text;
+		}
+		$first = 0;
+		// "11.1." but not "11.1.2027", "11.1. 2027" or a time like "19.30.".
+		return (string) preg_replace_callback(
+			'/\b\d{1,2}\.(0?[1-9]|1[0-2])\.(?!\s?\d{4}\b)(?!\d)( (?=\d))?/',
+			static function ( $found ) use ( &$first, $start, $end ) {
+				$month = (int) $found[1];
+				$value = $start;
+				if ( 0 === $first ) {
+					$first = $month;
+				} elseif ( '' !== $end ) {
+					$value = $end;
+				} elseif ( $month < $first ) {
+					$value = (string) ( (int) $start + 1 ); // Over New Year, and the calendar gives no usable end.
+				}
+				return rtrim( $found[0] ) . $value . ( isset( $found[2] ) ? ', ' : '' );
+			},
+			$text
+		);
 	}
 }

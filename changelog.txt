@@ -2,6 +2,31 @@
 
 Older entries of the plugin. The entries of the current versions are in readme.txt.
 
+= 3.7.2 =
+* Fixed: on smartphones the event popup could be cut off at the top, and its close button moved to a second row. The "Open in a new window" link of the popup is also easier to tap.
+* Fixed: on German sites parts of the interface were English when the language pack of WordPress.org was older than the plugin. Missing texts now come from the translations of the plugin.
+* Fixed: the contact person was shown with the surname twice. Lists are corrected as soon as the cached data expires.
+* Fixed: lists in the JSON mode showed blank lines between subtitle and description and for empty fields. The contact person now has its own line. If your own CSS uses `span.et_...` selectors, change them: subtitle, description, person and organiser are now `div` elements.
+* Fixed: a stray comma before the town in the event popup when the place has no street.
+* Fixed: the suggested privacy text now says that the event popups, like the mini calendar, send no address of the viewed page.
+* Fixed: after "Clear cache" the notice no longer shows again when the settings page is reloaded or saved.
+* Added: icons for the calendar, e-mail and "Open in a new window" links of the event popup.
+
+= 3.7.1 =
+* Fixed: in the JSON mode a click on an event of `[et_teaser]`, `[et_panels]` or the widget opened a new window. It now opens the detail view in a popup on the page; right click, middle click and visitors without JavaScript still get the page of the calendar in a new window. The suggested privacy text names these popups.
+* Fixed: in the JSON mode events over several days showed a long date ("Dienstag, 1.12. - …") instead of the short form of the other events.
+* Fixed: in the JSON mode events without an end time showed an end time one hour after the start.
+* Changed: the settings page shows the "Cache" section after the basic settings.
+
+= 3.7.0 =
+* Added: the JSON mode. The plugin builds the lists of `[et_veranstalter]`, `[et_teaser]`, `[et_panels]` and the widget itself from the JSON data of the calendar, with a new mobile-first stylesheet. A new install starts in it; after an update your site stays in the compatibility mode until you switch under "Settings" > "Evangelische Termine" (or with the shortcode attribute `mode` and the widget field "Output mode"). The detail view and `[et_minical]` stay as they are.
+* Added: a filter form and numbered paging for `[et_veranstalter]` in the JSON mode (attribute `filters`). The filters of a visitor are passed in the address as `et_` parameters; visitors cannot change the scope of the shortcode, and pages with a filter are not indexed.
+* Added: the "Load more events" button of `[et_panels]` in the JSON mode loads the next tiles from your own site; without JavaScript it is a link to the next page.
+* Added: in the JSON mode your server downloads the images of the lists once and stores them in `wp-content/uploads/evangtermine/`; visitors no longer load them from the calendar host.
+* Added: a cache for the JSON data with a setting for its lifetime, a "Clear cache" button and diagnostics on the settings page.
+* Added: German translations of the plugin (informal and formal address).
+* Changed: the code of the event pages planned for version 4.0.0 is part of the plugin but switched off. This version creates no page, no address and no setting for it.
+
 = 3.6.1 =
 * Fixed: the tiles of `[et_panels]` were far too narrow in themes with a narrow content column. The number of tiles per row now follows the width of the column, not of the browser window.
 * Fixed: the suggested privacy text is no longer built on `admin-ajax.php` and `admin-post.php` requests (including those of logged-out visitors).

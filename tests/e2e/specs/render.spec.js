@@ -152,8 +152,8 @@ test.describe( 'shortcodes and widget render', () => {
 		const data = await page.evaluate( () => window.etMinicalData );
 		expect( data.baseUrl ).toBeUndefined();
 		// The browser talks to the own site (proxy routes), not to the calendar host.
-		expect( data.eventsUrl ).toContain( 'evangtermine/v1/minical/events' );
-		expect( data.detailUrl ).toContain( 'evangtermine/v1/minical/detail' );
+		expect( data.eventsUrl ).toMatch( /evangtermine\/v1\/minical\/events\/?[?&]et_v=/ );
+		expect( data.detailUrl ).toMatch( /evangtermine\/v1\/minical\/detail\/?[?&]et_v=/ );
 		expect( data.parameters ).toMatchObject( { vid: 'all', region: '407' } );
 		expect( errors ).toEqual( [] );
 	} );

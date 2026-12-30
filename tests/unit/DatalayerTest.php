@@ -197,20 +197,21 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
 		$layer->answers['date=23.11.2026'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
 		$day                               = Evangtermine_Datalayer::build_day_params( array( 'vid' => '3123' ), '2026-11-23' );
-		$results                           = $layer->get_event_and_day( '8160643', $day );
+		$results                           = $layer->get_event_and_days( '8160643', array( $day ) );
 
 		$this->assertCount( 1, $layer->rounds );
 		$this->assertSame( 'ok', $results['event']['status'] );
-		$this->assertSame( 'ok', $results['day']['status'] );
+		$this->assertSame( 'ok', $results['days'][0]['status'] );
+		$this->assertSame( array( array( 'id' => '8160643' ) ), $results['days'][0]['data'], 'only the IDs are stored' );
 		$this->assertSame(
-			'https://calendar.example.test/json?date=23.11.2026&highlight=all&itemsPerPage=3000&own=all&past=2&vid=3123',
-			$layer->rounds[0]['day']['url']
+			'https://calendar.example.test/json?date=23.11.2026&dest=all&highlight=all&itemsPerPage=3000&own=all&past=2&vid=3123',
+			$layer->rounds[0]['day0']['url']
 		);
-		$this->assertSame( 3, $layer->rounds[0]['day']['timeout'] );
+		$this->assertSame( 3, $layer->rounds[0]['day0']['timeout'] );
 
 		// A second event of the same day only needs its own json?ID=.
 		$layer->answers['json?ID=8160644'] = array( 200, $this->event_body( $this->raw_event( array( 'ID' => '8160644' ) ) ) );
-		$layer->get_event_and_day( '8160644', $day );
+		$layer->get_event_and_days( '8160644', array( $day ) );
 		$this->assertSame( 1, $layer->count_requests( 'date=23.11.2026' ) );
 		$this->assertSame( 2, $layer->count_requests( 'json?ID=' ) );
 	}
@@ -354,43 +355,80 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$this->assertSame( 1, $layer->count_requests() );
 	}
 
-	public function test_cold_miss_limit_answers_rate_limited_without_remote_call(): void {
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
-		try {
-			$layer = $this->make_layer();
-			for ( $i = 1; $i <= 30; $i++ ) {
-				$layer->answers[ 'json?ID=' . $i ] = array( 200, 'Diese Veranstaltung existiert nicht.' );
-				$this->assertSame( 'deleted', $layer->get_event( (string) $i, array( 'limit_cold' => true ) )['status'] );
+	/**
+	 * Uses up the limit of the site; the next call of the data layer is another page view.
+	 */
+	private function use_up_the_limit(): void {
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) {
+				return 'evangtermine_cold_miss_limit' === $hook ? 0 : $value;
 			}
-			$result = $layer->get_event( '31', array( 'limit_cold' => true ) );
-			$this->assertSame( 'rate_limited', $result['status'] );
-			$this->assertSame( 30, $layer->count_requests() );
+		);
+		Evangtermine_Datacache::reset_cold_miss();
+	}
 
-			// Cached entries and callers without the option are not limited.
-			$this->assertSame( 'deleted', $layer->get_event( '5', array( 'limit_cold' => true ) )['status'] );
-			$layer->answers['json?ID=31'] = array( 200, 'Diese Veranstaltung existiert nicht.' );
-			$this->assertSame( 'deleted', $layer->get_event( '31' )['status'] );
-		} finally {
-			unset( $_SERVER['REMOTE_ADDR'] );
+	public function test_above_the_limit_there_is_no_remote_call(): void {
+		$layer = $this->make_layer();
+		$layer->answers['json?ID=5'] = array( 200, 'Diese Veranstaltung existiert nicht.' );
+		$this->assertSame( 'deleted', $layer->get_event( '5', array( 'limit_cold' => true ) )['status'] );
+		$this->use_up_the_limit();
+
+		$this->assertSame( 'rate_limited', $layer->get_event( '31', array( 'limit_cold' => true ) )['status'] );
+		$this->assertSame( 'rate_limited', $layer->get_list( array( 'q' => 'x' ), array( 'limit_cold' => true ) )['status'] );
+		$this->assertSame( 1, $layer->count_requests() );
+
+		// Cached entries, known events and callers without the option are not limited.
+		$this->assertSame( 'deleted', $layer->get_event( '5', array( 'limit_cold' => true ) )['status'] );
+		$layer->answers['json?ID=3'] = array( 200, 'Diese Veranstaltung existiert nicht.' );
+		$this->assertSame(
+			'deleted',
+			$layer->get_event(
+				'31',
+				array(
+					'limit_cold'  => true,
+					'known_event' => true,
+				)
+			)['status']
+		);
+		$this->assertSame( 'deleted', $layer->get_event( '32' )['status'] );
+	}
+
+	public function test_above_the_limit_a_stale_copy_is_served_without_a_refresh(): void {
+		$layer                             = $this->make_layer();
+		$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
+		$layer->get_event( '8160643' );
+		$this->expire_fresh();
+		$this->use_up_the_limit();
+		$result = $layer->get_event( '8160643', array( 'limit_cold' => true ) );
+		$this->assertSame( 'ok', $result['status'] );
+		$this->assertTrue( $result['stale'] );
+		$this->assertSame( 1, $layer->count_requests() );
+	}
+
+	public function test_the_stale_copy_of_a_visitor_search_lasts_one_hour(): void {
+		foreach ( array( array( false, 604800 ), array( true, 3600 ) ) as $case ) {
+			$this->expiry             = array();
+			$layer                    = $this->make_layer();
+			$layer->answers['/json?'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+			$layer->get_list( array( 'q' => $case[0] ? 'a' : 'b' ), array( 'visitor_input' => $case[0] ) );
+			$stale = array_filter(
+				$this->expiry,
+				function ( $key ) {
+					return 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_STALE );
+				},
+				ARRAY_FILTER_USE_KEY
+			);
+			$this->assertSame( array( $case[1] ), array_values( $stale ) );
 		}
 	}
 
-	public function test_cold_miss_limit_does_not_apply_when_a_stale_copy_exists(): void {
-		$_SERVER['REMOTE_ADDR'] = '203.0.113.7';
-		try {
-			$layer                             = $this->make_layer();
-			$layer->answers['json?ID=8160643'] = array( 200, $this->event_body( $this->raw_event() ) );
-			$layer->get_event( '8160643' );
-			$this->expire_fresh();
-			Evangtermine_Datacache::cold_miss_allowed( '203.0.113.7' );
-			for ( $i = 0; $i < 40; $i++ ) {
-				Evangtermine_Datacache::cold_miss_allowed( '203.0.113.7' );
-			}
-			$result = $layer->get_event( '8160643', array( 'limit_cold' => true ) );
-			$this->assertSame( 'ok', $result['status'] );
-		} finally {
-			unset( $_SERVER['REMOTE_ADDR'] );
-		}
+	public function test_events_of_a_list_are_known(): void {
+		$layer                    = $this->make_layer();
+		$layer->answers['/json?'] = array( 200, $this->list_body( array( $this->raw_event() ) ) );
+		$this->assertSame( '', $layer->known_event_date( '8160643' ) );
+		$layer->get_list( array( 'vid' => '1' ) );
+		$this->assertMatchesRegularExpression( '/^\d{4}-\d{2}-\d{2}$/', $layer->known_event_date( '8160643' ) );
+		$this->assertSame( 1, $layer->count_requests() );
 	}
 
 	public function test_unsafe_host_makes_no_request(): void {
@@ -458,6 +496,11 @@ class DatalayerTest extends Et_Data_Test_Case {
 				),
 			)
 		);
+		// Every request has its own hooks (Requests adds callbacks to them) with the certificates of WordPress.
+		$hooks = array_column( array_column( Requests::$batches[0], 'options' ), 'hooks' );
+		$this->assertCount( 2, $hooks );
+		$this->assertNotSame( $hooks[0], $hooks[1] );
+		$this->assertCount( 1, $hooks[1]->hooks['curl.before_multi_add'] );
 		$this->assertSame( 'A', $responses['a']['body'] );
 		$this->assertSame( 'B', $responses['b']['body'] );
 		$this->assertCount( 1, Requests::$batches );
@@ -544,6 +587,45 @@ class DatalayerTest extends Et_Data_Test_Case {
 		$this->assertSame( array( 'https://calendar.example.test/xml?b=1' ), $calls );
 		$this->assertSame( 'A', $responses['a']['body'] );
 		$this->assertSame( 'timeout', $responses['b']['error'] );
+		Requests::$answer = array();
+	}
+	public function test_a_timeout_in_the_parallel_round_is_not_repeated(): void {
+		Functions\when( 'wp_http_validate_url' )->justReturn( true );
+		Functions\when( 'is_wp_error' )->alias(
+			function ( $thing ) {
+				return $thing instanceof WP_Error;
+			}
+		);
+		$calls = array();
+		Functions\when( 'wp_remote_get' )->alias(
+			function ( $url ) use ( &$calls ) {
+				$calls[] = $url;
+				return new WP_Error( 'http_request_failed', 'timeout' );
+			}
+		);
+		Requests::$answer = array(
+			'a' => (object) array(
+				'status_code' => 200,
+				'body'        => 'A',
+			),
+			'b' => new RuntimeException( 'cURL error 28: Operation timed out' ),
+		);
+		$layer            = $this->make_layer();
+		$responses        = $layer->real_http_get_many(
+			array(
+				'a' => array(
+					'url'     => 'https://calendar.example.test/json?a=1',
+					'timeout' => 5,
+				),
+				'b' => array(
+					'url'     => 'https://calendar.example.test/xml?b=1',
+					'timeout' => 3,
+				),
+			)
+		);
+		$this->assertSame( array(), $calls );
+		$this->assertSame( 'A', $responses['a']['body'] );
+		$this->assertStringContainsString( 'timed out', $responses['b']['error'] );
 		Requests::$answer = array();
 	}
 
@@ -652,17 +734,6 @@ class DatalayerTest extends Et_Data_Test_Case {
 		);
 		$this->assertSame( array(), Requests::$batches );
 		$this->assertSame( 'S', $responses['b']['body'] );
-	}
-
-	/**
-	 * Expires all fresh entries but keeps the stale copies.
-	 */
-	private function expire_fresh(): void {
-		foreach ( array_keys( $this->transients ) as $key ) {
-			if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) ) {
-				unset( $this->transients[ $key ] );
-			}
-		}
 	}
 
 	/**

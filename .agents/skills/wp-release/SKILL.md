@@ -98,6 +98,8 @@ Fix any violations before committing.
 
 ### Step 6: Check that code of later versions is inactive
 
+> For releases below 4.0.0 only. From 4.0.0 on the event pages are active: use the upgrade tests (`tests/e2e/specs/upgrade.spec.js`) and [docs/dev/pilot-4.0.md](../../../docs/dev/pilot-4.0.md) instead, and still do check 2 (file list). An urgent fix for 3.8.x has to start from `master`.
+
 `develop` can already hold code of a later version (for example the 4.0.0 event pages, gated so that they switch on only with JSON mode **and** `ET_VERSION` >= 4.0.0, see `docs/specs/4.0-event-pages.md`; the gate's class name may change, so rely on the checks below, not on a symbol). A release must ship such code without any visible change. Do this on the release branch after the version bump and changelog are committed (steps 2-4) and before the release PR is merged; the tag is created later on `master`, and again on the built ZIP if the file set changed. Record the result in the release PR description (one line per check, what you ran and what you saw).
 
 **1. Version.** `Version:` in `evangtermine.php`, `ET_VERSION` and `Stable tag:` in `readme.txt` are all `X.Y.Z`, the version being released, and stay below `4.0.0` until the real 4.0.0 release. This guard is binding; the behavioural checks below are the second line of defence. Never bump to 4.0.0 early: that switches the event pages on.

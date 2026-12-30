@@ -1,8 +1,9 @@
 // JSON mode (issue #116): et_veranstalter, et_teaser and the widget render from the JSON interface with the own
 // templates. The click target is the one of 3.x (D29), the images are never downloaded while a list is rendered.
-const { test, expect, visit } = require( '../helpers' );
+const { test, expect, visit, isAvatar } = require( '../helpers' );
 
-test.use( { setup: { options: { evangtermine_mode: 'json' } } } );
+// Without event pages: the links are those of 3.x. The links to the event pages are tested in scope.spec.js.
+test.use( { setup: { event_pages: false, options: { evangtermine_mode: 'json' } } } );
 
 const LIST = '/et-veranstalter/';
 const SCOPE = 'vid="all" region="407" itemsperpage="5"';
@@ -160,13 +161,13 @@ test.describe( 'et_veranstalter', () => {
 		const list = page.locator( '.et_veranstalter' );
 		await expect( list.locator( '.et_content_title br' ) ).toHaveCount( 1 ); // Only the line break inside one description.
 
-		// Subtitle and description follow each other with the small CSS margin only.
+		// Subtitle and description follow each other with the small CSS margin only (6 px since #276).
 		const row = list.locator( '.et_content_row' ).nth( 2 );
 		const subtitle = await row.locator( '.et_content_subtitle' ).boundingBox();
 		const description = await row.locator( '.et_description' ).boundingBox();
 		const gap = description.y - ( subtitle.y + subtitle.height );
 		expect( gap ).toBeGreaterThanOrEqual( 0 );
-		expect( gap ).toBeLessThan( 5 );
+		expect( gap ).toBeLessThan( 8 );
 
 		// Event 1007 has neither description nor place.
 		await visit( page, `${ await site.page( 'et-show-organiser', `[et_veranstalter ${ SCOPE } show_organiser="show"]` ) }?et_page=2` );
@@ -211,6 +212,7 @@ test.describe( 'et_veranstalter', () => {
 		await pager.first().getByRole( 'link', { name: '2', exact: true } ).click();
 		await expect( page ).toHaveURL( /[?&]et_page=2(&|#|$)/ );
 		await expect( page.locator( '.et_veranstalter .et_link_title' ) ).toHaveText( [ 'Seniorennachmittag', 'Taizé-Andacht', 'Gottesdienst zum 2. Advent' ] );
+		await expect( page.locator( '.et_veranstalter .et_content_date .et_sunday' ) ).toHaveText( [ '2. Advent' ] );
 		await expect( pager.first().locator( '.current' ) ).toHaveText( '2' );
 		const requests = await site.requests( page, { module: 'json', pageID: '2' } );
 		expect( requests.length ).toBeGreaterThan( 0 );
@@ -265,7 +267,7 @@ test.describe( 'et_teaser and widget', () => {
 	test( 'a plain left click opens the event in a popup dialog, the link stays for a new window', async ( { page } ) => {
 		await visit( page, '/et-teaser/' );
 		const link = page.locator( '.et_teaser a.et_link_title' ).first();
-		await expect( link ).toHaveAttribute( 'data-et-popup', /\/minical\/detail\?ID=1001&sig=[0-9a-f]{16}$/ );
+		await expect( link ).toHaveAttribute( 'data-et-popup', /\/minical\/detail\?et_v=[^&]+&ID=1001&sig=[0-9a-f]{16}$/ );
 		// With the script the hint "(opens in a new window)" is hidden: the link opens the dialog.
 		await expect( link.locator( '.et_newwindow' ) ).toBeHidden();
 
@@ -385,7 +387,7 @@ test.describe( 'et_teaser and widget', () => {
 		await visit( page, '/et-teaser/' );
 		const dialog = page.locator( 'dialog.et_popup' );
 		const copy = dialog.getByRole( 'button', { name: 'Copy link' } );
-		const status = dialog.getByRole( 'status' );
+		const status = dialog.locator( '.et_popup_status' );
 		const clipboard = () => page.evaluate( () => navigator.clipboard.readText() );
 		await page.locator( '.et_teaser a.et_link_title' ).first().click();
 		await expect( status ).toHaveText( '' );
@@ -394,7 +396,7 @@ test.describe( 'et_teaser and widget', () => {
 		await expect( status ).toHaveText( 'Link copied' );
 		// Looks like the link next to it, also with the button colours of the theme and with focus.
 		await expect( copy ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
-		await expect( copy ).toHaveCSS( 'color', 'rgb(11, 92, 173)' );
+		await expect( copy ).toHaveCSS( 'color', 'rgb(89, 89, 89)' );
 		expect( await clipboard() ).toMatch( /^https:\/\/.+\/veranstaltung_im_detail1001\.html$/ );
 		await page.keyboard.press( 'Escape' );
 
@@ -492,7 +494,7 @@ test.describe( 'images and stylesheet', () => {
 		await expect( page.locator( '.et_veranstalter img, .et_sidebar img' ) ).toHaveCount( 0 );
 		expect( await site.requests( page, { module: 'image' } ) ).toHaveLength( 0 );
 		// Only WordPress core's own avatar requests (admin bar of the logged-in test user) are allowed.
-		expect( page.externalRequests.filter( ( href ) => 'secure.gravatar.com' !== new URL( href ).hostname ) ).toEqual( [] );
+		expect( page.externalRequests.filter( ( href ) => ! isAvatar( href ) ) ).toEqual( [] );
 	} );
 
 	test( 'the bundled stylesheet of 3.x is loaded, unless the site has its own', async ( { page, site } ) => {

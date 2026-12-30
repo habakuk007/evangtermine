@@ -91,20 +91,22 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 
 ## Settings
 
-`application/forms/options.php` registers seven options in the group `et_group`, each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost`. The names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite.
+`application/forms/options.php` registers the options in the group `et_group` (the layout of the page is in `settings-page.php`), each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_calendar_page`, `evangtermine_base_view`, `evangtermine_popup`, `evangtermine_internal_robots`, `evangtermine_matomo` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite.
 
 ## Filters and constants
 
 | Name | Type | Meaning |
 |------|------|---------|
 | `evangtermine_http_timeout` | filter | Timeout of the request in seconds, default 15, limited to 1 to 30 |
-| `evangtermine_cache_ttl` | filter | Lifetime of the teaser and widget cache in seconds, default 300, `0` switches it off |
+| `evangtermine_cache_ttl` | filter | Lifetime of the teaser, widget and mini calendar cache in seconds, default 300, `0` switches it off (a failed request of the mini calendar is still remembered for 45 seconds) |
 | `ET_DEFAULT_HOST`, `ET_DEFAULT_PROTOCOL`, `ET_OPTION_UNTIL`, `ET_DEFAULT_CHARSET` | constants | Defaults. They can be defined before the plugin loads (for example in `wp-config.php`); users override the host and protocol in the settings. Do not change the defaults in the plugin |
-| `evangtermine_cold_miss_limit` | filter | Data layer (4.0): remote fetches per client and minute for IDs that are not cached, default 30 |
-| `evangtermine_client_ip` | filter | Data layer: client address for that limit, default `REMOTE_ADDR` (sites behind a proxy set it) |
+| `evangtermine_cold_miss_limit` | filter | Data layer (4.0): page views per minute of the whole site that may fetch uncached data a visitor asked for (searches, filters, event pages), default 120 |
+| `evangtermine_known_event_limit` | filter | Data layer (4.0): the same limit for events the plugin knows from a list or the sitemap, default 600 |
 | `evangtermine_parallel_requests` | filter | Data layer: `false` sends all requests through `wp_remote_get()`; the parallel round is also skipped when external requests are blocked, a proxy is set or `pre_http_request`, `http_request_args` or `http_api_curl` have callbacks |
 | `evangtermine_remote_error` | action | Data layer: a remote fetch failed (type, HTTP code, message), also when the stale copy is served |
 | `ET_DEBUG` | constant | Console output in `Evangtermine_Debugging`, default `false` |
+
+The filters and actions of the event pages are listed in [event-page-api.md](event-page-api.md#filters-and-actions).
 
 With `WP_DEBUG` on, a failed fetch writes one line to the debug log (host and reason, no query string).
 
