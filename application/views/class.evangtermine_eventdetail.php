@@ -566,14 +566,17 @@ class Evangtermine_Eventdetail {
 		if ( ! empty( $place['image'] ) && is_array( $place['image'] ) ) {
 			$html .= self::figure( $place['image'], 'scaled', $name, 'et_place_image' );
 		}
-		$map = self::map_link( $place );
+		// Both links leave the website: the hidden text says so and names the place.
+		$hidden = '' !== $name ? ' (' . $name . ')' : '';
+		/* translators: Hidden text for screen readers after the text of a link that leaves the website. */
+		$hidden = '<span class="screen-reader-text">' . esc_html( $hidden . ' ' . __( '(external link)', 'evangtermine' ) ) . '</span>';
+		$map    = self::map_link( $place );
 		if ( '' !== $map ) {
-			$html .= '<p class="et_place_map"><a href="' . esc_url( $map ) . '" rel="noopener noreferrer">' . esc_html__( 'Show on OpenStreetMap', 'evangtermine' ) . ( '' !== $name ? '<span class="screen-reader-text"> (' . esc_html( $name ) . ')</span>' : '' ) . '</a></p>';
+			$html .= '<p class="et_place_map"><a href="' . esc_url( $map ) . '" rel="noopener noreferrer external">' . esc_html__( 'Show on OpenStreetMap', 'evangtermine' ) . $hidden . '</a></p>';
 		}
 		$google = self::shows_google_maps() ? self::google_link( $place ) : '';
 		if ( '' !== $google ) {
-			/* translators: Hidden text for screen readers after the link "Open in Google Maps". */
-			$html .= '<p class="et_place_map et_place_google"><a href="' . esc_url( $google ) . '" rel="noopener noreferrer external">' . esc_html__( 'Open in Google Maps', 'evangtermine' ) . '<span class="screen-reader-text"> ' . esc_html__( '(external link)', 'evangtermine' ) . '</span></a></p>';
+			$html .= '<p class="et_place_map et_place_google"><a href="' . esc_url( $google ) . '" rel="noopener noreferrer external">' . esc_html__( 'Open in Google Maps', 'evangtermine' ) . $hidden . '</a></p>';
 		}
 
 		if ( '' === $html ) {

@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-30T02:06:26+00:00\n"
+"PO-Revision-Date: 2026-12-30T02:19:01+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -1448,82 +1448,81 @@ msgstr "Wo:"
 msgid "each day %1$s to %2$s"
 msgstr "täglich %1$s bis %2$s"
 
-#: application/views/class.evangtermine_eventdetail.php:571
-msgid "Show on OpenStreetMap"
-msgstr "Auf OpenStreetMap anzeigen"
-
-#. translators: Hidden text for screen readers after the link "Open in Google Maps".
-#: application/views/class.evangtermine_eventdetail.php:576
-msgid "Open in Google Maps"
-msgstr "In Google Maps öffnen"
-
-#. translators: Hidden text for screen readers after the link "Open in Google Maps".
-#: application/views/class.evangtermine_eventdetail.php:576
+#. translators: Hidden text for screen readers after the text of a link that leaves the website.
+#: application/views/class.evangtermine_eventdetail.php:572
 msgid "(external link)"
 msgstr "(externer Link)"
 
-#: application/views/class.evangtermine_eventdetail.php:582
+#: application/views/class.evangtermine_eventdetail.php:575
+msgid "Show on OpenStreetMap"
+msgstr "Auf OpenStreetMap anzeigen"
+
+#: application/views/class.evangtermine_eventdetail.php:579
+msgid "Open in Google Maps"
+msgstr "In Google Maps öffnen"
+
+#: application/views/class.evangtermine_eventdetail.php:585
 #: application/views/class.evangtermine_listview.php:537
 msgid "Place"
 msgstr "Ort"
 
-#: application/views/class.evangtermine_eventdetail.php:776
+#: application/views/class.evangtermine_eventdetail.php:779
 msgid "Good to know"
 msgstr "Gut zu wissen"
 
-#: application/views/class.evangtermine_eventdetail.php:798
+#: application/views/class.evangtermine_eventdetail.php:801
 msgid "Tickets"
 msgstr "Tickets"
 
-#: application/views/class.evangtermine_eventdetail.php:818
+#: application/views/class.evangtermine_eventdetail.php:821
 msgid "Further information"
 msgstr "Weitere Angaben"
 
-#: application/views/class.evangtermine_eventdetail.php:972
+#: application/views/class.evangtermine_eventdetail.php:975
 msgid "Contact"
 msgstr "Kontakt"
 
-#: application/views/class.evangtermine_eventdetail.php:995
+#: application/views/class.evangtermine_eventdetail.php:998
 msgid "Published by:"
 msgstr "Veröffentlicht von:"
 
-#: application/views/class.evangtermine_eventdetail.php:1055
+#: application/views/class.evangtermine_eventdetail.php:1058
 msgid "Web:"
 msgstr "Web:"
 
-#: application/views/class.evangtermine_eventdetail.php:1078
+#: application/views/class.evangtermine_eventdetail.php:1081
 msgid "Open the web form"
 msgstr "Webformular öffnen"
 
-#: application/views/class.evangtermine_eventdetail.php:1092
+#: application/views/class.evangtermine_eventdetail.php:1095
 #: application/views/class.evangtermine_listview.php:519
 msgid "Category"
 msgstr "Kategorie"
 
-#: application/views/class.evangtermine_eventdetail.php:1093
+#: application/views/class.evangtermine_eventdetail.php:1096
 #: application/views/class.evangtermine_listview.php:522
 msgid "Target group"
 msgstr "Zielgruppe"
 
-#: application/views/class.evangtermine_eventdetail.php:1094
+#: application/views/class.evangtermine_eventdetail.php:1097
 #: application/views/class.evangtermine_listview.php:553
 msgid "Accessibility"
 msgstr "Barrierefreiheit"
 
-#: application/views/class.evangtermine_eventdetail.php:1096
+#: application/views/class.evangtermine_eventdetail.php:1099
 #: application/views/class.evangtermine_listview.php:559
 msgid "Language"
 msgstr "Sprache"
 
-#: application/views/class.evangtermine_eventdetail.php:1120
+#: application/views/class.evangtermine_eventdetail.php:1123
 msgid "Add to calendar (iCal)"
 msgstr "Zum Kalender hinzufügen (iCal)"
 
-#: application/views/class.evangtermine_eventdetail.php:1124
+#: application/views/class.evangtermine_eventdetail.php:1127
 msgid "Share"
 msgstr "Teilen"
 
-#: application/views/class.evangtermine_eventdetail.php:1128
+#: application/views/class.evangtermine_eventdetail.php:1131
 msgid "Print"
 msgstr "Drucken"
 

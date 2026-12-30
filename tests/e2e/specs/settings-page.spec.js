@@ -100,7 +100,7 @@ test( 'the link to Google Maps is on by default and can be switched off', async 
 	const link = page.locator( '.et_place_google a' );
 	await visit( page, '/veranstaltung/1001/' );
 	await expect( link ).toHaveAttribute( 'href', 'https://www.google.com/maps/search/?api=1&query=48.1%2C11.5' );
-	await expect( link ).toHaveAccessibleName( 'Open in Google Maps (external link)' );
+	await expect( link ).toHaveAccessibleName( 'Open in Google Maps (Gemeindehaus Musterstadt) (external link)' );
 	expect( page.externalRequests.filter( ( url ) => /google|gstatic/.test( url ) ), 'requests to Google without a click' ).toEqual( [] );
 	await visit( page, OPTIONS_PAGE );
 	const box = page.locator( '#et_option_google_maps' );

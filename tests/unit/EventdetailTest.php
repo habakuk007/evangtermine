@@ -468,7 +468,7 @@ class EventdetailTest extends Et_Test_Case {
 
 	public function test_google_maps_link_and_its_setting(): void {
 		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
-		$this->assertStringContainsString( 'href="https://www.google.com/maps/search/?api=1&amp;query=48.333697%2C10.901513" rel="noopener noreferrer external">Open in Google Maps<span class="screen-reader-text"> (external link)</span></a>', $html );
+		$this->assertStringContainsString( 'href="https://www.google.com/maps/search/?api=1&amp;query=48.333697%2C10.901513" rel="noopener noreferrer external">Open in Google Maps<span class="screen-reader-text"> (Kirche) (external link)</span></a>', $html );
 
 		$place = array(
 			'name'   => 'Kirche',
