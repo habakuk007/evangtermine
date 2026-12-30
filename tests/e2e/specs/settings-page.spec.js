@@ -95,6 +95,24 @@ test( 'saving with the collapsed part keeps its values and names them', async ( 
 	await expect( page.getByLabel( 'Organizer IDs, row 1' ) ).toHaveValue( '777' );
 } );
 
+test( 'the link to Google Maps is on by default and can be switched off', async ( { page, site } ) => {
+	await start( site );
+	const link = page.locator( '.et_place_google a' );
+	await visit( page, '/veranstaltung/1001/' );
+	await expect( link ).toHaveAttribute( 'href', 'https://www.google.com/maps/search/?api=1&query=48.1%2C11.5' );
+	await expect( link ).toHaveAccessibleName( 'Open in Google Maps (external link)' );
+	expect( page.externalRequests.filter( ( url ) => /google|gstatic/.test( url ) ), 'requests to Google without a click' ).toEqual( [] );
+	await visit( page, OPTIONS_PAGE );
+	const box = page.locator( '#et_option_google_maps' );
+	await expect( box ).toBeChecked();
+	await box.uncheck();
+	await save( page );
+	await expect( box ).not.toBeChecked();
+	await visit( page, '/veranstaltung/1001/' );
+	await expect( page.locator( '.et_event_place' ) ).toBeVisible();
+	await expect( link ).toHaveCount( 0 );
+} );
+
 test( 'the checkbox for Matomo is switched on and off, also with the second button', async ( { page, site } ) => {
 	await start( site );
 	await openExperts( page );

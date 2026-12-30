@@ -52,7 +52,7 @@ This plugin fetches the events live from an external service: Evangelische Termi
 * **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (`?etID=`) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
 * **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (`?etID=`) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
 * **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
-* **Links:** an event page can link to the place on OpenStreetMap and to the web form of the event on the calendar. Nothing is loaded from there before a visitor clicks the link.
+* **Links:** an event page can link to the place on OpenStreetMap and Google Maps (setting "Map of the place") and to the web form of the event on the calendar. Nothing is loaded from there before a visitor clicks the link.
 * **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
 * **Terms of use of the service:** [https://www.evangelische-termine.de/nutzungsbedingungen](https://www.evangelische-termine.de/nutzungsbedingungen) (announced, not yet published)
@@ -202,6 +202,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 == Changelog ==
 
+= 4.1.0 =
+* Added: a link to Google Maps at the place of an event, next to the link to OpenStreetMap. Nothing is loaded from Google before a click. The setting "Map of the place" switches it off.
+
 = 4.0.0 =
 * Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.
 * Added: the setting "Events with their own page" for sites with several organisers or deaneries. Other events keep the link to the calendar; a button in the settings includes them.
@@ -260,6 +263,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 4.1.0 =
+New: the pages and popups of events have a link to Google Maps at the place. Nothing is loaded from Google before a visitor clicks it. You can switch it off under Settings > Evangelische Termine, "Map of the place".
 
 = 4.0.0 =
 Every event gets its own page on your site. Most sites switch to the JSON mode; a notice then has a link back. Check the pages with your events, above all if you use your own CSS, and update your privacy policy. Requires WordPress 5.8.

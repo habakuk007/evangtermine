@@ -30,6 +30,7 @@ Für alle:
 | Dekanats-ID | `region` | leer | eine dreistellige Dekanatsnummer, mehrere mit Komma getrennt |
 | Laufende Termine | `until` | bis zum Ende anzeigen | `yes` (bis zum Ende anzeigen) oder `no` (ab dem Beginn ausblenden) |
 | Seite mit allen Terminen | `evangtermine_calendar_page` | automatisch | eine veröffentlichte Seite |
+| Karte des Ortes: Link zu Google Maps | `evangtermine_google_maps` | an | `1` (an) oder `0` (aus) |
 
 Für Experten:
 
@@ -67,7 +68,7 @@ Mit „Bis zum Ende anzeigen“ bleibt ein Termin in der Liste, bis er zu Ende i
 
 ## Seiten der Termine
 
-Diese Einstellungen gibt es nur im JSON-Modus: „Seite mit allen Terminen“ und im Bereich für Experten „Klick auf einen Termin“, „Interne Termine“, „Statistik“, „Veranstaltungsseite“, „Veranstaltungsseite ohne Termin“ und „Termine mit eigener Seite“. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
+Diese Einstellungen gibt es nur im JSON-Modus: „Seite mit allen Terminen“, „Karte des Ortes“ und im Bereich für Experten „Klick auf einen Termin“, „Interne Termine“, „Statistik“, „Veranstaltungsseite“, „Veranstaltungsseite ohne Termin“ und „Termine mit eigener Seite“. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
 
 ## CSS-Datei
 
