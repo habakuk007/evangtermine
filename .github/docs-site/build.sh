@@ -16,6 +16,10 @@ url="$(sed -n 's/^site_url: *//p' "$next/mkdocs.yml" | tr -d '\r')"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
+# While the released version is not on WordPress.org yet, the version bar says so. Empty both when it is there.
+wporg_version="3.8.0"            # the version WordPress.org offers
+wporg_date="Mitte Januar 2027"   # when the released version follows
+
 version_of() {
 	sed -n 's/^ \* Version: *\([0-9.]*\).*/\1/p' "$1/evangtermine.php" | head -n 1
 }
@@ -42,6 +46,8 @@ extra:
   channel: $2
   version: '$4'
   other: '$5'
+  wporg_version: '$wporg_version'
+  wporg_date: '$wporg_date'
 extra_css:
   - assets/versions.css
 extra_javascript:

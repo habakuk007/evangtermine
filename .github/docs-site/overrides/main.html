@@ -16,7 +16,11 @@
 		</p>
 	{% else %}
 		<p class="et-version">
-			<span>Sie lesen die Dokumentation zur <strong>aktuellen Version{{ " " ~ config.extra.version if config.extra.version }}</strong>.</span>
+			{% if config.extra.wporg_version %}
+				<span>Sie lesen die Dokumentation zur <strong>Version {{ config.extra.version }}</strong>. Bei WordPress.org ist sie ab {{ config.extra.wporg_date }} erhältlich, bis dahin gibt es dort <strong>Version {{ config.extra.wporg_version }}</strong>.</span>
+			{% else %}
+				<span>Sie lesen die Dokumentation zur <strong>aktuellen Version{{ " " ~ config.extra.version if config.extra.version }}</strong>.</span>
+			{% endif %}
 			<a href="{{ base_url.rstrip('/') }}/next/">Zur kommenden Version{{ " " ~ config.extra.other if config.extra.other }} wechseln</a>
 		</p>
 	{% endif %}
