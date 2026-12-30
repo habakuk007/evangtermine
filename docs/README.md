@@ -6,7 +6,7 @@ Diese Dokumentation gehört zum WordPress-Plugin „Evangelische Termine“. Es 
 
 Die Texte für Anwender sind auf Deutsch, die Seiten für Entwickler auf Englisch.
 
-Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt`. Fragen zur Nutzung beantwortet das [Support-Forum](https://de.wordpress.org/support/plugin/evangtermine/).
+Eine kurze Beschreibung steht auch in der [README](https://github.com/habakuk007/evangtermine/blob/master/README.md) und in der `readme.txt`. Fragen zur Nutzung beantwortet das [Support-Forum](https://wordpress.org/support/plugin/evangtermine/).
 
 ## Was ist Evangelische Termine?
 
