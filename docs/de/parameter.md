@@ -11,7 +11,7 @@ Diese Attribute gelten, wo nichts anderes steht, für alle vier Shortcodes: `[et
 | Attribut | Bedeutung | Standard | Beispiel |
 |----------|-----------|----------|----------|
 | `vid` | Veranstalter-ID; mehrere IDs mit Komma getrennt; `all` zusammen mit `region` | Einstellung „Veranstalter-ID“ | `vid="952,988"` |
-| `region` | Dekanats-Nummer (dreistellig); mehrere mit Komma getrennt | Einstellung „Dekanats-ID“ | `region="201"` |
+| `region` | Dekanats-Nummer (drei bis sechs Ziffern); mehrere mit Komma getrennt | Einstellung „Dekanats-ID“ | `region="201"` |
 | `eventtype` | Kategorie; ein vorangestelltes `-` schließt sie aus; mehrere mit Komma getrennt | leer | `eventtype="-1"` |
 | `highlight` | `all` (alle Termine) oder `high` (nur Highlights) | `all` | `highlight="high"` |
 | `people` | Zielgruppen; mehrere mit Komma getrennt | `0` (alle) | `people="5"` |

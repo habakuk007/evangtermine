@@ -52,7 +52,7 @@ class NamesTest extends Et_Data_Test_Case {
 		$this->transients = array();
 
 		$layer                                = $this->make_layer();
-		$layer->answers['subregions.json'] = array( 200, '[{"id":407,"name":"Weilheim"}]' );
+		$layer->answers['subregions.json'] = array( 200, '[{"id":407,"name":"Weilheim"},{"id":19022,"name":"Bielefeld"}]' );
 		Evangtermine_Names::load( 'region', '407,123', $layer );
 		$this->assertSame(
 			array(
@@ -61,6 +61,8 @@ class NamesTest extends Et_Data_Test_Case {
 			),
 			Evangtermine_Names::known( 'region', '407,123' )
 		);
+		Evangtermine_Names::load( 'region', '19022', $layer );
+		$this->assertSame( array( 19022 => 'Bielefeld' ), Evangtermine_Names::known( 'region', '19022' ) );
 	}
 
 	public function test_empty_values_and_many_ids(): void {

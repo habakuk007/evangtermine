@@ -9,7 +9,7 @@ Mehrere Werte eines Parameters trennen Sie mit Komma (ODER). Bei `eventtype` und
 | Parameter | Bedeutung | Werte |
 |-----------|-----------|-------|
 | `vid` | Veranstalter-ID | Ihre eigene steht nach der Anmeldung im Kalender rechts oben; die eines anderen Veranstalters ganz unten auf der Detailseite eines seiner Termine. Mehrere mit Komma: `562,573,654` |
-| `region` | Dekanat | dreistellige Dekanatsnummer, siehe unten |
+| `region` | Dekanat | Dekanatsnummer, siehe unten |
 | `kk` | Kirchenkreis | einstellig, 1 bis 6 |
 | `own` | Termine, die der Veranstalter von anderen übernommen hat | `all` (mit) oder `own` (nur eigene) |
 | `dest` | Sichtbarkeit | `extern`, `intern` oder `all`. Als „intern“ eingegebene Termine sind über `dest=intern` oder `dest=all` öffentlich abrufbar, zeigen Sie sie nur bewusst an. |
@@ -78,7 +78,9 @@ Jeder Termin ist `low` (normal), `rhigh` (Highlight des Veranstalters, wichtig i
 
 ## Dekanatsnummern (`region`)
 
-Die Dekanatsnummer besteht aus den ersten drei Ziffern der KRO-Nummer. `999` steht für bayernweite Termine; der Filter `region=999` liefert nur Termine mit genau dieser Zuordnung, nicht die der anderen Dekanate.
+Die Nummern gelten für den Kalender in Bayern. Andere Kalender haben eigene Nummern, zum Beispiel fünfstellige in Westfalen; `https://<Host>/service/subregions.json` listet sie auf.
+
+In Bayern besteht die Dekanatsnummer aus den ersten drei Ziffern der KRO-Nummer. `999` steht für bayernweite Termine; der Filter `region=999` liefert nur Termine mit genau dieser Zuordnung, nicht die der anderen Dekanate.
 
 | Kirchenkreis | Dekanate |
 |--------------|----------|
