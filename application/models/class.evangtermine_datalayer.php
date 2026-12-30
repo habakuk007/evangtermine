@@ -108,28 +108,48 @@ class Evangtermine_Datalayer {
 	 *                    null on an error.
 	 */
 	public function fetch_list( array $params, $timeout ) {
-		$job = $this->list_job( $params, array() );
-		if ( '' === $job['url'] ) {
-			return null;
-		}
-		$responses = $this->http_get_many(
-			array(
-				'list' => array(
+		$lists = $this->fetch_lists( array( $params ), $timeout, 'sitemap' );
+		return $lists[0];
+	}
+
+	/**
+	 * Several event lists like fetch_list(), requested at the same time.
+	 *
+	 * @param array[] $lists   Query parameters of each list.
+	 * @param int     $timeout Timeout in seconds.
+	 * @param string  $source  Who asks, for the last error in the diagnostics.
+	 * @return array[] Results in the order of the lists.
+	 */
+	public function fetch_lists( array $lists, $timeout, $source ) {
+		$requests = array();
+		foreach ( array_values( $lists ) as $index => $params ) {
+			$job = $this->list_job( $params, array() );
+			if ( '' !== $job['url'] ) {
+				$requests[ 'list' . $index ] = array(
 					'url'     => $job['url'],
 					'timeout' => (int) $timeout,
-				),
-			)
-		);
-		$response  = $responses['list'];
-		$parsed    = 200 === $response['code'] && '' === $response['error'] ? $this->parse_list( $response['body'] ) : array( 'kind' => 'error' );
-		if ( 'ok' !== $parsed['kind'] ) {
-			Evangtermine_Cachestats::error( 'sitemap', (int) $response['code'], $response['error'] );
-			return null;
+				);
+			}
 		}
-		return array(
-			'events' => $parsed['data'],
-			'sent'   => $parsed['sent'],
-		);
+		$responses = empty( $requests ) ? array() : $this->http_get_many( $requests );
+		$results   = array();
+		foreach ( array_keys( array_values( $lists ) ) as $index ) {
+			$results[ $index ] = null;
+			if ( ! isset( $responses[ 'list' . $index ] ) ) {
+				continue;
+			}
+			$response = $responses[ 'list' . $index ];
+			$parsed   = 200 === $response['code'] && '' === $response['error'] ? $this->parse_list( $response['body'] ) : array( 'kind' => 'error' );
+			if ( 'ok' !== $parsed['kind'] ) {
+				Evangtermine_Cachestats::error( $source, (int) $response['code'], $response['error'] );
+				continue;
+			}
+			$results[ $index ] = array(
+				'events' => $parsed['data'],
+				'sent'   => $parsed['sent'],
+			);
+		}
+		return $results;
 	}
 
 	/**

@@ -599,7 +599,11 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	if ( 'json' === $module && '' !== $get( 'date' ) ) {
 		return et_e2e_day_json( $query );
 	}
-	// Sitemap (data layer): the only requests of the plugin with `end`.
+	// Sitemap and feeds (data layer): the only requests of the plugin with `end`.
+	if ( 'json' === $module && '' !== $get( 'end' ) && '2' === $get( 'past' ) && $from_data_layer ) {
+		// Past events of the calendar feed (#301): one in the last week.
+		return strtotime( $get( 'start' ) ) > time() - 10 * DAY_IN_SECONDS ? str_replace( array( '"5001"', 'Sitemap 5001' ), array( '"5000"', 'Sitemap 5000' ), wp_json_encode( array_slice( json_decode( et_e2e_sitemap_json( gmdate( 'Y-m-d', time() - 13 * DAY_IN_SECONDS ) ), true ), 0, 1 ) ) ) : '[]';
+	}
 	if ( 'json' === $module && '' !== $get( 'end' ) && $from_data_layer ) {
 		return et_e2e_sitemap_json( $get( 'start' ) );
 	}
@@ -874,7 +878,7 @@ function et_e2e_set_options( $options ) {
 			delete_option( $name ); // As before the first request of a version that stores it.
 			continue;
 		}
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots' ), true ) ) {
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_feed_links', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots' ), true ) ) {
 			update_option( $name, is_array( $value ) ? $value : (string) $value );
 		}
 	}
@@ -1150,7 +1154,7 @@ function et_e2e_control() {
 			wp_cache_flush();
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_feed_links', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );

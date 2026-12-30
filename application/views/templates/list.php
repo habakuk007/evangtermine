@@ -80,4 +80,5 @@ if ( $et_pages > 1 ) {
 	</div>
 	<?php echo $et_pager; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the pager template. ?>
 <?php endif; ?>
+<?php echo $et_teaser ? '' : Evangtermine_Feeds::links(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the method. ?>
 </div>

@@ -1,0 +1,177 @@
+<?php
+/**
+ * Tests for the RSS feed and the calendar with all events (issues #300 and #301).
+ *
+ * @package evangtermine
+ */
+
+use Brain\Monkey\Functions;
+
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_basepage.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_ical.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
+require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_feeds.php';
+
+class FeedsTest extends Et_Data_Test_Case {
+
+	protected function setUp(): void {
+		parent::setUp();
+		if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
+			define( 'MINUTE_IN_SECONDS', 60 );
+		}
+		$this->options = array(
+			'vid'                              => '952',
+			Evangtermine_Basepage::OPTION_PAGE => 7,
+			Evangtermine_Basepage::OPTION_FOUND => 0,
+		);
+		Functions\when( 'absint' )->alias( 'intval' );
+		Functions\when( 'esc_html' )->alias( 'htmlspecialchars' );
+		Functions\when( 'get_bloginfo' )->alias(
+			function ( $name ) {
+				return 'name' === $name ? 'Kirche &amp; Co' : 'de-DE';
+			}
+		);
+		Functions\when( 'wp_specialchars_decode' )->alias( 'htmlspecialchars_decode' );
+		Functions\when( 'get_post' )->justReturn( null );
+		Functions\when( 'home_url' )->justReturn( 'https://example.test/' );
+		Functions\when( 'get_permalink' )->justReturn( 'https://example.test/termine/' );
+		Functions\when( 'user_trailingslashit' )->alias(
+			function ( $value ) {
+				return rtrim( $value, '/' ) . '/';
+			}
+		);
+		Functions\when( 'trailingslashit' )->alias(
+			function ( $value ) {
+				return rtrim( $value, '/' ) . '/';
+			}
+		);
+		Functions\when( 'sanitize_title' )->alias(
+			function ( $title ) {
+				return trim( preg_replace( '/[^a-z0-9]+/', '-', strtolower( (string) $title ) ), '-' );
+			}
+		);
+	}
+
+	private function day( int $days ): string {
+		return ( new DateTimeImmutable( 'today', new DateTimeZone( 'Europe/Berlin' ) ) )->modify( $days . ' days' )->format( 'Y-m-d' );
+	}
+
+	private function event_in( int $days, string $id, array $more = array() ): array {
+		$date = $this->day( $days );
+		return $this->raw_event(
+			array_merge(
+				array(
+					'ID'        => $id,
+					'DATUM'     => 'Montag, ' . gmdate( 'j.n.', (int) strtotime( $date ) ) . ' 19:30 Uhr',
+					'START'     => $date . ' 19:30:00',
+					'START_RFC' => $date . 'T19:30:00.000+01:00',
+					'END_RFC'   => $date . 'T21:30:00.000+01:00',
+				),
+				$more
+			)
+		);
+	}
+
+	private function layer(): Et_Test_Datalayer {
+		$layer = $this->make_layer();
+		$layer->answers[ 'start=' . $this->day( 0 ) ]   = array(
+			200,
+			$this->list_body(
+				array(
+					$this->event_in( 9, '12' ),
+					$this->event_in( 3, '11', array( '_event_TITLE' => "Brot & <b>Wein</b>\x07", '_event_SHORT_DESCRIPTION' => 'Mit <i>Musik</i>' ) ),
+					$this->event_in( 4, '13', array( '_event_STATUS' => 'locked' ) ),
+				)
+			),
+		);
+		$layer->answers[ 'start=' . $this->day( -7 ) ]  = array( 200, $this->list_body( array( $this->event_in( -2, '9' ), $this->event_in( 0, '10', array( 'START_RFC' => $this->day( 0 ) . 'T00:00:00.000+01:00', 'END_RFC' => $this->day( 0 ) . 'T00:01:00.000+01:00' ) ) ) ) );
+		$layer->answers[ 'start=' . $this->day( -30 ) ] = array( 200, $this->list_body( array( $this->event_in( -20, '8' ) ) ) );
+		return $layer;
+	}
+
+	public function test_the_set_is_built_once_and_survives_an_outage(): void {
+		$layer = $this->layer();
+		$set   = Evangtermine_Feeds::events( $layer );
+		$this->assertSame( array( '8', '9', '10' ), array_column( $set['past'], 'id' ), 'Also an event of today that is over.' );
+		$this->assertSame( array( '11', '12' ), array_column( $set['coming'], 'id' ) );
+		$this->assertCount( 1, $layer->rounds, 'All requests at the same time.' );
+		$this->assertCount( 3, $layer->rounds[0] );
+		foreach ( $layer->rounds[0] as $request ) {
+			$this->assertStringContainsString( 'dest=extern', $request['url'] );
+			$this->assertStringContainsString( 'itemsPerPage=300', $request['url'] );
+		}
+		$this->assertArrayNotHasKey( 'organiser', $set['coming'][0], 'Only what the feeds need.' );
+		$this->assertSame( $set, Evangtermine_Feeds::events( $layer ) );
+		$this->assertCount( 1, $layer->rounds, 'From the cache.' );
+
+		// Expired, and the calendar does not answer: the old events, and only one more try.
+		foreach ( array_keys( $this->transients ) as $key ) {
+			if ( 0 === strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) ) {
+				unset( $this->transients[ $key ] );
+			}
+		}
+		$down = $this->make_layer();
+		$this->assertSame( $set, Evangtermine_Feeds::events( $down ) );
+		$this->assertSame( $set, Evangtermine_Feeds::events( $down ) );
+		$this->assertCount( 1, $down->rounds );
+
+		// The calendar answers again with the same events: the text, and so the ETag, stays the same.
+		$this->transients = array_filter(
+			$this->transients,
+			static function ( $entry, $key ) use ( $set ) {
+				return 0 !== strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) || ( isset( $entry['data']['coming'] ) && $entry['data'] === $set );
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
+		foreach ( $this->transients as $key => $entry ) {
+			if ( isset( $entry['data']['time'] ) ) {
+				$this->transients[ $key ]['data']['time'] = 1000;
+			}
+		}
+		$again = $this->layer();
+		$this->assertSame( array( 'time' => 1000 ), array_diff_key( Evangtermine_Feeds::events( $again ), array_flip( array( 'past', 'coming' ) ) ) );
+		$this->assertCount( 1, $again->rounds );
+	}
+
+	public function test_without_an_answer_there_is_no_set(): void {
+		$down = $this->make_layer();
+		$this->assertNull( Evangtermine_Feeds::events( $down ) );
+		$this->assertNull( Evangtermine_Feeds::events( $down ) );
+		$this->assertCount( 1, $down->rounds, 'Not every reader tries again.' );
+	}
+
+	public function test_rss_is_valid_and_escaped(): void {
+		$set = Evangtermine_Feeds::events( $this->layer() );
+		// An event that ended since the set was built.
+		array_unshift( $set['coming'], $set['past'][0] );
+		$xml  = Evangtermine_Feeds::rss( $set );
+		$feed = simplexml_load_string( $xml );
+		$this->assertNotFalse( $feed );
+		$this->assertSame( 'Events – Kirche & Co', (string) $feed->channel->title );
+		$this->assertCount( 2, $feed->channel->item );
+		$item = $feed->channel->item[0];
+		$this->assertStringStartsWith( 'Brot & <b>Wein</b> – Montag, ', (string) $item->title );
+		$this->assertStringContainsString( substr( $this->day( 3 ), 0, 4 ), (string) $item->title );
+		$this->assertSame( 'et-11@evangelische-termine', (string) $item->guid );
+		$this->assertSame( 'false', (string) $item->guid['isPermaLink'] );
+		$this->assertSame( 'Thu, 16 Jul 2026 15:49:00 +0200', (string) $item->pubDate ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Name in RSS.
+		$this->assertStringContainsString( '<p>Mit &lt;i&gt;Musik&lt;/i&gt;</p>', (string) $item->description );
+		$this->assertStringContainsString( '<p>Gemeindehaus</p>', (string) $item->description );
+		$this->assertStringStartsWith( 'https://example.test/termine/' . $this->day( 3 ), (string) $item->link );
+	}
+
+	public function test_calendar_has_past_events_and_the_uid_of_the_single_file(): void {
+		$set = Evangtermine_Feeds::events( $this->layer() );
+		$ics = Evangtermine_Feeds::ical( $set );
+		$this->assertSame( 1, substr_count( $ics, 'BEGIN:VCALENDAR' ) );
+		$this->assertSame( 5, substr_count( $ics, 'BEGIN:VEVENT' ) );
+		$this->assertStringContainsString( "X-WR-CALNAME:Events – Kirche & Co\r\n", $ics );
+		$this->assertStringNotContainsString( 'VTIMEZONE', $ics );
+		preg_match( '/BEGIN:VEVENT.*?END:VEVENT/s', Evangtermine_Ical::build( $set['coming'][0], Evangtermine_Eventpage::url_for( $set['coming'][0] ), $set['time'] ), $single );
+		$this->assertStringContainsString( $single[0], $ics );
+
+		$each = array_merge( $set['coming'][0], array( 'mode' => 'jeweils', 'end_rfc' => $this->day( 6 ) . 'T21:30:00.000+01:00' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$this->assertSame( 1, substr_count( Evangtermine_Ical::build_all( array( array( $each, '' ), array( $each, '' ) ), 'X', 1 ), 'BEGIN:VTIMEZONE' ) );
+		$this->assertStringContainsString( "END:VCALENDAR\r\n", Evangtermine_Ical::build_all( array(), 'X', 1 ), 'A calendar without events stays valid.' );
+	}
+}

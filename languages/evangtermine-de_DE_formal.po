@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-30T02:21:49+00:00\n"
+"PO-Revision-Date: 2026-12-30T02:31:02+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -76,6 +76,41 @@ msgstr "Alle Termine anzeigen"
 #: application/views/class.evangtermine_eventdetail.php:455
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
+
+#: application/controllers/class.evangtermine_feeds.php:136
+msgid "The event calendar is currently unavailable. Please try again later."
+msgstr "Der Terminkalender ist zurzeit nicht erreichbar. Bitte versuchen Sie es später noch einmal."
+
+#. translators: %s: name of the website
+#: application/controllers/class.evangtermine_feeds.php:274
+#, php-format
+msgid "Events – %s"
+msgstr "Termine – %s"
+
+#: application/controllers/class.evangtermine_feeds.php:309
+msgid "The next events"
+msgstr "Die nächsten Termine"
+
+#: application/controllers/class.evangtermine_feeds.php:369
+#: application/forms/options.php:365
+msgid "RSS feed"
+msgstr "RSS-Feed"
+
+#: application/controllers/class.evangtermine_feeds.php:370
+msgid "Subscribe to the calendar"
+msgstr "Kalender abonnieren"
+
+#: application/controllers/class.evangtermine_feeds.php:371
+msgid "Download the calendar file"
+msgstr "Kalenderdatei herunterladen"
+
+#: application/controllers/class.evangtermine_feeds.php:373
+msgid "All events of this website:"
+msgstr "Alle Termine dieser Website:"
+
+#: application/controllers/class.evangtermine_feeds.php:377
+msgid "A subscribed calendar is updated automatically. The file contains the events as they are today."
+msgstr "Ein abonnierter Kalender aktualisiert sich von selbst. Die Datei enthält die Termine mit dem heutigen Stand."
 
 #. translators: %d: number of events that were added to the list of tiles
 #: application/controllers/class.evangtermine_panelsmore.php:157
@@ -633,134 +668,156 @@ msgstr "Link zu Google Maps anzeigen"
 msgid "At the place of an event, in addition to the link to OpenStreetMap. Nothing is loaded from Google before a visitor clicks the link."
 msgstr "Beim Ort eines Termins, zusätzlich zum Link zu OpenStreetMap. Von Google wird nichts geladen, bevor ein Besucher den Link anklickt."
 
-#: application/forms/options.php:363
+#: application/forms/options.php:359
+msgid "Show links below the lists"
+msgstr "Links unter den Listen anzeigen"
+
+#: application/forms/options.php:360
+msgid "Visitors can follow all public events of the next 12 months, with a feed reader or in their own calendar. The addresses always work, also without the links."
+msgstr "Besucher können allen öffentlichen Terminen der nächsten 12 Monate folgen, mit einem Feedreader oder in ihrem eigenen Kalender. Die Adressen funktionieren immer, auch ohne die Links."
+
+#: application/forms/options.php:366
+msgid "Calendar (iCal)"
+msgstr "Kalender (iCal)"
+
+#: application/forms/options.php:368
+#: application/forms/settings-page.php:37
+#: application/forms/settings-page.php:210
+msgid "Copy"
+msgstr "Kopieren"
+
+#: application/forms/options.php:394
 msgid "— Automatic —"
 msgstr "— Automatisch —"
 
 #. translators: %s: address of a page
-#: application/forms/options.php:369
+#: application/forms/options.php:400
 #, php-format
 msgid "The link “Show all events” leads to this page. At the moment: %s"
 msgstr "Der Link „Alle Termine anzeigen“ führt zu dieser Seite. Zurzeit: %s"
 
-#: application/forms/options.php:379
+#: application/forms/options.php:410
 msgid "Show the page (default)"
 msgstr "Die Seite anzeigen (Standard)"
 
-#: application/forms/options.php:380
+#: application/forms/options.php:411
 msgid "Redirect to the page with all events"
 msgstr "Zur Seite mit allen Terminen weiterleiten"
 
-#: application/forms/options.php:383
+#: application/forms/options.php:414
 msgid "What visitors see who open the event page without an event: the next events (or your own text), or the page with all events."
 msgstr "Was Besucher sehen, die die Veranstaltungsseite ohne Termin aufrufen: die nächsten Termine (oder Ihren eigenen Text) oder die Seite mit allen Terminen."
 
-#: application/forms/options.php:403
+#: application/forms/options.php:434
 msgid "Do not show in search engines (default)"
 msgstr "Nicht in Suchmaschinen anzeigen (Standard)"
 
-#: application/forms/options.php:404
+#: application/forms/options.php:435
 msgid "Show in search engines"
 msgstr "In Suchmaschinen anzeigen"
 
-#: application/forms/options.php:407
+#: application/forms/options.php:438
 msgid "Events that are entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only decides whether search engines may list it."
 msgstr "Auch Termine, die im Kalender als intern eingetragen sind, haben eine Seite. Wer die Adresse kennt, kann sie öffnen. Diese Einstellung legt nur fest, ob Suchmaschinen sie aufnehmen dürfen."
 
-#: application/forms/options.php:459
+#: application/forms/options.php:490
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr "Warnung: Bei http:// ist die Verbindung zum Kalenderbetreiber unverschlüsselt. Ein Dritter im Netzwerk könnte die Termine verändern, die auf Ihrer Website angezeigt werden. Verwenden Sie https://, wenn der Kalenderbetreiber es anbietet."
 
-#: application/forms/options.php:481
+#: application/forms/options.php:512
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr "Der Host darf nur aus einem Domainnamen bestehen (ohne http://, ohne Pfad). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:485
+#: application/forms/options.php:516
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr "Dieser Host ist nicht erlaubt (lokale oder private Adresse bzw. nicht erreichbarer Port). Der bisherige Wert wurde beibehalten."
 
-#: application/forms/options.php:501
+#: application/forms/options.php:532
 msgid "Organizer ID"
 msgstr "Veranstalter-ID"
 
-#: application/forms/options.php:502
+#: application/forms/options.php:533
 msgid "Deanery ID"
 msgstr "Dekanats-ID"
 
-#: application/forms/options.php:506
+#: application/forms/options.php:537
 msgid "Events that have started"
 msgstr "Laufende Termine"
 
-#: application/forms/options.php:510
+#: application/forms/options.php:541
 msgid "Page with all events"
 msgstr "Seite mit allen Terminen"
 
-#: application/forms/options.php:512
+#: application/forms/options.php:543
 msgid "Map of the place"
 msgstr "Karte des Ortes"
 
-#: application/forms/options.php:515
+#: application/forms/options.php:545
+msgid "RSS feed and calendar"
+msgstr "RSS-Feed und Kalender"
+
+#: application/forms/options.php:548
 msgid "Pages of the events"
 msgstr "Seiten der Termine"
 
-#: application/forms/options.php:516
+#: application/forms/options.php:549
 #: application/forms/settings-page.php:230
 msgid "Click on an event"
 msgstr "Klick auf einen Termin"
 
-#: application/forms/options.php:518
+#: application/forms/options.php:551
 #: application/forms/settings-page.php:231
 msgid "Internal events"
 msgstr "Interne Termine"
 
-#: application/forms/options.php:520
+#: application/forms/options.php:553
 #: application/forms/settings-page.php:232
 msgid "Statistics"
 msgstr "Statistik"
 
-#: application/forms/options.php:522
+#: application/forms/options.php:555
 msgid "Event page"
 msgstr "Veranstaltungsseite"
 
-#: application/forms/options.php:524
+#: application/forms/options.php:557
 #: application/forms/settings-page.php:233
 msgid "Event page without an event"
 msgstr "Veranstaltungsseite ohne Termin"
 
-#: application/forms/options.php:526
+#: application/forms/options.php:559
 #: application/forms/settings-page.php:234
 msgid "Events with their own page"
 msgstr "Termine mit eigener Seite"
 
-#: application/forms/options.php:530
+#: application/forms/options.php:563
 msgid "Design"
 msgstr "Gestaltung"
 
-#: application/forms/options.php:531
+#: application/forms/options.php:564
 #: application/forms/settings-page.php:240
 msgid "CSS file"
 msgstr "CSS-Datei"
 
-#: application/forms/options.php:533
+#: application/forms/options.php:566
 msgid "Connection to the calendar"
 msgstr "Verbindung zum Kalender"
 
-#: application/forms/options.php:534
+#: application/forms/options.php:567
 #: application/forms/settings-page.php:243
 msgid "Output mode"
 msgstr "Ausgabemodus"
 
-#: application/forms/options.php:538
+#: application/forms/options.php:571
 #: application/forms/settings-page.php:238
 msgid "Character encoding"
 msgstr "Zeichenkodierung"
 
-#: application/forms/options.php:541
+#: application/forms/options.php:574
 #: application/forms/settings-page.php:244
 msgid "Calendar operator host"
 msgstr "Host des Kalenderbetreibers"
 
-#: application/forms/options.php:542
+#: application/forms/options.php:575
 #: application/forms/settings-page.php:245
 msgid "Protocol"
 msgstr "Protokoll"
@@ -869,11 +926,6 @@ msgstr "Termine mit eigener Seite: Diese Werte sind keine gültigen IDs und wurd
 #, php-format
 msgid "Events with their own page: a field can hold %d IDs, the others were left out. Please use another row for them."
 msgstr "Termine mit eigener Seite: Ein Feld kann %d IDs enthalten, die übrigen wurden weggelassen. Bitte verwenden Sie für sie eine weitere Zeile."
-
-#: application/forms/settings-page.php:37
-#: application/forms/settings-page.php:210
-msgid "Copy"
-msgstr "Kopieren"
 
 #: application/forms/settings-page.php:38
 msgid "Copied"

@@ -91,7 +91,7 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 
 ## Settings
 
-`application/forms/options.php` registers the options in the group `et_group` (the layout of the page is in `settings-page.php`), each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_calendar_page`, `evangtermine_base_view`, `evangtermine_popup`, `evangtermine_internal_robots`, `evangtermine_matomo`, `evangtermine_google_maps` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite. The names next to the organizer and deanery IDs come from `Evangtermine_Names`: the page prints the stored ones and never waits for the calendar, `et_settings.js` asks for the missing ones (`admin-ajax.php`, action `evangtermine_names`).
+`application/forms/options.php` registers the options in the group `et_group` (the layout of the page is in `settings-page.php`), each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_calendar_page`, `evangtermine_base_view`, `evangtermine_popup`, `evangtermine_internal_robots`, `evangtermine_matomo`, `evangtermine_google_maps`, `evangtermine_feed_links` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite. The names next to the organizer and deanery IDs come from `Evangtermine_Names`: the page prints the stored ones and never waits for the calendar, `et_settings.js` asks for the missing ones (`admin-ajax.php`, action `evangtermine_names`).
 
 ## Filters and constants
 
@@ -132,3 +132,7 @@ The libraries the browser needs are shipped in `assets/` (no CDN). jQuery, the d
 
 - PHP syntax and compatibility (PHP 7.4 to 8.5) and the WordPress Coding Standard run in CI (`composer lint:compat`, `composer lint:php`).
 - End-to-end tests run in WordPress Playground with a mocked calendar host: see [tests/e2e/README.md](https://github.com/habakuk007/evangtermine/blob/master/tests/e2e/README.md).
+
+## RSS feed and calendar
+
+`Evangtermine_Feeds` serves `<event page>/rss/` and `<event page>/ical/` (rewrite rules, also below the previous addresses of the event page). Both use one set of events: `Evangtermine_Datalayer::fetch_lists()` makes three requests for each alternative of the scope (the next 365 days, the last week, the three weeks before), the set keeps only the needed fields and is stored for an hour. The calendar is asked at most once in five minutes, also after a failure or if the cache cannot store the set; meanwhile the old set is served, or 503 without one. If no event has changed, the set keeps its time and `ETag` saves the transfer of an unchanged feed. The `UID` of the calendar and the `guid` of the feed are the same as in the file of a single event (`Evangtermine_Ical::uid()`).

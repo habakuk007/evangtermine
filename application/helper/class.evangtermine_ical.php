@@ -29,32 +29,75 @@ class Evangtermine_Ical {
 	 * @return string Calendar text with CRLF line breaks; empty if the event has no usable start.
 	 */
 	public static function build( array $event, $url = '', $timestamp = null ) {
-		$start = self::parse( isset( $event['start_rfc'] ) ? (string) $event['start_rfc'] : '' );
-		if ( null === $start ) {
+		return self::build_all( array( array( $event, $url ) ), '', $timestamp );
+	}
+
+	/**
+	 * Builds a calendar with several events; events without a usable start are left out.
+	 *
+	 * @param array[]  $events    Each: array( normalised event, public URL of its page or an empty text ).
+	 * @param string   $name      Name of a calendar to subscribe to; empty for the file of a single event.
+	 * @param int|null $timestamp Time stamp of the file (DTSTAMP); default now.
+	 * @return string Calendar text with CRLF line breaks; for a file without a name empty if it has no event.
+	 */
+	public static function build_all( array $events, $name = '', $timestamp = null ) {
+		$stamp     = gmdate( 'Ymd\THis\Z', null === $timestamp ? time() : (int) $timestamp );
+		$with_zone = false;
+		$body      = array();
+		foreach ( $events as $entry ) {
+			$lines     = self::event_lines( $entry[0], (string) $entry[1], $stamp );
+			$with_zone = $with_zone || ! empty( preg_grep( '/^DTSTART;TZID=/', $lines ) );
+			$body      = array_merge( $body, $lines );
+		}
+		if ( empty( $body ) && '' === $name ) {
 			return '';
 		}
-		$uid = isset( $event['id'] ) ? preg_replace( '/[^0-9A-Za-z_-]/', '', (string) $event['id'] ) : '';
-		if ( '' === $uid ) {
-			return '';
+		$head = array( 'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Evangelische Termine//WordPress plugin//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH' );
+		if ( '' !== $name ) {
+			// Name and pause between two updates, as the calendar apps read them.
+			$head[] = 'X-WR-CALNAME:' . self::escape( $name );
+			$head[] = 'REFRESH-INTERVAL;VALUE=DURATION:PT6H';
+			$head[] = 'X-PUBLISHED-TTL:PT6H';
+		}
+		$lines = array_merge( $head, $with_zone ? self::timezone_lines() : array(), $body, array( 'END:VCALENDAR' ) );
+		return implode( "\r\n", array_map( array( __CLASS__, 'fold' ), $lines ) ) . "\r\n";
+	}
+
+	/**
+	 * Identifier of an event that never changes, in every file and feed.
+	 *
+	 * @param array $event Normalised event.
+	 * @return string Empty without an ID.
+	 */
+	public static function uid( array $event ) {
+		$id = isset( $event['id'] ) ? preg_replace( '/[^0-9A-Za-z_-]/', '', (string) $event['id'] ) : '';
+		return '' === $id ? '' : 'et-' . $id . '@evangelische-termine';
+	}
+
+	/**
+	 * VEVENT of one event.
+	 *
+	 * @param array  $event Normalised event.
+	 * @param string $url   Public URL of the event page.
+	 * @param string $stamp DTSTAMP.
+	 * @return string[] Empty if the event has no usable start or no ID.
+	 */
+	private static function event_lines( array $event, $url, $stamp ) {
+		$start = self::parse( isset( $event['start_rfc'] ) ? (string) $event['start_rfc'] : '' );
+		$uid   = self::uid( $event );
+		if ( null === $start || '' === $uid ) {
+			return array();
 		}
 		$end     = self::parse( isset( $event['end_rfc'] ) ? (string) $event['end_rfc'] : '' );
-		$stamp   = gmdate( 'Ymd\THis\Z', null === $timestamp ? time() : (int) $timestamp );
 		$utc     = new DateTimeZone( 'UTC' );
 		$berlin  = new DateTimeZone( Evangtermine_Eventmodel::TIMEZONE );
 		$all_day = ! empty( $event['all_day'] );
 		$title   = isset( $event['title'] ) ? (string) $event['title'] : '';
 
-		$with_zone = false;
-		$lines     = array();
-		$lines[]   = 'BEGIN:VCALENDAR';
-		$lines[]   = 'VERSION:2.0';
-		$lines[]   = 'PRODID:-//Evangelische Termine//WordPress plugin//DE';
-		$lines[]   = 'CALSCALE:GREGORIAN';
-		$lines[]   = 'METHOD:PUBLISH';
-		$vevent_at = count( $lines );
-		$lines[]   = 'BEGIN:VEVENT';
-		$lines[]   = 'UID:et-' . $uid . '@evangelische-termine';
-		$lines[]   = 'DTSTAMP:' . $stamp;
+		$lines   = array();
+		$lines[] = 'BEGIN:VEVENT';
+		$lines[] = 'UID:' . $uid;
+		$lines[] = 'DTSTAMP:' . $stamp;
 
 		if ( $all_day ) {
 			$first = $start->setTimezone( $berlin );
@@ -68,7 +111,6 @@ class Evangtermine_Ical {
 			// Local times with a time zone, so that the daily recurrence keeps the clock time across a DST change.
 			$first_day = $start->setTimezone( $berlin );
 			$day_end   = $first_day->setTime( (int) $end->setTimezone( $berlin )->format( 'G' ), (int) $end->setTimezone( $berlin )->format( 'i' ) );
-			$with_zone = true;
 			$lines[]   = 'DTSTART;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $first_day->format( 'Ymd\THis' );
 			if ( $day_end > $first_day ) {
 				$lines[] = 'DTEND;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $day_end->format( 'Ymd\THis' );
@@ -110,12 +152,7 @@ class Evangtermine_Ical {
 		}
 
 		$lines[] = 'END:VEVENT';
-		if ( $with_zone ) {
-			array_splice( $lines, $vevent_at, 0, self::timezone_lines() );
-		}
-		$lines[] = 'END:VCALENDAR';
-
-		return implode( "\r\n", array_map( array( __CLASS__, 'fold' ), $lines ) ) . "\r\n";
+		return $lines;
 	}
 
 	/**

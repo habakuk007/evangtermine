@@ -152,7 +152,7 @@ class SitemapTest extends Et_Data_Test_Case {
 		$this->assertSame( '2026-07-16T13:49:00+00:00', gmdate( DATE_W3C, $urls[0]['time'] ), 'The calendar writes German time.' );
 
 		foreach ( $layer->rounds as $round ) {
-			$url = $round['list']['url'];
+			$url = $round['list0']['url'];
 			foreach ( array( 'vid=952', 'own=all', 'dest=extern', 'highlight=all', 'end=' ) as $part ) {
 				$this->assertStringContainsString( $part, $url );
 			}
@@ -170,7 +170,7 @@ class SitemapTest extends Et_Data_Test_Case {
 		$layer = $this->layer( array( $this->event_in( 5, '11' ) ) );
 		$this->assertTrue( Evangtermine_Sitemap::build( $layer ) );
 		foreach ( $layer->rounds as $round ) {
-			$this->assertStringContainsString( 'dest=all', $round['list']['url'] );
+			$this->assertStringContainsString( 'dest=all', $round['list0']['url'] );
 		}
 	}
 

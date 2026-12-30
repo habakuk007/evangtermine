@@ -39,4 +39,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<p class="screen-reader-text et_loadstatus" role="status" aria-live="polite"></p>
 	<?php endif; ?>
 <?php endif; ?>
+<?php echo Evangtermine_Feeds::links(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the method. ?>
 </div>

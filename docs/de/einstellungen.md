@@ -14,7 +14,7 @@ Oben steht, ob alles eingerichtet ist oder was noch fehlt. Darunter folgen:
 
 1. **Ihre Termine (erforderlich):** die Veranstalter-ID. Mehr braucht das Plugin nicht.
 2. **Termine auf einer Seite einfügen:** die wichtigsten [Shortcodes](shortcodes.md) zum Kopieren.
-3. **Anzeige anpassen (optional):** laufende Termine, die Seite mit allen Terminen und der Link zu Google Maps.
+3. **Anzeige anpassen (optional):** laufende Termine, die Seite mit allen Terminen, der Link zu Google Maps, RSS-Feed und Kalender.
 4. **Fehlt noch eine Änderung?** Der Button „Cache leeren“ zeigt neue und geänderte Termine sofort.
 5. **Für Experten:** alles andere, eingeklappt. Hier ist normalerweise nichts zu tun. Weicht ein Wert vom Standard ab, nennt die Zeile unter der Überschrift die Einstellung.
 
@@ -31,6 +31,7 @@ Für alle:
 | Laufende Termine | `until` | bis zum Ende anzeigen | `yes` (bis zum Ende anzeigen) oder `no` (ab dem Beginn ausblenden) |
 | Seite mit allen Terminen | `evangtermine_calendar_page` | automatisch | eine veröffentlichte Seite |
 | Karte des Ortes: Link zu Google Maps | `evangtermine_google_maps` | an | `1` (an) oder `0` (aus) |
+| RSS-Feed und Kalender: Links unter den Listen | `evangtermine_feed_links` | aus | `1` (an) oder `0` (aus) |
 
 Für Experten:
 
@@ -72,7 +73,7 @@ Mit „Bis zum Ende anzeigen“ bleibt ein Termin in der Liste, bis er zu Ende i
 
 ## Seiten der Termine
 
-Diese Einstellungen gibt es nur im JSON-Modus: „Seite mit allen Terminen“, „Karte des Ortes“ und im Bereich für Experten „Klick auf einen Termin“, „Interne Termine“, „Statistik“, „Veranstaltungsseite“, „Veranstaltungsseite ohne Termin“ und „Termine mit eigener Seite“. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
+Diese Einstellungen gibt es nur im JSON-Modus: „Seite mit allen Terminen“, „Karte des Ortes“, „RSS-Feed und Kalender“ und im Bereich für Experten „Klick auf einen Termin“, „Interne Termine“, „Statistik“, „Veranstaltungsseite“, „Veranstaltungsseite ohne Termin“ und „Termine mit eigener Seite“. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
 
 ## CSS-Datei
 
