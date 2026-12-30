@@ -34,6 +34,11 @@ class Evangtermine_Feeds {
 	const TIMEOUT    = 10;
 
 	/**
+	 * Pause in seconds between two attempts to read the events from the calendar.
+	 */
+	const PAUSE = 300;
+
+	/**
 	 * Registers the hooks.
 	 *
 	 * @return void
@@ -113,6 +118,8 @@ class Evangtermine_Feeds {
 		if ( ! in_array( $type, array( self::RSS, self::ICAL ), true ) || ! self::is_available() ) {
 			global $wp_query;
 			$wp_query->set_404();
+			// WordPress would guess the event page, and a calendar app would keep that address.
+			add_filter( 'redirect_canonical', '__return_false' );
 			status_header( 404 );
 			nocache_headers();
 			return;
@@ -131,7 +138,7 @@ class Evangtermine_Feeds {
 		if ( null === $set ) {
 			status_header( 503 );
 			nocache_headers();
-			header( 'Retry-After: 300' );
+			header( 'Retry-After: ' . self::PAUSE );
 			header( 'Content-Type: text/plain; charset=utf-8' );
 			esc_html_e( 'The event calendar is currently unavailable. Please try again later.', 'evangtermine' );
 			exit;
@@ -173,16 +180,21 @@ class Evangtermine_Feeds {
 		}
 		$stale = Evangtermine_Datacache::get_stale( self::TYPE, $name );
 		$old   = null === $stale ? null : $stale['data'];
-		// One request at a time. After a failure the lock stays until it expires, so that not every reader tries again.
-		if ( ! Evangtermine_Datacache::acquire_lock( self::TYPE, $name ) ) {
+		// Stored before the requests and never released: one reader at a time, a pause after a failure, and a limit even if an
+		// object cache refuses the set because of its size.
+		if ( null !== Evangtermine_Datacache::get_fresh( self::TYPE, 'attempt|' . $name ) ) {
 			return $old;
 		}
+		Evangtermine_Datacache::store( self::TYPE, 'attempt|' . $name, 1, self::PAUSE, 0 );
 		$set = self::build( $scope, null === $layer ? new Evangtermine_Datalayer() : $layer );
 		if ( null === $set ) {
 			return $old;
 		}
+		if ( null !== $old && $old['past'] === $set['past'] && $old['coming'] === $set['coming'] ) {
+			// Nothing has changed: the same time gives the same text, so the readers do not load it again.
+			$set['time'] = $old['time'];
+		}
 		Evangtermine_Datacache::store( self::TYPE, $name, $set, self::TTL );
-		Evangtermine_Datacache::release_lock( self::TYPE, $name );
 		return $set;
 	}
 
@@ -197,8 +209,9 @@ class Evangtermine_Feeds {
 		$today  = new DateTimeImmutable( 'today', new DateTimeZone( Evangtermine_Eventmodel::TIMEZONE ) );
 		$ranges = array(
 			array( 0, self::DAYS_AHEAD, array() ),
-			// The calendar sends the oldest events first and cuts the rest: the last week has its own request.
-			array( -7, -1, array( 'past' => 2 ) ),
+			// The calendar sends the oldest events first and cuts the rest: the last week has its own request. It includes
+			// today, because without `past` the events of today that are over are missing.
+			array( -7, 0, array( 'past' => 2 ) ),
 			array( -self::DAYS_BACK, -8, array( 'past' => 2 ) ),
 		);
 		$found = array();
@@ -312,6 +325,9 @@ class Evangtermine_Feeds {
 			'<ttl>' . (int) ( self::TTL / MINUTE_IN_SECONDS ) . '</ttl>',
 		);
 		foreach ( $set['coming'] as $event ) {
+			if ( Evangtermine_Sitemap::end_time( $event ) < time() ) {
+				continue;
+			}
 			$when    = Evangtermine_Eventmodel::date_with_year( $event );
 			$changed = Evangtermine_Sitemap::timestamp( $event['modified'] );
 			$text    = '';

@@ -84,7 +84,7 @@ class FeedsTest extends Et_Data_Test_Case {
 				)
 			),
 		);
-		$layer->answers[ 'start=' . $this->day( -7 ) ]  = array( 200, $this->list_body( array( $this->event_in( -2, '9' ) ) ) );
+		$layer->answers[ 'start=' . $this->day( -7 ) ]  = array( 200, $this->list_body( array( $this->event_in( -2, '9' ), $this->event_in( 0, '10', array( 'START_RFC' => $this->day( 0 ) . 'T00:00:00.000+01:00', 'END_RFC' => $this->day( 0 ) . 'T00:01:00.000+01:00' ) ) ) ) );
 		$layer->answers[ 'start=' . $this->day( -30 ) ] = array( 200, $this->list_body( array( $this->event_in( -20, '8' ) ) ) );
 		return $layer;
 	}
@@ -92,7 +92,7 @@ class FeedsTest extends Et_Data_Test_Case {
 	public function test_the_set_is_built_once_and_survives_an_outage(): void {
 		$layer = $this->layer();
 		$set   = Evangtermine_Feeds::events( $layer );
-		$this->assertSame( array( '8', '9' ), array_column( $set['past'], 'id' ) );
+		$this->assertSame( array( '8', '9', '10' ), array_column( $set['past'], 'id' ), 'Also an event of today that is over.' );
 		$this->assertSame( array( '11', '12' ), array_column( $set['coming'], 'id' ) );
 		$this->assertCount( 1, $layer->rounds, 'All requests at the same time.' );
 		$this->assertCount( 3, $layer->rounds[0] );
@@ -114,6 +114,23 @@ class FeedsTest extends Et_Data_Test_Case {
 		$this->assertSame( $set, Evangtermine_Feeds::events( $down ) );
 		$this->assertSame( $set, Evangtermine_Feeds::events( $down ) );
 		$this->assertCount( 1, $down->rounds );
+
+		// The calendar answers again with the same events: the text, and so the ETag, stays the same.
+		$this->transients = array_filter(
+			$this->transients,
+			static function ( $entry, $key ) use ( $set ) {
+				return 0 !== strpos( $key, Evangtermine_Datacache::TRANSIENT_PREFIX ) || ( isset( $entry['data']['coming'] ) && $entry['data'] === $set );
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
+		foreach ( $this->transients as $key => $entry ) {
+			if ( isset( $entry['data']['time'] ) ) {
+				$this->transients[ $key ]['data']['time'] = 1000;
+			}
+		}
+		$again = $this->layer();
+		$this->assertSame( array( 'time' => 1000 ), array_diff_key( Evangtermine_Feeds::events( $again ), array_flip( array( 'past', 'coming' ) ) ) );
+		$this->assertCount( 1, $again->rounds );
 	}
 
 	public function test_without_an_answer_there_is_no_set(): void {
@@ -124,7 +141,10 @@ class FeedsTest extends Et_Data_Test_Case {
 	}
 
 	public function test_rss_is_valid_and_escaped(): void {
-		$xml  = Evangtermine_Feeds::rss( Evangtermine_Feeds::events( $this->layer() ) );
+		$set = Evangtermine_Feeds::events( $this->layer() );
+		// An event that ended since the set was built.
+		array_unshift( $set['coming'], $set['past'][0] );
+		$xml  = Evangtermine_Feeds::rss( $set );
 		$feed = simplexml_load_string( $xml );
 		$this->assertNotFalse( $feed );
 		$this->assertSame( 'Events – Kirche & Co', (string) $feed->channel->title );
@@ -144,7 +164,7 @@ class FeedsTest extends Et_Data_Test_Case {
 		$set = Evangtermine_Feeds::events( $this->layer() );
 		$ics = Evangtermine_Feeds::ical( $set );
 		$this->assertSame( 1, substr_count( $ics, 'BEGIN:VCALENDAR' ) );
-		$this->assertSame( 4, substr_count( $ics, 'BEGIN:VEVENT' ) );
+		$this->assertSame( 5, substr_count( $ics, 'BEGIN:VEVENT' ) );
 		$this->assertStringContainsString( "X-WR-CALNAME:Events – Kirche & Co\r\n", $ics );
 		$this->assertStringNotContainsString( 'VTIMEZONE', $ics );
 		preg_match( '/BEGIN:VEVENT.*?END:VEVENT/s', Evangtermine_Ical::build( $set['coming'][0], Evangtermine_Eventpage::url_for( $set['coming'][0] ), $set['time'] ), $single );

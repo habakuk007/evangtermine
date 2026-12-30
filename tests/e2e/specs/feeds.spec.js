@@ -48,6 +48,11 @@ test( 'other spellings lead to the address, and without event pages there are no
 	// `/rss/` below a page is the comment feed of WordPress then.
 	expect( await ( await request.get( RSS ) ).text() ).not.toContain( 'evangelische-termine' );
 	expect( ( await request.get( ICAL ) ).status() ).toBe( 404 );
+
+	// Without an organizer there are no feeds, and WordPress does not lead to another page.
+	await site.reset( { options: { evangtermine_mode: 'json', vid: '' } } );
+	await site.call( 'event-page' );
+	expect( ( await request.get( ICAL, { maxRedirects: 0 } ) ).status() ).toBe( 404 );
 } );
 
 test( 'the calendar does not answer: 503 without stored events', async ( { request, site } ) => {
