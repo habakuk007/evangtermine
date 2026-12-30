@@ -204,6 +204,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 
 = 4.1.0 =
 * Added: a link to Google Maps at the place of an event, next to the link to OpenStreetMap. Nothing is loaded from Google before a click. The setting "Map of the place" switches it off.
+* Added: the settings page shows the name of the organizer and the deanery next to the number, so that a typing mistake is noticed.
 
 = 4.0.0 =
 * Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.

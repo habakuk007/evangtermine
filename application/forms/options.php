@@ -89,8 +89,48 @@ function evangtermine_show_page() {
  */
 function evangtermine_show_vid() {
 	$vid = get_option( 'vid' );
-	echo '<input id="et_option_vid" name="vid" type="text" value="' . esc_attr( $vid ) . '" aria-describedby="et_option_vid_description" />';
+	echo '<input id="et_option_vid" name="vid" type="text" value="' . esc_attr( $vid ) . '" aria-describedby="et_option_vid_names et_option_vid_description" />';
+	evangtermine_show_names( 'vid' );
 	evangtermine_show_description( 'et_option_vid', __( 'You find this number at the top right after you log in at Evangelische Termine. For several organizers separate the numbers with commas, for example 952,988.', 'evangtermine' ) );
+}
+
+/**
+ * Namen zu den IDs einer Einstellung, als Zeilen unter dem Feld (#341). Ohne Antwort des Kalenders fehlt die Zeile.
+ *
+ * @param string $option Option: vid oder region.
+ * @return string[]
+ */
+function evangtermine_name_lines( $option ) {
+	$lines = array();
+	foreach ( Evangtermine_Names::known( $option, (string) get_option( $option ) ) as $id => $name ) {
+		if ( null === $name ) {
+			continue;
+		}
+		if ( '' !== $name ) {
+			$lines[] = $id . ' – ' . $name;
+		} elseif ( 'region' === $option ) {
+			/* translators: %s: number of a deanery */
+			$lines[] = sprintf( __( '%s – The calendar does not know this number. Please check it.', 'evangtermine' ), $id );
+		} else {
+			/* translators: %s: number of an organizer */
+			$lines[] = sprintf( __( '%s – No events found for this number. Please check it.', 'evangtermine' ), $id );
+		}
+	}
+	return $lines;
+}
+
+/**
+ * Gibt die Namen zu den IDs einer Einstellung aus. Das Skript der Seite ergänzt die Namen, die noch nicht gespeichert sind.
+ *
+ * @param string $option Option: vid oder region.
+ * @return void
+ */
+function evangtermine_show_names( $option ) {
+	echo '<p class="et_names" id="et_option_' . esc_attr( $option ) . '_names" aria-live="polite">';
+	foreach ( evangtermine_name_lines( $option ) as $line ) {
+		echo '<span>' . esc_html( $line ) . '</span>';
+	}
+	echo '</p>';
 }
 
 /**
@@ -98,7 +138,8 @@ function evangtermine_show_vid() {
  */
 function evangtermine_show_region() {
 	$region = get_option( 'region' );
-	echo '<input id="et_option_region" name="region" type="text" value="' . esc_attr( $region ) . '" aria-describedby="et_option_region_description" />';
+	echo '<input id="et_option_region" name="region" type="text" value="' . esc_attr( $region ) . '" aria-describedby="et_option_region_names et_option_region_description" />';
+	evangtermine_show_names( 'region' );
 	evangtermine_show_description( 'et_option_region', __( 'Only if you want to show the events of a whole deanery: enter its number here and the word all as organizer ID. Otherwise leave the field empty.', 'evangtermine' ) );
 }
 

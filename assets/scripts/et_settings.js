@@ -1,6 +1,6 @@
 /*
  * Settings page in the administration (issue #342): opens the collapsed part for a link to one of its fields or for an
- * input the browser does not accept, and copies the shortcodes. The page works without this script.
+ * input the browser does not accept, copies the shortcodes, and adds the names of the organizers and deaneries. The page works without this script.
  */
 ( function () {
 	'use strict';
@@ -31,6 +31,26 @@
 
 	window.addEventListener( 'hashchange', openTarget );
 	openTarget();
+
+	// Names of the organizers and deaneries that are not stored yet (issue #341). Without an answer the page stays as it is.
+	if ( l10n.names && window.fetch ) {
+		window.fetch( l10n.names, { credentials: 'same-origin' } ).then( function ( response ) {
+			return response.json();
+		} ).then( function ( answer ) {
+			Object.keys( answer.success ? answer.data : {} ).forEach( function ( id ) {
+				var target = document.getElementById( id );
+				if ( ! target ) {
+					return;
+				}
+				target.textContent = '';
+				answer.data[ id ].forEach( function ( line ) {
+					var element = document.createElement( 'span' );
+					element.textContent = line;
+					target.appendChild( element );
+				} );
+			} );
+		} ).catch( function () {} );
+	}
 
 	var status = document.getElementById( 'et_copy_status' );
 	if ( ! navigator.clipboard || ! status ) {

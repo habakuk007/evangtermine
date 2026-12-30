@@ -14,7 +14,7 @@ Oben steht, ob alles eingerichtet ist oder was noch fehlt. Darunter folgen:
 
 1. **Ihre Termine (erforderlich):** die Veranstalter-ID. Mehr braucht das Plugin nicht.
 2. **Termine auf einer Seite einfügen:** die wichtigsten [Shortcodes](shortcodes.md) zum Kopieren.
-3. **Anzeige anpassen (optional):** laufende Termine und die Seite mit allen Terminen.
+3. **Anzeige anpassen (optional):** laufende Termine, die Seite mit allen Terminen und der Link zu Google Maps.
 4. **Fehlt noch eine Änderung?** Der Button „Cache leeren“ zeigt neue und geänderte Termine sofort.
 5. **Für Experten:** alles andere, eingeklappt. Hier ist normalerweise nichts zu tun. Weicht ein Wert vom Standard ab, nennt die Zeile unter der Überschrift die Einstellung.
 
@@ -57,6 +57,8 @@ Die Namen in der Spalte „Option“ sind die Namen, unter denen WordPress die W
 Die ID Ihres Veranstalters bei Evangelische Termine. Ohne ID zeigt das Plugin keine Termine, sondern eine Fehlermeldung. Das gilt auch, wenn nur eine Dekanats-ID eingetragen ist: Dann tragen Sie bei „Veranstalter-ID“ den Wert `all` ein.
 
 Beispiel für mehrere Veranstalter: `952,988`
+
+Unter dem Feld steht nach dem Speichern der Name zu jeder Nummer, zum Beispiel „952 – Evang.-Luth. Dekanat Weilheim“. So sehen Sie, ob die Nummer stimmt. Steht dort „Zu dieser Nummer gibt es keine Termine“, ist die Nummer falsch, oder der Veranstalter hat noch keinen Termin eingegeben. Speichern können Sie sie trotzdem. Antwortet der Kalender nicht, fehlt die Zeile. Die Namen erscheinen für höchstens 20 Nummern. Dasselbe gilt für die Dekanats-ID.
 
 ## Dekanats-ID
 

@@ -39,10 +39,46 @@ function evangtermine_settings_assets( $hook ) {
 			/* translators: %s: shortcode, e.g. [et_panels] */
 			'label'  => __( 'Copy %s', 'evangtermine' ),
 			'failed' => __( 'Copying is not possible here. Please select the text and copy it yourself.', 'evangtermine' ),
+			'names'  => evangtermine_names_missing() ? admin_url( 'admin-ajax.php?action=evangtermine_names&_ajax_nonce=' . wp_create_nonce( 'evangtermine_names' ) ) : '',
 		)
 	);
 }
 add_action( 'admin_enqueue_scripts', 'evangtermine_settings_assets' );
+
+/**
+ * Whether the name of an organizer or a deanery is not stored yet. The page itself never asks the calendar.
+ *
+ * @return bool
+ */
+function evangtermine_names_missing() {
+	foreach ( array( 'vid', 'region' ) as $option ) {
+		if ( in_array( null, Evangtermine_Names::known( $option, (string) get_option( $option ) ), true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Answers the script of the settings page: asks the calendar for the missing names (issue #341).
+ *
+ * @return void
+ */
+function evangtermine_ajax_names() {
+	check_ajax_referer( 'evangtermine_names' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( null, 403 );
+	}
+	$answer = array();
+	foreach ( array( 'vid', 'region' ) as $option ) {
+		Evangtermine_Names::load( $option, (string) get_option( $option ) );
+		$answer[ 'et_option_' . $option . '_names' ] = evangtermine_name_lines( $option );
+	}
+	$status                   = evangtermine_settings_status( get_option( 'vid' ), get_option( 'region' ) );
+	$answer['et_status_text'] = array( $status['text'] );
+	wp_send_json_success( $answer );
+}
+add_action( 'wp_ajax_evangtermine_names', 'evangtermine_ajax_names' );
 
 /**
  * What the status line says: whether events can be shown, and what is missing.
@@ -88,7 +124,13 @@ function evangtermine_settings_status( $vid, $region ) {
 			'region' => $region,
 		)
 	);
-	$names = Evangtermine_Upgrade::describe( $scope->alternatives() );
+	$names = Evangtermine_Upgrade::describe(
+		$scope->alternatives(),
+		array(
+			'vid'    => Evangtermine_Names::known( 'vid', $vid ),
+			'region' => Evangtermine_Names::known( 'region', $region ),
+		)
+	);
 	return array(
 		'type' => 'success',
 		'text' => '' === $names
@@ -105,7 +147,7 @@ function evangtermine_settings_status( $vid, $region ) {
  */
 function evangtermine_show_status() {
 	$status = evangtermine_settings_status( get_option( 'vid' ), get_option( 'region' ) );
-	echo '<div class="notice notice-' . esc_attr( $status['type'] ) . ' inline" id="et_status"><p>' . esc_html( $status['text'] );
+	echo '<div class="notice notice-' . esc_attr( $status['type'] ) . ' inline" id="et_status"><p><span id="et_status_text">' . esc_html( $status['text'] ) . '</span>';
 	if ( 'success' === $status['type'] ) {
 		$url = Evangtermine_Basepage::calendar_link();
 		if ( '' === $url ) {

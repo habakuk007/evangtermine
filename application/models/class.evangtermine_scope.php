@@ -213,16 +213,8 @@ class Evangtermine_Scope {
 			return array();
 		}
 		$layer = null === $layer ? new Evangtermine_Datalayer() : $layer;
-		// Every own event names the organizer, also a past one.
-		$list = $layer->get_list(
-			array(
-				'vid'          => $own,
-				'own'          => 'own',
-				'dest'         => 'all',
-				'past'         => 2,
-				'highlight'    => 'all',
-				'itemsPerPage' => 1,
-			),
+		$list  = $layer->get_list(
+			self::organiser_params( $own ),
 			array(
 				'ttl'        => Evangtermine_Datacache::TTL_LOOKUP,
 				'limit_cold' => true,
@@ -233,6 +225,23 @@ class Evangtermine_Scope {
 		}
 		$found = Evangtermine_Datalayer::STATUS_OK === $list['status'] && ! empty( $list['data'][0]['organiser'] ) ? $list['data'][0]['organiser'] : array();
 		return isset( $found['id'], $found['name'] ) && $own === (string) $found['id'] && '' !== $found['name'] ? $found : array();
+	}
+
+	/**
+	 * Parameters of a list with one own event of an organizer, also a past one: every own event names the organizer.
+	 *
+	 * @param string $id Organizer ID.
+	 * @return array
+	 */
+	public static function organiser_params( $id ) {
+		return array(
+			'vid'          => $id,
+			'own'          => 'own',
+			'dest'         => 'all',
+			'past'         => 2,
+			'highlight'    => 'all',
+			'itemsPerPage' => 1,
+		);
 	}
 
 	/**
