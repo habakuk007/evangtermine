@@ -189,11 +189,7 @@ class FeedsTest extends Et_Data_Test_Case {
 		$layer->answers[ 'start=' . $this->day( -7 ) ]  = array( 200, '[]' );
 		$layer->answers[ 'start=' . $this->day( -30 ) ] = array( 200, '[]' );
 		$feed = simplexml_load_string( Evangtermine_Feeds::rss( Evangtermine_Feeds::events( $layer ) ) );
-		foreach ( glob( $dir . '/evangtermine/{,.}[!.]*', GLOB_BRACE ) as $name ) {
-			unlink( $name );
-		}
-		rmdir( $dir . '/evangtermine' );
-		rmdir( $dir );
+		$this->remove_images( $dir );
 
 		$item = $feed->channel->item[0];
 		$this->assertSame( 'https://example.test/uploads/evangtermine/' . basename( $file ), (string) $item->enclosure['url'] );
@@ -202,6 +198,63 @@ class FeedsTest extends Et_Data_Test_Case {
 		$this->assertStringEndsWith( '<p>Image: © A &amp; B · CC0</p>', (string) $item->description );
 		$this->assertCount( 0, $feed->channel->item[1]->enclosure, 'Never a link to another host.' );
 		$this->assertStringNotContainsString( 'Image:', (string) $feed->channel->item[1]->description );
+	}
+
+	public function test_images_follow_with_the_next_requests_also_after_broken_ones(): void {
+		$dir = sys_get_temp_dir() . '/et-feed-test-' . uniqid();
+		mkdir( $dir . '/evangtermine', 0777, true );
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		Functions\when( 'wp_upload_dir' )->justReturn( array( 'basedir' => $dir, 'baseurl' => 'https://example.test/uploads', 'error' => false ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$failures = array();
+		Functions\when( 'get_transient' )->alias(
+			function ( $name ) use ( &$failures ) {
+				return isset( $failures[ $name ] ) ? 1 : false;
+			}
+		);
+		Functions\when( 'set_transient' )->alias(
+			function ( $name, $value, $ttl ) use ( &$failures ) {
+				$failures[ $name ] = $ttl;
+				return true;
+			}
+		);
+		Functions\when( 'wp_remote_get' )->returnArg();
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_remote_retrieve_response_code' )->alias(
+			function ( $url ) {
+				return false === strpos( $url, 'broken' ) ? 200 : 404;
+			}
+		);
+		Functions\when( 'wp_remote_retrieve_body' )->justReturn( base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Test image.
+		$set = array( 'time' => time(), 'past' => array(), 'coming' => array() ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		foreach ( array( 'broken-1', 'broken-2', 'a', 'b', 'c' ) as $index => $name ) {
+			$base  = 'https://www.evangelische-termine.de/Upload/' . $name;
+			$event = Evangtermine_Eventmodel::normalise( $this->event_in( 3 + $index, (string) ( 20 + $index ), array( '_event_IMAGE' => $base . '.png', '_event_IMAGE_BIG' => $base . '-big.png', '_event_IMAGE_QUAD' => $base . '-quad.png', '_event_IMAGE_COPYRIGHTS' => 'Foto' ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+			$set['coming'][] = $event;
+		}
+		$counts = array();
+		for ( $request = 0; $request < 3; $request++ ) {
+			// An hour later: the short pauses are over.
+			$failures = array_filter(
+				$failures,
+				static function ( $ttl ) {
+					return $ttl > 3600;
+				}
+			);
+			Evangtermine_Imageproxy::resetRequestState();
+			$feed     = simplexml_load_string( Evangtermine_Feeds::rss( $set ) );
+			$counts[] = count( $feed->xpath( '//enclosure' ) );
+			$this->assertSame( end( $counts ), substr_count( $feed->asXML(), 'Image: © Foto' ), 'The credit only with the image.' );
+		}
+		$this->remove_images( $dir );
+		$this->assertSame( array( 0, 2, 3 ), $counts );
+	}
+
+	private function remove_images( string $dir ): void {
+		foreach ( array_diff( scandir( $dir . '/evangtermine' ), array( '.', '..' ) ) as $name ) {
+			unlink( $dir . '/evangtermine/' . $name );
+		}
+		rmdir( $dir . '/evangtermine' );
+		rmdir( $dir );
 	}
 
 	public function test_calendar_has_past_events_and_the_uid_of_the_single_file(): void {

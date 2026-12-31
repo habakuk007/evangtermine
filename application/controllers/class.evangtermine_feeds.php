@@ -358,7 +358,7 @@ class Evangtermine_Feeds {
 				}
 			}
 			if ( null !== $file ) {
-				$lines[] = '<enclosure url="' . self::xml( $url ) . '" length="' . $file['length'] . '" type="' . self::xml( $file['type'] ) . '"/>';
+				$lines[] = '<enclosure url="' . self::xml( $url ) . '" length="' . (int) $file['length'] . '" type="' . self::xml( $file['type'] ) . '"/>';
 			}
 			$lines[] = '<description>' . self::xml( $text ) . '</description>';
 			$lines[] = '</item>';

@@ -37,6 +37,7 @@ class Evangtermine_Imageproxy {
 	const TMP_MAX_AGE               = 86400;
 	const DOWNLOAD_TIMEOUT          = 4;
 	const FAILURE_TTL               = 600;
+	const REJECTED_TTL              = 86400;
 	const FAILURE_PREFIX            = 'et_img_f_';
 	const MAX_DOWNLOADS_PER_REQUEST = 4;
 
@@ -175,9 +176,10 @@ class Evangtermine_Imageproxy {
 				return '';
 			}
 			++self::$downloads;
-			$stored = self::download( $remote_url, $dir['path'], $hash );
+			$pause  = self::FAILURE_TTL;
+			$stored = self::download( $remote_url, $dir['path'], $hash, $pause );
 			if ( null === $stored ) {
-				set_transient( self::FAILURE_PREFIX . $hash, 1, self::FAILURE_TTL );
+				set_transient( self::FAILURE_PREFIX . $hash, 1, $pause );
 				return '';
 			}
 		} else {
@@ -193,12 +195,8 @@ class Evangtermine_Imageproxy {
 	 * @return int[]|null Width and height.
 	 */
 	public static function getSize( $url ) {
-		$dir  = self::getDirectory();
-		$name = basename( (string) $url );
-		if ( null === $dir || $dir['url'] . '/' . $name !== $url || ! is_readable( $dir['path'] . '/' . $name ) ) {
-			return null;
-		}
-		$size = wp_getimagesize( $dir['path'] . '/' . $name );
+		$file = self::getStoredFile( $url );
+		$size = null === $file ? false : wp_getimagesize( $file );
 		return is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ? array( (int) $size[0], (int) $size[1] ) : null;
 	}
 
@@ -209,16 +207,30 @@ class Evangtermine_Imageproxy {
 	 * @return array|null array( 'type' => string, 'length' => int ).
 	 */
 	public static function getFileInfo( $url ) {
-		$dir  = self::getDirectory();
-		$name = basename( (string) $url );
-		$type = array_search( pathinfo( $name, PATHINFO_EXTENSION ), self::TYPES, true );
-		if ( null === $dir || false === $type || $dir['url'] . '/' . $name !== $url || ! is_readable( $dir['path'] . '/' . $name ) ) {
+		$file = self::getStoredFile( $url );
+		$type = null === $file ? false : array_search( pathinfo( $file, PATHINFO_EXTENSION ), self::TYPES, true );
+		if ( false === $type ) {
 			return null;
 		}
 		return array(
 			'type'   => image_type_to_mime_type( $type ),
-			'length' => (int) filesize( $dir['path'] . '/' . $name ),
+			'length' => (int) filesize( $file ),
 		);
+	}
+
+	/**
+	 * Path of the stored file that belongs to an address from getUrl().
+	 *
+	 * @param string $url URL from getUrl().
+	 * @return string|null Null for any other address.
+	 */
+	private static function getStoredFile( $url ) {
+		$dir  = self::getDirectory();
+		$name = basename( (string) $url );
+		if ( null === $dir || $dir['url'] . '/' . $name !== $url || ! is_readable( $dir['path'] . '/' . $name ) ) {
+			return null;
+		}
+		return $dir['path'] . '/' . $name;
 	}
 
 	/**
@@ -372,9 +384,10 @@ class Evangtermine_Imageproxy {
 	 * @param string $remote_url Allowed remote URL.
 	 * @param string $path       Target directory.
 	 * @param string $hash       Hash of the URL.
+	 * @param int    $pause      Set to the seconds until the next attempt after a failure.
 	 * @return string|null File name or null on failure.
 	 */
-	private static function download( $remote_url, $path, $hash ) {
+	private static function download( $remote_url, $path, $hash, &$pause ) {
 		$response = wp_remote_get(
 			$remote_url,
 			array(
@@ -386,12 +399,19 @@ class Evangtermine_Imageproxy {
 				'headers'             => array( 'Accept' => 'image/jpeg,image/png,image/webp' ),
 			)
 		);
-		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		if ( 200 !== $code ) {
+			if ( 404 === $code || 410 === $code ) {
+				$pause = self::REJECTED_TTL;
+			}
 			return null;
 		}
 		$body = wp_remote_retrieve_body( $response );
 		$ext  = self::validate( $body );
 		if ( null === $ext ) {
+			// The next attempt gives the same. With a short pause a few such images would use up the downloads of every request
+			// of the RSS feed, and the images of the later events would never be loaded.
+			$pause = self::REJECTED_TTL;
 			return null;
 		}
 
