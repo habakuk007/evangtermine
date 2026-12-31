@@ -362,58 +362,51 @@ class Evangtermine_Eventdetail {
 		if ( null === $start ) {
 			return '';
 		}
-		$end      = self::parse_date( self::val( $event, 'end_rfc' ) );
+		$end_rfc  = self::val( $event, 'end_rfc' );
+		$end      = self::parse_date( $end_rfc );
 		$date_fmt = 'l, j. F Y';
 		$day      = self::format_berlin( $start, $date_fmt );
-		$time     = static function ( DateTimeImmutable $moment ) {
-			return self::format_berlin( $moment, 'H:i' );
-		};
 		$clock    = static function ( $value ) {
 			/* translators: %s: time of day, for example 18:00 */
 			return sprintf( __( '%s o\'clock', 'evangtermine' ), $value );
 		};
-
-		$same_day = null === $end || self::format_berlin( $end, 'Y-m-d' ) === self::format_berlin( $start, 'Y-m-d' );
+		$from     = $clock( self::format_berlin( $start, 'H:i' ) );
 		$all_day  = ! empty( $event['all_day'] );
+		if ( null === $end || ( ! $all_day && Evangtermine_Eventmodel::is_guessed_end( $event, $start, $end ) ) ) {
+			return $all_day ? $day : $day . ', ' . $from;
+		}
 
-		if ( 'jeweils' === ( isset( $event['mode'] ) ? $event['mode'] : '' ) && ! $same_day ) {
-			$text = sprintf(
-				/* translators: 1: first date, 2: last date */
-				__( '%1$s to %2$s', 'evangtermine' ),
-				$day,
-				self::format_berlin( $end, $date_fmt )
-			);
-			if ( ! $all_day ) {
-				$text .= ', ' . sprintf(
-					/* translators: 1: start time, 2: end time, each day */
-					__( 'each day %1$s to %2$s', 'evangtermine' ),
-					$clock( $time( $start ) ),
-					$clock( $time( $end ) )
-				);
-			}
-			return $text;
-		}
+		$last_day = Evangtermine_Eventmodel::last_day( $end_rfc, $end );
+		$last     = self::format_berlin( $last_day, $date_fmt );
+		$days     = self::format_berlin( $last_day, 'Y-m-d' ) === self::format_berlin( $start, 'Y-m-d' ) ? $day : sprintf(
+			/* translators: 1: first date, 2: last date */
+			__( '%1$s to %2$s', 'evangtermine' ),
+			$day,
+			$last
+		);
 		if ( $all_day ) {
-			return $same_day ? $day : sprintf(
-				/* translators: 1: first date, 2: last date */
-				__( '%1$s to %2$s', 'evangtermine' ),
-				$day,
-				self::format_berlin( $end, $date_fmt )
-			);
+			return $days;
 		}
-		if ( $same_day ) {
-			return null === $end ? $day . ', ' . $clock( $time( $start ) ) : $day . ', ' . sprintf(
-				/* translators: 1: start time, 2: end time */
-				__( '%1$s to %2$s', 'evangtermine' ),
-				$clock( $time( $start ) ),
-				$clock( $time( $end ) )
-			);
+
+		// PHP reads 24:00 as 0:00 of the next day.
+		$until = $clock( $last_day < $end ? '24:00' : self::format_berlin( $end, 'H:i' ) );
+		$daily = Evangtermine_Eventmodel::daily_times( $event );
+		if ( null !== $daily ) {
+			return $days . ', ' . ( null === $daily['end']
+				/* translators: %s: start time, for example 18:00 o'clock */
+				? sprintf( __( 'each day at %s', 'evangtermine' ), $from )
+				/* translators: 1: start time, 2: end time, each day */
+				: sprintf( __( 'each day %1$s to %2$s', 'evangtermine' ), $from, $until ) );
+		}
+		if ( $days !== $day ) {
+			// Without an end time only the last day is real.
+			$until = isset( $event['end_time'] ) && '' === $event['end_time'] ? $last : $last . ', ' . $until;
 		}
 		return sprintf(
-			/* translators: 1: start date and time, 2: end date and time */
+			/* translators: 1: start time or start date and time, 2: end time or end date and time */
 			__( '%1$s to %2$s', 'evangtermine' ),
-			$day . ', ' . $clock( $time( $start ) ),
-			self::format_berlin( $end, $date_fmt ) . ', ' . $clock( $time( $end ) )
+			$day . ', ' . $from,
+			$until
 		);
 	}
 
@@ -440,7 +433,7 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function past( array $event, array $args ) {
-		$end = Evangtermine_Sitemap::end_time( $event );
+		$end = Evangtermine_Eventmodel::end_time( $event );
 		$now = null === $args['now'] ? time() : (int) $args['now'];
 		if ( 0 === $end || $end >= $now ) {
 			return '';

@@ -78,6 +78,27 @@
 		return date.date() + '. ' + MONTHS[ date.month() ] + ' ' + date.year();
 	}
 
+	// Ende als Zeitstempel, NaN = unbekannt. Ohne END_UHRZEIT steht in END_RFC nur Beginn + 1 Stunde.
+	function readEndTime( raw, multi ) {
+		var time = raw.END_UHRZEIT ? Date.parse( raw.END_RFC || '' ) : NaN;
+		if ( ! multi || 'jeweils' !== raw.MODE ) {
+			return time;
+		}
+		var from = minutes( raw.START );
+		var until = minutes( raw.END_RFC );
+		if ( ! ( until <= from ) ) {
+			return time;
+		}
+		// Die letzte Nacht endet am Tag nach dem Zeitraum; mehr als 12 Stunden sind ein Tippfehler (wie in Evangtermine_Eventmodel).
+		return until + 1440 - from > 720 ? NaN : time + 1440 * 60000;
+	}
+
+	// Uhrzeit aus "2026-12-14 22:00:00" oder "2026-12-14T22:00:00.000+01:00" in Minuten.
+	function minutes( value ) {
+		var parts = /^\S{10}[ T](\d\d):(\d\d)/.exec( String( value ) );
+		return parts ? 60 * parts[ 1 ] + Number( parts[ 2 ] ) : NaN;
+	}
+
 	// Übernimmt nur die benötigten Angaben. END ist bei eintägigen Terminen "0000-00-00 HH:MM:SS".
 	function readEvent( raw ) {
 		var start = String( raw.START ).substring( 0, 10 );
@@ -97,8 +118,7 @@
 			url: settings.pages && /^https?:\/\//.test( String( raw.url ) ) ? raw.url : '',
 			start: start,
 			end: end,
-			// Ohne END_UHRZEIT steht in END_RFC nur Beginn + 1 Stunde.
-			endTime: raw.END_UHRZEIT ? Date.parse( raw.END_RFC || '' ) : NaN,
+			endTime: allDay ? NaN : readEndTime( raw, end > start ),
 			multi: end > start,
 			daily: 'jeweils' === raw.MODE,
 			time: allDay ? '' : String( raw.START_UHRZEIT || '' ),

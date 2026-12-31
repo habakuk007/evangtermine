@@ -290,6 +290,34 @@ test.describe( 'et_minical in the browser', () => {
 		await expect( heading ).toHaveText( '10. Februar 2027' );
 	} );
 
+	test( 'a daily event until after midnight is over after its last night (#301)', async ( { page } ) => {
+		const night = ( id, start, end, title ) => ( { Veranstaltung: {
+			ID: String( id ), MODE: 'jeweils', START: `2027-02-08 ${ start }:00`, START_UHRZEIT: start, END: `2027-02-09 ${ end }:00`, END_RFC: `2027-02-09T${ end }:00.000+01:00`, END_UHRZEIT: end, _event_TITLE: title,
+		} } );
+		await page.clock.setFixedTime( new Date( '2027-02-09T22:30:00+01:00' ) );
+		await page.route( /minical(\/|%2F)events/, ( route ) => route.fulfill( { json: [
+			night( 1, '16:00', '18:00', 'Basar' ), night( 2, '18:15', '16:45', 'Tippfehler' ), night( 3, '22:00', '01:00', 'Nachtwache' ),
+		] } ) );
+		await visit( page, '/et-minical/' );
+		const over = 'This event has already taken place.';
+		const links = page.locator( '.et_minical_list .et_minical_link' );
+		for ( const [ time, expected ] of [
+			// In the evening of the last day: the event of the day is over; more than 12 hours are a typing mistake, the day decides.
+			[ '2027-02-09T22:30:00+01:00', [ over, '', '' ] ],
+			[ '2027-02-10T00:59:00+01:00', [ over, over, '' ] ],
+			[ '2027-02-10T01:01:00+01:00', [ over, over, over ] ],
+		] ) {
+			await page.clock.setFixedTime( new Date( time ) );
+			await page.locator( '#et_minicalendar td a', { hasText: /^9$/ } ).click();
+			await expect( page.locator( '.et_minical_list .et_minical_title' ) ).toHaveText( [ 'Basar', 'Tippfehler', 'Nachtwache' ] );
+			for ( const [ index, note ] of expected.entries() ) {
+				await expect( links.nth( index ) ).toHaveAttribute( 'data-et-popup-note', note );
+			}
+			await page.keyboard.press( 'Escape' );
+			await expect( page.locator( '.et_minical_list' ) ).toBeHidden();
+		}
+	} );
+
 	test.describe( 'marked days (#256)', () => {
 		// The mock has events around the 15th of the current month.
 		const at = ( day, offset = 0 ) => new Date( Date.UTC( NOW.getUTCFullYear(), NOW.getUTCMonth() + offset, day, 12 ) );

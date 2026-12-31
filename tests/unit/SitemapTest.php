@@ -254,12 +254,25 @@ class SitemapTest extends Et_Data_Test_Case {
 
 	public function test_end_of_a_jeweils_event_is_the_end_of_its_last_night(): void {
 		$event = array( 'start_date' => '2026-12-14', 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T22:00:00.000+01:00', 'end_rfc' => '2026-12-16T01:00:00.000+01:00', 'end_time' => '01.00' );
-		$this->assertSame( strtotime( '2026-12-17T01:00:00+01:00' ), Evangtermine_Sitemap::end_time( $event ) );
-		$this->assertSame( strtotime( '2026-12-16T01:00:00+01:00' ), Evangtermine_Sitemap::end_time( array( 'mode' => 'vonbis' ) + $event ) );
+		$this->assertSame( strtotime( '2026-12-17T01:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $event ) );
+		$this->assertSame( strtotime( '2026-12-16T01:00:00+01:00' ), Evangtermine_Eventmodel::end_time( array( 'mode' => 'vonbis' ) + $event ) );
 		$midnight = array( 'start_rfc' => '2026-12-14T20:00:00+01:00', 'end_rfc' => '2026-12-16T24:00:00+01:00', 'end_time' => '24.00' ) + $event;
-		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Sitemap::end_time( $midnight ) );
+		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $midnight ) );
 		$day = array( 'start_rfc' => '2026-12-14T19:00:00.000+01:00', 'end_rfc' => '2026-12-16T20:30:00.000+01:00', 'end_time' => '20.30' ) + $event;
-		$this->assertSame( strtotime( '2026-12-16T20:30:00+01:00' ), Evangtermine_Sitemap::end_time( $day ) );
+		$this->assertSame( strtotime( '2026-12-16T20:30:00+01:00' ), Evangtermine_Eventmodel::end_time( $day ) );
+	}
+
+	public function test_an_event_without_a_known_end_is_over_at_the_end_of_its_day(): void {
+		$event = array( 'start_date' => '2026-12-14', 'mode' => 'vonbis', 'start_rfc' => '2026-12-14T19:00:00.000+01:00', 'end_rfc' => '2026-12-14T20:00:00.000+01:00', 'end_time' => '' );
+		$this->assertSame( strtotime( '2026-12-15T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $event ) );
+		$late = array( 'start_rfc' => '2026-12-14T23:30:00.000+01:00', 'end_rfc' => '2026-12-15T00:30:00.000+01:00' ) + $event;
+		$this->assertSame( strtotime( '2026-12-15T00:30:00+01:00' ), Evangtermine_Eventmodel::end_time( $late ), 'Never earlier than the guess.' );
+		$daily = array( 'mode' => 'jeweils', 'end_rfc' => '2026-12-16T23:50:00.000+01:00' ) + $event;
+		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $daily ) );
+		$mistake = array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T18:15:00.000+01:00', 'end_rfc' => '2026-12-16T16:45:00.000+01:00', 'end_time' => '16.45' ) + $event;
+		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $mistake ) );
+		unset( $event['end_time'] );
+		$this->assertSame( strtotime( '2026-12-14T20:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $event ), 'Stored by an earlier version: the end counts as real.' );
 	}
 
 	public function test_events_of_the_set_are_known(): void {

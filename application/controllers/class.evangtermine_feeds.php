@@ -268,7 +268,7 @@ class Evangtermine_Feeds {
 		$past   = array();
 		$coming = array();
 		foreach ( $found as $event ) {
-			if ( Evangtermine_Sitemap::end_time( $event ) < $now ) {
+			if ( Evangtermine_Eventmodel::end_time( $event ) < $now ) {
 				$past[] = $event;
 			} else {
 				$coming[] = $event;
@@ -341,7 +341,7 @@ class Evangtermine_Feeds {
 			'<ttl>' . (int) ( self::TTL / MINUTE_IN_SECONDS ) . '</ttl>',
 		);
 		foreach ( $set['coming'] as $event ) {
-			if ( Evangtermine_Sitemap::end_time( $event ) < time() ) {
+			if ( Evangtermine_Eventmodel::end_time( $event ) < time() ) {
 				continue;
 			}
 			$when    = Evangtermine_Eventmodel::date_with_year( $event );

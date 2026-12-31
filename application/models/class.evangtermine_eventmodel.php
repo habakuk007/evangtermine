@@ -270,6 +270,43 @@ class Evangtermine_Eventmodel {
 	}
 
 	/**
+	 * Time after which the event is over, for the note on its page, the sitemap and the feeds. The last night of a `jeweils`
+	 * event ends on the day after the range. An event without a known end is over at the end of its (last) day.
+	 *
+	 * @param array $event Normalised event.
+	 * @return int 0 if the event has no date.
+	 */
+	public static function end_time( array $event ) {
+		$end_rfc = (string) $event['end_rfc'];
+		$day     = '' !== $end_rfc ? substr( $end_rfc, 0, 10 ) : $event['start_date'];
+		$time    = 0;
+		// An end at midnight belongs to an event without an exact time.
+		if ( '' !== $end_rfc && empty( $event['all_day'] ) ) {
+			try {
+				$end   = new DateTimeImmutable( $end_rfc );
+				$start = empty( $event['start_rfc'] ) ? null : new DateTimeImmutable( $event['start_rfc'] );
+				$time  = $end->getTimestamp();
+				$daily = self::daily_times( $event );
+				if ( null !== $daily && null !== $daily['end'] ) {
+					return max( $time, $daily['last']->getTimestamp() + $daily['end']->getTimestamp() - $daily['start']->getTimestamp() );
+				}
+				if ( null !== $daily ) {
+					$day = $daily['last']->format( 'Y-m-d' );
+				} elseif ( null !== $start && self::is_guessed_end( $event, $start, $end ) ) {
+					// The guess of one hour can be on the next day.
+					$day = $start->setTimezone( new DateTimeZone( self::TIMEZONE ) )->format( 'Y-m-d' );
+				} else {
+					return $time;
+				}
+			} catch ( Exception $e ) {
+				$time = 0;
+			}
+		}
+		$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $day, new DateTimeZone( self::TIMEZONE ) );
+		return $date ? max( $time, $date->modify( '+1 day' )->getTimestamp() ) : 0;
+	}
+
+	/**
 	 * Tells whether a value is an RFC 3339 date. Raw `END` values such as `0000-00-00 21:30:00` are not.
 	 *
 	 * @param string $value Value.

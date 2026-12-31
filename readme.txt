@@ -209,6 +209,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Fixed: the deanery IDs of the calendar of Westphalia, which have five digits, are accepted. Events of these deaneries get their own page too. If the organizer ID is set as well, both apply.
 * Fixed: calendar files (iCal) no longer contain an invented end for events without an end time, and daily events that last until after midnight have the right end. Each event has a new, worldwide unique ID in these files: a file that you imported before appears a second time if you import it again.
 * Fixed: the structured data of the event pages no longer contain an invented end for events without an end time. During the last night of a daily event its page no longer says that the event has already taken place.
+* Fixed: an event without an end time counts as over at the end of its day, no longer one hour after its start. This applies to the note on its page, the sitemap and the feeds. The mini calendar knows the last night of daily events that last until after midnight.
 
 = 4.0.0 =
 * Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.

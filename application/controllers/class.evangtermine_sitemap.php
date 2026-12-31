@@ -257,7 +257,7 @@ class Evangtermine_Sitemap {
 				$segment = Evangtermine_Eventpage::segment( $event );
 				// Without a title the page is `noindex` (Evangtermine_Seo::is_noindex()).
 				if ( '' !== $segment && '' !== (string) $event['title'] && 'ok' === $event['status'] && ( ! $only_highlights || in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) ) {
-					$entries[ $event['id'] ] = array( $segment, self::timestamp( $event['modified'] ), self::end_time( $event ) );
+					$entries[ $event['id'] ] = array( $segment, self::timestamp( $event['modified'] ), Evangtermine_Eventmodel::end_time( $event ) );
 				}
 			}
 			if ( $list['sent'] < self::PAGE_SIZE ) {
@@ -276,32 +276,6 @@ class Evangtermine_Sitemap {
 	public static function timestamp( $value ) {
 		$date = DateTimeImmutable::createFromFormat( '!d.m.Y H:i', substr( trim( (string) $value ), 0, 16 ), new DateTimeZone( 'Europe/Berlin' ) );
 		return $date ? $date->getTimestamp() : 0;
-	}
-
-	/**
-	 * Time after which the event is over: its end, else the end of its day. The last night of a `jeweils` event ends on the
-	 * day after the range.
-	 *
-	 * @param array $event Normalised event.
-	 * @return int
-	 */
-	public static function end_time( array $event ) {
-		$end = (string) $event['end_rfc'];
-		// An end at midnight belongs to an event without an exact time.
-		if ( '' !== $end && empty( $event['all_day'] ) ) {
-			$time = strtotime( $end );
-			if ( false !== $time ) {
-				$daily = Evangtermine_Eventmodel::daily_times( $event );
-				if ( null !== $daily ) {
-					$length = null === $daily['end'] ? 3600 : $daily['end']->getTimestamp() - $daily['start']->getTimestamp();
-					$time   = max( $time, $daily['last']->getTimestamp() + $length );
-				}
-				return $time;
-			}
-		}
-		$day  = '' !== $end ? substr( $end, 0, 10 ) : $event['start_date'];
-		$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $day, new DateTimeZone( 'Europe/Berlin' ) );
-		return $date ? $date->modify( '+1 day' )->getTimestamp() : 0;
 	}
 
 	/**

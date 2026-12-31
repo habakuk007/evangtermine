@@ -695,6 +695,7 @@ class EventdetailTest extends Et_Test_Case {
 			'jeweils on two nights' => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T22:00:00.000+01:00', 'end_rfc' => '2026-12-15T01:00:00.000+01:00', 'end_time' => '01.00' ), '2026-12-16T01:00:00+01:00' ),
 			'all day'               => array( array( 'all_day' => true, 'start_rfc' => '2026-12-24T00:00:00+01:00', 'end_rfc' => '2026-12-24T00:00:00+01:00' ), '2026-12-25T00:00:00+01:00' ),
 			'without an end'        => array( array( 'end_rfc' => '' ), '2026-12-03T00:00:00+01:00' ),
+			'guessed end'           => array( array( 'end_rfc' => '2026-12-02T19:00:00.000+01:00', 'end_time' => '' ), '2026-12-03T00:00:00+01:00' ),
 		);
 	}
 
@@ -771,6 +772,31 @@ class EventdetailTest extends Et_Test_Case {
 
 		$each = Evangtermine_Eventdetail::render( $this->event( array( 'date_text' => '', 'mode' => 'jeweils', 'end_rfc' => '2026-12-04T19:30:00.000+01:00' ) ), array( 'now' => 1 ) );
 		$this->assertStringContainsString( 'Wed, 2.12.2026 to Fri, 4.12.2026, each day 18:00 o&#039;clock to 19:30 o&#039;clock', $each );
+	}
+
+	/**
+	 * @dataProvider fallback_texts
+	 */
+	public function test_date_fallback_follows_the_end_time_rules( array $fields, string $expected ): void {
+		$html = Evangtermine_Eventdetail::render( array_merge( $this->event( array( 'date_text' => '' ) ), $fields ), array( 'now' => 1 ) );
+		preg_match( '#<time datetime[^>]*>(.*?)</time>#', $html, $match );
+		$this->assertSame( $expected, str_replace( "\u{00A0}", ' ', html_entity_decode( strip_tags( $match[1] ), ENT_QUOTES ) ) );
+	}
+
+	public static function fallback_texts(): array {
+		$night = array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T22:00:00.000+01:00', 'end_rfc' => '2026-12-16T01:00:00.000+01:00', 'end_time' => '01.00' );
+		return array(
+			'guessed end'                    => array( array( 'end_rfc' => '2026-12-02T19:00:00.000+01:00', 'end_time' => '' ), "Wed, 2.12.2026, 18:00 o'clock" ),
+			'guessed end after midnight'     => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-02T23:30:00.000+01:00', 'end_rfc' => '2026-12-03T00:30:00.000+01:00', 'end_time' => '' ), "Wed, 2.12.2026, 23:30 o'clock" ),
+			'several days without end time'  => array( array( 'end_rfc' => '2026-12-04T23:50:00.000+01:00', 'end_time' => '' ), "Wed, 2.12.2026, 18:00 o'clock to Fri, 4.12.2026" ),
+			'until 24:00'                    => array( array( 'end_rfc' => '2026-12-02T24:00:00+01:00', 'end_time' => '24.00' ), "Wed, 2.12.2026, 18:00 o'clock to 24:00 o'clock" ),
+			'all day until 24:00'            => array( array( 'all_day' => true, 'end_rfc' => '2026-12-03T24:00:00+01:00' ), 'Wed, 2.12.2026 to Thu, 3.12.2026' ),
+			'jeweils until after midnight'   => array( $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day 22:00 o'clock to 01:00 o'clock" ),
+			'jeweils on two nights'          => array( array( 'end_rfc' => '2026-12-15T01:00:00.000+01:00' ) + $night, "Mon, 14.12.2026 to Tue, 15.12.2026, each day 22:00 o'clock to 01:00 o'clock" ),
+			'jeweils until 24:00'            => array( array( 'end_rfc' => '2026-12-16T24:00:00+01:00', 'end_time' => '24.00' ) + $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day 22:00 o'clock to 24:00 o'clock" ),
+			'jeweils without an end time'    => array( array( 'end_rfc' => '2026-12-16T23:50:00.000+01:00', 'end_time' => '' ) + $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day at 22:00 o'clock" ),
+			'jeweils with a typing mistake'  => array( array( 'end_rfc' => '2026-12-16T21:00:00.000+01:00', 'end_time' => '21.00' ) + $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day at 22:00 o'clock" ),
+		);
 	}
 
 	public function test_ical_single_event(): void {
