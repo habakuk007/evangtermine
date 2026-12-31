@@ -131,8 +131,10 @@ async function readSitemap( page, request, url, root = 'urlset' ) {
 const eventIds = ( entries ) => entries.map( ( entry ) => ( entry.loc.match( /\/veranstaltung\/\d{4}-\d{2}-\d{2}-.*-(\d+)\/$/ ) || [] )[ 1 ] );
 
 // Each sitemap plugin of issue #210: its settings, the index, the files of the events and the sitemap of the pages.
+// WordPress Playground redirects `/sitemap.xml` to `/wp-sitemap.xml` before any plugin runs. XML Sitemap & Google News serves its
+// index there too; the one of XML Sitemap Generator for Google is read at the address behind its rewrite rule.
 const SITEMAPS = {
-	'XML Sitemap Generator for Google': { file: FILES.generator, index: '/sitemap.xml', files: [ '/evangtermine-events-sitemap.xml', '/evangtermine-events-sitemap2.xml' ], pages: '/page-sitemap.xml' },
+	'XML Sitemap Generator for Google': { file: FILES.generator, index: '/?xml_sitemap=params=index', files: [ '/evangtermine-events-sitemap.xml', '/evangtermine-events-sitemap2.xml' ], pages: '/page-sitemap.xml' },
 	'XML Sitemap & Google News with the sitemap of core': { file: FILES.googleNews, index: '/wp-sitemap.xml', files: [ '/wp-sitemap-evangtermine-events-1.xml', '/wp-sitemap-evangtermine-events-2.xml' ], pages: '/wp-sitemap-posts-page-1.xml' },
 	'XML Sitemap & Google News with its own sitemap': { file: FILES.googleNews, server: 'plugin', index: '/sitemap.xml', files: [ '/sitemap-custom-evangtermine-events.xml', '/sitemap-custom-evangtermine-events-2.xml' ], pages: '/sitemap-posttype-page.xml' },
 };
