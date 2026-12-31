@@ -79,7 +79,7 @@ Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank
 
 ## Sitemaps
 
-`Evangtermine_Sitemap::$sets` is the one place that lists the sets of addresses: key => function that returns `array( 'loc' => URL, 'time' => Unix time of the last change, 0 if unknown )` entries. Every set gets its own files with every provider, split at 2,000 addresses (less if the site or its sitemap plugin has a lower limit). To add a set, add one entry there; its data must be stored, because a sitemap request never waits for the calendar.
+`Evangtermine_Sitemap::$sets` is the one place that lists the sets of addresses: key => function that returns `array( 'loc' => URL, 'time' => Unix time of the last change, 0 if unknown )` entries. Every set gets its own files with every provider, split at 2,000 addresses (less if the site or its sitemap plugin has a lower limit). To add a set, add one entry there; its data must be stored, because a sitemap request never waits for the calendar. `set_urls()` checks `is_available()` for all sets: without event pages, or with an unsupported SEO plugin, every set is empty.
 
 | Sitemap | Class | Files of the set `events` |
 |---------|-------|---------------------------|

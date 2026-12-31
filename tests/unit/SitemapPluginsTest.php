@@ -69,15 +69,26 @@ class SitemapPluginsTest extends Et_Test_Case {
 	 */
 	private $limit = 2000;
 
+	/**
+	 * Active SEO plugins.
+	 *
+	 * @var string[]
+	 */
+	private $seo_plugins = array();
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->options = array(
 			'evangtermine_mode'                => 'json',
+			'vid'                              => '952',
 			'permalink_structure'              => '/%postname%/',
 			Evangtermine_Basepage::OPTION_PAGE => 7,
 		);
 		Functions\when( 'apply_filters' )->alias(
 			function ( $hook, $value = null ) {
+				if ( 'evangtermine_seo_plugins' === $hook ) {
+					return $this->seo_plugins;
+				}
 				return 'evangtermine_event_pages_enabled' === $hook ? true : $value;
 			}
 		);
@@ -87,6 +98,8 @@ class SitemapPluginsTest extends Et_Test_Case {
 			}
 		);
 		Functions\when( 'esc_html' )->returnArg();
+		Functions\when( 'is_admin' )->justReturn( false );
+		Functions\when( 'get_post' )->justReturn( new WP_Post() );
 		Functions\when( 'get_query_var' )->alias(
 			function () {
 				return $this->feed;
@@ -299,6 +312,27 @@ class SitemapPluginsTest extends Et_Test_Case {
 		Evangtermine_Sitemapfeed::print_lastmod( 'custom', 'https://example.test/own/' );
 		Evangtermine_Sitemapfeed::print_lastmod( 'post_type', (object) array( 'ID' => 3 ) );
 		$this->assertSame( '<lastmod>1970-01-01T00:05:00+00:00</lastmod>', ob_get_clean() );
+	}
+
+	public function test_nothing_is_listed_with_an_unsupported_seo_plugin(): void {
+		// The pages are noindex then, also those of a set that does not check this itself.
+		$this->seo_plugins = array( 'aioseo' => 'All in One SEO' );
+		$this->assertSame( array(), Evangtermine_Sitemap::files( 2000 ) );
+		$core = new Evangtermine_Sitemapcore();
+		$this->assertSame( 0, $core->get_max_num_pages( 'series' ) );
+
+		$generator = new Et_Test_Sitemap_Generator();
+		Evangtermine_Sitemapgenerator::add_files( $generator );
+		Evangtermine_Sitemapgenerator::add_urls( $generator, 'pt', 'evangtermine-series-p1-2023-11' );
+		$this->assertSame( array(), $generator->sitemaps );
+		$this->assertSame( array(), $generator->urls );
+
+		$this->activate_feed_plugin( 'plugin' );
+		$this->feed = 'sitemap-custom-evangtermine-series';
+		ob_start();
+		Evangtermine_Sitemapfeed::print_files();
+		$this->assertSame( '', ob_get_clean() );
+		$this->assertSame( array(), Evangtermine_Sitemapfeed::custom_urls( array() ) );
 	}
 
 	public function test_the_base_page_is_left_out(): void {

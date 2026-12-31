@@ -357,9 +357,6 @@ class Evangtermine_Sitemap {
 	 * @return array[] Each: array( 'loc' => string, 'time' => int ).
 	 */
 	public static function urls() {
-		if ( ! self::is_available() ) {
-			return array();
-		}
 		self::ensure_fresh();
 		$base = trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) );
 		$now  = time();
@@ -385,13 +382,13 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Addresses of a set.
+	 * Addresses of a set. Every provider reads them here, so this is the check for all of them that the site has a sitemap.
 	 *
 	 * @param string $key Key of the set.
-	 * @return array[] Each: array( 'loc' => string, 'time' => int ). Empty for an unknown set.
+	 * @return array[] Each: array( 'loc' => string, 'time' => int ). Empty for an unknown set and without a sitemap.
 	 */
 	public static function set_urls( $key ) {
-		return isset( self::$sets[ $key ] ) ? call_user_func( self::$sets[ $key ] ) : array();
+		return isset( self::$sets[ $key ] ) && self::is_available() ? call_user_func( self::$sets[ $key ] ) : array();
 	}
 
 	/**

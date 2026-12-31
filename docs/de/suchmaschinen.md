@@ -61,7 +61,7 @@ Die kommenden Termine stehen in der Sitemap, die Ihre Website ausgibt. Einzustel
 | XML Sitemap & Google News, Sitemap-Server „WordPress“ (Voreinstellung) | `/wp-sitemap.xml` | `wp-sitemap-evangtermine-events-1.xml` |
 | XML Sitemap & Google News, Sitemap-Server „Plugin“ (seit 4.2) | `/sitemap.xml` | `sitemap-custom-evangtermine-events.xml` |
 
-Eine Datei enthält höchstens 2.000 Termine, weitere stehen in einer zweiten Datei.
+Eine Datei enthält höchstens 2.000 Termine, weniger bei einer niedrigeren Grenze Ihrer Website oder Ihres Sitemap-Plugins. Weitere Termine stehen in zusätzlichen Dateien.
 
 Ein anderes Sitemap-Plugin, das die Sitemap von WordPress ersetzt, enthält die Termine nicht. Ihre Seiten funktionieren trotzdem, und Suchmaschinen finden sie über Ihre Listen. Verwenden Sie nur ein Plugin, das eine Sitemap ausgibt.
 
