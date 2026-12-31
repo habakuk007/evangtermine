@@ -1,5 +1,7 @@
 # Pilot of 4.0.0: checklist
 
+The pilot ended in December 2026. The page stays as a template for later pilots. The ZIP of 4.0.0 is in the [GitHub release](https://github.com/habakuk007/evangtermine/releases/tag/4.0.0); CI runs on `develop` build the next version.
+
 For the pilot before the release ([#273](https://github.com/habakuk007/evangtermine/issues/273)): 2 to 3 real sites whose owners agree. Do not write down names or addresses of the sites here or in the issue unless the owner agrees.
 
 **Choose sites with different setups:** organiser ID in the settings / only in a shortcode or widget (at least one of these); classic theme / block theme; Yoast SEO or Rank Math; a page cache; a proxy or CDN.
