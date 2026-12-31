@@ -476,19 +476,13 @@ class Evangtermine_Eventdetail {
 		if ( '' === $data['url'] ) {
 			return '';
 		}
-		$credit = array();
-		if ( '' !== trim( $data['copyright'] ) ) {
-			$credit[] = '© ' . trim( $data['copyright'] );
-		}
-		if ( '' !== trim( $data['license'] ) ) {
-			$credit[] = trim( $data['license'] );
-		}
+		$credit = Evangtermine_Imageproxy::getCredit( $data );
 		// The event image is at the top of the page, so it is not lazy. With its size the browser reserves the space before the image is loaded.
 		$size = Evangtermine_Imageproxy::getSize( $data['url'] );
 		$html = '<figure class="' . esc_attr( $class ) . '"><img src="' . esc_url( $data['url'] ) . '" alt="' . esc_attr( $data['alt'] ) . '"'
 			. ( $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '' ) . ( 'et_event_image' === $class ? '' : ' loading="lazy"' ) . '>';
-		if ( $credit ) {
-			$html .= '<figcaption class="et_caption">' . esc_html( implode( ' · ', $credit ) ) . '</figcaption>';
+		if ( '' !== $credit ) {
+			$html .= '<figcaption class="et_caption">' . esc_html( $credit ) . '</figcaption>';
 		}
 		return $html . '</figure>';
 	}
