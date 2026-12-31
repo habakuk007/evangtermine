@@ -61,10 +61,12 @@ test( 'a changed setting empties the page cache, saving without a change does no
 } );
 
 // An empty value: the version before did not store it (update from 3.x). The last one: another ZIP of the same version (#305).
-for ( const version of [ '3.8.0', '', '4.0.0|0123456789ab' ] ) {
+for ( const version of [ '3.8.0', '', 'same version, other build' ] ) {
 	test( `the first request after an update of the plugin (${ version || 'none stored' }) empties the page cache`, async ( { page, site } ) => {
 		await store( PATH );
-		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '407', evangtermine_version: version } } );
+		// The version of the plugin at run time: with a fixed number the next release would silently make this an older version.
+		const stored = version.startsWith( 'same' ) ? `${ ( await site.call( 'info' ) ).plugin }|0123456789ab` : version;
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '', region: '407', evangtermine_version: stored } } );
 		await page.goto( '/wp-admin/' );
 		expect( ( await get( PATH ) ).text ).not.toContain( 'Cache Enabler' );
 		// Only once.

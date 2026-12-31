@@ -34,7 +34,7 @@ class Evangtermine_Eventmodel {
 			return null;
 		}
 
-		$start_rfc = self::str( $raw, 'START_RFC' );
+		$start_rfc = self::start_rfc( $raw );
 		$end_rfc   = self::str( $raw, 'END_RFC' );
 		$mode      = self::str( $raw, 'MODE' );
 
@@ -182,6 +182,91 @@ class Evangtermine_Eventmodel {
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * `START_RFC`; if it is missing or unusable, the same value from `START`, which is local time in Berlin. All that
+	 * needs a start with an offset (page, JSON-LD, calendar file) then works for such an event too.
+	 *
+	 * @param array $raw Raw fields.
+	 * @return string
+	 */
+	private static function start_rfc( array $raw ) {
+		$value = self::str( $raw, 'START_RFC' );
+		$start = self::str( $raw, 'START' );
+		if ( self::valid_rfc( $value ) || '' === self::berlin_date( $start ) || ! preg_match( '/^(\d{4}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d)/', $start, $m ) ) {
+			return $value;
+		}
+		return ( new DateTimeImmutable( $m[1] . ' ' . $m[2], new DateTimeZone( self::TIMEZONE ) ) )->format( 'Y-m-d\TH:i:s.vP' );
+	}
+
+	/**
+	 * Tells whether the end is only a guess of the calendar: without an end time it sends start + 1 hour as `END_RFC`.
+	 * The last day of an event over several days is real, even without a time (`END_RFC` is 23:50 on that day then).
+	 *
+	 * @param array             $event Event; without `end_time` (stored by an earlier version) the end counts as real.
+	 * @param DateTimeImmutable $start Start.
+	 * @param DateTimeImmutable $end   End.
+	 * @return bool
+	 */
+	public static function is_guessed_end( array $event, DateTimeImmutable $start, DateTimeImmutable $end ) {
+		if ( ! isset( $event['end_time'] ) || '' !== $event['end_time'] ) {
+			return false;
+		}
+		$zone = new DateTimeZone( self::TIMEZONE );
+		// One hour can end after midnight.
+		return $end->getTimestamp() - $start->getTimestamp() <= 3600 || $start->setTimezone( $zone )->format( 'Ymd' ) === $end->setTimezone( $zone )->format( 'Ymd' );
+	}
+
+	/**
+	 * Day of an end. PHP reads 24:00 as 0:00 of the next day, which is not a day of the event.
+	 *
+	 * @param string            $end_rfc End as the calendar sends it.
+	 * @param DateTimeImmutable $end     The same, parsed.
+	 * @return DateTimeImmutable Any time on the last day.
+	 */
+	public static function last_day( $end_rfc, DateTimeImmutable $end ) {
+		return false === strpos( (string) $end_rfc, 'T24:' ) ? $end : $end->modify( '-1 day' );
+	}
+
+	/**
+	 * Times of a `jeweils` event over several days, which takes place on each day at the same time.
+	 *
+	 * The last day of the range has its own occurrence, as in the calendar files of the platform. One that ends after midnight
+	 * ends on the next day; more than 12 hours of that kind are a typing mistake ("jeweils 18:15-16:45"), not a night.
+	 *
+	 * @param array $event Event.
+	 * @return array|null array( 'start' => first start, 'end' => first end or null if unknown, 'last' => last start ) in
+	 *                    Berlin time; null for any other event.
+	 */
+	public static function daily_times( array $event ) {
+		if ( ! isset( $event['mode'] ) || 'jeweils' !== $event['mode'] || ! empty( $event['all_day'] ) || empty( $event['start_rfc'] ) || empty( $event['end_rfc'] ) ) {
+			return null;
+		}
+		try {
+			$zone  = new DateTimeZone( self::TIMEZONE );
+			$start = ( new DateTimeImmutable( $event['start_rfc'] ) )->setTimezone( $zone );
+			$until = ( new DateTimeImmutable( $event['end_rfc'] ) )->setTimezone( $zone );
+		} catch ( Exception $e ) {
+			return null;
+		}
+		$day = self::last_day( $event['end_rfc'], $until );
+		if ( $day->format( 'Ymd' ) <= $start->format( 'Ymd' ) || self::is_guessed_end( $event, $start, $until ) ) {
+			return null;
+		}
+		$end = null;
+		if ( ! isset( $event['end_time'] ) || '' !== $event['end_time'] ) {
+			$end = $start->setTime( (int) $until->format( 'G' ), (int) $until->format( 'i' ) );
+			if ( $end <= $start ) {
+				$end = $end->modify( '+1 day' );
+				$end = $end->getTimestamp() - $start->getTimestamp() > 12 * 3600 ? null : $end;
+			}
+		}
+		return array(
+			'start' => $start,
+			'end'   => $end,
+			'last'  => $start->setDate( (int) $day->format( 'Y' ), (int) $day->format( 'n' ), (int) $day->format( 'j' ) ),
+		);
 	}
 
 	/**

@@ -134,6 +134,64 @@ class FeedsTest extends Et_Data_Test_Case {
 		$this->assertCount( 1, $again->rounds );
 	}
 
+	public function test_full_pages_of_the_past_are_followed_by_the_next(): void {
+		$layer = $this->layer();
+		$week  = 'start=' . $this->day( -7 );
+		$first = array();
+		for ( $id = 1000; $id < 1300; $id++ ) {
+			$first[] = $this->event_in( -6, (string) $id );
+		}
+		$layer->answers[ $week ]                 = array( 200, $this->list_body( $first ) );
+		$layer->answers[ $this->second_page() ] = array( 200, $this->list_body( array( $this->event_in( -1, '2001' ), $this->event_in( -1, '2000' ) ) ) );
+		$set = Evangtermine_Feeds::events( $layer );
+		$ids = array_column( $set['past'], 'id' );
+		$this->assertCount( 300, $ids );
+		$this->assertSame( array( '1299', '2000', '2001' ), array_slice( $ids, -3 ), 'The latest events, equal starts by ID.' );
+		$this->assertCount( 2, $layer->rounds );
+		$this->assertCount( 1, $layer->rounds[1], 'Only the full list goes on.' );
+	}
+
+	public function test_a_failed_further_page_is_a_failure(): void {
+		$layer = $this->layer();
+		$layer->answers[ 'start=' . $this->day( -7 ) ]     = array( 200, $this->list_body( array_fill( 0, 300, $this->event_in( -6, '1000' ) ) ) );
+		$layer->answers[ $this->second_page() ] = array( 500, '' );
+		$this->assertNull( Evangtermine_Feeds::events( $layer ) );
+	}
+
+	public function test_a_full_page_of_coming_events_is_enough(): void {
+		$layer = $this->layer();
+		$layer->answers[ 'start=' . $this->day( 0 ) ] = array( 200, $this->list_body( array_fill( 0, 300, $this->event_in( 3, '11' ) ) ) );
+		$this->assertNotNull( Evangtermine_Feeds::events( $layer ) );
+		$this->assertCount( 1, $layer->rounds );
+	}
+
+	/**
+	 * Part of the address of the second page of the last week; longer than the text for the first page, so that it wins.
+	 */
+	private function second_page(): string {
+		return 'pageID=2&past=2&start=' . $this->day( -7 );
+	}
+
+	public function test_calendar_without_end_time_and_with_start_only(): void {
+		$layer = $this->layer();
+		$date  = $this->day( 5 );
+		$layer->answers[ 'start=' . $this->day( 0 ) ] = array(
+			200,
+			$this->list_body(
+				array(
+					$this->event_in( 4, '21', array( 'END_UHRZEIT' => '', 'END_RFC' => $this->day( 4 ) . 'T20:30:00.000+01:00' ) ),
+					$this->event_in( 5, '22', array( 'START_RFC' => '', 'END_RFC' => '' ) ),
+				)
+			),
+		);
+		$set = Evangtermine_Feeds::events( $layer );
+		$this->assertSame( array( '21', '22' ), array_column( $set['coming'], 'id' ) );
+		$ics = Evangtermine_Ical::build_all( array( array( $set['coming'][0], '' ), array( $set['coming'][1], '' ) ), 'X', 1 );
+		$this->assertStringNotContainsString( 'DTEND', $ics );
+		$start = ( new DateTimeImmutable( $date . ' 19:30:00', new DateTimeZone( 'Europe/Berlin' ) ) )->setTimezone( new DateTimeZone( 'UTC' ) );
+		$this->assertStringContainsString( 'DTSTART:' . $start->format( 'Ymd\THis\Z' ), $ics );
+	}
+
 	public function test_without_an_answer_there_is_no_set(): void {
 		$down = $this->make_layer();
 		$this->assertNull( Evangtermine_Feeds::events( $down ) );
@@ -153,7 +211,7 @@ class FeedsTest extends Et_Data_Test_Case {
 		$item = $feed->channel->item[0];
 		$this->assertStringStartsWith( 'Brot & <b>Wein</b> – Montag, ', (string) $item->title );
 		$this->assertStringContainsString( substr( $this->day( 3 ), 0, 4 ), (string) $item->title );
-		$this->assertSame( 'et-11@evangelische-termine', (string) $item->guid );
+		$this->assertSame( '44c0f164-3f80-5928-b5ac-27ffb0dd5de6', (string) $item->guid );
 		$this->assertSame( 'false', (string) $item->guid['isPermaLink'] );
 		$this->assertSame( 'Thu, 16 Jul 2026 15:49:00 +0200', (string) $item->pubDate ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Name in RSS.
 		$this->assertStringContainsString( '<p>Mit &lt;i&gt;Musik&lt;/i&gt;</p>', (string) $item->description );

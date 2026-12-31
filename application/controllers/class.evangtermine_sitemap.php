@@ -279,7 +279,8 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Time after which the event is over: its end, else the end of its day.
+	 * Time after which the event is over: its end, else the end of its day. The last night of a `jeweils` event ends on the
+	 * day after the range.
 	 *
 	 * @param array $event Normalised event.
 	 * @return int
@@ -290,6 +291,11 @@ class Evangtermine_Sitemap {
 		if ( '' !== $end && empty( $event['all_day'] ) ) {
 			$time = strtotime( $end );
 			if ( false !== $time ) {
+				$daily = Evangtermine_Eventmodel::daily_times( $event );
+				if ( null !== $daily ) {
+					$length = null === $daily['end'] ? 3600 : $daily['end']->getTimestamp() - $daily['start']->getTimestamp();
+					$time   = max( $time, $daily['last']->getTimestamp() + $length );
+				}
 				return $time;
 			}
 		}

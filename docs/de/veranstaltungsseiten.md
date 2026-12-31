@@ -125,6 +125,7 @@ Besucher können allen öffentlichen Terminen folgen. Dafür gibt es zwei Adress
 - **Welche Termine:** die öffentlichen Termine mit eigener Seite, die nächsten 12 Monate, höchstens 300. Der Kalender enthält außerdem die Termine der letzten 30 Tage. Interne Termine sind nicht dabei.
 - **Datum und Kategorien im RSS-Feed:** Das Datum eines Eintrags ist die letzte Änderung des Termins, so erscheinen neue und geänderte Termine im Feedreader oben. Wann der Termin stattfindet, steht im Titel. Die Kategorien des Termins (zum Beispiel „Gottesdienste“) stehen ebenfalls im Feed, damit Feedreader danach filtern können.
 - **Bilder im RSS-Feed:** Hat ein Termin ein eigenes Bild, enthält der Eintrag einen Link darauf, mit Bildnachweis im Text. Das Bild liegt auf Ihrer Website. Bei vielen neuen Terminen kommen die Bilder nach und nach dazu, höchstens vier pro Abruf.
+- **Termine ohne Endzeit:** Der Kalender enthält nur den Beginn. Manche Kalender-Apps, zum Beispiel Outlook, zeigen dann eine Stunde an.
 - **Links unter den Listen:** Sie sind ausgeschaltet. Mit der Einstellung „RSS-Feed und Kalender“ erscheinen unter `[et_veranstalter]` und `[et_panels]` drei Links: „RSS-Feed“, „Kalender abonnieren“ und „Kalenderdatei herunterladen“.
 - **Abonnieren oder herunterladen:** Ein abonnierter Kalender aktualisiert sich von selbst. Wie oft, bestimmt die Kalender-App, bei Google kann es einen Tag dauern. Die Datei enthält nur den heutigen Stand.
 - **Google Kalender:** Dort fügt man die Adresse am Computer unter „Weitere Kalender“ > „Per URL“ ein.
