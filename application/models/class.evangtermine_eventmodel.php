@@ -259,7 +259,8 @@ class Evangtermine_Eventmodel {
 			$end = $start->setTime( (int) $until->format( 'G' ), (int) $until->format( 'i' ) );
 			if ( $end <= $start ) {
 				$end = $end->modify( '+1 day' );
-				$end = $end->getTimestamp() - $start->getTimestamp() > 12 * 3600 ? null : $end;
+				// 24:00 is not a night.
+				$end = $day >= $until && $end->getTimestamp() - $start->getTimestamp() > 12 * 3600 ? null : $end;
 			}
 		}
 		return array(
@@ -267,6 +268,43 @@ class Evangtermine_Eventmodel {
 			'end'   => $end,
 			'last'  => $start->setDate( (int) $day->format( 'Y' ), (int) $day->format( 'n' ), (int) $day->format( 'j' ) ),
 		);
+	}
+
+	/**
+	 * Time after which the event is over, for the note on its page, the sitemap and the feeds. The last night of a `jeweils`
+	 * event ends on the day after the range. An event without a known end is over at the end of its (last) day.
+	 *
+	 * @param array $event Normalised event.
+	 * @return int 0 if the event has no date.
+	 */
+	public static function end_time( array $event ) {
+		$end_rfc = (string) $event['end_rfc'];
+		$day     = '' !== $end_rfc ? substr( $end_rfc, 0, 10 ) : $event['start_date'];
+		$time    = 0;
+		// An end at midnight belongs to an event without an exact time.
+		if ( '' !== $end_rfc && empty( $event['all_day'] ) ) {
+			try {
+				$end   = new DateTimeImmutable( $end_rfc );
+				$start = empty( $event['start_rfc'] ) ? null : new DateTimeImmutable( $event['start_rfc'] );
+				$time  = $end->getTimestamp();
+				$daily = self::daily_times( $event );
+				if ( null !== $daily && null !== $daily['end'] ) {
+					return max( $time, $daily['last']->getTimestamp() + $daily['end']->getTimestamp() - $daily['start']->getTimestamp() );
+				}
+				if ( null !== $daily ) {
+					$day = $daily['last']->format( 'Y-m-d' );
+				} elseif ( null !== $start && ( $end <= $start || self::is_guessed_end( $event, $start, $end ) ) ) {
+					// The guess of one hour can be on the next day; an end that is not after the start is a typing mistake.
+					$day = $start->setTimezone( new DateTimeZone( self::TIMEZONE ) )->format( 'Y-m-d' );
+				} elseif ( ! isset( $event['end_time'] ) || '' !== $event['end_time'] ) {
+					return $time;
+				}
+			} catch ( Exception $e ) {
+				$time = 0;
+			}
+		}
+		$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $day, new DateTimeZone( self::TIMEZONE ) );
+		return $date ? max( $time, $date->modify( '+1 day' )->getTimestamp() ) : 0;
 	}
 
 	/**
