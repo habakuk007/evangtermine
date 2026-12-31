@@ -248,6 +248,55 @@ class JsonldTest extends Et_Test_Case {
 		$this->assertSame( '2026-12-15T01:00:00+01:00', $node['endDate'] );
 	}
 
+	/**
+	 * D74: the calendar sends start + 1 hour as END_RFC if an event has no end time.
+	 */
+	public function test_no_end_date_for_the_guessed_end(): void {
+		$guess = array( 'END_RFC' => '2026-12-13T18:00:00.000+01:00', 'END_UHRZEIT' => '' );
+		$this->assertArrayNotHasKey( 'endDate', $this->node( $guess ) );
+		$this->assertSame( '2026-12-13T18:00:00+01:00', $this->node( array( 'END_UHRZEIT' => '18.00' ) + $guess )['endDate'] );
+
+		$midnight = $this->node(
+			array(
+				'MODE'        => 'jeweils',
+				'START_RFC'   => '2026-12-24T23:30:00.000+01:00',
+				'END_RFC'     => '2026-12-25T00:30:00.000+01:00',
+				'END_UHRZEIT' => '',
+			)
+		);
+		$this->assertArrayNotHasKey( 'endDate', $midnight );
+		$this->assertArrayNotHasKey( 'eventSchedule', $midnight );
+	}
+
+	/**
+	 * The last day of an event over several days is real, even without an end time.
+	 */
+	public function test_last_day_without_an_end_time_stays(): void {
+		$node = $this->node( array( 'END_RFC' => '2026-12-20T23:50:00.000+01:00', 'END_UHRZEIT' => '' ) );
+		$this->assertSame( '2026-12-20T23:50:00+01:00', $node['endDate'] );
+	}
+
+	/**
+	 * @dataProvider daily_events
+	 */
+	public function test_jeweils_end_times( string $start, string $end, string $end_time, ?string $first_end, string $last_day ): void {
+		$node = $this->node( array( 'MODE' => 'jeweils', 'START_RFC' => $start, 'END_RFC' => $end, 'END_UHRZEIT' => $end_time ) );
+
+		$this->assertSame( $first_end, $node['endDate'] ?? null );
+		$this->assertSame( null === $first_end ? null : substr( $first_end, 11, 8 ), $node['eventSchedule']['endTime'] ?? null );
+		$this->assertSame( $last_day, $node['eventSchedule']['endDate'] );
+	}
+
+	public static function daily_events(): array {
+		return array(
+			'no end time'               => array( '2026-12-14T15:00:00.000+01:00', '2026-12-16T23:50:00.000+01:00', '', null, '2026-12-16' ),
+			'typing mistake'            => array( '2026-11-27T18:15:00.000+01:00', '2026-11-29T16:45:00.000+01:00', '16.45', null, '2026-11-29' ),
+			'two nights'                => array( '2026-12-14T22:00:00.000+01:00', '2026-12-15T01:00:00.000+01:00', '01.00', '2026-12-15T01:00:00+01:00', '2026-12-15' ),
+			'until 24:00'               => array( '2026-12-14T20:00:00+01:00', '2026-12-16T24:00:00+01:00', '24.00', '2026-12-15T00:00:00+01:00', '2026-12-16' ),
+			'over the end of summer time' => array( '2026-10-24T19:00:00.000+02:00', '2026-10-26T20:00:00.000+01:00', '20.00', '2026-10-24T20:00:00+02:00', '2026-10-26' ),
+		);
+	}
+
 	public function test_jeweils_on_a_single_day_is_a_normal_event(): void {
 		$node = $this->node( array( 'MODE' => 'jeweils' ) );
 		$this->assertSame( '2026-12-13T18:30:00+01:00', $node['endDate'] );
