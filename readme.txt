@@ -109,7 +109,7 @@ Without them an event links to the calendar, or to a detail view that search eng
 * **More ways in:** a search for a concert in your town can lead straight to the page of that concert, with your menu and your other offers around it.
 * **Own title and description** for every event; the description starts with date, place and organiser.
 * **Structured data** (schema.org Event) with date, place, organiser and image, so search engines can recognise the event.
-* **Sitemap:** upcoming events are listed automatically. Yoast SEO and Rank Math are supported.
+* **Sitemap:** upcoming events are listed automatically, in the sitemap of WordPress or of Yoast SEO, Rank Math, XML Sitemap Generator for Google or XML Sitemap & Google News.
 * **Lasting links:** links from newspapers, newsletters and social media lead to your site, also after the title or the date has changed.
 * **Preview:** messengers and social networks get the title, text and image of the event.
 
@@ -201,6 +201,10 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 8. Widget: settings and output
 
 == Changelog ==
+
+= 4.2.0 =
+* Added: the event pages are in the sitemap of the plugins XML Sitemap Generator for Google and XML Sitemap & Google News too.
+* Fixed: with XML Sitemap & Google News and its own sitemap, `robots.txt` also named the sitemap of WordPress, which that plugin replaces.
 
 = 4.1.0 =
 * Added: a link to Google Maps at the place of an event, next to the link to OpenStreetMap. Nothing is loaded from Google before a click. The setting "Map of the place" switches it off.
