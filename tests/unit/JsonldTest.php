@@ -325,6 +325,12 @@ class JsonldTest extends Et_Test_Case {
 		$this->assertSame( '2026-12-26', $node['endDate'] );
 	}
 
+	public function test_all_day_event_until_24_00_ends_on_that_day(): void {
+		$day = array( 'allDay' => '1', 'START_RFC' => '2026-12-24T00:00:00+01:00' );
+		$this->assertArrayNotHasKey( 'endDate', $this->node( $day + array( 'END_RFC' => '2026-12-24T24:00:00+01:00' ) ) );
+		$this->assertSame( '2026-12-26', $this->node( $day + array( 'END_RFC' => '2026-12-26T24:00:00+01:00' ) )['endDate'] );
+	}
+
 	public function test_summer_time_offset_is_kept(): void {
 		$node = $this->node(
 			array(
