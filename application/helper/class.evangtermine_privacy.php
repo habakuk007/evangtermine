@@ -146,7 +146,7 @@ class Evangtermine_Privacy {
 		if ( $tiles ) {
 			$html .= '<p>' . sprintf(
 				/* translators: 1: name of the map service, for example OpenStreetMap, 2: host name of its server */
-				esc_html__( 'The page and the popup of an event can show a map of the place. It is loaded only after you click the button for the map. Your browser then loads the map directly from the server of %1$s (%2$s). This server receives your IP address, the technical data your browser sends with every request, and the address of this website, but not of the page you are viewing. Your click is not stored.', 'evangtermine' ),
+				esc_html__( 'The page and the popup of an event can show a map of the place. It is loaded only after you click the button for the map. Your browser then loads the map directly from the server of %1$s (%2$s). This server receives your IP address, the technical data your browser sends with every request, and the address of this website, but not of the page you are viewing. The map section it delivers shows which area you are looking at. Your click is not stored.', 'evangtermine' ),
 				esc_html( $tiles['provider'] ),
 				'<code>' . esc_html( $tiles['host'] ) . '</code>'
 			);

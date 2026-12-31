@@ -120,7 +120,7 @@ The libraries the browser needs are shipped in `assets/` (no CDN). jQuery, the d
 | [Bootstrap](https://getbootstrap.com/) | 3.4.1 | MIT | `[et_panels]` | CSS only, no Bootstrap JS. Last 3.x release, fixes the known CVEs. The files are named `3.3.7`, the CSS header says 3.4.1. |
 | [Font Awesome](https://fontawesome.com/v4/) | 4.7.0 | OFL 1.1 (fonts), MIT (CSS) | `[et_panels]` | CSS and woff/woff2 fonts, no JavaScript, no known CVE. |
 | [jQuery UI](https://jqueryui.com/) | 1.12.1 | MIT | `[et_minical]`, date filter of `[et_veranstalter]` | Base theme (CSS) only. |
-| [Leaflet](https://leafletjs.com/) | 1.9.4 | BSD 2-Clause | map of the place | Unchanged `leaflet.js`, `leaflet.css` and `images/` of the [release](https://github.com/Leaflet/Leaflet/releases/tag/v1.9.4), only the line ends differ; loaded after a click. For an update put the new version in its own folder `assets/leaflet-<version>/` and change `Evangtermine_Map::LIBRARY`. Version 2.0 is a beta. |
+| [Leaflet](https://leafletjs.com/) | 1.9.4 | BSD 2-Clause | map of the place | Unchanged files of the npm package [leaflet 1.9.4](https://www.npmjs.com/package/leaflet/v/1.9.4); the SHA-256 values of `leaflet.js` and `leaflet.css` are those on [leafletjs.com](https://leafletjs.com/). Loaded after a click. For an update put the new version in its own folder `assets/leaflet-<version>/` and change `Evangtermine_Map::LIBRARY`. Version 2.0 is a beta. |
 
 ## Conventions that must not change
 

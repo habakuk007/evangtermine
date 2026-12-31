@@ -2,6 +2,9 @@
 # (mirrors .editorconfig end_of_line = lf).
 * text=auto eol=lf
 
+# Bundled library: the same bytes as the release, so that its published checksums can be compared
+assets/leaflet-*/** -text
+
 # Binary files: never normalize
 *.png   binary
 *.jpg   binary

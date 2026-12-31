@@ -38,9 +38,14 @@
 			style.rel = 'stylesheet';
 			style.href = l10n.library + 'leaflet.css';
 			script.src = l10n.library + 'leaflet.js';
-			library = Promise.all( [ loadFile( style ), loadFile( script ) ] ).then( function () {
-				// Gives the global name back to a Leaflet of another plugin.
-				return window.L.noConflict();
+			library = Promise.all( [
+				loadFile( script ).then( function () {
+					// At once, also if the stylesheet fails: gives the global name back to a Leaflet of another plugin.
+					return window.L.noConflict();
+				} ),
+				loadFile( style )
+			] ).then( function ( results ) {
+				return results[ 0 ];
 			} );
 			// The next click tries again.
 			library.catch( function () {
@@ -98,11 +103,11 @@
 		}
 		map.attributionControl.setPrefix( false );
 		L.control.zoom( { zoomInTitle: l10n.zoomIn, zoomOutTitle: l10n.zoomOut } ).addTo( map );
-		map.setView( point, 16 );
+		map.setView( point, Math.min( 16, l10n.maxZoom ) );
 
 		var loaded = false;
 		var tiles = L.tileLayer( l10n.tiles, {
-			maxZoom: 19,
+			maxZoom: l10n.maxZoom,
 			attribution: l10n.attribution,
 			// OpenStreetMap refuses requests without a referrer: this wins over a stricter policy of the site and sends only its origin.
 			referrerPolicy: 'strict-origin-when-cross-origin'

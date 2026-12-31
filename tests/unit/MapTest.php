@@ -133,9 +133,10 @@ class MapTest extends Et_Test_Case {
 				++$enqueued;
 			}
 		);
-		Functions\when( 'wp_localize_script' )->alias(
-			function ( $handle, $name, $data ) {
-				$this->script = $data;
+		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
+		Functions\when( 'wp_add_inline_script' )->alias(
+			function ( $handle, $code ) {
+				$this->script = json_decode( substr( $code, strlen( 'var etMapL10n = ' ), -1 ), true );
 			}
 		);
 		Evangtermine_Map::enqueue();
@@ -148,6 +149,7 @@ class MapTest extends Et_Test_Case {
 		// The usage policy of OpenStreetMap asks for this address and a visible attribution with a link.
 		$this->assertSame( 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', $this->script['tiles'] );
 		$this->assertSame( '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', $this->script['attribution'] );
+		$this->assertSame( 19, $this->script['maxZoom'] );
 		$this->assertSame( 'https://example.test/wp-content/plugins/evangtermine/assets/leaflet-1.9.4/', $this->script['library'] );
 	}
 
@@ -163,12 +165,14 @@ class MapTest extends Et_Test_Case {
 			'evangtermine_map_tiles' => array(
 				'url'         => 'https://tiles.example.org/{z}/{x}/{y}.png',
 				'provider'    => 'Example & Co',
-				'attribution' => '<a href="https://example.org" onclick="x()">Example</a><script>x</script>',
+				'attribution' => '<a href="https://example.org" onclick="x()">Example</a><script>x</script> &lt;img src=x&gt;',
+				'max_zoom'    => '17',
 			),
 		);
 		$this->enqueue();
 		$this->assertSame( 'https://tiles.example.org/{z}/{x}/{y}.png', $this->script['tiles'] );
-		$this->assertSame( '<a href="https://example.org">Example</a>x', $this->script['attribution'] );
+		$this->assertSame( '<a href="https://example.org">Example</a>x &lt;img src=x&gt;', $this->script['attribution'] );
+		$this->assertSame( 17, $this->script['maxZoom'] );
 		$this->assertStringContainsString( 'loaded from Example &amp; Co. Example &amp; Co then receives', Evangtermine_Map::placeholder( self::PLACE, '1' ) );
 	}
 

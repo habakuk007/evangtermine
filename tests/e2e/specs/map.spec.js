@@ -81,6 +81,10 @@ test( 'event page: placeholder first, the map only after the click', async ( { p
 test( 'popup: the map loads after the click, also when it is opened again, and is removed with the popup', async ( { page, site } ) => {
 	await start( site );
 	const tiles = await mockTiles( page );
+	// Leaflet of another plugin.
+	await page.addInitScript( () => {
+		window.L = 'other';
+	} );
 	await visit( page, '/et-veranstalter/' );
 	const dialog = page.locator( 'dialog.et_popup' );
 	const button = dialog.getByRole( 'button', { name: 'Show map' } );
@@ -108,8 +112,7 @@ test( 'popup: the map loads after the click, also when it is opened again, and i
 		await expect.poll( () => new URL( page.url() ).pathname ).toBe( '/et-veranstalter/' );
 		await expect( page.locator( '.et_map_canvas' ) ).toHaveCount( 0 );
 	}
-	// Another Leaflet on the page keeps its name.
-	expect( await page.evaluate( () => typeof window.L ) ).toBe( 'undefined' );
+	expect( await page.evaluate( () => window.L ) ).toBe( 'other' );
 } );
 
 test( 'the tiles cannot be loaded: a message, and the button is back', async ( { page, site } ) => {

@@ -374,7 +374,7 @@ html:not(.et_js_map) .et_event .et_map,
 	font-size: 0.875em;
 }
 
-/* Always there for screen readers, without a gap while it is empty. */
+/* Always there for screen readers, also below the map; without a gap while it is empty. */
 .et_event .et_map_status {
 	margin: 0;
 	font-size: 0.875em;

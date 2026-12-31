@@ -33,7 +33,15 @@ class Evangtermine_Map {
 	 */
 	const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
+	/**
+	 * Name of the service in the text of the placeholder and in the suggested privacy text.
+	 */
 	const PROVIDER = 'OpenStreetMap';
+
+	/**
+	 * Highest zoom level of the tiles of OpenStreetMap.
+	 */
+	const MAX_ZOOM = 19;
 
 	/**
 	 * Whether the map is switched on (default).
@@ -47,19 +55,21 @@ class Evangtermine_Map {
 	/**
 	 * Where the tiles come from.
 	 *
-	 * @return array array( 'url' => string, 'host' => string, 'provider' => string, 'attribution' => string (HTML, not filtered) ), empty if a filter returns no valid address.
+	 * @return array array( 'url' => string, 'host' => string, 'provider' => string, 'attribution' => string (HTML, not filtered), 'max_zoom' => int ), empty if a filter returns no valid address.
 	 */
 	public static function tiles() {
 		$default = array(
 			'url'         => self::TILE_URL,
 			'provider'    => self::PROVIDER,
 			'attribution' => '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+			'max_zoom'    => self::MAX_ZOOM,
 		);
 		/**
 		 * Filters the tile server of the map.
 		 *
 		 * @param array $tiles `url`: https address with {z}, {x} and {y}; `provider`: name in the text of the placeholder, which tells visitors
-		 *                     who gets their IP address; `attribution`: HTML shown on the map (links only).
+		 *                     who gets their IP address; `attribution`: HTML shown on the map (links only); `max_zoom`: highest zoom
+		 *                     level of the server.
 		 */
 		$tiles = apply_filters( 'evangtermine_map_tiles', $default );
 		$tiles = is_array( $tiles ) ? array_merge( $default, $tiles ) : array();
@@ -79,6 +89,7 @@ class Evangtermine_Map {
 			'host'        => $host,
 			'provider'    => $provider,
 			'attribution' => is_string( $tiles['attribution'] ) ? $tiles['attribution'] : '',
+			'max_zoom'    => is_numeric( $tiles['max_zoom'] ) && (int) $tiles['max_zoom'] > 0 ? (int) $tiles['max_zoom'] : self::MAX_ZOOM,
 		);
 	}
 
@@ -109,8 +120,9 @@ class Evangtermine_Map {
 		return '<div class="et_map" data-et-map="' . esc_attr( implode( ',', $point ) ) . '" data-et-map-label="' . esc_attr( $label ) . '"><div class="et_map_ask">'
 			/* translators: %1$s: name of the service that delivers the map, for example OpenStreetMap */
 			. '<p class="et_map_note" id="' . esc_attr( $note ) . '">' . esc_html( sprintf( __( 'When you click the button, the map is loaded from %1$s. %1$s then receives your IP address.', 'evangtermine' ), $tiles['provider'] ) ) . '</p>'
-			. '<button type="button" class="et_map_button" aria-describedby="' . esc_attr( $note ) . '">' . esc_html__( 'Show map', 'evangtermine' ) . '</button>'
-			. '<p class="et_map_status" role="status"></p></div></div>';
+			. '<button type="button" class="et_map_button" aria-describedby="' . esc_attr( $note ) . '">' . esc_html__( 'Show map', 'evangtermine' ) . '</button></div>'
+			// Never hidden: screen readers only announce changes in an element that is already there.
+			. '<p class="et_map_status" role="status"></p></div>';
 	}
 
 	/**
@@ -128,19 +140,22 @@ class Evangtermine_Map {
 		}
 		$base = plugins_url( 'assets/', ET_BASE_PATH . '/evangtermine.php' );
 		wp_enqueue_script( 'evangtermine-map', $base . 'scripts/et_map.js', array(), ET_ASSET_VERSION, true );
-		wp_localize_script(
+		$data = array(
+			// The script takes all addresses from here, never from the markup.
+			'library'     => $base . self::LIBRARY . '/',
+			'tiles'       => $tiles['url'],
+			'maxZoom'     => $tiles['max_zoom'],
+			'attribution' => wp_kses( $tiles['attribution'], array( 'a' => array( 'href' => true ) ) ),
+			'loading'     => __( 'Loading …', 'evangtermine' ),
+			'failed'      => __( 'The map could not be loaded.', 'evangtermine' ),
+			'zoomIn'      => __( 'Zoom in', 'evangtermine' ),
+			'zoomOut'     => __( 'Zoom out', 'evangtermine' ),
+		);
+		// Not wp_localize_script(): it decodes entities, so text in the attribution could become markup after wp_kses().
+		wp_add_inline_script(
 			'evangtermine-map',
-			'etMapL10n',
-			array(
-				// The script takes all addresses from here, never from the markup.
-				'library'     => $base . self::LIBRARY . '/',
-				'tiles'       => $tiles['url'],
-				'attribution' => wp_kses( $tiles['attribution'], array( 'a' => array( 'href' => true ) ) ),
-				'loading'     => __( 'Loading …', 'evangtermine' ),
-				'failed'      => __( 'The map could not be loaded.', 'evangtermine' ),
-				'zoomIn'      => __( 'Zoom in', 'evangtermine' ),
-				'zoomOut'     => __( 'Zoom out', 'evangtermine' ),
-			)
+			'var etMapL10n = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
+			'before'
 		);
 	}
 }

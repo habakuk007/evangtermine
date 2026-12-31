@@ -73,7 +73,7 @@ add_action(
 
 The section `place` has a placeholder for a map (`Evangtermine_Map`). `assets/scripts/et_map.js` loads the bundled Leaflet and the tiles after a click; before the click nothing is requested. The script is enqueued on event pages and on pages whose links open the popup, because the popup only gets the HTML of the event.
 
-The filter `evangtermine_map_tiles` sets another tile server. `provider` is the name in the text of the placeholder and in the suggested privacy text; without it both name the host. An address that is not `https` or has no `{z}`, `{x}` and `{y}` switches the map off.
+The filter `evangtermine_map_tiles` sets another tile server. `provider` is the name in the text of the placeholder and in the suggested privacy text; without it both name the host. `max_zoom` is the highest zoom level of the server (default 19; the map starts at 16 or at this level if it is lower). An address that is not `https` or has no `{z}`, `{x}` and `{y}` switches the map off.
 
 ```php
 add_filter(
@@ -102,7 +102,7 @@ Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank
 | Name | Type | Meaning |
 |------|------|---------|
 | `evangtermine_event_fields` | filter | Sections of the detail template: name => escaped HTML; also `$event`, `$args` |
-| `evangtermine_map_tiles` | filter | Tile server of the map: `url`, `provider`, `attribution` ([Map of the place](#map-of-the-place)) |
+| `evangtermine_map_tiles` | filter | Tile server of the map: `url`, `provider`, `attribution`, `max_zoom` ([Map of the place](#map-of-the-place)) |
 | `evangtermine_event_head` | filter | `title`, `description`, `meta`, `jsonld`; also `$event`, `$context` |
 | `evangtermine_event_notice_html` | filter | Shown instead of an event: the next events or the content between `[et_detail]` and `[/et_detail]` (status 0), or a note |
 | `evangtermine_event_pages_enabled` | filter | Switches the event pages on or off |
