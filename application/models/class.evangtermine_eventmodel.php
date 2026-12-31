@@ -219,6 +219,17 @@ class Evangtermine_Eventmodel {
 	}
 
 	/**
+	 * Day of an end. PHP reads 24:00 as 0:00 of the next day, which is not a day of the event.
+	 *
+	 * @param string            $end_rfc End as the calendar sends it.
+	 * @param DateTimeImmutable $end     The same, parsed.
+	 * @return DateTimeImmutable Any time on the last day.
+	 */
+	public static function last_day( $end_rfc, DateTimeImmutable $end ) {
+		return false === strpos( (string) $end_rfc, 'T24:' ) ? $end : $end->modify( '-1 day' );
+	}
+
+	/**
 	 * Times of a `jeweils` event over several days, which takes place on each day at the same time.
 	 *
 	 * The last day of the range has its own occurrence, as in the calendar files of the platform. One that ends after midnight
@@ -239,7 +250,8 @@ class Evangtermine_Eventmodel {
 		} catch ( Exception $e ) {
 			return null;
 		}
-		if ( $until->format( 'Ymd' ) <= $start->format( 'Ymd' ) || self::is_guessed_end( $event, $start, $until ) ) {
+		$day = self::last_day( $event['end_rfc'], $until );
+		if ( $day->format( 'Ymd' ) <= $start->format( 'Ymd' ) || self::is_guessed_end( $event, $start, $until ) ) {
 			return null;
 		}
 		$end = null;
@@ -253,7 +265,7 @@ class Evangtermine_Eventmodel {
 		return array(
 			'start' => $start,
 			'end'   => $end,
-			'last'  => $start->setDate( (int) $until->format( 'Y' ), (int) $until->format( 'n' ), (int) $until->format( 'j' ) ),
+			'last'  => $start->setDate( (int) $day->format( 'Y' ), (int) $day->format( 'n' ), (int) $day->format( 'j' ) ),
 		);
 	}
 

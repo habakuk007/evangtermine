@@ -256,6 +256,8 @@ class SitemapTest extends Et_Data_Test_Case {
 		$event = array( 'start_date' => '2026-12-14', 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T22:00:00.000+01:00', 'end_rfc' => '2026-12-16T01:00:00.000+01:00', 'end_time' => '01.00' );
 		$this->assertSame( strtotime( '2026-12-17T01:00:00+01:00' ), Evangtermine_Sitemap::end_time( $event ) );
 		$this->assertSame( strtotime( '2026-12-16T01:00:00+01:00' ), Evangtermine_Sitemap::end_time( array( 'mode' => 'vonbis' ) + $event ) );
+		$midnight = array( 'start_rfc' => '2026-12-14T20:00:00+01:00', 'end_rfc' => '2026-12-16T24:00:00+01:00', 'end_time' => '24.00' ) + $event;
+		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Sitemap::end_time( $midnight ) );
 		$day = array( 'start_rfc' => '2026-12-14T19:00:00.000+01:00', 'end_rfc' => '2026-12-16T20:30:00.000+01:00', 'end_time' => '20.30' ) + $event;
 		$this->assertSame( strtotime( '2026-12-16T20:30:00+01:00' ), Evangtermine_Sitemap::end_time( $day ) );
 	}

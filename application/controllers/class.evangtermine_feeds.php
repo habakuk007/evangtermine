@@ -217,6 +217,7 @@ class Evangtermine_Feeds {
 			array( -self::DAYS_BACK, -8, array( 'past' => 2 ) ),
 		);
 		$found = array();
+		$began = time();
 		foreach ( $scope->alternatives() as $alternative ) {
 			$lists = array();
 			foreach ( $ranges as $range ) {
@@ -234,6 +235,9 @@ class Evangtermine_Feeds {
 				);
 			}
 			for ( $page = 1; $page <= self::MAX_PAGES && ! empty( $lists ); $page++ ) {
+				if ( $page > 1 && time() - $began >= 2 * self::TIMEOUT ) {
+					break; // A reader waits: with a slow calendar the first page has to do.
+				}
 				$next = array();
 				foreach ( $layer->fetch_lists( $lists, self::TIMEOUT, self::TYPE ) as $index => $list ) {
 					if ( null === $list ) {

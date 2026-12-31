@@ -70,8 +70,8 @@ class Evangtermine_Ical {
 	 * Identifier of an event that never changes, in every file and feed.
 	 *
 	 * A UUID (version 5) made from the address of the event in the calendar: the calendars of the churches count their events
-	 * independently, so the number alone is not unique. All websites that show the event have the same identifier, and it names
-	 * no host (RFC 7986, section 5.3).
+	 * independently, so the number alone is not unique. All websites that show the event have the same identifier. The host
+	 * is not readable in it (RFC 7986, section 5.3); with another host in the settings the events are other ones too.
 	 *
 	 * @param array $event Normalised event.
 	 * @return string Empty without an ID.
@@ -89,7 +89,7 @@ class Evangtermine_Ical {
 			substr( $hash, 0, 8 ),
 			substr( $hash, 8, 4 ),
 			substr( $hash, 13, 3 ),
-			hexdec( $hash[16] ) & 3 | 8,
+			( hexdec( $hash[16] ) & 3 ) | 8,
 			substr( $hash, 17, 3 ),
 			substr( $hash, 20, 12 )
 		);
@@ -123,11 +123,7 @@ class Evangtermine_Ical {
 
 		if ( $all_day ) {
 			$first = $start->setTimezone( $berlin );
-			$last  = null === $end ? $first : $end->setTimezone( $berlin );
-			if ( null !== $end && false !== strpos( (string) $event['end_rfc'], 'T24:' ) ) {
-				// PHP reads 24:00 as 0:00 of the next day, which is not a day of the event.
-				$last = $last->modify( '-1 day' );
-			}
+			$last  = null === $end ? $first : Evangtermine_Eventmodel::last_day( $event['end_rfc'], $end->setTimezone( $berlin ) );
 			if ( $last < $first ) {
 				$last = $first;
 			}
