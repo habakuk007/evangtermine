@@ -98,7 +98,10 @@ test( 'popup: the map loads after the click, also when it is opened again, and i
 		expect( openStreetMap( page ) ).toEqual( [] );
 		await button.click();
 		await expect( map.locator( '.leaflet-tile-loaded' ).first() ).toBeVisible();
-		expect( tiles.length ).toBeGreaterThan( 0 );
+		if ( 1 === round ) {
+			// Later the browser takes the same tiles from its cache.
+			expect( tiles.length ).toBeGreaterThan( 0 );
+		}
 		// The tiles fill the whole map: Leaflet knew its size.
 		const covered = await map.evaluate( ( element ) => {
 			const box = element.getBoundingClientRect();
@@ -147,7 +150,7 @@ test( 'narrow screen: the map fits', async ( { page, site } ) => {
 test( 'no placeholder without coordinates, without JavaScript and with the setting off', async ( { page, site, browser, baseURL } ) => {
 	await start( site );
 	// Event 1003 has no coordinates (see the mock).
-	await visit( page, '/veranstaltung/1003/' );
+	await visit( page, '/veranstaltung/2026-11-14-orgelkonzert-1003/' );
 	await expect( page.locator( '.et_event_place' ) ).toBeVisible();
 	await expect( page.locator( '.et_map' ) ).toHaveCount( 0 );
 
