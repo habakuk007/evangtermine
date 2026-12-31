@@ -288,8 +288,8 @@ class JsonldTest extends Et_Test_Case {
 
 	public function test_no_node_without_title_or_start(): void {
 		$this->assertSame( array(), $this->node( array( '_event_TITLE' => '' ) ) );
-		$this->assertSame( array(), $this->node( array( 'START_RFC' => '' ) ) );
-		$this->assertSame( array(), $this->node( array( 'START_RFC' => 'garbage' ) ) );
+		$this->assertSame( array(), $this->node( array( 'START' => '', 'START_RFC' => '' ) ) );
+		$this->assertSame( array(), $this->node( array( 'START' => '', 'START_RFC' => 'garbage' ) ) );
 		$this->assertSame( array(), Evangtermine_Jsonld::breadcrumb( array(), array(), self::URL ) );
 	}
 
@@ -803,7 +803,7 @@ class JsonldTest extends Et_Test_Case {
 	}
 
 	public function test_render_without_a_usable_event_date_has_meta_but_no_jsonld(): void {
-		$html = Evangtermine_Eventhead::render( $this->event( array( 'START_RFC' => '' ) ), $this->context() );
+		$html = Evangtermine_Eventhead::render( $this->event( array( 'START' => '', 'START_RFC' => '' ) ), $this->context() );
 		$this->assertStringContainsString( '<meta property="og:title"', $html );
 		$this->assertStringNotContainsString( 'ld+json', $html );
 	}
