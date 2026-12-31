@@ -21,7 +21,8 @@ class Evangtermine_Ical {
 	 *
 	 * Rules: an all-day event uses DATE values (the end day is exclusive). `jeweils` events happen on every day of the
 	 * range at the same time of day, so they get the time span of the first day and a daily recurrence up to the last
-	 * day. All other events use the start and end of the data. Times are written in UTC.
+	 * day. All other events use the start and end of the data. Times are written in UTC. An event without an end time has
+	 * no DTEND: the hour that the calendar sends is a guess.
 	 *
 	 * @param array    $event     Normalised event.
 	 * @param string   $url       Public URL of the event page (optional, written as URL).
@@ -52,6 +53,8 @@ class Evangtermine_Ical {
 		if ( empty( $body ) && '' === $name ) {
 			return '';
 		}
+		// METHOD without ORGANIZER, as in the files of the platform: Exchange refuses a file without METHOD, and an organizer
+		// needs an address, which not every event has.
 		$head = array( 'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Evangelische Termine//WordPress plugin//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH' );
 		if ( '' !== $name ) {
 			// Name and pause between two updates, as the calendar apps read them.
@@ -66,12 +69,30 @@ class Evangtermine_Ical {
 	/**
 	 * Identifier of an event that never changes, in every file and feed.
 	 *
+	 * A UUID (version 5) made from the address of the event in the calendar: the calendars of the churches count their events
+	 * independently, so the number alone is not unique. All websites that show the event have the same identifier, and it names
+	 * no host (RFC 7986, section 5.3).
+	 *
 	 * @param array $event Normalised event.
 	 * @return string Empty without an ID.
 	 */
 	public static function uid( array $event ) {
 		$id = isset( $event['id'] ) ? preg_replace( '/[^0-9A-Za-z_-]/', '', (string) $event['id'] ) : '';
-		return '' === $id ? '' : 'et-' . $id . '@evangelische-termine';
+		if ( '' === $id ) {
+			return '';
+		}
+		$host = strtolower( trim( (string) get_option( 'ethost' ) ) );
+		// 6ba7b811-… is the namespace for addresses (RFC 4122, appendix C).
+		$hash = sha1( hex2bin( '6ba7b8119dad11d180b400c04fd430c8' ) . 'https://' . ( '' === $host ? ET_DEFAULT_HOST : $host ) . '/d-' . $id );
+		return sprintf(
+			'%s-%s-5%s-%x%s-%s',
+			substr( $hash, 0, 8 ),
+			substr( $hash, 8, 4 ),
+			substr( $hash, 13, 3 ),
+			hexdec( $hash[16] ) & 3 | 8,
+			substr( $hash, 17, 3 ),
+			substr( $hash, 20, 12 )
+		);
 	}
 
 	/**
@@ -92,6 +113,7 @@ class Evangtermine_Ical {
 		$utc     = new DateTimeZone( 'UTC' );
 		$berlin  = new DateTimeZone( Evangtermine_Eventmodel::TIMEZONE );
 		$all_day = ! empty( $event['all_day'] );
+		$daily   = Evangtermine_Eventmodel::daily_times( $event );
 		$title   = isset( $event['title'] ) ? (string) $event['title'] : '';
 
 		$lines   = array();
@@ -102,24 +124,26 @@ class Evangtermine_Ical {
 		if ( $all_day ) {
 			$first = $start->setTimezone( $berlin );
 			$last  = null === $end ? $first : $end->setTimezone( $berlin );
+			if ( null !== $end && false !== strpos( (string) $event['end_rfc'], 'T24:' ) ) {
+				// PHP reads 24:00 as 0:00 of the next day, which is not a day of the event.
+				$last = $last->modify( '-1 day' );
+			}
 			if ( $last < $first ) {
 				$last = $first;
 			}
 			$lines[] = 'DTSTART;VALUE=DATE:' . $first->format( 'Ymd' );
 			$lines[] = 'DTEND;VALUE=DATE:' . $last->modify( '+1 day' )->format( 'Ymd' );
-		} elseif ( null !== $end && isset( $event['mode'] ) && 'jeweils' === $event['mode'] && $end->setTimezone( $berlin )->format( 'Y-m-d' ) !== $start->setTimezone( $berlin )->format( 'Y-m-d' ) ) {
+		} elseif ( null !== $daily ) {
 			// Local times with a time zone, so that the daily recurrence keeps the clock time across a DST change.
-			$first_day = $start->setTimezone( $berlin );
-			$day_end   = $first_day->setTime( (int) $end->setTimezone( $berlin )->format( 'G' ), (int) $end->setTimezone( $berlin )->format( 'i' ) );
-			$lines[]   = 'DTSTART;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $first_day->format( 'Ymd\THis' );
-			if ( $day_end > $first_day ) {
-				$lines[] = 'DTEND;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $day_end->format( 'Ymd\THis' );
+			$lines[] = 'DTSTART;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $daily['start']->format( 'Ymd\THis' );
+			if ( null !== $daily['end'] ) {
+				$lines[] = 'DTEND;TZID=' . Evangtermine_Eventmodel::TIMEZONE . ':' . $daily['end']->format( 'Ymd\THis' );
 			}
-			// UNTIL must be UTC when DTSTART has a time zone.
-			$lines[] = 'RRULE:FREQ=DAILY;UNTIL=' . $end->setTimezone( $utc )->format( 'Ymd\THis\Z' );
+			// UNTIL is the start of the last occurrence, and must be UTC when DTSTART has a time zone.
+			$lines[] = 'RRULE:FREQ=DAILY;UNTIL=' . $daily['last']->setTimezone( $utc )->format( 'Ymd\THis\Z' );
 		} else {
 			$lines[] = 'DTSTART:' . $start->setTimezone( $utc )->format( 'Ymd\THis\Z' );
-			if ( null !== $end && $end > $start ) {
+			if ( null !== $end && $end > $start && ! Evangtermine_Eventmodel::is_guessed_end( $event, $start, $end ) ) {
 				$lines[] = 'DTEND:' . $end->setTimezone( $utc )->format( 'Ymd\THis\Z' );
 			}
 		}

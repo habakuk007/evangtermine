@@ -22,6 +22,15 @@ class EventmodelTest extends TestCase {
 		$this->assertSame( '2026-11-23T19:30:00.000+01:00', $event['start_rfc'] );
 	}
 
+	public function test_start_with_offset_comes_from_start_if_it_is_missing(): void {
+		$event = Evangtermine_Eventmodel::normalise( array( 'ID' => '1', 'START' => '2026-07-05 09:30:00', 'START_RFC' => '' ) );
+		$this->assertSame( '2026-07-05T09:30:00.000+02:00', $event['start_rfc'] );
+		$event = Evangtermine_Eventmodel::normalise( array( 'ID' => '1', 'START' => '2026-13-05 09:30:00', 'START_RFC' => '' ) );
+		$this->assertSame( '', $event['start_rfc'] );
+		$event = Evangtermine_Eventmodel::normalise( array( 'ID' => '1', 'START' => '2026-07-05', 'START_RFC' => '' ) );
+		$this->assertSame( '', $event['start_rfc'], 'Never an invented time.' );
+	}
+
 	public function test_mode_all_day_and_lists(): void {
 		$event = Evangtermine_Eventmodel::normalise(
 			array(

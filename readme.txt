@@ -207,6 +207,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 * Added: an RSS feed and a calendar to subscribe to (iCal) with all public events of the next 12 months. The addresses are in the settings; links below the lists can be switched on there.
 * Added: the settings page shows the name of the organizer and the deanery next to the number, so that a typing mistake is noticed.
 * Fixed: the deanery IDs of the calendar of Westphalia, which have five digits, are accepted. Events of these deaneries get their own page too. If the organizer ID is set as well, both apply.
+* Fixed: calendar files (iCal) no longer contain an invented end for events without an end time, and daily events that last until after midnight have the right end.
 
 = 4.0.0 =
 * Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.
