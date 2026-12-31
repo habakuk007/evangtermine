@@ -794,6 +794,8 @@ class EventdetailTest extends Et_Test_Case {
 			'jeweils until after midnight'   => array( $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day 22:00 o'clock to 01:00 o'clock" ),
 			'jeweils on two nights'          => array( array( 'end_rfc' => '2026-12-15T01:00:00.000+01:00' ) + $night, "Mon, 14.12.2026 to Tue, 15.12.2026, each day 22:00 o'clock to 01:00 o'clock" ),
 			'jeweils until 24:00'            => array( array( 'end_rfc' => '2026-12-16T24:00:00+01:00', 'end_time' => '24.00' ) + $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day 22:00 o'clock to 24:00 o'clock" ),
+			'jeweils, long day until 24:00'  => array( array( 'start_rfc' => '2026-12-14T10:00:00+01:00', 'end_rfc' => '2026-12-16T24:00:00+01:00', 'end_time' => '24.00' ) + $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day 10:00 o'clock to 24:00 o'clock" ),
+			'end before the start'           => array( array( 'end_rfc' => '2026-12-02T01:00:00.000+01:00', 'end_time' => '01.00' ), "Wed, 2.12.2026, 18:00 o'clock" ),
 			'jeweils without an end time'    => array( array( 'end_rfc' => '2026-12-16T23:50:00.000+01:00', 'end_time' => '' ) + $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day at 22:00 o'clock" ),
 			'jeweils with a typing mistake'  => array( array( 'end_rfc' => '2026-12-16T21:00:00.000+01:00', 'end_time' => '21.00' ) + $night, "Mon, 14.12.2026 to Wed, 16.12.2026, each day at 22:00 o'clock" ),
 		);

@@ -78,11 +78,12 @@
 		return date.date() + '. ' + MONTHS[ date.month() ] + ' ' + date.year();
 	}
 
-	// Ende als Zeitstempel, NaN = unbekannt. Ohne END_UHRZEIT steht in END_RFC nur Beginn + 1 Stunde.
+	// Ende als Zeitstempel, NaN = unbekannt: Dann entscheidet der letzte Tag. Ohne END_UHRZEIT steht in END_RFC nur Beginn + 1 Stunde.
 	function readEndTime( raw, multi ) {
 		var time = raw.END_UHRZEIT ? Date.parse( raw.END_RFC || '' ) : NaN;
 		if ( ! multi || 'jeweils' !== raw.MODE ) {
-			return time;
+			// Ein Ende, das nicht nach dem Beginn liegt, ist ein Tippfehler.
+			return String( raw.END_RFC ).substring( 0, 16 ) <= String( raw.START ).substring( 0, 16 ).replace( ' ', 'T' ) ? NaN : time;
 		}
 		var from = minutes( raw.START );
 		var until = minutes( raw.END_RFC );

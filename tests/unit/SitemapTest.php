@@ -271,6 +271,10 @@ class SitemapTest extends Et_Data_Test_Case {
 		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $daily ) );
 		$mistake = array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T18:15:00.000+01:00', 'end_rfc' => '2026-12-16T16:45:00.000+01:00', 'end_time' => '16.45' ) + $event;
 		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $mistake ) );
+		$before = array( 'end_rfc' => '2026-12-14T01:00:00.000+01:00', 'end_time' => '01.00' ) + $event;
+		$this->assertSame( strtotime( '2026-12-15T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $before ), 'An end before the start is a typing mistake.' );
+		$days = array( 'end_rfc' => '2026-12-16T23:50:00.000+01:00' ) + $event;
+		$this->assertSame( strtotime( '2026-12-17T00:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $days ) );
 		unset( $event['end_time'] );
 		$this->assertSame( strtotime( '2026-12-14T20:00:00+01:00' ), Evangtermine_Eventmodel::end_time( $event ), 'Stored by an earlier version: the end counts as real.' );
 	}

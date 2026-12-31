@@ -259,7 +259,8 @@ class Evangtermine_Eventmodel {
 			$end = $start->setTime( (int) $until->format( 'G' ), (int) $until->format( 'i' ) );
 			if ( $end <= $start ) {
 				$end = $end->modify( '+1 day' );
-				$end = $end->getTimestamp() - $start->getTimestamp() > 12 * 3600 ? null : $end;
+				// 24:00 is not a night.
+				$end = $day >= $until && $end->getTimestamp() - $start->getTimestamp() > 12 * 3600 ? null : $end;
 			}
 		}
 		return array(
@@ -292,10 +293,10 @@ class Evangtermine_Eventmodel {
 				}
 				if ( null !== $daily ) {
 					$day = $daily['last']->format( 'Y-m-d' );
-				} elseif ( null !== $start && self::is_guessed_end( $event, $start, $end ) ) {
-					// The guess of one hour can be on the next day.
+				} elseif ( null !== $start && ( $end <= $start || self::is_guessed_end( $event, $start, $end ) ) ) {
+					// The guess of one hour can be on the next day; an end that is not after the start is a typing mistake.
 					$day = $start->setTimezone( new DateTimeZone( self::TIMEZONE ) )->format( 'Y-m-d' );
-				} else {
+				} elseif ( ! isset( $event['end_time'] ) || '' !== $event['end_time'] ) {
 					return $time;
 				}
 			} catch ( Exception $e ) {

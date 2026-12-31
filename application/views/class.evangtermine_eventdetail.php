@@ -372,7 +372,7 @@ class Evangtermine_Eventdetail {
 		};
 		$from     = $clock( self::format_berlin( $start, 'H:i' ) );
 		$all_day  = ! empty( $event['all_day'] );
-		if ( null === $end || ( ! $all_day && Evangtermine_Eventmodel::is_guessed_end( $event, $start, $end ) ) ) {
+		if ( null === $end || $end <= $start || ( ! $all_day && Evangtermine_Eventmodel::is_guessed_end( $event, $start, $end ) ) ) {
 			return $all_day ? $day : $day . ', ' . $from;
 		}
 
