@@ -19,11 +19,18 @@ test( 'both feeds use the same requests, have stable IDs and are not indexed', a
 	const xml = await rss.text();
 	const parsed = await page.evaluate( ( text ) => {
 		const doc = new DOMParser().parseFromString( text, 'application/xml' );
-		return { error: doc.querySelectorAll( 'parsererror' ).length, guids: [ ...doc.querySelectorAll( 'item > guid' ) ].map( ( node ) => node.textContent ), links: [ ...doc.querySelectorAll( 'item > link' ) ].map( ( node ) => node.textContent ) };
+		return { error: doc.querySelectorAll( 'parsererror' ).length, guids: [ ...doc.querySelectorAll( 'item > guid' ) ].map( ( node ) => node.textContent ), links: [ ...doc.querySelectorAll( 'item > link' ) ].map( ( node ) => node.textContent ), categories: [ ...doc.querySelectorAll( 'item > category' ) ].map( ( node ) => node.textContent ), images: [ ...doc.querySelectorAll( 'item > enclosure' ) ].map( ( node ) => ( { url: node.getAttribute( 'url' ), type: node.getAttribute( 'type' ), length: Number( node.getAttribute( 'length' ) ) } ) ) };
 	}, xml );
 	expect( parsed.error ).toBe( 0 );
 	expect( parsed.guids ).toEqual( [ 'et-5001@evangelische-termine', 'et-5002@evangelische-termine' ] );
 	expect( parsed.links[ 0 ] ).toMatch( /\/veranstaltung\/\d{4}-\d{2}-\d{2}-sitemap-5001-5001\/$/ );
+	expect( parsed.categories ).toEqual( [ 'Gottesdienste', 'Gottesdienste' ] );
+	// The image comes from the own domain, never from the calendar.
+	expect( parsed.images ).toHaveLength( 2 );
+	expect( parsed.images[ 0 ].url ).toMatch( /^http:\/\/127\.0\.0\.1.*\/uploads\/evangtermine\/[a-f0-9]{40}\.png$/ );
+	const image = await request.get( parsed.images[ 0 ].url );
+	expect( image.headers()[ 'content-type' ] ).toBe( parsed.images[ 0 ].type );
+	expect( ( await image.body() ).length ).toBe( parsed.images[ 0 ].length );
 
 	const ical = await request.get( ICAL );
 	expect( ical.status() ).toBe( 200 );

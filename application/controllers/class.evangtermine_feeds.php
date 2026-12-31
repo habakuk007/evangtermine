@@ -272,8 +272,9 @@ class Evangtermine_Feeds {
 	 * @return array
 	 */
 	private static function reduce( array $event ) {
-		$small          = array_intersect_key( $event, array_flip( array( 'id', 'title', 'subtitle', 'description_short', 'date_text', 'start_date', 'start_rfc', 'end_rfc', 'all_day', 'mode', 'status', 'modified' ) ) );
+		$small          = array_intersect_key( $event, array_flip( array( 'id', 'title', 'subtitle', 'description_short', 'date_text', 'start_date', 'start_rfc', 'end_rfc', 'all_day', 'mode', 'status', 'modified', 'type' ) ) );
 		$small['place'] = array_intersect_key( $event['place'], array_flip( array( 'name', 'street', 'zip', 'city', 'lat', 'lng' ) ) );
+		$small['image'] = array_intersect_key( $event['image'], array_flip( array( 'url', 'big', 'square', 'copyright', 'license' ) ) );
 		return $small;
 	}
 
@@ -330,8 +331,16 @@ class Evangtermine_Feeds {
 			}
 			$when    = Evangtermine_Eventmodel::date_with_year( $event );
 			$changed = Evangtermine_Sitemap::timestamp( $event['modified'] );
-			$text    = '';
-			foreach ( array( $when, Evangtermine_Ical::place_text( $event['place'] ), $event['subtitle'], $event['description_short'] ) as $part ) {
+			// A set stored before the update has no image and no type. The proxy loads a few new images with each request, the next
+			// events first; the others follow with the next requests (D73).
+			$image  = isset( $event['image'] ) ? $event['image'] : array();
+			$url    = Evangtermine_Imageproxy::getUrlForVariant( $image );
+			$file   = '' === $url ? null : Evangtermine_Imageproxy::getFileInfo( $url );
+			$credit = null === $file ? '' : Evangtermine_Imageproxy::getCredit( $image );
+			/* translators: %s: copyright and licence of the image */
+			$credit = '' === $credit ? '' : sprintf( __( 'Image: %s', 'evangtermine' ), $credit );
+			$text   = '';
+			foreach ( array( $when, Evangtermine_Ical::place_text( $event['place'] ), $event['subtitle'], $event['description_short'], $credit ) as $part ) {
 				$text .= '' === (string) $part ? '' : '<p>' . nl2br( esc_html( $part ) ) . '</p>';
 			}
 			$lines[] = '<item>';
@@ -339,7 +348,17 @@ class Evangtermine_Feeds {
 			$lines[] = '<link>' . self::xml( Evangtermine_Eventpage::url_for( $event ) ) . '</link>';
 			$lines[] = '<guid isPermaLink="false">' . self::xml( Evangtermine_Ical::uid( $event ) ) . '</guid>';
 			if ( $changed > 0 ) {
+				// Not the start of the event: a date in the future hides items or moves the most distant event to the top (D71).
 				$lines[] = '<pubDate>' . $date( $changed ) . '</pubDate>';
+			}
+			foreach ( Evangtermine_Eventmodel::split_list( isset( $event['type'] ) ? $event['type'] : '' ) as $type ) {
+				// The calendar sends "keine Angabe" for no value.
+				if ( ! Evangtermine_Eventfields::is_empty( 'Kategorie', $type ) ) {
+					$lines[] = '<category>' . self::xml( $type ) . '</category>';
+				}
+			}
+			if ( null !== $file ) {
+				$lines[] = '<enclosure url="' . self::xml( $url ) . '" length="' . $file['length'] . '" type="' . self::xml( $file['type'] ) . '"/>';
 			}
 			$lines[] = '<description>' . self::xml( $text ) . '</description>';
 			$lines[] = '</item>';

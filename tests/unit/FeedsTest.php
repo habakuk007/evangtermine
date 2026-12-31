@@ -9,6 +9,7 @@ use Brain\Monkey\Functions;
 
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_basepage.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_ical.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_imageproxy.php';
 require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
 require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_feeds.php';
 
@@ -78,8 +79,8 @@ class FeedsTest extends Et_Data_Test_Case {
 			200,
 			$this->list_body(
 				array(
-					$this->event_in( 9, '12' ),
-					$this->event_in( 3, '11', array( '_event_TITLE' => "Brot & <b>Wein</b>\x07", '_event_SHORT_DESCRIPTION' => 'Mit <i>Musik</i>' ) ),
+					$this->event_in( 9, '12', array( '_event_EVENTTYPE' => 'keine Angabe' ) ),
+					$this->event_in( 3, '11', array( '_event_TITLE' => "Brot & <b>Wein</b>\x07", '_event_SHORT_DESCRIPTION' => 'Mit <i>Musik</i>', '_event_EVENTTYPE' => 'Gruppen / Kreise, Feste & Feiern' ) ),
 					$this->event_in( 4, '13', array( '_event_STATUS' => 'locked' ) ),
 				)
 			),
@@ -158,6 +159,49 @@ class FeedsTest extends Et_Data_Test_Case {
 		$this->assertStringContainsString( '<p>Mit &lt;i&gt;Musik&lt;/i&gt;</p>', (string) $item->description );
 		$this->assertStringContainsString( '<p>Gemeindehaus</p>', (string) $item->description );
 		$this->assertStringStartsWith( 'https://example.test/termine/' . $this->day( 3 ), (string) $item->link );
+	}
+
+	public function test_rss_has_the_event_types_as_categories(): void {
+		$set  = Evangtermine_Feeds::events( $this->layer() );
+		$feed = simplexml_load_string( Evangtermine_Feeds::rss( $set ) );
+		$this->assertSame( array( 'Gruppen / Kreise', 'Feste & Feiern' ), array_map( 'strval', $feed->xpath( '//item[1]/category' ) ) );
+		$this->assertSame( array(), $feed->xpath( '//item[2]/category' ), '"keine Angabe" is no category.' );
+
+		// A set that an earlier version has stored.
+		unset( $set['coming'][0]['type'], $set['coming'][0]['image'] );
+		$feed = simplexml_load_string( Evangtermine_Feeds::rss( $set ) );
+		$this->assertCount( 2, $feed->channel->item );
+		$this->assertSame( array(), $feed->xpath( '//category' ) );
+	}
+
+	public function test_rss_has_the_stored_image_of_the_event(): void {
+		$dir = sys_get_temp_dir() . '/et-feed-test-' . uniqid();
+		mkdir( $dir . '/evangtermine', 0777, true );
+		Functions\when( 'wp_upload_dir' )->justReturn( array( 'basedir' => $dir, 'baseurl' => 'https://example.test/uploads', 'error' => false ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		$remote = 'https://www.evangelische-termine.de/Upload/a.png';
+		$file   = $dir . '/evangtermine/' . sha1( $remote ) . '.png';
+		file_put_contents( $file, 'image' );
+		Evangtermine_Imageproxy::resetRequestState();
+		$layer = $this->make_layer();
+		$image = array( '_event_IMAGE' => $remote, '_event_IMAGE_COPYRIGHTS' => 'A & B', '_event_IMAGE_LICENSE' => 'CC0' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$layer->answers[ 'start=' . $this->day( 0 ) ]   = array( 200, $this->list_body( array( $this->event_in( 3, '11', $image ), $this->event_in( 4, '12', array( '_event_IMAGE' => 'https://evil.example/b.png' ) + $image ) ) ) );
+		$layer->answers[ 'start=' . $this->day( -7 ) ]  = array( 200, '[]' );
+		$layer->answers[ 'start=' . $this->day( -30 ) ] = array( 200, '[]' );
+		$feed = simplexml_load_string( Evangtermine_Feeds::rss( Evangtermine_Feeds::events( $layer ) ) );
+		foreach ( glob( $dir . '/evangtermine/{,.}[!.]*', GLOB_BRACE ) as $name ) {
+			unlink( $name );
+		}
+		rmdir( $dir . '/evangtermine' );
+		rmdir( $dir );
+
+		$item = $feed->channel->item[0];
+		$this->assertSame( 'https://example.test/uploads/evangtermine/' . basename( $file ), (string) $item->enclosure['url'] );
+		$this->assertSame( '5', (string) $item->enclosure['length'] );
+		$this->assertSame( 'image/png', (string) $item->enclosure['type'] );
+		$this->assertStringEndsWith( '<p>Image: © A &amp; B · CC0</p>', (string) $item->description );
+		$this->assertCount( 0, $feed->channel->item[1]->enclosure, 'Never a link to another host.' );
+		$this->assertStringNotContainsString( 'Image:', (string) $feed->channel->item[1]->description );
 	}
 
 	public function test_calendar_has_past_events_and_the_uid_of_the_single_file(): void {

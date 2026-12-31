@@ -203,6 +203,42 @@ class Evangtermine_Imageproxy {
 	}
 
 	/**
+	 * Content type and length of a stored image, for the `enclosure` of a feed.
+	 *
+	 * @param string $url URL from getUrl().
+	 * @return array|null array( 'type' => string, 'length' => int ).
+	 */
+	public static function getFileInfo( $url ) {
+		$dir  = self::getDirectory();
+		$name = basename( (string) $url );
+		$type = array_search( pathinfo( $name, PATHINFO_EXTENSION ), self::TYPES, true );
+		if ( null === $dir || false === $type || $dir['url'] . '/' . $name !== $url || ! is_readable( $dir['path'] . '/' . $name ) ) {
+			return null;
+		}
+		return array(
+			'type'   => image_type_to_mime_type( $type ),
+			'length' => (int) filesize( $dir['path'] . '/' . $name ),
+		);
+	}
+
+	/**
+	 * Copyright and licence of an image in one line, as plain text.
+	 *
+	 * @param array $image Image array of the model or from getImage().
+	 * @return string
+	 */
+	public static function getCredit( array $image ) {
+		$credit = array();
+		if ( isset( $image['copyright'] ) && '' !== trim( (string) $image['copyright'] ) ) {
+			$credit[] = '© ' . trim( (string) $image['copyright'] );
+		}
+		if ( isset( $image['license'] ) && '' !== trim( (string) $image['license'] ) ) {
+			$credit[] = trim( (string) $image['license'] );
+		}
+		return implode( ' · ', $credit );
+	}
+
+	/**
 	 * Whether the URL may be downloaded: https, no credentials, no port, host in the allowlist and safe.
 	 *
 	 * @param string $url Remote image URL.
