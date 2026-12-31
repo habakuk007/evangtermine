@@ -10,6 +10,7 @@ use Brain\Monkey\Functions;
 
 require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_privacy.php';
+require_once ET_BASE_PATH . '/application/views/class.evangtermine_map.php';
 
 class PrivacyTest extends Et_Test_Case {
 
@@ -117,6 +118,32 @@ class PrivacyTest extends Et_Test_Case {
 		$this->assertStringContainsString( 'delivers them itself', $html );
 		$this->assertStringContainsString( 'the detail view of an event that has no page', $html );
 		$this->assertStringNotContainsString( 'Except for the mini calendar', $html );
+	}
+
+	public function test_map_is_described_only_where_visitors_can_load_it() {
+		$this->assertStringNotContainsString( 'map of the place', Evangtermine_Privacy::getContent() );
+
+		$tiles         = array();
+		$this->options = array( 'permalink_structure' => '/%postname%/' );
+		Functions\when( 'apply_filters' )->alias(
+			function ( $hook, $value = null ) use ( &$tiles ) {
+				if ( 'evangtermine_map_tiles' === $hook ) {
+					return array_merge( $value, $tiles );
+				}
+				return 'evangtermine_event_pages_enabled' === $hook ? true : $value;
+			}
+		);
+		$html = Evangtermine_Privacy::getContent();
+		$this->assertStringContainsString( 'server of OpenStreetMap (<code>tile.openstreetmap.org</code>)', $html );
+		$this->assertStringContainsString( 'href="https://osmfoundation.org/wiki/Privacy_Policy"', $html );
+
+		$tiles = array( 'url' => 'https://tiles.example.org/{z}/{x}/{y}.png' );
+		$html  = Evangtermine_Privacy::getContent();
+		$this->assertStringContainsString( 'server of tiles.example.org (<code>tiles.example.org</code>)', $html );
+		$this->assertStringNotContainsString( 'penStreetMap', $html );
+
+		$this->options['evangtermine_map'] = '0';
+		$this->assertStringNotContainsString( 'map of the place', Evangtermine_Privacy::getContent() );
 	}
 
 	public function test_registers_the_text_with_the_privacy_guide() {

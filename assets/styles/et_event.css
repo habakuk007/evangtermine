@@ -351,6 +351,87 @@ p:where(.et_event .et_event_lead_line) {
 	}
 }
 
+/* ------------------------------------------------ Map of the place (#128): placeholder, after a click the map (et_map.js) */
+
+/* Without the script the button does nothing. */
+html:not(.et_js_map) .et_event .et_map,
+.et_event .et_map_ask[hidden] {
+	display: none;
+}
+
+.et_event .et_map {
+	margin-block: 0.75rem 0.5rem;
+}
+
+.et_event .et_map_ask {
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--et-line);
+	border-radius: var(--et-radius);
+}
+
+.et_event .et_map_note {
+	margin: 0 0 0.5rem;
+	font-size: 0.875em;
+}
+
+/* Always there for screen readers, without a gap while it is empty. */
+.et_event .et_map_status {
+	margin: 0;
+	font-size: 0.875em;
+}
+
+.et_event .et_map_status:not(:empty) {
+	margin-block-start: 0.5rem;
+}
+
+.et_event .et_map_canvas {
+	/* The parts of Leaflet have a z-index up to 1000: without this they would cover a fixed header of the theme. */
+	position: relative;
+	z-index: 0;
+	block-size: 18rem;
+	max-block-size: 70vh;
+	border-radius: var(--et-radius);
+}
+
+.et_event .et_map_canvas:focus-visible {
+	outline: 3px solid var(--et-accent);
+	outline-offset: 2px;
+}
+
+/* Themes give images in the content a frame, round corners or a margin. */
+.et_event .et_map_canvas img {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.et_event .et_map_canvas .leaflet-bar a {
+	inline-size: var(--et-tap);
+	block-size: var(--et-tap);
+	line-height: var(--et-tap);
+	text-decoration: none;
+}
+
+.et_event .et_map_canvas .leaflet-bar a:not(.leaflet-disabled) {
+	background: #fff;
+	color: #1e1e1e;
+}
+
+/* On an opaque background the text is readable above every map. */
+.et_event .et_map_canvas .leaflet-control-attribution {
+	padding: 0.125rem 0.375rem;
+	background: #fff;
+	color: #1e1e1e;
+	font-size: 0.75rem;
+}
+
+.et_event .et_map_canvas .leaflet-control-attribution a {
+	color: #0b5cad;
+	text-decoration: underline;
+}
+
 /* The script shows it on phones and tablets with a share menu. */
 html:not(.et_js_share) .et_event .et_share {
 	display: none;
@@ -602,7 +683,8 @@ html:not(.et_js_share) .et_event .et_share {
 	gap: 0.25rem 1.25rem;
 }
 
-.et_event .et_form_link {
+.et_event .et_form_link,
+.et_event .et_map_button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -621,6 +703,20 @@ html:not(.et_js_share) .et_event .et_share {
 	color: var(--et-accent-text);
 	background-color: var(--et-accent);
 	border: 2px solid var(--et-accent);
+}
+
+/* Less weight than the button to the web form. `!important`: themes colour every button with long selectors. */
+.et_event .et_map_button {
+	margin: 0;
+	border: 2px solid var(--et-accent);
+	background: transparent !important;
+	color: inherit !important;
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.et_event .et_map_button:hover {
+	background: var(--et-surface) !important;
 }
 
 /* Quiet: small text with an icon, still large enough to tap. `!important`: themes colour every button with long selectors. */
@@ -741,6 +837,7 @@ html:not(.et_js_share) .et_event .et_share {
 		content: none;
 	}
 
+	.et_event .et_map,
 	.et_event .et_event_actions {
 		display: none !important;
 	}

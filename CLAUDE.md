@@ -72,6 +72,7 @@ application/
   models/class.evangtermine_eventfields.php        ← Evangtermine_Eventfields: which field of the calendar stands where on the event page (by label)
   views/class.evangtermine_view.php                 ← Evangtermine_View: wraps the content in a <div>
   views/class.evangtermine_listview.php             ← Evangtermine_Listview: JSON mode, renders et_veranstalter/et_teaser/widget lists from the data layer; event_url() is the one place that builds the click target
+  views/class.evangtermine_map.php                  ← Evangtermine_Map: map of the place, placeholder and setting (script: assets/scripts/et_map.js, loads the bundled Leaflet after a click)
   views/templates/{list,list-item,pager}.php        ← list templates (markup and .et_ classes like 3.x)
   helper/class.evangtermine_includecss.php            ← Evangtermine_IncludeCSS: <link> tag in wp_head
   helper/class.evangtermine_mode.php                  ← Evangtermine_Mode: JSON mode or compatibility mode (option evangtermine_mode)
@@ -85,7 +86,7 @@ application/
   forms/scope-settings.php               ← setting "Events with their own page" (scope of the event pages, option evangtermine_scope)
   forms/class.evangtermine_pluginoptionspage.php      ← "Einstellungen" link on the plugins page
   forms/form.etwidget.php                ← widget form
-assets/                                  ← bundled Bootstrap 3.3.7, jQuery, Font Awesome 4.7.0, CSS
+assets/                                  ← bundled Bootstrap 3.3.7, jQuery, Font Awesome 4.7.0, Leaflet 1.9.4, CSS
 languages/readme-translations/                     ← readme.txt translations (de, de formal) for translate.wordpress.org; not in the release
 tests/e2e/                               ← Playwright tests against WordPress Playground (blueprint, mock of the calendar host, fixtures); not in the release
 tests/screenshots/                       ← script, made-up events and drawings for the screenshots (WordPress.org, docs); not in the release
@@ -103,7 +104,7 @@ mkdocs.yml                               ← MkDocs Material config for the docs
 
 **Filter state:** the user's filters travel in the URL only, the plugin does not use a PHP session. `Evangtermine_ShortcodeVeranstalter` reads the filter values from the request (`getRequestValue()`) and passes them to `Evangtermine_Query::setEtParameter()`; `filterStream()` rewrites the links in the remote HTML to the permalink plus the current query string. `reset=1` returns to the shortcode defaults.
 
-**Settings:** `application/forms/options.php` registers the options in the group `et_group`: the seven of 3.x (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost`) and the prefixed `evangtermine_mode`, `evangtermine_page_id`, `evangtermine_popup`, `evangtermine_matomo`, `evangtermine_google_maps`, `evangtermine_feed_links`, `evangtermine_scope`, `evangtermine_ttl_list`, `evangtermine_ttl_event`. Shortcode attributes override them per call. `evangtermine_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation; the update to 4.0 switches a site to `json` once unless it chose `compat` (`Evangtermine_Upgrade`). In the JSON mode all lists, tiles and event pages use the data layer and the plugin's templates; the mini calendar fetches through `Evangtermine_MinicalProxy` in both modes.
+**Settings:** `application/forms/options.php` registers the options in the group `et_group`: the seven of 3.x (`vid`, `region`, `until`, `css`, `encoding`, `etprotocol`, `ethost`) and the prefixed `evangtermine_mode`, `evangtermine_page_id`, `evangtermine_popup`, `evangtermine_matomo`, `evangtermine_google_maps`, `evangtermine_map`, `evangtermine_feed_links`, `evangtermine_scope`, `evangtermine_ttl_list`, `evangtermine_ttl_event`. Shortcode attributes override them per call. `evangtermine_mode` (`json`|`compat`) is the output mode: `Evangtermine_Mode::is_json( $override )` resolves it (shortcode attribute `mode`, widget field, global setting; absent = compatibility mode). A new install gets `json` on activation; the update to 4.0 switches a site to `json` once unless it chose `compat` (`Evangtermine_Upgrade`). In the JSON mode all lists, tiles and event pages use the data layer and the plugin's templates; the mini calendar fetches through `Evangtermine_MinicalProxy` in both modes.
 
 **Security-critical spots:** everything that takes request data and puts it into the remote URL or into the returned HTML (`Evangtermine_ShortcodeVeranstalter`, `Evangtermine_Query::getQuerystring`, `Evangtermine_Query::filterStream`), and everything that prints option values (`options.php`, `Evangtermine_IncludeCSS`). The remote HTML is returned unfiltered by design.
 

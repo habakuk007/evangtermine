@@ -25,7 +25,7 @@ application/
   views/class.evangtermine_view.php    <- Evangtermine_View: <div> wrapper
   helper/                   <- Evangtermine_IncludeCSS, Evangtermine_Debugging
   forms/                    <- options.php (Settings API), widget form
-assets/                     <- bundled Bootstrap, jQuery, Font Awesome, CSS
+assets/                     <- bundled Bootstrap, jQuery, Font Awesome, Leaflet, CSS
 languages/readme-translations/     <- readme.txt translations (de, de formal) for translate.wordpress.org (not in the release)
 tests/e2e/                  <- Playwright tests against WordPress Playground (not in the release)
 tests/screenshots/          <- script, made-up events and drawings for the screenshots (WordPress.org, docs); not in the release

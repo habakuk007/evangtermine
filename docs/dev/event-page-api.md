@@ -69,6 +69,26 @@ add_action(
 
 `assets/scripts/et_popup.js` dispatches `evangtermine:pageview` on `document` whenever the address changes: `detail: { url, title, id, type }`. `type` is `open` for the event and `close` for the list that is visible again, so a listener that counts both reports the list twice. `title` has no site name. With the setting `evangtermine_matomo` the script also pushes the view to an existing `window._paq` (D65); it has no bridge to other services.
 
+## Map of the place
+
+The section `place` has a placeholder for a map (`Evangtermine_Map`). `assets/scripts/et_map.js` loads the bundled Leaflet and the tiles after a click; before the click nothing is requested. The script is enqueued on event pages and on pages whose links open the popup, because the popup only gets the HTML of the event.
+
+The filter `evangtermine_map_tiles` sets another tile server. `provider` is the name in the text of the placeholder and in the suggested privacy text; without it both name the host. An address that is not `https` or has no `{z}`, `{x}` and `{y}` switches the map off.
+
+```php
+add_filter(
+    'evangtermine_map_tiles',
+    function ( $tiles ) {
+        $tiles['url']         = 'https://tiles.example.org/{z}/{x}/{y}.png';
+        $tiles['provider']    = 'Example Maps';
+        $tiles['attribution'] = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://example.org/">Example Maps</a>';
+        return $tiles;
+    }
+);
+```
+
+The default follows the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) of OpenStreetMap: this address, visible attribution, no prefetching. OpenStreetMap needs a `Referer`; the tile images set `referrerpolicy="strict-origin-when-cross-origin"`, which wins over a stricter policy of the site and sends only its origin.
+
 ## Limits
 
 Requests that need uncached data from the calendar are counted per site and minute: 120 for data a visitor asked for (`evangtermine_cold_miss_limit`), 600 for events that a list or the sitemap already contained (`evangtermine_known_event_limit`). Above the limit the page answers 429 with `Retry-After`; cached data is always served.
@@ -82,6 +102,7 @@ Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank
 | Name | Type | Meaning |
 |------|------|---------|
 | `evangtermine_event_fields` | filter | Sections of the detail template: name => escaped HTML; also `$event`, `$args` |
+| `evangtermine_map_tiles` | filter | Tile server of the map: `url`, `provider`, `attribution` ([Map of the place](#map-of-the-place)) |
 | `evangtermine_event_head` | filter | `title`, `description`, `meta`, `jsonld`; also `$event`, `$context` |
 | `evangtermine_event_notice_html` | filter | Shown instead of an event: the next events or the content between `[et_detail]` and `[/et_detail]` (status 0), or a note |
 | `evangtermine_event_pages_enabled` | filter | Switches the event pages on or off |

@@ -40,6 +40,7 @@ Everything that is not needed at runtime is listed in `.distignore` and stays ou
 | `EtWidget` | `WP_Widget`; the class name is stored by WordPress in the database and must not change |
 | `Evangtermine_View` | Wraps the output in a `<div>` with the class `et_veranstalter`, `et_teaser`, `et_panel` or `et_sidebar` |
 | `Evangtermine_IncludeCSS` | Enqueues the custom CSS file from the settings |
+| `Evangtermine_Map` | Map of the place on the event page and in the popup: setting, placeholder, tile server (filter `evangtermine_map_tiles`) and script `et_map.js`, which loads Leaflet and the tiles after a click |
 | `Evangtermine_Debugging` | Console output, only if `ET_DEBUG` is true |
 | `Evangtermine_PluginOptionsPage` | Settings link in the plugin row |
 
@@ -91,7 +92,7 @@ Replaces bundled libraries (Bootstrap, Font Awesome, jQuery UI CSS) with the cop
 
 ## Settings
 
-`application/forms/options.php` registers the options in the group `et_group` (the layout of the page is in `settings-page.php`), each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_calendar_page`, `evangtermine_base_view`, `evangtermine_popup`, `evangtermine_internal_robots`, `evangtermine_matomo`, `evangtermine_google_maps`, `evangtermine_feed_links` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite. The names next to the organizer and deanery IDs come from `Evangtermine_Names`: the page prints the stored ones and never waits for the calendar, `et_settings.js` asks for the missing ones (`admin-ajax.php`, action `evangtermine_names`).
+`application/forms/options.php` registers the options in the group `et_group` (the layout of the page is in `settings-page.php`), each with a sanitize callback: `vid`, `region`, `until`, `css`, `encoding` (compatibility mode only), `etprotocol`, `ethost`, `evangtermine_mode` and, while event pages are possible, `evangtermine_page_id`, `evangtermine_calendar_page`, `evangtermine_base_view`, `evangtermine_popup`, `evangtermine_internal_robots`, `evangtermine_matomo`, `evangtermine_google_maps`, `evangtermine_map`, `evangtermine_feed_links` and `evangtermine_scope`. `application/forms/cache-settings.php` adds `evangtermine_ttl_list` and `evangtermine_ttl_event`. The first seven names have no prefix for historical reasons and must not be renamed. Values are per site in a multisite. The names next to the organizer and deanery IDs come from `Evangtermine_Names`: the page prints the stored ones and never waits for the calendar, `et_settings.js` asks for the missing ones (`admin-ajax.php`, action `evangtermine_names`).
 
 ## Filters and constants
 
@@ -119,6 +120,7 @@ The libraries the browser needs are shipped in `assets/` (no CDN). jQuery, the d
 | [Bootstrap](https://getbootstrap.com/) | 3.4.1 | MIT | `[et_panels]` | CSS only, no Bootstrap JS. Last 3.x release, fixes the known CVEs. The files are named `3.3.7`, the CSS header says 3.4.1. |
 | [Font Awesome](https://fontawesome.com/v4/) | 4.7.0 | OFL 1.1 (fonts), MIT (CSS) | `[et_panels]` | CSS and woff/woff2 fonts, no JavaScript, no known CVE. |
 | [jQuery UI](https://jqueryui.com/) | 1.12.1 | MIT | `[et_minical]`, date filter of `[et_veranstalter]` | Base theme (CSS) only. |
+| [Leaflet](https://leafletjs.com/) | 1.9.4 | BSD 2-Clause | map of the place | Unchanged `leaflet.js`, `leaflet.css` and `images/` of the [release](https://github.com/Leaflet/Leaflet/releases/tag/v1.9.4), only the line ends differ; loaded after a click. For an update put the new version in its own folder `assets/leaflet-<version>/` and change `Evangtermine_Map::LIBRARY`. Version 2.0 is a beta. |
 
 ## Conventions that must not change
 

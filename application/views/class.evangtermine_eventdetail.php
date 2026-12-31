@@ -566,6 +566,7 @@ class Evangtermine_Eventdetail {
 		if ( ! empty( $place['image'] ) && is_array( $place['image'] ) ) {
 			$html .= self::figure( $place['image'], 'scaled', $name, 'et_place_image' );
 		}
+		$html .= Evangtermine_Map::placeholder( $place, $event['id'] );
 		// Both links leave the website: the hidden text says so and names the place.
 		$hidden = '' !== $name ? ' (' . $name . ')' : '';
 		/* translators: Hidden text for screen readers after the text of a link that leaves the website. */
@@ -586,7 +587,7 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * OpenStreetMap link for the coordinates of the place. No embedded map, no request to any third party.
+	 * OpenStreetMap link for the coordinates of the place. A plain link; the map itself is in Evangtermine_Map.
 	 *
 	 * @param array $place Place array of the model.
 	 * @return string Empty without valid coordinates.
@@ -634,7 +635,7 @@ class Evangtermine_Eventdetail {
 	 * @param array $place Place array of the model.
 	 * @return string[] Latitude and longitude, empty without valid coordinates.
 	 */
-	private static function coordinates( array $place ) {
+	public static function coordinates( array $place ) {
 		if ( ! isset( $place['lat'], $place['lng'] ) || ! Evangtermine_Ical::valid_coordinates( $place['lat'], $place['lng'] ) ) {
 			return array();
 		}

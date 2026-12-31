@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T02:31:00+00:00\n"
+"POT-Creation-Date: 2026-12-31T02:17:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -77,38 +77,38 @@ msgstr ""
 msgid "Show the upcoming events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:136
+#: application/controllers/class.evangtermine_feeds.php:143
 msgid "The event calendar is currently unavailable. Please try again later."
 msgstr ""
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:274
+#: application/controllers/class.evangtermine_feeds.php:287
 #, php-format
 msgid "Events – %s"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:309
+#: application/controllers/class.evangtermine_feeds.php:322
 msgid "The next events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:369
-#: application/forms/options.php:365
+#: application/controllers/class.evangtermine_feeds.php:385
+#: application/forms/options.php:399
 msgid "RSS feed"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:370
+#: application/controllers/class.evangtermine_feeds.php:386
 msgid "Subscribe to the calendar"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:371
+#: application/controllers/class.evangtermine_feeds.php:387
 msgid "Download the calendar file"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:373
+#: application/controllers/class.evangtermine_feeds.php:389
 msgid "All events of this website:"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:377
+#: application/controllers/class.evangtermine_feeds.php:393
 msgid "A subscribed calendar is updated automatically. The file contains the events as they are today."
 msgstr ""
 
@@ -198,7 +198,7 @@ msgid "The events could not be loaded."
 msgstr ""
 
 #: application/controllers/class.evangtermine_shortcodeminical.php:147
-#: application/views/class.evangtermine_listview.php:998
+#: application/views/class.evangtermine_listview.php:999
 msgid "Close"
 msgstr ""
 
@@ -660,164 +660,173 @@ msgstr ""
 msgid "Only if your website uses Matomo. Without this Matomo does not count events that are opened in the pop-up. This applies to events with their own page. Do not use it together with your own script for this purpose, otherwise every view counts twice."
 msgstr ""
 
-#: application/forms/options.php:337
+#: application/forms/options.php:335
+#: application/forms/options.php:577
+msgid "Map of the place"
+msgstr ""
+
+#: application/forms/options.php:349
+msgid "Offer a map that loads after a click"
+msgstr ""
+
+#: application/forms/options.php:350
+msgid "Visitors first see a button. Only after a click their browser loads the map from OpenStreetMap, which then receives their IP address. Please mention this in your privacy policy; WordPress shows a suggested text under Settings > Privacy."
+msgstr ""
+
+#: application/forms/options.php:371
 msgid "Show a link to Google Maps"
 msgstr ""
 
-#: application/forms/options.php:338
+#: application/forms/options.php:372
 msgid "At the place of an event, in addition to the link to OpenStreetMap. Nothing is loaded from Google before a visitor clicks the link."
 msgstr ""
 
-#: application/forms/options.php:359
+#: application/forms/options.php:393
 msgid "Show links below the lists"
 msgstr ""
 
-#: application/forms/options.php:360
+#: application/forms/options.php:394
 msgid "Visitors can follow all public events of the next 12 months, with a feed reader or in their own calendar. The addresses always work, also without the links."
 msgstr ""
 
-#: application/forms/options.php:366
+#: application/forms/options.php:400
 msgid "Calendar (iCal)"
 msgstr ""
 
-#: application/forms/options.php:368
+#: application/forms/options.php:402
 #: application/forms/settings-page.php:37
 #: application/forms/settings-page.php:210
 msgid "Copy"
 msgstr ""
 
-#: application/forms/options.php:394
+#: application/forms/options.php:428
 msgid "— Automatic —"
 msgstr ""
 
 #. translators: %s: address of a page
-#: application/forms/options.php:400
+#: application/forms/options.php:434
 #, php-format
 msgid "The link “Show all events” leads to this page. At the moment: %s"
 msgstr ""
 
-#: application/forms/options.php:410
+#: application/forms/options.php:444
 msgid "Show the page (default)"
 msgstr ""
 
-#: application/forms/options.php:411
+#: application/forms/options.php:445
 msgid "Redirect to the page with all events"
 msgstr ""
 
-#: application/forms/options.php:414
+#: application/forms/options.php:448
 msgid "What visitors see who open the event page without an event: the next events (or your own text), or the page with all events."
 msgstr ""
 
-#: application/forms/options.php:434
+#: application/forms/options.php:468
 msgid "Do not show in search engines (default)"
 msgstr ""
 
-#: application/forms/options.php:435
+#: application/forms/options.php:469
 msgid "Show in search engines"
 msgstr ""
 
-#: application/forms/options.php:438
+#: application/forms/options.php:472
 msgid "Events that are entered as internal in the calendar have a page too. Anyone who knows the address can open it. This setting only decides whether search engines may list it."
 msgstr ""
 
-#: application/forms/options.php:490
+#: application/forms/options.php:524
 msgid "Warning: With http:// the connection to the calendar operator is unencrypted. A third party on the network could change the events that are shown on your site. Use https:// if the calendar operator offers it."
 msgstr ""
 
-#: application/forms/options.php:512
+#: application/forms/options.php:546
 msgid "The host must consist of a domain name only (without http://, without a path). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:516
+#: application/forms/options.php:550
 msgid "This host is not allowed (local or private address, or unreachable port). The previous value was kept."
 msgstr ""
 
-#: application/forms/options.php:532
+#: application/forms/options.php:566
 msgid "Organizer ID"
 msgstr ""
 
-#: application/forms/options.php:533
+#: application/forms/options.php:567
 msgid "Deanery ID"
 msgstr ""
 
-#: application/forms/options.php:537
+#: application/forms/options.php:571
 msgid "Events that have started"
 msgstr ""
 
-#: application/forms/options.php:541
+#: application/forms/options.php:575
 msgid "Page with all events"
 msgstr ""
 
-#: application/forms/options.php:543
-msgid "Map of the place"
-msgstr ""
-
-#: application/forms/options.php:545
+#: application/forms/options.php:580
 msgid "RSS feed and calendar"
 msgstr ""
 
-#: application/forms/options.php:548
+#: application/forms/options.php:583
 msgid "Pages of the events"
 msgstr ""
 
-#: application/forms/options.php:549
+#: application/forms/options.php:584
 #: application/forms/settings-page.php:230
 msgid "Click on an event"
 msgstr ""
 
-#: application/forms/options.php:551
+#: application/forms/options.php:586
 #: application/forms/settings-page.php:231
 msgid "Internal events"
 msgstr ""
 
-#: application/forms/options.php:553
+#: application/forms/options.php:588
 #: application/forms/settings-page.php:232
 msgid "Statistics"
 msgstr ""
 
-#: application/forms/options.php:555
+#: application/forms/options.php:590
 msgid "Event page"
 msgstr ""
 
-#: application/forms/options.php:557
+#: application/forms/options.php:592
 #: application/forms/settings-page.php:233
 msgid "Event page without an event"
 msgstr ""
 
-#: application/forms/options.php:559
+#: application/forms/options.php:594
 #: application/forms/settings-page.php:234
 msgid "Events with their own page"
 msgstr ""
 
-#: application/forms/options.php:563
+#: application/forms/options.php:598
 msgid "Design"
 msgstr ""
 
-#: application/forms/options.php:564
+#: application/forms/options.php:599
 #: application/forms/settings-page.php:240
 msgid "CSS file"
 msgstr ""
 
-#: application/forms/options.php:566
+#: application/forms/options.php:601
 msgid "Connection to the calendar"
 msgstr ""
 
-#: application/forms/options.php:567
+#: application/forms/options.php:602
 #: application/forms/settings-page.php:243
 msgid "Output mode"
 msgstr ""
 
-#: application/forms/options.php:571
+#: application/forms/options.php:606
 #: application/forms/settings-page.php:238
 msgid "Character encoding"
 msgstr ""
 
-#: application/forms/options.php:574
+#: application/forms/options.php:609
 #: application/forms/settings-page.php:244
 msgid "Calendar operator host"
 msgstr ""
 
-#: application/forms/options.php:575
+#: application/forms/options.php:610
 #: application/forms/settings-page.php:245
 msgid "Protocol"
 msgstr ""
@@ -1351,69 +1360,81 @@ msgstr ""
 msgid "There is a new output mode, the JSON mode. Your site keeps using the compatibility mode (the output of the earlier versions) until you decide. Choose the mode in the settings."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:101
+#: application/helper/class.evangtermine_privacy.php:106
 msgid "(no permitted host set)"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:107
+#: application/helper/class.evangtermine_privacy.php:112
 msgid "Evangelische Termine (event calendar)"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:108
+#: application/helper/class.evangtermine_privacy.php:113
 msgid "This suggested text describes what the plugin \"Evangelische Termine\" transmits. Check it against your own set-up (for example a caching plugin, a CDN, your own stylesheet, or shortcodes and widgets that use the compatibility mode) and adapt it before you publish it."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:109
+#: application/helper/class.evangtermine_privacy.php:114
 msgid "Suggested text:"
 msgstr ""
 
 #. translators: %s: host name of the event calendar, for example www.evangelische-termine.de
-#: application/helper/class.evangtermine_privacy.php:113
+#: application/helper/class.evangtermine_privacy.php:118
 #, php-format
 msgid "This website shows events from the event calendar \"Evangelische Termine\". The events are fetched from the server %s. Our web server does this, not your browser. To get the events, it sends the settings of the calendar to that server (for example organiser, region, a search term you entered, the page number, the selected event) and the name and version of the plugin."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:118
+#: application/helper/class.evangtermine_privacy.php:123
 msgid "In the detail view of an event that has no page on this website, it also sends the address of the page you are viewing (Referer)."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:119
+#: application/helper/class.evangtermine_privacy.php:124
 msgid "Except for the mini calendar and the event popups, it also sends the address of the page you are viewing (Referer)."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:121
+#: application/helper/class.evangtermine_privacy.php:126
 msgid "Your IP address is not passed on in these requests."
 msgstr ""
 
 #. translators: %s: host name of the event calendar
-#: application/helper/class.evangtermine_privacy.php:126
+#: application/helper/class.evangtermine_privacy.php:131
 #, php-format
 msgid "Our web server stores the images of the events and delivers them itself. In the popup and the detail view of an event that has no page on this website, your browser loads images directly from the servers of the calendar. These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
 msgstr ""
 
 #. translators: %s: host name of the event calendar
-#: application/helper/class.evangtermine_privacy.php:128
+#: application/helper/class.evangtermine_privacy.php:133
 #, php-format
 msgid "Your browser loads the images of events directly from the servers of the calendar: in the detail view of an event, in the panel list and in the event popups (mini calendar, teaser, widget and panels). These images are stored on %s (or its \"www.\" variant) or at its hosting provider."
 msgstr ""
 
 #. translators: %s: host name of the image hosting provider
-#: application/helper/class.evangtermine_privacy.php:134
+#: application/helper/class.evangtermine_privacy.php:139
 #, php-format
 msgid "At present, the hosting provider is %s."
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:138
+#: application/helper/class.evangtermine_privacy.php:143
 msgid "These servers receive your IP address and the technical data your browser sends with every request, for example the browser and the page address. The calendar lists, the teaser, the widget and the mini calendar itself load nothing from other servers: the mini calendar only calls this website, and scripts, stylesheets and fonts come from WordPress and from the plugin."
 msgstr ""
 
+#. translators: 1: name of the map service, for example OpenStreetMap, 2: host name of its server
+#: application/helper/class.evangtermine_privacy.php:149
+#, php-format
+msgid "The page and the popup of an event can show a map of the place. It is loaded only after you click the button for the map. Your browser then loads the map directly from the server of %1$s (%2$s). This server receives your IP address, the technical data your browser sends with every request, and the address of this website, but not of the page you are viewing. Your click is not stored."
+msgstr ""
+
+#. translators: %s: link to the privacy policy of the OpenStreetMap Foundation
+#: application/helper/class.evangtermine_privacy.php:156
+#, php-format
+msgid "The server is run by the OpenStreetMap Foundation. You can find more information in its privacy policy: %s"
+msgstr ""
+
 #. translators: %s: link to the privacy policy of the operator of the event calendar
-#: application/helper/class.evangtermine_privacy.php:145
+#: application/helper/class.evangtermine_privacy.php:168
 #, php-format
 msgid "The operator of the event calendar processes data on its own servers. You can find more information in its privacy policy: %s"
 msgstr ""
 
-#: application/helper/class.evangtermine_privacy.php:150
+#: application/helper/class.evangtermine_privacy.php:173
 msgid "The plugin does not store personal data of visitors, sets no cookies and uses no session. The filters you choose in the calendar are only part of the page address. To limit the load on the calendar server, our web server keeps its answers (event data, no data about visitors) for a limited time."
 msgstr ""
 
@@ -1513,80 +1534,80 @@ msgid "each day %1$s to %2$s"
 msgstr ""
 
 #. translators: Hidden text for screen readers after the text of a link that leaves the website.
-#: application/views/class.evangtermine_eventdetail.php:572
+#: application/views/class.evangtermine_eventdetail.php:573
 msgid "(external link)"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:575
+#: application/views/class.evangtermine_eventdetail.php:576
 msgid "Show on OpenStreetMap"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:579
+#: application/views/class.evangtermine_eventdetail.php:580
 msgid "Open in Google Maps"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:585
+#: application/views/class.evangtermine_eventdetail.php:586
 #: application/views/class.evangtermine_listview.php:537
 msgid "Place"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:779
+#: application/views/class.evangtermine_eventdetail.php:780
 msgid "Good to know"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:801
+#: application/views/class.evangtermine_eventdetail.php:802
 msgid "Tickets"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:821
+#: application/views/class.evangtermine_eventdetail.php:822
 msgid "Further information"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:975
+#: application/views/class.evangtermine_eventdetail.php:976
 msgid "Contact"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:998
+#: application/views/class.evangtermine_eventdetail.php:999
 msgid "Published by:"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1058
+#: application/views/class.evangtermine_eventdetail.php:1059
 msgid "Web:"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1081
+#: application/views/class.evangtermine_eventdetail.php:1082
 msgid "Open the web form"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1095
+#: application/views/class.evangtermine_eventdetail.php:1096
 #: application/views/class.evangtermine_listview.php:519
 msgid "Category"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1096
+#: application/views/class.evangtermine_eventdetail.php:1097
 #: application/views/class.evangtermine_listview.php:522
 msgid "Target group"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1097
+#: application/views/class.evangtermine_eventdetail.php:1098
 #: application/views/class.evangtermine_listview.php:553
 msgid "Accessibility"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1099
+#: application/views/class.evangtermine_eventdetail.php:1100
 #: application/views/class.evangtermine_listview.php:559
 msgid "Language"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1123
+#: application/views/class.evangtermine_eventdetail.php:1124
 msgid "Add to calendar (iCal)"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1127
+#: application/views/class.evangtermine_eventdetail.php:1128
 msgid "Share"
 msgstr ""
 
-#: application/views/class.evangtermine_eventdetail.php:1131
+#: application/views/class.evangtermine_eventdetail.php:1132
 msgid "Print"
 msgstr ""
 
@@ -1702,36 +1723,69 @@ msgstr ""
 msgid "All places"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:999
+#: application/views/class.evangtermine_listview.php:1000
 msgid "Open in a new window"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:1000
+#: application/views/class.evangtermine_listview.php:1001
 msgid "Copy link"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:1001
+#: application/views/class.evangtermine_listview.php:1002
 msgid "Link copied"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:1002
+#: application/views/class.evangtermine_listview.php:1003
 msgid "The link could not be copied."
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:1003
+#: application/views/class.evangtermine_listview.php:1004
 msgid "Open as its own page"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:1004
+#: application/views/class.evangtermine_listview.php:1005
+#: application/views/class.evangtermine_map.php:139
 msgid "Loading …"
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:1005
+#: application/views/class.evangtermine_listview.php:1006
 msgid "The event has been loaded."
 msgstr ""
 
-#: application/views/class.evangtermine_listview.php:1006
+#: application/views/class.evangtermine_listview.php:1007
 msgid "The event could not be loaded."
+msgstr ""
+
+#: application/views/class.evangtermine_map.php:103
+msgid "Map"
+msgstr ""
+
+#. translators: %s: name of the place
+#: application/views/class.evangtermine_map.php:106
+#, php-format
+msgid "Map: %s"
+msgstr ""
+
+#. translators: %1$s: name of the service that delivers the map, for example OpenStreetMap
+#: application/views/class.evangtermine_map.php:111
+#, php-format
+msgid "When you click the button, the map is loaded from %1$s. %1$s then receives your IP address."
+msgstr ""
+
+#: application/views/class.evangtermine_map.php:112
+msgid "Show map"
+msgstr ""
+
+#: application/views/class.evangtermine_map.php:140
+msgid "The map could not be loaded."
+msgstr ""
+
+#: application/views/class.evangtermine_map.php:141
+msgid "Zoom in"
+msgstr ""
+
+#: application/views/class.evangtermine_map.php:142
+msgid "Zoom out"
 msgstr ""
 
 #: application/views/templates/filter-form.php:19

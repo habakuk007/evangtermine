@@ -32,6 +32,11 @@ class Evangtermine_Privacy {
 	const PRIVACY_PATH = '/datenschutz';
 
 	/**
+	 * Privacy policy of the OpenStreetMap Foundation, which runs the tile server of the map (#128).
+	 */
+	const MAP_PRIVACY_URL = 'https://osmfoundation.org/wiki/Privacy_Policy';
+
+	/**
 	 * Hooks the text on admin_init. It must be there: WordPress compares the collected texts with the stored ones on
 	 * admin_init (priority 100, WP_Privacy_Policy_Content::text_change_check()) and would show a "text has changed" notice
 	 * if this text were registered later, for example on a load-* hook.
@@ -136,6 +141,24 @@ class Evangtermine_Privacy {
 			);
 		}
 		$html .= ' ' . esc_html__( 'These servers receive your IP address and the technical data your browser sends with every request, for example the browser and the page address. The calendar lists, the teaser, the widget and the mini calendar itself load nothing from other servers: the mini calendar only calls this website, and scripts, stylesheets and fonts come from WordPress and from the plugin.', 'evangtermine' ) . '</p>';
+
+		$tiles = $pages && Evangtermine_Map::is_enabled() ? Evangtermine_Map::tiles() : array();
+		if ( $tiles ) {
+			$html .= '<p>' . sprintf(
+				/* translators: 1: name of the map service, for example OpenStreetMap, 2: host name of its server */
+				esc_html__( 'The page and the popup of an event can show a map of the place. It is loaded only after you click the button for the map. Your browser then loads the map directly from the server of %1$s (%2$s). This server receives your IP address, the technical data your browser sends with every request, and the address of this website, but not of the page you are viewing. Your click is not stored.', 'evangtermine' ),
+				esc_html( $tiles['provider'] ),
+				'<code>' . esc_html( $tiles['host'] ) . '</code>'
+			);
+			if ( Evangtermine_Map::TILE_URL === $tiles['url'] ) {
+				$html .= ' ' . sprintf(
+					/* translators: %s: link to the privacy policy of the OpenStreetMap Foundation */
+					esc_html__( 'The server is run by the OpenStreetMap Foundation. You can find more information in its privacy policy: %s', 'evangtermine' ),
+					'<a href="' . esc_url( self::MAP_PRIVACY_URL ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( self::MAP_PRIVACY_URL ) . '</a>'
+				);
+			}
+			$html .= '</p>';
+		}
 
 		$base_url = self::getBaseUrl();
 		if ( '' !== $base_url ) {
