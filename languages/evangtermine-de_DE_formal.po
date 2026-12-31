@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2026-12-31T02:17:04+00:00\n"
+"PO-Revision-Date: 2026-12-31T02:29:00+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -77,38 +77,38 @@ msgstr "Alle Termine anzeigen"
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
 
-#: application/controllers/class.evangtermine_feeds.php:143
+#: application/controllers/class.evangtermine_feeds.php:144
 msgid "The event calendar is currently unavailable. Please try again later."
 msgstr "Der Terminkalender ist zurzeit nicht erreichbar. Bitte versuchen Sie es später noch einmal."
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:287
+#: application/controllers/class.evangtermine_feeds.php:303
 #, php-format
 msgid "Events – %s"
 msgstr "Termine – %s"
 
-#: application/controllers/class.evangtermine_feeds.php:322
+#: application/controllers/class.evangtermine_feeds.php:338
 msgid "The next events"
 msgstr "Die nächsten Termine"
 
-#: application/controllers/class.evangtermine_feeds.php:385
+#: application/controllers/class.evangtermine_feeds.php:401
 #: application/forms/options.php:399
 msgid "RSS feed"
 msgstr "RSS-Feed"
 
-#: application/controllers/class.evangtermine_feeds.php:386
+#: application/controllers/class.evangtermine_feeds.php:402
 msgid "Subscribe to the calendar"
 msgstr "Kalender abonnieren"
 
-#: application/controllers/class.evangtermine_feeds.php:387
+#: application/controllers/class.evangtermine_feeds.php:403
 msgid "Download the calendar file"
 msgstr "Kalenderdatei herunterladen"
 
-#: application/controllers/class.evangtermine_feeds.php:389
+#: application/controllers/class.evangtermine_feeds.php:405
 msgid "All events of this website:"
 msgstr "Alle Termine dieser Website:"
 
-#: application/controllers/class.evangtermine_feeds.php:393
+#: application/controllers/class.evangtermine_feeds.php:409
 msgid "A subscribed calendar is updated automatically. The file contains the events as they are today."
 msgstr "Ein abonnierter Kalender aktualisiert sich von selbst. Die Datei enthält die Termine mit dem heutigen Stand."
 
@@ -1744,7 +1744,7 @@ msgid "Open as its own page"
 msgstr "Als eigene Seite öffnen"
 
 #: application/views/class.evangtermine_listview.php:1005
-#: application/views/class.evangtermine_map.php:139
+#: application/views/class.evangtermine_map.php:149
 msgid "Loading …"
 msgstr "Wird geladen …"
 
@@ -1756,35 +1756,35 @@ msgstr "Der Termin wurde geladen."
 msgid "The event could not be loaded."
 msgstr "Der Termin konnte nicht geladen werden."
 
-#: application/views/class.evangtermine_map.php:103
+#: application/views/class.evangtermine_map.php:114
 msgid "Map"
 msgstr "Karte"
 
 #. translators: %s: name of the place
-#: application/views/class.evangtermine_map.php:106
+#: application/views/class.evangtermine_map.php:117
 #, php-format
 msgid "Map: %s"
 msgstr "Karte: %s"
 
 #. translators: %1$s: name of the service that delivers the map, for example OpenStreetMap
-#: application/views/class.evangtermine_map.php:111
+#: application/views/class.evangtermine_map.php:122
 #, php-format
 msgid "When you click the button, the map is loaded from %1$s. %1$s then receives your IP address."
 msgstr "Wenn Sie auf den Button klicken, wird die Karte von %1$s geladen. %1$s erhält dann Ihre IP-Adresse."
 
-#: application/views/class.evangtermine_map.php:112
+#: application/views/class.evangtermine_map.php:123
 msgid "Show map"
 msgstr "Karte anzeigen"
 
-#: application/views/class.evangtermine_map.php:140
+#: application/views/class.evangtermine_map.php:150
 msgid "The map could not be loaded."
 msgstr "Die Karte konnte nicht geladen werden."
 
-#: application/views/class.evangtermine_map.php:141
+#: application/views/class.evangtermine_map.php:151
 msgid "Zoom in"
 msgstr "Vergrößern"
 
-#: application/views/class.evangtermine_map.php:142
+#: application/views/class.evangtermine_map.php:152
 msgid "Zoom out"
 msgstr "Verkleinern"
 

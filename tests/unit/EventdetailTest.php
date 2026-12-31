@@ -762,7 +762,7 @@ class EventdetailTest extends Et_Test_Case {
 		$ics = Evangtermine_Ical::build( $this->event(), 'https://example.test/e/8160643/', 1700000000 );
 
 		$this->assertStringStartsWith( "BEGIN:VCALENDAR\r\n", $ics );
-		$this->assertStringContainsString( "UID:et-8160643@evangelische-termine\r\n", $ics );
+		$this->assertStringContainsString( "UID:ca8f056f-8d1a-5644-914d-ef0882d20deb\r\n", $ics );
 		$this->assertStringContainsString( "DTSTAMP:20231114T221320Z\r\n", $ics );
 		$this->assertStringContainsString( "DTSTART:20261202T170000Z\r\n", $ics );
 		$this->assertStringContainsString( "DTEND:20261202T183000Z\r\n", $ics );
@@ -782,7 +782,7 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( "DTSTART;TZID=Europe/Berlin:20261202T180000\r\n", $each );
 		$this->assertStringContainsString( "DTEND;TZID=Europe/Berlin:20261202T193000\r\n", $each );
 		$this->assertStringContainsString( "BEGIN:VTIMEZONE\r\n", $each );
-		$this->assertStringContainsString( "RRULE:FREQ=DAILY;UNTIL=20261204T183000Z\r\n", $each );
+		$this->assertStringContainsString( "RRULE:FREQ=DAILY;UNTIL=20261204T170000Z\r\n", $each );
 	}
 
 	public function test_ical_escapes_and_folds_and_needs_a_start(): void {
@@ -793,6 +793,56 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringContainsString( '\\;', $long );
 		$this->assertSame( '', Evangtermine_Ical::build( array( 'id' => '1', 'start_rfc' => '' ) ) );
 		$this->assertSame( '', Evangtermine_Ical::build( $this->event( array( 'id' => "\r\n" ) ), '', 1 ) );
-		$this->assertStringContainsString( "UID:et-1X2@evangelische-termine\r\n", Evangtermine_Ical::build( $this->event( array( 'id' => "1\r\nX:2" ) ), '', 1 ) );
+		$this->assertStringContainsString( 'UID:' . Evangtermine_Ical::uid( array( 'id' => '1X2' ) ) . "\r\n", Evangtermine_Ical::build( $this->event( array( 'id' => "1\r\nX:2" ) ), '', 1 ) );
+	}
+
+	public function test_ical_uid_is_unique_for_each_calendar_and_never_changes(): void {
+		$uid = Evangtermine_Ical::uid( array( 'id' => '8160643' ) );
+		$this->assertSame( 'ca8f056f-8d1a-5644-914d-ef0882d20deb', $uid, 'uuid5( NAMESPACE_URL, "https://www.evangelische-termine.de/d-8160643" )' );
+		$this->options['ethost'] = 'WWW.evangelische-termine.de ';
+		$this->assertSame( $uid, Evangtermine_Ical::uid( array( 'id' => '8160643' ) ) );
+		$this->options['ethost'] = 'termine.ekir.de';
+		$this->assertSame( '54866d80-2ead-5b47-819b-830671851cb1', Evangtermine_Ical::uid( array( 'id' => '8160643' ) ) );
+	}
+
+	/**
+	 * Lines with the times of one event.
+	 *
+	 * @param array $event Fields to replace.
+	 * @return string[]
+	 */
+	private function ical_times( array $event ): array {
+		$ics = Evangtermine_Ical::build( $this->event( $event ), '', 1 );
+		preg_match_all( '/^(?:DTSTART|DTEND|RRULE).*$/m', substr( $ics, (int) strpos( $ics, 'BEGIN:VEVENT' ) ), $found );
+		return array_map( 'trim', $found[0] );
+	}
+
+	/**
+	 * @dataProvider ical_time_cases
+	 */
+	public function test_ical_times( array $event, array $expected ): void {
+		$this->assertSame( $expected, $this->ical_times( $event ) );
+	}
+
+	public static function ical_time_cases(): array {
+		$zone  = ';TZID=Europe/Berlin:';
+		$night = array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T22:00:00.000+01:00', 'end_rfc' => '2026-12-16T01:00:00.000+01:00' );
+		return array(
+			'jeweils until after midnight'       => array( $night + array( 'end_time' => '01.00' ), array( "DTSTART{$zone}20261214T220000", "DTEND{$zone}20261215T010000", 'RRULE:FREQ=DAILY;UNTIL=20261216T210000Z' ) ),
+			'the same, stored without end_time'  => array( $night, array( "DTSTART{$zone}20261214T220000", "DTEND{$zone}20261215T010000", 'RRULE:FREQ=DAILY;UNTIL=20261216T210000Z' ) ),
+			'jeweils over the end of summer time' => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-10-24T19:00:00.000+02:00', 'end_rfc' => '2026-10-26T20:00:00.000+01:00', 'end_time' => '20.00' ), array( "DTSTART{$zone}20261024T190000", "DTEND{$zone}20261024T200000", 'RRULE:FREQ=DAILY;UNTIL=20261026T180000Z' ) ),
+			'jeweils with a typing mistake'      => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-11-27T18:15:00.000+01:00', 'end_rfc' => '2026-11-29T16:45:00.000+01:00', 'end_time' => '16.45' ), array( "DTSTART{$zone}20261127T181500", 'RRULE:FREQ=DAILY;UNTIL=20261129T171500Z' ) ),
+			'jeweils without an end time'        => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T15:00:00.000+01:00', 'end_rfc' => '2026-12-16T23:50:00.000+01:00', 'end_time' => '' ), array( "DTSTART{$zone}20261214T150000", 'RRULE:FREQ=DAILY;UNTIL=20261216T140000Z' ) ),
+			'jeweils until 24:00'                => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T20:00:00+01:00', 'end_rfc' => '2026-12-16T24:00:00+01:00', 'end_time' => '24.00' ), array( "DTSTART{$zone}20261214T200000", "DTEND{$zone}20261215T000000", 'RRULE:FREQ=DAILY;UNTIL=20261216T190000Z' ) ),
+			'jeweils until 24:00 on one day'     => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T20:00:00+01:00', 'end_rfc' => '2026-12-14T24:00:00+01:00', 'end_time' => '24.00' ), array( 'DTSTART:20261214T190000Z', 'DTEND:20261214T230000Z' ) ),
+			'jeweils on two days, as in the text of the calendar' => array( array( 'end_rfc' => '2026-12-15T01:00:00.000+01:00', 'end_time' => '01.00' ) + $night, array( "DTSTART{$zone}20261214T220000", "DTEND{$zone}20261215T010000", 'RRULE:FREQ=DAILY;UNTIL=20261215T210000Z' ) ),
+			'no end time'                        => array( array( 'end_rfc' => '2026-12-02T19:00:00.000+01:00', 'end_time' => '' ), array( 'DTSTART:20261202T170000Z' ) ),
+			'no end time, guess after midnight'  => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-24T23:30:00.000+01:00', 'end_rfc' => '2026-12-25T00:30:00.000+01:00', 'end_time' => '' ), array( 'DTSTART:20261224T223000Z' ) ),
+			'no end time, but a last day'        => array( array( 'start_rfc' => '2026-12-24T18:30:00.000+01:00', 'end_rfc' => '2027-01-08T23:50:00.000+01:00', 'end_time' => '' ), array( 'DTSTART:20261224T173000Z', 'DTEND:20270108T225000Z' ) ),
+			'end time of one hour'               => array( array( 'end_rfc' => '2026-12-02T19:00:00.000+01:00', 'end_time' => '19.00' ), array( 'DTSTART:20261202T170000Z', 'DTEND:20261202T180000Z' ) ),
+			'unknown end time'                   => array( array( 'end_rfc' => '2026-12-02T19:00:00.000+01:00', 'end_time' => null ), array( 'DTSTART:20261202T170000Z', 'DTEND:20261202T180000Z' ) ),
+			'all day until 24:00'                => array( array( 'all_day' => true, 'start_rfc' => '2026-12-24T00:00:00+01:00', 'end_rfc' => '2026-12-24T24:00:00+01:00' ), array( 'DTSTART;VALUE=DATE:20261224', 'DTEND;VALUE=DATE:20261225' ) ),
+			'all day, several days'              => array( array( 'all_day' => true, 'start_rfc' => '2026-12-24T00:00:00+01:00', 'end_rfc' => '2026-12-26T23:50:00+01:00', 'end_time' => '' ), array( 'DTSTART;VALUE=DATE:20261224', 'DTEND;VALUE=DATE:20261227' ) ),
+		);
 	}
 }
