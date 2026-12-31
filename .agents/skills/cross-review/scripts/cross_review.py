@@ -69,7 +69,7 @@ SECURITY_CRITICAL = (
 # Generated files and bundled libraries are not sent to the reviewer; context.md lists them. Git pathspecs.
 # The plugin's own assets (et_*.js, et_minical.css, publicintegration.css, .et_ class names) stay in the diff.
 NOISE_PATHSPECS = (
-    "assets/font-awesome-*/**", "assets/ui/**", "assets/scripts/jquery.*", "assets/styles/bootstrap*",
+    "assets/font-awesome-*/**", "assets/leaflet-*/**", "assets/ui/**", "assets/scripts/jquery.*", "assets/styles/bootstrap*",
     "languages/**", "package-lock.json", "composer.lock", "vendor/**", "node_modules/**",
 )
 
