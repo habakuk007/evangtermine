@@ -361,6 +361,28 @@ function evangtermine_sanitize_map( $value ) {
 }
 
 /**
+ * Schalter: Seite je Veranstaltungsreihe (#321).
+ *
+ * @return void
+ */
+function evangtermine_show_series() {
+	$name = Evangtermine_Series::OPTION;
+	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />';
+	echo '<label for="et_option_series"><input id="et_option_series" name="' . esc_attr( $name ) . '" type="checkbox" value="1"' . checked( Evangtermine_Series::is_enabled(), true, false ) . ' aria-describedby="et_option_series_description" /> ' . esc_html__( 'Show a page for each event series', 'evangtermine' ) . '</label>';
+	evangtermine_show_description( 'et_option_series', __( 'The page has the description of the series and all its dates. The page and the popup of an event link to it, and it is in the XML sitemap. A series is an event with at least two dates.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_series.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_series( $value ) {
+	return evangtermine_sanitize_choice( $value, array( '0', '1' ), '1' );
+}
+
+/**
  * Schalter: Link zu Google Maps beim Ort eines Termins (#129).
  *
  * @return void
@@ -576,6 +598,8 @@ function evangtermine_admin_init() {
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_CALENDAR, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_calendar' ) ) );
 		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Map::OPTION, __( 'Map of the place', 'evangtermine' ), 'evangtermine_show_place', '' );
 		register_setting( 'et_group', Evangtermine_Map::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_map' ) );
+		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Series::OPTION, __( 'Event series', 'evangtermine' ), 'evangtermine_show_series', '' );
+		register_setting( 'et_group', Evangtermine_Series::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_series' ) );
 		register_setting( 'et_group', Evangtermine_Eventdetail::OPTION_GOOGLE_MAPS, array( 'sanitize_callback' => 'evangtermine_sanitize_google_maps' ) );
 		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Feeds::OPTION_LINKS, __( 'RSS feed and calendar', 'evangtermine' ), 'evangtermine_show_feeds', '' );
 		register_setting( 'et_group', Evangtermine_Feeds::OPTION_LINKS, array( 'sanitize_callback' => 'evangtermine_sanitize_feed_links' ) );

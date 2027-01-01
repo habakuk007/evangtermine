@@ -23,6 +23,8 @@ class Evangtermine_Sitemap {
 	const CRON_HOOK    = 'evangtermine_build_sitemap';
 	const STATE_OPTION = 'evangtermine_sitemap_state';
 	const SET_OPTION   = 'evangtermine_sitemap_set';
+	// Pages of the event series (#321): a set of its own, because the set of the events is keyed by the ID of a date.
+	const SERIES_OPTION = 'evangtermine_sitemap_series';
 
 	const HORIZON_DAYS = 365;
 	// Last day of the request for later highlights (the calendar ignores `start` without `end`).
@@ -42,6 +44,7 @@ class Evangtermine_Sitemap {
 	 */
 	private static $sets = array(
 		'events' => array( __CLASS__, 'urls' ),
+		'series' => array( __CLASS__, 'series_urls' ),
 	);
 
 	/**
@@ -50,6 +53,13 @@ class Evangtermine_Sitemap {
 	 * @var array|null
 	 */
 	private static $entries = null;
+
+	/**
+	 * Entries of the stored set of the series, read once per request.
+	 *
+	 * @var array|null
+	 */
+	private static $series = null;
 
 	/**
 	 * Registers the hooks.
@@ -77,6 +87,9 @@ class Evangtermine_Sitemap {
 		// The set holds internal events only while search engines may index them.
 		add_action( 'add_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'change_internal' ), 10, 0 );
 		add_action( 'update_option_' . Evangtermine_Seo::INTERNAL_OPTION, array( __CLASS__, 'change_internal' ), 10, 0 );
+		// The set of the series is only built while they have pages.
+		add_action( 'add_option_' . Evangtermine_Series::OPTION, array( __CLASS__, 'change_internal' ), 10, 0 );
+		add_action( 'update_option_' . Evangtermine_Series::OPTION, array( __CLASS__, 'change_internal' ), 10, 0 );
 	}
 
 	/**
@@ -137,13 +150,13 @@ class Evangtermine_Sitemap {
 	 */
 	public static function expire() {
 		delete_option( self::STATE_OPTION );
-		self::$entries = null;
+		self::reset();
 		self::ensure_fresh();
 	}
 
 	/**
-	 * The setting for internal events was changed: the old set does not count any more (see key()), and the sitemaps stored
-	 * by an SEO plugin go at once, not after the next job.
+	 * The setting for internal events or for the series was changed: the old set does not count any more (see key() and
+	 * series_entries()), and the sitemaps stored by an SEO plugin go at once, not after the next job.
 	 *
 	 * @return void
 	 */
@@ -163,10 +176,10 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Cron job: reads the events of all alternatives of the scope and stores the set. If a request fails, the old set stays.
+	 * Cron job: reads the events of all alternatives of the scope and stores the sets. If a request fails, the old set stays.
 	 *
 	 * @param Evangtermine_Datalayer|null $layer Data layer (tests).
-	 * @return bool Whether a new set was stored.
+	 * @return bool Whether all sets were stored.
 	 */
 	public static function build( $layer = null ) {
 		if ( ! self::is_available() ) {
@@ -175,20 +188,40 @@ class Evangtermine_Sitemap {
 		$name = self::key();
 		// Before the requests: a second job at the same time, or after a crash, does not start over at once.
 		self::save_state( $name, self::RETRY );
-		$layer   = $layer instanceof Evangtermine_Datalayer ? $layer : new Evangtermine_Datalayer();
-		$today   = new DateTimeImmutable( 'today', new DateTimeZone( 'Europe/Berlin' ) );
-		$entries = array();
-		$ranges  = array(
+		$layer       = $layer instanceof Evangtermine_Datalayer ? $layer : new Evangtermine_Datalayer();
+		$today       = new DateTimeImmutable( 'today', new DateTimeZone( 'Europe/Berlin' ) );
+		$entries     = array();
+		$dates       = array();
+		$with_series = Evangtermine_Series::is_enabled();
+		$ranges      = array(
 			array( 0, self::HORIZON_DAYS, false ),
 			array( self::HORIZON_DAYS + 1, self::FAR_DAYS, true ),
 		);
 		foreach ( $ranges as $range ) {
+			$params = array(
+				'start' => $today->modify( '+' . $range[0] . ' days' )->format( 'Y-m-d' ),
+				'end'   => $today->modify( '+' . $range[1] . ' days' )->format( 'Y-m-d' ),
+			);
+			// The calendar cannot filter the highlights of an organiser.
+			$only_highlights = $range[2];
 			foreach ( Evangtermine_Scope::from_options()->alternatives() as $alternative ) {
-				$found = self::read( $layer, $alternative, $today->modify( '+' . $range[0] . ' days' ), $today->modify( '+' . $range[1] . ' days' ), $range[2] );
-				if ( null === $found ) {
+				$done = self::read(
+					$layer,
+					array_merge( $alternative, $params ),
+					static function ( $event ) use ( &$entries, &$dates, $with_series, $only_highlights ) {
+						if ( $with_series ) {
+							$dates[ $event['id'] ] = Evangtermine_Datalayer::date_fields( $event );
+						}
+						$segment = Evangtermine_Eventpage::segment( $event );
+						// Without a title the page is `noindex` (Evangtermine_Seo::is_noindex()).
+						if ( ! isset( $entries[ $event['id'] ] ) && '' !== $segment && '' !== (string) $event['title'] && 'ok' === $event['status'] && ( ! $only_highlights || in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) ) {
+							$entries[ $event['id'] ] = array( $segment, self::timestamp( $event['modified'] ), self::end_time( $event ) );
+						}
+					}
+				);
+				if ( ! $done ) {
 					return false;
 				}
-				$entries += $found;
 			}
 		}
 		// The segment starts with the date, so this is the order of the events; the cap cuts the latest ones.
@@ -198,20 +231,75 @@ class Evangtermine_Sitemap {
 				return strcmp( $a[0], $b[0] );
 			}
 		);
-		$entries = array_slice( $entries, 0, self::MAX_URLS, true );
-		// An option, not a transient: an object cache can drop a transient at any time, or refuse one of this size.
+		self::store( self::SET_OPTION, $name, array_slice( $entries, 0, self::MAX_URLS, true ) );
+		self::save_state( $name, self::REFRESH );
+		if ( $with_series && ! self::build_series( $layer, $name, $dates ) ) {
+			self::save_state( $name, self::RETRY );
+			self::clear_plugin_caches();
+			return false;
+		}
+		self::clear_plugin_caches();
+		return true;
+	}
+
+	/**
+	 * Second part of the job: the series with a coming date. Only the past dates are requested again: one of them and a coming
+	 * date are a series too, and all of them decide which address it has.
+	 *
+	 * @param Evangtermine_Datalayer $layer Data layer.
+	 * @param string                 $name  Key of the set, see key().
+	 * @param array[]                $dates Coming dates by ID, see Evangtermine_Datalayer::date_fields().
+	 * @return bool False if a request failed; the old set stays then.
+	 */
+	private static function build_series( Evangtermine_Datalayer $layer, $name, array $dates ) {
+		$now = time();
+		foreach ( Evangtermine_Scope::from_options()->alternatives() as $alternative ) {
+			$done = self::read(
+				$layer,
+				array_merge( $alternative, Evangtermine_Series::past_range( $now ) ),
+				static function ( $event ) use ( &$dates ) {
+					$dates[ $event['id'] ] = Evangtermine_Datalayer::date_fields( $event );
+				}
+			);
+			if ( ! $done ) {
+				return false;
+			}
+		}
+		$entries = array();
+		foreach ( Evangtermine_Series::groups( $dates ) as $group ) {
+			$series = Evangtermine_Series::from_group( $group, $now );
+			// Without a title, and with internal dates only, the page is `noindex`.
+			if ( null === $series || empty( $series['coming'] ) || '' === $series['title'] || ( $series['internal'] && ! Evangtermine_Seo::index_internal() ) ) {
+				continue;
+			}
+			$entries[ $series['owner'] . '-' . $series['event_id'] ] = array(
+				Evangtermine_Seriespage::segment( $series ),
+				max( array_map( array( __CLASS__, 'timestamp' ), array_column( $group, 'modified' ) ) ),
+				max( array_map( array( __CLASS__, 'end_time' ), $series['coming'] ) ),
+			);
+		}
+		self::store( self::SERIES_OPTION, $name, array_slice( $entries, 0, self::MAX_URLS, true ) );
+		return true;
+	}
+
+	/**
+	 * Stores a set. An option, not a transient: an object cache can drop a transient at any time, or refuse one of this size.
+	 *
+	 * @param string $option  Name of the option.
+	 * @param string $name    Key of the set, see key().
+	 * @param array  $entries Entries.
+	 * @return void
+	 */
+	private static function store( $option, $name, array $entries ) {
 		update_option(
-			self::SET_OPTION,
+			$option,
 			array(
 				'name'    => $name,
 				'entries' => $entries,
 			),
 			false
 		);
-		self::$entries = null;
-		self::save_state( $name, self::REFRESH );
-		self::clear_plugin_caches();
-		return true;
+		self::reset();
 	}
 
 	/**
@@ -234,24 +322,19 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Events of one alternative between two days, page by page: a wide scope has several MB.
+	 * Hands over the events of a list, page by page: a wide scope has several MB.
 	 *
-	 * @param Evangtermine_Datalayer $layer           Data layer.
-	 * @param array                  $alternative     Parameters of the scope.
-	 * @param DateTimeImmutable      $start           First day.
-	 * @param DateTimeImmutable      $end             Last day.
-	 * @param bool                   $only_highlights Keep only highlights (the calendar cannot filter organiser highlights).
-	 * @return array|null Event ID => array( segment, time of the last change, time of the end ), null if a request failed.
+	 * @param Evangtermine_Datalayer $layer    Data layer.
+	 * @param array                  $params   Parameters of the scope and of the days.
+	 * @param callable               $callback Gets each normalised event that may be in a sitemap: not the internal ones, unless search engines may index them.
+	 * @return bool False if a request failed.
 	 */
-	private static function read( Evangtermine_Datalayer $layer, array $alternative, DateTimeImmutable $start, DateTimeImmutable $end, $only_highlights ) {
-		$entries = array();
+	private static function read( Evangtermine_Datalayer $layer, array $params, $callback ) {
 		for ( $page = 1; $page <= self::MAX_URLS / self::PAGE_SIZE; $page++ ) {
 			$list = $layer->fetch_list(
 				array_merge(
-					$alternative,
+					$params,
 					array(
-						'start'        => $start->format( 'Y-m-d' ),
-						'end'          => $end->format( 'Y-m-d' ),
 						'highlight'    => 'all',
 						'own'          => 'all',
 						'dest'         => Evangtermine_Seo::index_internal() ? 'all' : 'extern',
@@ -262,23 +345,18 @@ class Evangtermine_Sitemap {
 				self::TIMEOUT
 			);
 			if ( null === $list ) {
-				return null;
+				return false;
 			}
 			foreach ( $list['events'] as $event ) {
-				if ( $event['internal'] && ! Evangtermine_Seo::index_internal() ) {
-					continue;
-				}
-				$segment = Evangtermine_Eventpage::segment( $event );
-				// Without a title the page is `noindex` (Evangtermine_Seo::is_noindex()).
-				if ( '' !== $segment && '' !== (string) $event['title'] && 'ok' === $event['status'] && ( ! $only_highlights || in_array( $event['highlight'], array( 'high', 'rhigh' ), true ) ) ) {
-					$entries[ $event['id'] ] = array( $segment, self::timestamp( $event['modified'] ), self::end_time( $event ) );
+				if ( ! $event['internal'] || Evangtermine_Seo::index_internal() ) {
+					$callback( $event );
 				}
 			}
 			if ( $list['sent'] < self::PAGE_SIZE ) {
 				break;
 			}
 		}
-		return $entries;
+		return true;
 	}
 
 	/**
@@ -325,19 +403,42 @@ class Evangtermine_Sitemap {
 	 */
 	private static function entries() {
 		if ( null === self::$entries ) {
-			$stored        = get_option( self::SET_OPTION );
-			self::$entries = is_array( $stored ) && isset( $stored['name'], $stored['entries'] ) && self::key() === $stored['name'] ? (array) $stored['entries'] : array();
+			self::$entries = self::stored( self::SET_OPTION );
 		}
 		return self::$entries;
 	}
 
 	/**
-	 * Forgets the set read in this request (tests).
+	 * Entries of the stored set of the series.
+	 *
+	 * @return array `<organizer ID>-<_event_ID>` => array( segment, time of the last change, time of the end of the last date ). Empty while the series have no pages.
+	 */
+	private static function series_entries() {
+		if ( null === self::$series ) {
+			self::$series = Evangtermine_Series::is_enabled() ? self::stored( self::SERIES_OPTION ) : array();
+		}
+		return self::$series;
+	}
+
+	/**
+	 * Reads a stored set.
+	 *
+	 * @param string $option Name of the option.
+	 * @return array Empty if the set was built for something else, see key().
+	 */
+	private static function stored( $option ) {
+		$stored = get_option( $option );
+		return is_array( $stored ) && isset( $stored['name'], $stored['entries'] ) && self::key() === $stored['name'] ? (array) $stored['entries'] : array();
+	}
+
+	/**
+	 * Forgets the sets read in this request (also for the tests).
 	 *
 	 * @return void
 	 */
 	public static function reset() {
 		self::$entries = null;
+		self::$series  = null;
 	}
 
 	/**
@@ -352,16 +453,49 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Events for the sitemap: the stored set without the events that ended since it was built.
+	 * Whether a series is in the set: it is known without asking the calendar.
+	 *
+	 * @param string $owner Organizer ID.
+	 * @param string $id    The `_event_ID` that names the series.
+	 * @return bool
+	 */
+	public static function is_known_series( $owner, $id ) {
+		return isset( self::series_entries()[ $owner . '-' . $id ] );
+	}
+
+	/**
+	 * Events for the sitemap: the stored set without the events that ended since it was built. The cap counts the series too.
 	 *
 	 * @return array[] Each: array( 'loc' => string, 'time' => int ).
 	 */
 	public static function urls() {
 		self::ensure_fresh();
-		$base = trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) );
+		$urls = self::current_urls( self::entries(), '' );
+		return array_slice( $urls, 0, max( 0, self::MAX_URLS - count( self::series_urls() ) ) );
+	}
+
+	/**
+	 * Series for the sitemap: the stored set without those whose last date is over since it was built.
+	 *
+	 * @return array[] As in urls().
+	 */
+	public static function series_urls() {
+		self::ensure_fresh();
+		return self::current_urls( self::series_entries(), Evangtermine_Seriespage::PATH . '/' );
+	}
+
+	/**
+	 * Addresses of the entries that are not over.
+	 *
+	 * @param array[] $entries Entries of a set.
+	 * @param string  $path    Path below the base page, with a slash at the end.
+	 * @return array[] As in urls().
+	 */
+	private static function current_urls( array $entries, $path ) {
+		$base = trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) ) . $path;
 		$now  = time();
 		$urls = array();
-		foreach ( self::entries() as $entry ) {
+		foreach ( $entries as $entry ) {
 			if ( $entry[2] >= $now ) {
 				$urls[] = array(
 					'loc'  => $base . $entry[0] . '/',

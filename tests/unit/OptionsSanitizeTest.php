@@ -32,6 +32,8 @@ class OptionsSanitizeTest extends Et_Test_Case {
 		return array(
 			'map off'             => array( 'evangtermine_sanitize_map', '0', '0' ),
 			'map invalid'         => array( 'evangtermine_sanitize_map', 'off', '1' ),
+			'series off'          => array( 'evangtermine_sanitize_series', '0', '0' ),
+			'series invalid'      => array( 'evangtermine_sanitize_series', 'off', '1' ),
 			'until yes'           => array( 'evangtermine_sanitize_until', 'yes', 'yes' ),
 			'until no'            => array( 'evangtermine_sanitize_until', 'no', 'no' ),
 			'until invalid'       => array( 'evangtermine_sanitize_until', 'maybe', 'yes' ),

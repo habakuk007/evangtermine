@@ -159,9 +159,10 @@ class SitemapPluginsTest extends Et_Test_Case {
 		}
 	}
 
-	public function test_the_plugin_itself_has_the_set_of_events(): void {
-		$this->assertSame( array( 'events' ), array_keys( $this->sets ) );
+	public function test_the_plugin_itself_has_the_sets_of_events_and_series(): void {
+		$this->assertSame( array( 'events', 'series' ), array_keys( $this->sets ) );
 		$this->assertTrue( is_callable( $this->sets['events'] ) );
+		$this->assertTrue( is_callable( $this->sets['series'] ) );
 	}
 
 	public function test_files_are_split_per_set(): void {

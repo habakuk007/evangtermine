@@ -38,36 +38,10 @@ class Evangtermine_Eventhead {
 	 * }
 	 */
 	public static function build( array $event, array $context = array() ) {
-		$context = array_merge(
-			array(
-				'url'       => '',
-				'site_name' => '',
-				'trail'     => array(),
-				'cancelled' => false,
-			),
-			$context
-		);
+		$context = self::with_defaults( $context );
 		$title   = self::val( $event, 'title' );
 		$url     = Evangtermine_Jsonld::web_url( $context['url'] );
 		$desc    = self::description( $event );
-		$image   = self::first_image( $event );
-		$alt     = '' !== $image ? self::image_alt( $event ) : '';
-
-		$meta   = array();
-		$meta[] = self::tag( 'name', 'description', $desc );
-		// `article` on purpose: an event page is a content page of the site (`website` is meant for the home page).
-		$meta[] = self::tag( 'property', 'og:type', 'article' );
-		$meta[] = self::tag( 'property', 'og:title', $title );
-		$meta[] = self::tag( 'property', 'og:description', $desc );
-		$meta[] = self::tag( 'property', 'og:url', $url );
-		$meta[] = self::tag( 'property', 'og:site_name', is_scalar( $context['site_name'] ) ? trim( (string) $context['site_name'] ) : '' );
-		$meta[] = self::tag( 'property', 'og:image', $image );
-		$meta[] = self::tag( 'property', 'og:image:alt', $alt );
-		$meta[] = self::tag( 'name', 'twitter:card', '' !== $image ? 'summary_large_image' : 'summary' );
-		$meta[] = self::tag( 'name', 'twitter:title', $title );
-		$meta[] = self::tag( 'name', 'twitter:description', $desc );
-		$meta[] = self::tag( 'name', 'twitter:image', $image );
-		$meta[] = self::tag( 'name', 'twitter:image:alt', $alt );
 
 		$event_node = Evangtermine_Jsonld::event( $event, $url, array( 'cancelled' => ! empty( $context['cancelled'] ) ) );
 		$crumb_node = $event_node ? Evangtermine_Jsonld::breadcrumb( is_array( $context['trail'] ) ? $context['trail'] : array(), $event, $url ) : array();
@@ -75,7 +49,7 @@ class Evangtermine_Eventhead {
 		$values = array(
 			'title'       => $title,
 			'description' => $desc,
-			'meta'        => array_values( array_filter( $meta ) ),
+			'meta'        => self::meta( $title, $desc, $event, $context ),
 			'jsonld'      => array(
 				'event'      => $event_node,
 				'breadcrumb' => $crumb_node,
@@ -94,6 +68,80 @@ class Evangtermine_Eventhead {
 	}
 
 	/**
+	 * The same values for the page of a series. No Event node: search engines want it only on pages about a single event (D75).
+	 *
+	 * @param array $series  Series, see Evangtermine_Series.
+	 * @param array $event   Normalised event that gives the page its content.
+	 * @param array $context Page context, see the class comment.
+	 * @return array As in build(); `event` in `jsonld` is empty.
+	 */
+	public static function build_series( array $series, array $event, array $context = array() ) {
+		$context = self::with_defaults( $context );
+		// The pages of the dates have the title alone: both in one list of search results must be told apart.
+		$title = Evangtermine_Seriespage::page_title( $series );
+		$desc  = self::series_description( $series, $event );
+		return array(
+			'title'       => $title,
+			'description' => $desc,
+			'meta'        => self::meta( $title, $desc, $event, $context ),
+			'jsonld'      => array(
+				'event'      => array(),
+				'breadcrumb' => Evangtermine_Jsonld::breadcrumb( is_array( $context['trail'] ) ? $context['trail'] : array(), array( 'title' => self::val( $series, 'title' ) ), Evangtermine_Jsonld::web_url( $context['url'] ) ),
+			),
+		);
+	}
+
+	/**
+	 * Context with its defaults.
+	 *
+	 * @param array $context Page context.
+	 * @return array
+	 */
+	private static function with_defaults( array $context ) {
+		return array_merge(
+			array(
+				'url'       => '',
+				'site_name' => '',
+				'trail'     => array(),
+				'cancelled' => false,
+			),
+			$context
+		);
+	}
+
+	/**
+	 * Meta description, Open Graph and Twitter card.
+	 *
+	 * @param string $title   Title.
+	 * @param string $desc    Description.
+	 * @param array  $event   Event with the image.
+	 * @param array  $context Page context.
+	 * @return array[] Tags, see build().
+	 */
+	private static function meta( $title, $desc, array $event, array $context ) {
+		$url   = Evangtermine_Jsonld::web_url( $context['url'] );
+		$image = self::first_image( $event );
+		$alt   = '' !== $image ? self::image_alt( $event ) : '';
+
+		$meta   = array();
+		$meta[] = self::tag( 'name', 'description', $desc );
+		// `article` on purpose: an event page is a content page of the site (`website` is meant for the home page).
+		$meta[] = self::tag( 'property', 'og:type', 'article' );
+		$meta[] = self::tag( 'property', 'og:title', $title );
+		$meta[] = self::tag( 'property', 'og:description', $desc );
+		$meta[] = self::tag( 'property', 'og:url', $url );
+		$meta[] = self::tag( 'property', 'og:site_name', is_scalar( $context['site_name'] ) ? trim( (string) $context['site_name'] ) : '' );
+		$meta[] = self::tag( 'property', 'og:image', $image );
+		$meta[] = self::tag( 'property', 'og:image:alt', $alt );
+		$meta[] = self::tag( 'name', 'twitter:card', '' !== $image ? 'summary_large_image' : 'summary' );
+		$meta[] = self::tag( 'name', 'twitter:title', $title );
+		$meta[] = self::tag( 'name', 'twitter:description', $desc );
+		$meta[] = self::tag( 'name', 'twitter:image', $image );
+		$meta[] = self::tag( 'name', 'twitter:image:alt', $alt );
+		return array_values( array_filter( $meta ) );
+	}
+
+	/**
 	 * Markup for wp_head: meta tags and the JSON-LD blocks. Empty if the event has no ID or title.
 	 *
 	 * @param array $event   Normalised event.
@@ -104,7 +152,16 @@ class Evangtermine_Eventhead {
 		if ( empty( $event['id'] ) || '' === self::val( $event, 'title' ) ) {
 			return '';
 		}
-		$values = self::build( $event, $context );
+		return self::html( self::build( $event, $context ) );
+	}
+
+	/**
+	 * Markup of the values.
+	 *
+	 * @param array $values Values, see build(). Not trusted: they went through a filter.
+	 * @return string HTML, safe to print as it is.
+	 */
+	public static function html( array $values ) {
 		$html   = '';
 		$meta   = isset( $values['meta'] ) && is_array( $values['meta'] ) ? $values['meta'] : array();
 		$jsonld = isset( $values['jsonld'] ) && is_array( $values['jsonld'] ) ? $values['jsonld'] : array();
@@ -148,6 +205,39 @@ class Evangtermine_Eventhead {
 			/* translators: %s: place of the event, for example "Christuskirche, Augsburg" */
 			$parts[] = sprintf( __( 'in %s', 'evangtermine' ), implode( ', ', $where ) );
 		}
+		return self::join_description( $parts, $event );
+	}
+
+	/**
+	 * Meta description of a series: the next date with its place, who organises, then the start of the description.
+	 *
+	 * @param array $series Series.
+	 * @param array $event  Event that gives the page its content.
+	 * @return string
+	 */
+	private static function series_description( array $series, array $event ) {
+		$parts = array();
+		if ( ! empty( $series['coming'] ) ) {
+			$next = $series['coming'][0];
+			/* translators: %s: date, for example "Monday, 11 January 2027, 19:30" */
+			$parts[] = sprintf( __( 'Next date: %s', 'evangtermine' ), Evangtermine_Eventdetail::date_text( $next ) );
+			$where   = Evangtermine_Eventdetail::place_text( $next );
+			if ( '' !== $where ) {
+				/* translators: %s: place of the event, for example "Christuskirche, Augsburg" */
+				$parts[] = sprintf( __( 'in %s', 'evangtermine' ), $where );
+			}
+		}
+		return self::join_description( $parts, $event );
+	}
+
+	/**
+	 * Adds organiser and description of the event to the first parts of a meta description and shortens it.
+	 *
+	 * @param string[] $parts Date and place.
+	 * @param array    $event Event.
+	 * @return string
+	 */
+	private static function join_description( array $parts, array $event ) {
 		$org = isset( $event['organiser'] ) && is_array( $event['organiser'] ) ? self::val( $event['organiser'], 'name' ) : '';
 		if ( '' !== $org ) {
 			/* translators: %s: name of the organiser (parish) */

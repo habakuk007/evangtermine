@@ -109,6 +109,40 @@ for ( const [ name, file, index ] of [ [ 'Yoast SEO', FILES.yoast, '/sitemap_ind
 	} );
 }
 
+// Pages of the series (#321): the same tags, but no Event, and a sitemap file of their own.
+for ( const [ name, file, sitemap ] of [ [ 'core', '', '/wp-sitemap-evangtermine-series-1.xml' ], [ 'Yoast SEO', FILES.yoast, '/evangtermine-series-sitemap.xml' ], [ 'Rank Math', FILES.rankMath, '/evangtermine-series-sitemap.xml' ] ] ) {
+	test( `${ name }: the page of a series has every tag once, without an Event, and is in the sitemap (#321)`, async ( { page, request, site } ) => {
+		const path = '/veranstaltung/reihe/kirchenkaffee-952-3001/';
+		await site.reset( { options: { evangtermine_mode: 'json', vid: '952', region: '407' }, series: 'dates' } );
+		await site.call( 'event-page' );
+		await activate( site, ...[ file ].filter( Boolean ) );
+		await site.call( 'permalinks', { structure: '/%postname%/' } );
+		const response = await page.goto( path );
+		expect( response.status() ).toBe( 200 );
+		expect( response.headers()[ 'x-robots-tag' ] || '' ).not.toContain( 'noindex' );
+		for ( const [ selector, attribute, value ] of [
+			[ 'link[rel="canonical"]', 'href', new RegExp( `${ path }$` ) ],
+			[ 'meta[property="og:url"]', 'content', new RegExp( `${ path }$` ) ],
+			[ 'meta[property="og:title"]', 'content', 'Kirchenkaffee: all dates' ],
+			[ 'meta[name="description"]', 'content', /^Next date: .*Gemeindehaus Musterstadt/ ],
+		] ) {
+			await expect( page.locator( selector ), selector ).toHaveCount( 1 );
+			await expect( page.locator( selector ), selector ).toHaveAttribute( attribute, value );
+		}
+		expect( await page.title() ).toContain( 'Kirchenkaffee: all dates' );
+		await expect( page.locator( 'meta[name="robots"][content*="noindex"]' ) ).toHaveCount( 0 );
+		const graph = await nodes( page );
+		expect( ofType( graph, 'Event' ) ).toHaveLength( 0 );
+		expect( ofType( graph, 'BreadcrumbList' ) ).toHaveLength( 1 );
+		await expectNoPhpMessages( page );
+
+		expect( ( await site.call( 'sitemap', { build: true } ) ).built ).toBe( true );
+		const xml = await ( await request.get( sitemap ) ).text();
+		expect( xml.match( /<loc>[^<]*\/reihe\/[^<]*<\/loc>/g ) ).toEqual( [ expect.stringContaining( path ) ] );
+		expect( xml ).toContain( '<lastmod>2026-07-16' );
+	} );
+}
+
 /** Reads a sitemap with an XML parser: broken XML fails the test. */
 async function readSitemap( page, request, url, root = 'urlset' ) {
 	const response = await request.get( url );

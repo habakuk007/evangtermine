@@ -122,6 +122,8 @@ class evangtermine {
 		// Veranstaltungsseiten (4.0, Issue #110): Basisseite, Rewrite-Regeln, Statuscodes, Platzhalter [et_detail].
 		Evangtermine_Basepage::register();
 		Evangtermine_Eventpage::register();
+		// Seiten der Veranstaltungsreihen (4.2, #321): Regeln, Statuscodes, Titel und Canonical.
+		Evangtermine_Seriespage::register();
 		// RSS-Feed und Kalender mit allen Terminen (#300, #301).
 		Evangtermine_Feeds::register();
 		// Popup der Veranstaltungsseiten (#118).

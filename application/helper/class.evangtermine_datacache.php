@@ -182,12 +182,12 @@ class Evangtermine_Datacache {
 	}
 
 	/**
-	 * Whether the request is for an event page, a page with a shortcode of the plugin or a list with parameters.
+	 * Whether the request is for an event page, the page of a series, a page with a shortcode of the plugin or a list with parameters.
 	 *
 	 * @return bool
 	 */
 	public static function is_page_with_events() {
-		if ( 0 !== Evangtermine_Eventpage::get_status() ) {
+		if ( 0 !== Evangtermine_Eventpage::get_status() || 0 !== Evangtermine_Seriespage::get_status() ) {
 			return true;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only the names of the parameters, nothing is changed.
