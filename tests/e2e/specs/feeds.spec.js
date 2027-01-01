@@ -1,10 +1,11 @@
-// RSS feed and calendar with all events (issues #300 and #301).
+// RSS feed and calendar with all events (issues #300 and #301), calendar with the internal events (#370).
 const { test, expect, visit } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952' } } } );
 
 const RSS = '/veranstaltung/rss/';
 const ICAL = '/veranstaltung/ical/';
+const INTERNAL = '/veranstaltung/ical/interne-termine-evangelische-termine-test.ics';
 // UUID version 5 of `https://www.evangelische-termine.de/d-<ID>`; must never change.
 const UID = {
 	5000: '6a7879f3-9483-536e-8f16-8cd370ac5be8',
@@ -99,4 +100,102 @@ test( 'the page with all events announces the feed; links below the lists only w
 	}
 	await visit( page, '/et-teaser/' );
 	await expect( page.locator( '.et_feeds' ) ).toHaveCount( 0 );
+} );
+
+test.describe( 'calendar with the internal events (#370)', () => {
+	const summaries = ( text ) => text.match( /^SUMMARY:.*$/gm ).map( ( line ) => line.trim() );
+
+	test( 'off by default: 404, and no request for internal events', async ( { page, request, site } ) => {
+		// Never the public calendar instead.
+		for ( const path of [ INTERNAL, '/veranstaltung/ical/interne-termine', '/?et_feed=internal' ] ) {
+			const response = await request.get( path, { maxRedirects: 0 } );
+			expect( response.status(), path ).toBe( 404 );
+			expect( await response.text(), path ).not.toContain( 'BEGIN:VCALENDAR' );
+		}
+		await request.get( ICAL );
+		expect( ( await feedRequests( site ) ).map( ( entry ) => entry.query.dest ) ).toEqual( [ 'extern', 'extern', 'extern' ] );
+
+		// The setting shows the address only while it works.
+		await visit( page, '/wp-admin/options-general.php?page=options.php' );
+		const box = page.locator( '#et_option_internal_ical' );
+		const address = page.locator( '.et_feed_address code', { hasText: 'interne-termine' } );
+		await expect( box ).not.toBeChecked();
+		await expect( address ).toHaveCount( 0 );
+		await box.check();
+		await page.locator( '#submit' ).click();
+		await expect( box ).toBeChecked();
+		await expect( address ).toHaveText( /\/veranstaltung\/ical\/interne-termine-evangelische-termine-test\.ics$/ );
+		expect( ( await request.get( INTERNAL ) ).status() ).toBe( 200 );
+
+		await box.uncheck();
+		await page.locator( '#submit' ).click();
+		await expect( box ).not.toBeChecked();
+		expect( ( await request.get( INTERNAL ) ).status(), 'Also with stored events.' ).toBe( 404 );
+	} );
+
+	test.describe( 'switched on', () => {
+		test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', evangtermine_internal_ical: '1', evangtermine_feed_links: '1' } } } );
+
+		test( 'only internal events, with its own name, and the public feeds stay public', async ( { page, request, site } ) => {
+			const response = await request.get( INTERNAL );
+			expect( response.status() ).toBe( 200 );
+			expect( response.headers()[ 'content-type' ] ).toContain( 'text/calendar' );
+			expect( response.headers()[ 'x-robots-tag' ] ).toBe( 'noindex' );
+			expect( response.headers()[ 'content-disposition' ] ).toContain( '"interne-termine-evangelische-termine-test.ics"' );
+			const text = await response.text();
+			expect( summaries( text ) ).toEqual( [ 'SUMMARY:Intern 6001', 'SUMMARY:Intern 6002' ] );
+			expect( text ).toContain( 'X-WR-CALNAME:Internal events – ' );
+			expect( ( await feedRequests( site ) ).map( ( entry ) => entry.query.dest ) ).toEqual( [ 'intern', 'intern', 'intern' ] );
+			expect( ( await request.get( INTERNAL, { headers: { 'If-None-Match': response.headers().etag } } ) ).status() ).toBe( 304 );
+
+			const ical = await request.get( ICAL );
+			expect( ical.headers()[ 'content-disposition' ] ).toContain( '"termine.ics"' );
+			const open = await ical.text();
+			expect( summaries( open ) ).toEqual( [ 'SUMMARY:Sitemap 5000', 'SUMMARY:Sitemap 5001', 'SUMMARY:Sitemap 5002' ] );
+			expect( open ).toContain( 'X-WR-CALNAME:Events – ' );
+			expect( await ( await request.get( RSS ) ).text() ).not.toContain( 'Intern 600' );
+			expect( await feedRequests( site ) ).toHaveLength( 6 );
+
+			// The address is in the settings only.
+			await visit( page, '/et-veranstalter/' );
+			await expect( page.locator( '.et_feeds a' ) ).toHaveCount( 3 );
+			expect( await page.content() ).not.toContain( 'interne-termine' );
+		} );
+
+		test( 'every name that starts with interne-termine is the calendar, without a redirect', async ( { request } ) => {
+			for ( const name of [ 'interne-termine-alter-name.ics', 'interne-termine.ics', 'interne-termine-alter-name', 'Interne-Termine-X.ics' ] ) {
+				const response = await request.get( `/veranstaltung/ical/${ name }`, { maxRedirects: 0 } );
+				expect( response.status(), name ).toBe( 200 );
+				expect( summaries( await response.text() ), name ).toEqual( [ 'SUMMARY:Intern 6001', 'SUMMARY:Intern 6002' ] );
+			}
+			const other = await request.get( '/?et_feed=internal', { maxRedirects: 0 } );
+			expect( other.status() ).toBe( 301 );
+			expect( new URL( other.headers().location ).pathname ).toBe( INTERNAL );
+		} );
+
+		test( 'the previous address of the event page leads to the new one', async ( { request, site } ) => {
+			try {
+				await site.call( 'event-page', { slug: 'termin' } );
+				const response = await request.get( INTERNAL, { maxRedirects: 0 } );
+				expect( response.status() ).toBe( 301 );
+				const moved = INTERNAL.replace( 'veranstaltung', 'termin' );
+				expect( new URL( response.headers().location ).pathname ).toBe( moved );
+				expect( ( await request.get( moved ) ).status() ).toBe( 200 );
+				// Without `.ics` it stays without: such a web server does not pass `.ics` to WordPress.
+				const plain = await request.get( '/veranstaltung/ical/interne-termine-alter-name', { maxRedirects: 0 } );
+				expect( plain.status() ).toBe( 301 );
+				expect( new URL( plain.headers().location ).pathname ).toBe( moved.replace( '.ics', '' ) );
+			} finally {
+				await site.call( 'event-page', { slug: 'veranstaltung' } );
+			}
+		} );
+
+		test( 'the calendar does not answer: 503 without stored events', async ( { request, site } ) => {
+			// The stored public events are no replacement.
+			await request.get( ICAL );
+			await site.config( { fail: 'error' } );
+			expect( ( await request.get( INTERNAL ) ).status() ).toBe( 503 );
+			expect( ( await request.get( ICAL ) ).status() ).toBe( 200 );
+		} );
+	} );
 } );

@@ -43,7 +43,7 @@ class Evangtermine_Eventpage {
 	/**
 	 * Raise it when add_rules() here or in Evangtermine_Feeds changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
 	 */
-	const RULES_VERSION = 3;
+	const RULES_VERSION = 4;
 
 	/**
 	 * Pattern of the short address: the ID alone. At least five digits: `/<page>/2/` is a part of a page and `/<page>/2026/` can be a year archive.
@@ -398,14 +398,15 @@ class Evangtermine_Eventpage {
 	/**
 	 * Whether the path of the current request is the path of this URL (case of percent escapes and the trailing slash count).
 	 *
-	 * @param string $url Canonical URL.
+	 * @param string $url   Canonical URL.
+	 * @param bool   $start Only the start of the path has to match.
 	 * @return bool
 	 */
-	public static function is_request_url( $url ) {
+	public static function is_request_url( $url, $start = false ) {
 		$request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared.
 		$request = is_string( $request ) ? (string) wp_parse_url( $request, PHP_URL_PATH ) : '';
 		$wanted  = (string) wp_parse_url( $url, PHP_URL_PATH );
-		return strtolower( $request ) === strtolower( $wanted );
+		return $start ? 0 === stripos( $request, $wanted ) : strtolower( $request ) === strtolower( $wanted );
 	}
 
 	/**

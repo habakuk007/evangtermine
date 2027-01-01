@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for the RSS feed and the calendar with all events (issues #300 and #301).
+ * Tests for the RSS feed and the calendar with all events (issues #300 and #301) and the calendar with the internal events (#370).
  *
  * @package evangtermine
  */
@@ -132,6 +132,38 @@ class FeedsTest extends Et_Data_Test_Case {
 		$again = $this->layer();
 		$this->assertSame( array( 'time' => 1000 ), array_diff_key( Evangtermine_Feeds::events( $again ), array_flip( array( 'past', 'coming' ) ) ) );
 		$this->assertCount( 1, $again->rounds );
+	}
+
+	public function test_internal_events_have_their_own_set(): void {
+		$internal = array( '_event_DESTINATION' => 'intern' );
+		$layer    = $this->layer();
+		$layer->answers[ 'start=' . $this->day( 0 ) ]  = array( 200, $this->list_body( array( $this->event_in( 3, '11' ), $this->event_in( 4, '21', $internal ) ) ) );
+		$layer->answers[ 'start=' . $this->day( -7 ) ] = array( 200, $this->list_body( array( $this->event_in( -2, '9' ), $this->event_in( -3, '20', $internal ) ) ) );
+
+		$set = Evangtermine_Feeds::events( $layer, true );
+		$this->assertSame( array( '20' ), array_column( $set['past'], 'id' ) );
+		$this->assertSame( array( '21' ), array_column( $set['coming'], 'id' ) );
+		$this->assertCount( 3, $layer->rounds[0] );
+		foreach ( $layer->rounds[0] as $request ) {
+			$this->assertStringContainsString( 'dest=intern', $request['url'] );
+		}
+
+		// The public set is another one and is read although the internal one was just read.
+		$public = Evangtermine_Feeds::events( $layer );
+		$this->assertSame( array( '8', '9' ), array_column( $public['past'], 'id' ) );
+		$this->assertSame( array( '11' ), array_column( $public['coming'], 'id' ) );
+		$this->assertSame( $set, Evangtermine_Feeds::events( $layer, true ) );
+		$this->assertCount( 2, $layer->rounds );
+
+		$this->assertStringContainsString( "X-WR-CALNAME:Internal events – Kirche & Co\r\n", Evangtermine_Feeds::ical( $set, true ) );
+	}
+
+	public function test_address_of_the_internal_calendar_has_the_name_of_the_website(): void {
+		$this->assertSame( 'https://example.test/termine/ical/interne-termine-kirche-co.ics', Evangtermine_Feeds::url( Evangtermine_Feeds::INTERNAL ) );
+		Functions\when( 'get_bloginfo' )->justReturn( 'Церковь' );
+		Functions\when( 'sanitize_title' )->justReturn( '%d1%86' );
+		$this->assertSame( 'https://example.test/termine/ical/interne-termine.ics', Evangtermine_Feeds::url( Evangtermine_Feeds::INTERNAL ), 'A name without an ASCII form.' );
+		$this->assertSame( 'https://example.test/termine/ical/', Evangtermine_Feeds::url( Evangtermine_Feeds::ICAL ) );
 	}
 
 	public function test_full_pages_of_the_past_are_followed_by_the_next(): void {

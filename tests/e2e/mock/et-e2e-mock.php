@@ -599,6 +599,15 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	if ( 'json' === $module && '' !== $get( 'date' ) ) {
 		return et_e2e_day_json( $query );
 	}
+	// Calendar with the internal events (#370): 6001 and 6002, and one the calendar should not send.
+	if ( 'json' === $module && '' !== $get( 'end' ) && 'intern' === $get( 'dest' ) && $from_data_layer ) {
+		$public   = '2' === $get( 'past' ) ? array() : json_decode( et_e2e_sitemap_json( $get( 'start' ) ), true );
+		$internal = json_decode( str_replace( array( '"500', 'Sitemap 500' ), array( '"600', 'Intern 600' ), wp_json_encode( $public ) ), true );
+		foreach ( array_keys( $internal ) as $index ) {
+			$internal[ $index ]['Veranstaltung']['_event_DESTINATION'] = 'intern';
+		}
+		return wp_json_encode( array_merge( $internal, array_slice( $public, 0, 1 ) ) );
+	}
 	// Sitemap and feeds (data layer): the only requests of the plugin with `end`.
 	if ( 'json' === $module && '' !== $get( 'end' ) && '2' === $get( 'past' ) && $from_data_layer ) {
 		// Past events of the calendar feed (#301): one in the last week.
@@ -878,7 +887,7 @@ function et_e2e_set_options( $options ) {
 			delete_option( $name ); // As before the first request of a version that stores it.
 			continue;
 		}
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_feed_links', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots' ), true ) ) {
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_feed_links', 'evangtermine_internal_ical', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots' ), true ) ) {
 			update_option( $name, is_array( $value ) ? $value : (string) $value );
 		}
 	}
@@ -891,7 +900,7 @@ function et_e2e_set_options( $options ) {
  */
 function et_e2e_uninstall_state() {
 	global $wpdb;
-	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'widget_etwidget', 'et_e2e_unrelated');
+	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_internal_ical', 'widget_etwidget', 'et_e2e_unrelated');
 	$found = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name IN ('" . implode( "','", $names ) . "') ORDER BY option_name" );
 	$cache = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_stream_%' ORDER BY option_name" );
 	$other = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_e2e_unrelated'" );
@@ -1154,7 +1163,7 @@ function et_e2e_control() {
 			wp_cache_flush();
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_feed_links', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_feed_links', 'evangtermine_internal_ical', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );
@@ -1300,6 +1309,7 @@ function et_e2e_control() {
 					'ethost'                             => 'www.evangelische-termine.de',
 					'evangtermine_mode'                  => 'json',
 					'evangtermine_mode_notice_dismissed' => '1',
+					'evangtermine_internal_ical'         => '1',
 				)
 			);
 			// Cached answers of the plugin and data that does not belong to it.
