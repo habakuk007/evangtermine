@@ -978,7 +978,7 @@ class Evangtermine_Listview {
 	}
 
 	/**
-	 * Script, stylesheet and texts of the popup and the print button.
+	 * Script, stylesheet and texts of the popup and the print button, and the script of the map in the event (#128).
 	 *
 	 * @return void
 	 */
@@ -987,6 +987,7 @@ class Evangtermine_Listview {
 		wp_enqueue_style( 'evangtermine-popup', $base . 'styles/et_popup.css', array(), ET_ASSET_VERSION );
 		if ( Evangtermine_Eventpage::is_enabled() ) {
 			self::enqueue_event_style();
+			Evangtermine_Map::enqueue();
 		}
 		if ( ! wp_script_is( 'evangtermine-popup', 'enqueued' ) ) {
 			$proxy = Evangtermine_MinicalProxy::getUrls();

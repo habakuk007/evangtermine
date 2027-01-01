@@ -52,6 +52,7 @@ This plugin fetches the events live from an external service: Evangelische Termi
 * **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (`?etID=`) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
 * **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (`?etID=`) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
 * **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
+* **Map of the place:** the page and the popup of an event have a button "Show map" (setting "Map of the place", on by default). Only after a click the visitor's browser loads the map from OpenStreetMap (`tile.openstreetmap.org`, run by the OpenStreetMap Foundation), which then receives the IP address and the user agent of the visitor and the address of your site (without the page); the requested map section shows the area of the place. The plugin does not store the click. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/), [terms of use](https://osmfoundation.org/wiki/Terms_of_Use), [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy)
 * **Links:** an event page can link to the place on OpenStreetMap and Google Maps (setting "Map of the place") and to the web form of the event on the calendar. Nothing is loaded from there before a visitor clicks the link.
 * **Privacy policy text:** the plugin adds a suggested text about this data flow to the Privacy Policy Guide.
 * **Privacy policy of the service:** [https://www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz)
@@ -123,6 +124,10 @@ It is not one of the "Events with their own page" in the settings. The settings 
 
 Yes. Choose "Compatibility mode" under "Settings" > "Evangelische Termine" > "Output mode". The event pages are then switched off.
 
+= Does the map of the place send data of my visitors to OpenStreetMap? =
+
+Only after a click. The page and the popup of an event first show a button and a note that says so. Mention the map in your privacy policy; the plugin suggests a text under "Settings" > "Privacy". To switch the map off, use the setting "Map of the place". The filter `evangtermine_map_tiles` sets another tile server.
+
 = How do I use my own styles? =
 
 Enter the URL of your CSS file under "CSS-Datei" in the settings. It replaces the stylesheet of Evangelische Termine; `nocss` loads none. The elements use class names starting with `et_`.
@@ -189,6 +194,8 @@ The widget form offers these parameters except `people` and `person`, plus a fie
 
 Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](https://profiles.wordpress.org/regibaer)).
 
+The map uses [Leaflet](https://leafletjs.com/) 1.9.4 (BSD 2-Clause License), [source code](https://github.com/Leaflet/Leaflet/tree/v1.9.4). Map data: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
 == Screenshots ==
 
 1. The page of an event on your site
@@ -203,6 +210,8 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 == Changelog ==
 
 = 4.2.0 =
+* Added: a map of the place on the page and in the popup of an event. It loads from OpenStreetMap only after a click on "Show map"; a note next to the button says that OpenStreetMap then receives the IP address. The setting "Map of the place" switches it off.
+* Changed: the suggested privacy text describes the map. Please update your privacy policy.
 * Added: the event pages are in the sitemap of the plugins XML Sitemap Generator for Google and XML Sitemap & Google News too.
 * Fixed: with XML Sitemap & Google News and its own sitemap, `robots.txt` also named the sitemap of WordPress, which that plugin replaces.
 
@@ -272,6 +281,9 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 See changelog.txt for older entries.
 
 == Upgrade Notice ==
+
+= 4.2.0 =
+New: the pages and popups of events offer a map of the place. It loads from OpenStreetMap only after a click. Please update your privacy policy; the plugin suggests a text. You can switch the map off under Settings > Evangelische Termine, "Map of the place".
 
 = 4.1.0 =
 New: the pages and popups of events have a link to Google Maps at the place. Nothing is loaded from Google before a visitor clicks it. You can switch it off under Settings > Evangelische Termine, "Map of the place".

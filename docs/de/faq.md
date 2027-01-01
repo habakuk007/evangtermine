@@ -147,7 +147,9 @@ Der Termin gehört nicht zu den „Terminen mit eigener Seite“. Die Einstellun
 
 Welche Daten Ihr Server und der Browser der Besucher an den Kalender senden, steht im Abschnitt „External service“ der `readme.txt` (auf der [Seite des Plugins bei WordPress.org](https://de.wordpress.org/plugins/evangtermine/)). Die Datenschutzerklärung des Kalenders finden Sie unter [www.evangelische-termine.de/datenschutz](https://www.evangelische-termine.de/datenschutz).
 
-Für Ihre eigene Datenschutzerklärung schlägt das Plugin einen Text vor, seit Version 4.0 auch mit den Veranstaltungsseiten: im Leitfaden zur Datenschutzerklärung von WordPress (unter „Einstellungen“ > „Datenschutz“).
+An OpenStreetMap wird nur etwas gesendet, wenn Besucher auf „Karte anzeigen“ klicken: ihre IP-Adresse, die üblichen Angaben des Browsers, die Adresse Ihrer Website und der Kartenausschnitt. Mehr dazu unter [Karte des Ortes](veranstaltungsseiten.md#karte-des-ortes).
+
+Für Ihre eigene Datenschutzerklärung schlägt das Plugin einen Text vor, seit Version 4.0 auch mit den Veranstaltungsseiten und seit Version 4.2 mit der Karte: im Leitfaden zur Datenschutzerklärung von WordPress (unter „Einstellungen“ > „Datenschutz“).
 
 ## Wo melde ich einen Fehler?
 

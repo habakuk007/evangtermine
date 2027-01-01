@@ -327,6 +327,40 @@ function evangtermine_sanitize_matomo( $value ) {
 }
 
 /**
+ * Einstellungen zum Ort eines Termins: Karte nach einem Klick (#128) und Link zu Google Maps (#129).
+ *
+ * @return void
+ */
+function evangtermine_show_place() {
+	echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Map of the place', 'evangtermine' ) . '</legend>';
+	evangtermine_show_map();
+	evangtermine_show_google_maps();
+	echo '</fieldset>';
+}
+
+/**
+ * Schalter: Karte beim Ort eines Termins, die nach einem Klick geladen wird (#128).
+ *
+ * @return void
+ */
+function evangtermine_show_map() {
+	$name = Evangtermine_Map::OPTION;
+	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />';
+	echo '<label for="et_option_map"><input id="et_option_map" name="' . esc_attr( $name ) . '" type="checkbox" value="1"' . checked( Evangtermine_Map::is_enabled(), true, false ) . ' aria-describedby="et_option_map_description" /> ' . esc_html__( 'Offer a map that loads after a click', 'evangtermine' ) . '</label>';
+	evangtermine_show_description( 'et_option_map', __( 'Visitors first see a button. Only after a click their browser loads the map from OpenStreetMap, which then receives their IP address. Please mention this in your privacy policy; WordPress shows a suggested text under Settings > Privacy.', 'evangtermine' ) );
+}
+
+/**
+ * Bereinigt die Option evangtermine_map.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_map( $value ) {
+	return evangtermine_sanitize_choice( $value, array( '0', '1' ), '1' );
+}
+
+/**
  * Schalter: Link zu Google Maps beim Ort eines Termins (#129).
  *
  * @return void
@@ -540,7 +574,8 @@ function evangtermine_admin_init() {
 	if ( Evangtermine_Eventpage::is_enabled( true ) ) {
 		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Basepage::OPTION_CALENDAR, __( 'Page with all events', 'evangtermine' ), 'evangtermine_show_calendar_page', 'et_option_calendar_page' );
 		register_setting( 'et_group', Evangtermine_Basepage::OPTION_CALENDAR, array( 'sanitize_callback' => array( 'Evangtermine_Basepage', 'sanitize_calendar' ) ) );
-		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Eventdetail::OPTION_GOOGLE_MAPS, __( 'Map of the place', 'evangtermine' ), 'evangtermine_show_google_maps', '' );
+		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Map::OPTION, __( 'Map of the place', 'evangtermine' ), 'evangtermine_show_place', '' );
+		register_setting( 'et_group', Evangtermine_Map::OPTION, array( 'sanitize_callback' => 'evangtermine_sanitize_map' ) );
 		register_setting( 'et_group', Evangtermine_Eventdetail::OPTION_GOOGLE_MAPS, array( 'sanitize_callback' => 'evangtermine_sanitize_google_maps' ) );
 		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Feeds::OPTION_LINKS, __( 'RSS feed and calendar', 'evangtermine' ), 'evangtermine_show_feeds', '' );
 		register_setting( 'et_group', Evangtermine_Feeds::OPTION_LINKS, array( 'sanitize_callback' => 'evangtermine_sanitize_feed_links' ) );

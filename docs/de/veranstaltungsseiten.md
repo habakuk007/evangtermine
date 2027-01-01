@@ -102,7 +102,7 @@ Die Seite und das Pop-up zeigen den Termin in derselben Reihenfolge:
 - **Kurzbeschreibung:** Sie ist größer als der Text darunter. Bis 80 Zeichen in einer Zeile ist sie auch fett und wirkt wie eine kleine Überschrift.
 - **Ausführliche Beschreibung** und weitere Angaben, siehe unten.
 - **Weitere Termine:** Hat der Termin im Kalender mehrere Daten, stehen hier bis zu fünf kommende als Links. Vergangene erscheinen nicht.
-- **Ort und Kontakt**, mit Links zu OpenStreetMap und Google Maps. Von dort wird nichts geladen, bevor Besucher einen Link anklicken. Den Link zu Google Maps schalten Sie in den [Einstellungen](einstellungen.md) bei „Karte des Ortes“ aus.
+- **Ort und Kontakt**, mit einer [Karte](#karte-des-ortes) und Links zu OpenStreetMap und Google Maps. Von dort wird nichts geladen, bevor Besucher klicken. Die Karte und den Link zu Google Maps schalten Sie in den [Einstellungen](einstellungen.md) bei „Karte des Ortes“ aus.
 - **Veröffentlicht von:** der Veranstalter mit seinen Angaben aus dem Kalender.
 
 Am Ende stehen kleine Schaltflächen:
@@ -112,6 +112,19 @@ Am Ende stehen kleine Schaltflächen:
 | Zum Kalender hinzufügen (iCal) | lädt den Termin als Datei für den eigenen Kalender |
 | Teilen | öffnet das Teilen-Menü des Geräts; nur auf Smartphones und Tablets, deren Browser es anbietet |
 | Drucken | druckt den Termin; nicht auf dem Smartphone |
+
+## Karte des Ortes
+
+Hat der Ort im Kalender Koordinaten, steht auf der Seite und im Pop-up des Termins der Button „Karte anzeigen“. Der Text darüber sagt, dass OpenStreetMap nach dem Klick die IP-Adresse erhält.
+
+- **Vor dem Klick** lädt der Browser nichts von OpenStreetMap.
+- **Nach dem Klick** erscheint die Karte mit einer Markierung. Sie lässt sich verschieben und mit den Buttons, den Tasten `+` und `-` oder zwei Fingern vergrößern. Das Mausrad scrollt weiter die Seite.
+- **Beim nächsten Termin** ist wieder ein Klick nötig: Das Plugin merkt sich die Entscheidung nicht und speichert nichts im Browser.
+- **Kein Button** erscheint, wenn der Ort keine Koordinaten hat, auf AMP-Seiten, ohne JavaScript und in den Listen. Der Link zu OpenStreetMap bleibt.
+- **Datenschutzerklärung:** Erwähnen Sie die Karte. Das Plugin schlägt einen Text vor, siehe [FAQ](faq.md#datenschutz-was-wird-an-den-kalender-gesendet).
+- **„Die Karte konnte nicht geladen werden“:** Schränkt Ihre Website mit einer Content-Security-Policy ein, woher Bilder kommen dürfen, muss dort `https://tile.openstreetmap.org` erlaubt sein.
+
+OpenStreetMap stellt die Karten kostenlos und ohne Garantie bereit. Einen anderen Kartenserver stellt ein [PHP-Filter](../dev/event-page-api.md#map-of-the-place) ein.
 
 ## RSS-Feed und Kalender
 

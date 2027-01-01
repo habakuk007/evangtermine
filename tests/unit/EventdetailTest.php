@@ -485,6 +485,17 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringNotContainsString( 'google', Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) ) );
 	}
 
+	public function test_map_of_the_place_stands_before_the_links_and_has_a_setting(): void {
+		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
+		$this->assertStringContainsString( 'data-et-map="48.333697,10.901513"', $html );
+		$this->assertLessThan( strpos( $html, 'et_place_map' ), strpos( $html, 'et_map_button' ) );
+
+		$this->options = array( 'evangtermine_map' => '0' );
+		$html          = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
+		$this->assertStringNotContainsString( 'data-et-map', $html );
+		$this->assertStringContainsString( 'https://www.openstreetmap.org/?mlat=', $html );
+	}
+
 	public function test_openstreetmap_link(): void {
 		$html = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );
 
