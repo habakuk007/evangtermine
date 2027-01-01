@@ -201,10 +201,11 @@ class Evangtermine_Jsonld {
 	/**
 	 * Start and end date. Times keep the offset of the data (Europe/Berlin), milliseconds are dropped.
 	 *
-	 * - Normal event: startDate, endDate only if there is a real end after the start.
+	 * - Normal event: startDate, endDate only if there is a real end after the start, not the guess of the calendar.
 	 * - All-day event: dates only (the end date only if it is a later day).
 	 * - `jeweils` over several days (same times every day): start and end of the first day plus an eventSchedule with
-	 *   the date range and the daily times, so that the event is not claimed to run without a break.
+	 *   the date range and the daily times, so that the event is not claimed to run without a break. No end without a
+	 *   usable end time.
 	 *
 	 * @param array $event Event.
 	 * @return array|null Null without a usable start date.
@@ -215,40 +216,37 @@ class Evangtermine_Jsonld {
 			return null;
 		}
 		$end = self::parse( self::val( $event, 'end_rfc' ) );
-		if ( null !== $end && $end <= $start ) {
+		if ( null !== $end && ( $end <= $start || Evangtermine_Eventmodel::is_guessed_end( $event, $start, $end ) ) ) {
 			$end = null;
 		}
-		$all_day  = ! empty( $event['all_day'] );
-		$start_d  = $start->format( 'Y-m-d' );
-		$end_d    = null === $end ? $start_d : $end->format( 'Y-m-d' );
-		$multiday = $end_d > $start_d;
 
-		if ( $all_day ) {
-			$result = array( 'startDate' => $start_d );
-			if ( $multiday ) {
+		if ( ! empty( $event['all_day'] ) ) {
+			$start_d = $start->format( 'Y-m-d' );
+			$end_d   = null === $end ? $start_d : Evangtermine_Eventmodel::last_day( self::val( $event, 'end_rfc' ), $end )->format( 'Y-m-d' );
+			$result  = array( 'startDate' => $start_d );
+			if ( $end_d > $start_d ) {
 				$result['endDate'] = $end_d;
 			}
 			return $result;
 		}
 
-		if ( $multiday && isset( $event['mode'] ) && 'jeweils' === $event['mode'] ) {
-			$first_end = $start->setTime( (int) $end->format( 'H' ), (int) $end->format( 'i' ), (int) $end->format( 's' ) );
-			if ( $first_end <= $start ) {
-				$first_end = $first_end->modify( '+1 day' );
-			}
-			return array(
-				'startDate'     => $start->format( 'Y-m-d\TH:i:sP' ),
-				'endDate'       => $first_end->format( 'Y-m-d\TH:i:sP' ),
-				'eventSchedule' => array(
-					'@type'            => 'Schedule',
-					'repeatFrequency'  => 'P1D',
-					'startDate'        => $start_d,
-					'endDate'          => $end_d,
-					'startTime'        => $start->format( 'H:i:s' ),
-					'endTime'          => $end->format( 'H:i:s' ),
-					'scheduleTimezone' => Evangtermine_Eventmodel::TIMEZONE,
-				),
+		$daily = Evangtermine_Eventmodel::daily_times( $event );
+		if ( null !== $daily ) {
+			$result   = array( 'startDate' => $daily['start']->format( 'Y-m-d\TH:i:sP' ) );
+			$schedule = array(
+				'@type'           => 'Schedule',
+				'repeatFrequency' => 'P1D',
+				'startDate'       => $daily['start']->format( 'Y-m-d' ),
+				'endDate'         => $daily['last']->format( 'Y-m-d' ),
+				'startTime'       => $daily['start']->format( 'H:i:s' ),
 			);
+			if ( null !== $daily['end'] ) {
+				$result['endDate']   = $daily['end']->format( 'Y-m-d\TH:i:sP' );
+				$schedule['endTime'] = $daily['end']->format( 'H:i:s' );
+			}
+			$schedule['scheduleTimezone'] = Evangtermine_Eventmodel::TIMEZONE;
+			$result['eventSchedule']      = $schedule;
+			return $result;
 		}
 
 		$result = array( 'startDate' => $start->format( 'Y-m-d\TH:i:sP' ) );

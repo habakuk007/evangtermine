@@ -433,22 +433,16 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Note for events that have already taken place.
+	 * Note for events that have already taken place, with the same end as in the sitemap and the feeds.
 	 *
 	 * @param array $event Event.
 	 * @param array $args  Arguments.
 	 * @return string
 	 */
 	private static function past( array $event, array $args ) {
-		$moment = self::parse_date( self::val( $event, 'end_rfc' ) );
-		if ( null === $moment ) {
-			$moment = self::parse_date( self::val( $event, 'start_rfc' ) );
-		}
-		if ( null === $moment ) {
-			return '';
-		}
+		$end = Evangtermine_Sitemap::end_time( $event );
 		$now = null === $args['now'] ? time() : (int) $args['now'];
-		if ( $moment->getTimestamp() >= $now ) {
+		if ( 0 === $end || $end >= $now ) {
 			return '';
 		}
 		return '<p class="et_event_past" role="note">' . esc_html__( 'This event has already taken place.', 'evangtermine' )
@@ -482,19 +476,13 @@ class Evangtermine_Eventdetail {
 		if ( '' === $data['url'] ) {
 			return '';
 		}
-		$credit = array();
-		if ( '' !== trim( $data['copyright'] ) ) {
-			$credit[] = '© ' . trim( $data['copyright'] );
-		}
-		if ( '' !== trim( $data['license'] ) ) {
-			$credit[] = trim( $data['license'] );
-		}
+		$credit = Evangtermine_Imageproxy::getCredit( $data );
 		// The event image is at the top of the page, so it is not lazy. With its size the browser reserves the space before the image is loaded.
 		$size = Evangtermine_Imageproxy::getSize( $data['url'] );
 		$html = '<figure class="' . esc_attr( $class ) . '"><img src="' . esc_url( $data['url'] ) . '" alt="' . esc_attr( $data['alt'] ) . '"'
 			. ( $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '' ) . ( 'et_event_image' === $class ? '' : ' loading="lazy"' ) . '>';
-		if ( $credit ) {
-			$html .= '<figcaption class="et_caption">' . esc_html( implode( ' · ', $credit ) ) . '</figcaption>';
+		if ( '' !== $credit ) {
+			$html .= '<figcaption class="et_caption">' . esc_html( $credit ) . '</figcaption>';
 		}
 		return $html . '</figure>';
 	}
