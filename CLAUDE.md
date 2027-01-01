@@ -65,7 +65,7 @@ application/
   controllers/class.evangtermine_eventpopup.php       ← Evangtermine_Eventpopup: setting and REST route of the popup (script: assets/scripts/et_popup.js)
   controllers/class.evangtermine_seo.php              ← Evangtermine_Seo: meta tags, JSON-LD, canonical and noindex with core, Yoast SEO and Rank Math
   controllers/class.evangtermine_sitemap*.php         ← Evangtermine_Sitemap: event set built by WP-Cron; providers for core, Yoast SEO and Rank Math
-  controllers/class.evangtermine_feeds.php            ← Evangtermine_Feeds: RSS feed and iCal calendar with all events (/rss/ and /ical/ below the event page), optional calendar with the internal events (/internal-ical/)
+  controllers/class.evangtermine_feeds.php            ← Evangtermine_Feeds: RSS feed and iCal calendar with all events (/rss/ and /ical/ below the event page)
   controllers/class.etwidget.php         ← EtWidget (WP_Widget)
   models/class.evangtermine_query.php               ← Evangtermine_Query: builds the query string, fetches and post-processes the remote HTML
   models/class.evangtermine_names.php               ← Evangtermine_Names: names of the organizer and deanery IDs on the settings page

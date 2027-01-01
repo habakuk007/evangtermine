@@ -15,14 +15,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Both use the same stored set of events, built at most once an hour with a fixed number of requests to the calendar,
  * however many readers and calendar apps ask. If the calendar does not answer, the old set stays in use.
  *
- * `<event page>/internal-ical/` has only the events entered as internal, in a set of its own. A setting switches it on.
+ * `<event page>/ical/interne-termine-<website>.ics` has only the events entered as internal, in a set of its own. A setting
+ * switches it on.
  */
 class Evangtermine_Feeds {
 
-	const QUERY         = 'et_feed';
-	const RSS           = 'rss';
-	const ICAL          = 'ical';
-	const INTERNAL_ICAL = 'internal-ical';
+	const QUERY    = 'et_feed';
+	const RSS      = 'rss';
+	const ICAL     = 'ical';
+	const INTERNAL = 'internal';
+
+	/**
+	 * Start of the name of the calendar with the internal events. Every name that starts like this is that calendar: the
+	 * subscriptions stay when the website gets a new name. Not translated: the address must not depend on the language.
+	 */
+	const INTERNAL_NAME = 'interne-termine';
 
 	/**
 	 * Option: links below the lists, '1' or '0' (default).
@@ -82,7 +89,11 @@ class Evangtermine_Feeds {
 			return;
 		}
 		foreach ( array_merge( array( $path ), Evangtermine_Basepage::old_paths() ) as $base ) {
-			add_rewrite_rule( '^(?i)' . preg_quote( $base, '#' ) . '/(' . self::RSS . '|' . self::ICAL . '|' . self::INTERNAL_ICAL . ')/?$', 'index.php?pagename=' . $path . '&' . self::QUERY . '=$matches[1]', 'top' );
+			$prefix = '^(?i)' . preg_quote( $base, '#' ) . '/';
+			$target = 'index.php?pagename=' . $path . '&' . self::QUERY . '=';
+			add_rewrite_rule( $prefix . '(' . self::RSS . '|' . self::ICAL . ')/?$', $target . '$matches[1]', 'top' );
+			// Also without `.ics`: some web servers look for a file then and do not ask WordPress.
+			add_rewrite_rule( $prefix . self::ICAL . '/' . self::INTERNAL_NAME . '[^/]*/?$', $target . self::INTERNAL, 'top' );
 		}
 	}
 
@@ -107,11 +118,36 @@ class Evangtermine_Feeds {
 	/**
 	 * Address of a feed.
 	 *
-	 * @param string $type RSS, ICAL or INTERNAL_ICAL.
+	 * @param string $type RSS, ICAL or INTERNAL.
 	 * @return string
 	 */
 	public static function url( $type ) {
-		return user_trailingslashit( trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) ) . $type );
+		$base = trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) );
+		if ( self::INTERNAL === $type ) {
+			// Some calendar apps (Thunderbird) take the name of the calendar from the address, so no slash at the end.
+			return $base . self::ICAL . '/' . self::file_name( self::INTERNAL_NAME );
+		}
+		return user_trailingslashit( $base . $type );
+	}
+
+	/**
+	 * Name of a calendar file with the name of the website, for example `interne-termine-lichtzeit.ics`.
+	 *
+	 * @param string $prefix Start of the name.
+	 * @return string
+	 */
+	private static function file_name( $prefix ) {
+		$slug = Evangtermine_Eventpage::slug( self::site_name() );
+		return $prefix . ( '' === $slug ? '' : '-' . $slug ) . '.ics';
+	}
+
+	/**
+	 * Name of the website as plain text.
+	 *
+	 * @return string
+	 */
+	private static function site_name() {
+		return wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
 	}
 
 	/**
@@ -133,8 +169,8 @@ class Evangtermine_Feeds {
 		if ( '' === $type || is_admin() ) {
 			return;
 		}
-		$internal = self::INTERNAL_ICAL === $type;
-		if ( ! in_array( $type, array( self::RSS, self::ICAL, self::INTERNAL_ICAL ), true ) || ( $internal && ! self::has_internal() ) || ! self::is_available() ) {
+		$internal = self::INTERNAL === $type;
+		if ( ! in_array( $type, array( self::RSS, self::ICAL, self::INTERNAL ), true ) || ( $internal && ! self::has_internal() ) || ! self::is_available() ) {
 			global $wp_query;
 			$wp_query->set_404();
 			// WordPress would guess the event page, and a calendar app would keep that address.
@@ -144,7 +180,9 @@ class Evangtermine_Feeds {
 			return;
 		}
 		$url = self::url( $type );
-		if ( ! Evangtermine_Eventpage::is_request_url( $url ) ) {
+		// Any name of the internal calendar stays as it is; only the previous addresses of the event page lead to the new one.
+		$address = $internal ? trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) ) . self::ICAL . '/' . self::INTERNAL_NAME : $url;
+		if ( ! Evangtermine_Eventpage::is_request_url( $address, $internal ) ) {
 			Evangtermine_Datacache::redirect( $url, 301 );
 		}
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -178,7 +216,7 @@ class Evangtermine_Feeds {
 			header( 'Content-Type: application/rss+xml; charset=utf-8' );
 		} else {
 			header( 'Content-Type: text/calendar; charset=utf-8' );
-			header( 'Content-Disposition: attachment; filename="' . ( $internal ? 'interne-termine.ics' : 'termine.ics' ) . '"' );
+			header( 'Content-Disposition: attachment; filename="' . ( $internal ? self::file_name( self::INTERNAL_NAME ) : 'termine.ics' ) . '"' );
 		}
 		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML or calendar text, every value is escaped in rss() and in Evangtermine_Ical.
 		exit;
@@ -323,7 +361,7 @@ class Evangtermine_Feeds {
 	private static function name( $internal = false ) {
 		/* translators: %s: name of the website */
 		$name = $internal ? __( 'Internal events – %s', 'evangtermine' ) : __( 'Events – %s', 'evangtermine' );
-		return sprintf( $name, wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) );
+		return sprintf( $name, self::site_name() );
 	}
 
 	/**

@@ -135,11 +135,13 @@ Suchmaschinen nehmen beide Adressen nicht auf. Feedreader finden den RSS-Feed au
 
 ### Kalender mit internen Terminen
 
-Für Termine, die im Kalender als intern eingetragen sind, gibt es einen zweiten Kalender, zum Beispiel für Mitarbeitende. Er ist ausgeschaltet. Mit der Einstellung „Kalender mit internen Terminen“ schalten Sie ihn ein; nach dem Speichern steht dort seine Adresse, zum Beispiel `https://www.example.org/veranstaltung/internal-ical/`. Solange er ausgeschaltet ist, gibt es die Adresse nicht (Fehler 404).
+Für Termine, die im Kalender als intern eingetragen sind, gibt es einen zweiten Kalender, zum Beispiel für Mitarbeitende. Er ist ausgeschaltet. Mit der Einstellung „Kalender mit internen Terminen“ schalten Sie ihn ein; nach dem Speichern steht dort seine Adresse, zum Beispiel `https://www.example.org/veranstaltung/ical/interne-termine-lichtzeit.ics`. Solange er ausgeschaltet ist, gibt es die Adresse nicht (Fehler 404).
 
 - **Wer ihn sehen kann:** jeder, der die Adresse kennt. Sie ist nicht geheim und auf allen Websites mit diesem Plugin gleich aufgebaut, auch ein Passwort gibt es nicht. Tragen Sie nichts Vertrauliches ein. Das Plugin zeigt die Adresse nur in den Einstellungen, Suchmaschinen nehmen sie nicht auf.
 - **Welche Termine:** nur die internen. Wer beide Kalender abonniert, sieht keinen Termin doppelt. Zeitraum und Höchstzahl sind wie beim öffentlichen Kalender.
-- **Name:** Der Kalender heißt „Interne Termine – “ und der Name Ihrer Website.
+- **Name:** Der Kalender heißt „Interne Termine – “ und der Name Ihrer Website. Der Name der Website steht auch in der Adresse, weil manche Programme (zum Beispiel Thunderbird) den Kalender nach ihr benennen.
+- **Neuer Name der Website:** Die Einstellungen zeigen dann eine neue Adresse. Die bisherige funktioniert weiter, denn jede Adresse, die mit `interne-termine` beginnt, führt zu diesem Kalender.
+- **Fehler 404, obwohl der Kalender eingeschaltet ist:** Manche Webserver geben Adressen mit der Endung `.ics` nicht an WordPress weiter. Lassen Sie dann `.ics` am Ende weg.
 - **RSS-Feed:** Für interne Termine gibt es keinen.
 
 ## Welche Angaben erscheinen

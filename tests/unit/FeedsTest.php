@@ -158,6 +158,14 @@ class FeedsTest extends Et_Data_Test_Case {
 		$this->assertStringContainsString( "X-WR-CALNAME:Internal events – Kirche & Co\r\n", Evangtermine_Feeds::ical( $set, true ) );
 	}
 
+	public function test_address_of_the_internal_calendar_has_the_name_of_the_website(): void {
+		$this->assertSame( 'https://example.test/termine/ical/interne-termine-kirche-co.ics', Evangtermine_Feeds::url( Evangtermine_Feeds::INTERNAL ) );
+		Functions\when( 'get_bloginfo' )->justReturn( 'Церковь' );
+		Functions\when( 'sanitize_title' )->justReturn( '%d1%86' );
+		$this->assertSame( 'https://example.test/termine/ical/interne-termine.ics', Evangtermine_Feeds::url( Evangtermine_Feeds::INTERNAL ), 'A name without an ASCII form.' );
+		$this->assertSame( 'https://example.test/termine/ical/', Evangtermine_Feeds::url( Evangtermine_Feeds::ICAL ) );
+	}
+
 	public function test_full_pages_of_the_past_are_followed_by_the_next(): void {
 		$layer = $this->layer();
 		$week  = 'start=' . $this->day( -7 );

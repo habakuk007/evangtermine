@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2027-01-01T16:55:41+00:00\n"
+"PO-Revision-Date: 2027-01-01T17:08:27+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -44,7 +44,7 @@ msgid "Shows a list of the upcoming events."
 msgstr "Zeigt eine Liste der nächsten Veranstaltungen an."
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:662
+#: application/controllers/class.evangtermine_eventpage.php:663
 #: application/views/class.evangtermine_listview.php:591
 msgid "Upcoming events"
 msgstr "Nächste Veranstaltungen"
@@ -66,61 +66,61 @@ msgstr "Die Veranstaltungen sind derzeit nicht verfügbar. Bitte versuche es sp�
 msgid "Please choose an event from the calendar."
 msgstr "Bitte wähle eine Veranstaltung aus dem Kalender aus."
 
-#: application/controllers/class.evangtermine_eventpage.php:663
+#: application/controllers/class.evangtermine_eventpage.php:664
 #: application/views/class.evangtermine_eventdetail.php:351
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr "Alle Termine anzeigen"
 
-#: application/controllers/class.evangtermine_eventpage.php:667
+#: application/controllers/class.evangtermine_eventpage.php:668
 #: application/views/class.evangtermine_eventdetail.php:449
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
 
-#: application/controllers/class.evangtermine_feeds.php:162
+#: application/controllers/class.evangtermine_feeds.php:200
 msgid "The event calendar is currently unavailable. Please try again later."
 msgstr "Der Terminkalender ist zurzeit nicht erreichbar. Bitte versuche es später noch einmal."
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:325
+#: application/controllers/class.evangtermine_feeds.php:363
 #, php-format
 msgid "Internal events – %s"
 msgstr "Interne Termine – %s"
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:325
+#: application/controllers/class.evangtermine_feeds.php:363
 #, php-format
 msgid "Events – %s"
 msgstr "Termine – %s"
 
-#: application/controllers/class.evangtermine_feeds.php:362
+#: application/controllers/class.evangtermine_feeds.php:400
 msgid "The next events"
 msgstr "Die nächsten Termine"
 
 #. translators: %s: copyright and licence of the image
-#: application/controllers/class.evangtermine_feeds.php:380
+#: application/controllers/class.evangtermine_feeds.php:418
 #, php-format
 msgid "Image: %s"
 msgstr "Bild: %s"
 
-#: application/controllers/class.evangtermine_feeds.php:443
+#: application/controllers/class.evangtermine_feeds.php:481
 #: application/forms/options.php:364
 msgid "RSS feed"
 msgstr "RSS-Feed"
 
-#: application/controllers/class.evangtermine_feeds.php:444
+#: application/controllers/class.evangtermine_feeds.php:482
 msgid "Subscribe to the calendar"
 msgstr "Kalender abonnieren"
 
-#: application/controllers/class.evangtermine_feeds.php:445
+#: application/controllers/class.evangtermine_feeds.php:483
 msgid "Download the calendar file"
 msgstr "Kalenderdatei herunterladen"
 
-#: application/controllers/class.evangtermine_feeds.php:447
+#: application/controllers/class.evangtermine_feeds.php:485
 msgid "All events of this website:"
 msgstr "Alle Termine dieser Website:"
 
-#: application/controllers/class.evangtermine_feeds.php:451
+#: application/controllers/class.evangtermine_feeds.php:489
 msgid "A subscribed calendar is updated automatically. The file contains the events as they are today."
 msgstr "Ein abonnierter Kalender aktualisiert sich von selbst. Die Datei enthält die Termine mit dem heutigen Stand."
 

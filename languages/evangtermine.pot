@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T16:55:38+00:00\n"
+"POT-Creation-Date: 2027-01-01T17:08:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: evangtermine\n"
@@ -44,7 +44,7 @@ msgid "Shows a list of the upcoming events."
 msgstr ""
 
 #: application/controllers/class.etwidget.php:44
-#: application/controllers/class.evangtermine_eventpage.php:662
+#: application/controllers/class.evangtermine_eventpage.php:663
 #: application/views/class.evangtermine_listview.php:591
 msgid "Upcoming events"
 msgstr ""
@@ -66,61 +66,61 @@ msgstr ""
 msgid "Please choose an event from the calendar."
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:663
+#: application/controllers/class.evangtermine_eventpage.php:664
 #: application/views/class.evangtermine_eventdetail.php:351
 #: application/views/templates/list.php:44
 msgid "Show all events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_eventpage.php:667
+#: application/controllers/class.evangtermine_eventpage.php:668
 #: application/views/class.evangtermine_eventdetail.php:449
 msgid "Show the upcoming events"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:162
+#: application/controllers/class.evangtermine_feeds.php:200
 msgid "The event calendar is currently unavailable. Please try again later."
 msgstr ""
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:325
+#: application/controllers/class.evangtermine_feeds.php:363
 #, php-format
 msgid "Internal events – %s"
 msgstr ""
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:325
+#: application/controllers/class.evangtermine_feeds.php:363
 #, php-format
 msgid "Events – %s"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:362
+#: application/controllers/class.evangtermine_feeds.php:400
 msgid "The next events"
 msgstr ""
 
 #. translators: %s: copyright and licence of the image
-#: application/controllers/class.evangtermine_feeds.php:380
+#: application/controllers/class.evangtermine_feeds.php:418
 #, php-format
 msgid "Image: %s"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:443
+#: application/controllers/class.evangtermine_feeds.php:481
 #: application/forms/options.php:364
 msgid "RSS feed"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:444
+#: application/controllers/class.evangtermine_feeds.php:482
 msgid "Subscribe to the calendar"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:445
+#: application/controllers/class.evangtermine_feeds.php:483
 msgid "Download the calendar file"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:447
+#: application/controllers/class.evangtermine_feeds.php:485
 msgid "All events of this website:"
 msgstr ""
 
-#: application/controllers/class.evangtermine_feeds.php:451
+#: application/controllers/class.evangtermine_feeds.php:489
 msgid "A subscribed calendar is updated automatically. The file contains the events as they are today."
 msgstr ""
 

@@ -398,14 +398,15 @@ class Evangtermine_Eventpage {
 	/**
 	 * Whether the path of the current request is the path of this URL (case of percent escapes and the trailing slash count).
 	 *
-	 * @param string $url Canonical URL.
+	 * @param string $url   Canonical URL.
+	 * @param bool   $start Only the start of the path has to match.
 	 * @return bool
 	 */
-	public static function is_request_url( $url ) {
+	public static function is_request_url( $url, $start = false ) {
 		$request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared.
 		$request = is_string( $request ) ? (string) wp_parse_url( $request, PHP_URL_PATH ) : '';
 		$wanted  = (string) wp_parse_url( $url, PHP_URL_PATH );
-		return strtolower( $request ) === strtolower( $wanted );
+		return $start ? 0 === stripos( $request, $wanted ) : strtolower( $request ) === strtolower( $wanted );
 	}
 
 	/**
