@@ -5,6 +5,12 @@ test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952' } } } );
 
 const RSS = '/veranstaltung/rss/';
 const ICAL = '/veranstaltung/ical/';
+// UUID version 5 of `https://www.evangelische-termine.de/d-<ID>`; must never change.
+const UID = {
+	5000: '6a7879f3-9483-536e-8f16-8cd370ac5be8',
+	5001: 'b93b6faa-3572-54f1-8738-d47d6ecd91d9',
+	5002: 'f5415673-605b-52d3-980e-5915286083d5',
+};
 const feedRequests = async ( site ) => ( await site.call( 'state' ) ).requests.filter( ( entry ) => entry.query.end && '300' === entry.query.itemsPerPage );
 
 test.beforeEach( async ( { site } ) => {
@@ -19,17 +25,24 @@ test( 'both feeds use the same requests, have stable IDs and are not indexed', a
 	const xml = await rss.text();
 	const parsed = await page.evaluate( ( text ) => {
 		const doc = new DOMParser().parseFromString( text, 'application/xml' );
-		return { error: doc.querySelectorAll( 'parsererror' ).length, guids: [ ...doc.querySelectorAll( 'item > guid' ) ].map( ( node ) => node.textContent ), links: [ ...doc.querySelectorAll( 'item > link' ) ].map( ( node ) => node.textContent ) };
+		return { error: doc.querySelectorAll( 'parsererror' ).length, guids: [ ...doc.querySelectorAll( 'item > guid' ) ].map( ( node ) => node.textContent ), links: [ ...doc.querySelectorAll( 'item > link' ) ].map( ( node ) => node.textContent ), categories: [ ...doc.querySelectorAll( 'item > category' ) ].map( ( node ) => node.textContent ), images: [ ...doc.querySelectorAll( 'item > enclosure' ) ].map( ( node ) => ( { url: node.getAttribute( 'url' ), type: node.getAttribute( 'type' ), length: Number( node.getAttribute( 'length' ) ) } ) ) };
 	}, xml );
 	expect( parsed.error ).toBe( 0 );
-	expect( parsed.guids ).toEqual( [ 'et-5001@evangelische-termine', 'et-5002@evangelische-termine' ] );
+	expect( parsed.guids ).toEqual( [ UID[ 5001 ], UID[ 5002 ] ] );
 	expect( parsed.links[ 0 ] ).toMatch( /\/veranstaltung\/\d{4}-\d{2}-\d{2}-sitemap-5001-5001\/$/ );
+	expect( parsed.categories ).toEqual( [ 'Gottesdienste', 'Gottesdienste' ] );
+	// The image comes from the own domain, never from the calendar.
+	expect( parsed.images ).toHaveLength( 2 );
+	expect( parsed.images[ 0 ].url ).toMatch( /^http:\/\/127\.0\.0\.1.*\/uploads\/evangtermine\/[a-f0-9]{40}\.png$/ );
+	const image = await request.get( parsed.images[ 0 ].url );
+	expect( image.headers()[ 'content-type' ] ).toBe( parsed.images[ 0 ].type );
+	expect( ( await image.body() ).length ).toBe( parsed.images[ 0 ].length );
 
 	const ical = await request.get( ICAL );
 	expect( ical.status() ).toBe( 200 );
 	expect( ical.headers()[ 'content-type' ] ).toContain( 'text/calendar' );
 	const text = await ical.text();
-	expect( text.match( /UID:et-\d+/g ) ).toEqual( [ 'UID:et-5000', 'UID:et-5001', 'UID:et-5002' ] );
+	expect( text.match( /^UID:.*$/gm ).map( ( line ) => line.trim() ) ).toEqual( [ 5000, 5001, 5002 ].map( ( id ) => 'UID:' + UID[ id ] ) );
 	expect( text ).toContain( 'X-WR-CALNAME:' );
 
 	// Unchanged: no second transfer. And never a further request to the calendar.
@@ -42,11 +55,11 @@ test( 'other spellings lead to the address, and without event pages there are no
 	expect( response.status() ).toBe( 301 );
 	expect( response.headers().location ).toMatch( /\/veranstaltung\/rss\/$/ );
 	// The feed of WordPress itself is another one.
-	expect( await ( await request.get( '/feed/' ) ).text() ).not.toContain( 'evangelische-termine' );
+	expect( await ( await request.get( '/feed/' ) ).text() ).not.toContain( 'Sitemap 5001' );
 
 	await site.reset( { options: { evangtermine_mode: 'compat', vid: '952' } } );
 	// `/rss/` below a page is the comment feed of WordPress then.
-	expect( await ( await request.get( RSS ) ).text() ).not.toContain( 'evangelische-termine' );
+	expect( await ( await request.get( RSS ) ).text() ).not.toContain( 'Sitemap 5001' );
 	expect( ( await request.get( ICAL ) ).status() ).toBe( 404 );
 
 	// Without an organizer there are no feeds, and WordPress does not lead to another page.

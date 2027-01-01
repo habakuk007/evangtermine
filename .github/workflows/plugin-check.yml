@@ -6,9 +6,9 @@ name: Plugin Check
 # WordPress Playground.
 on:
   push:
-    branches: [master, develop]
+    branches: [master, develop, 'release/**']
   pull_request:
-    branches: [master, develop]
+    branches: [master, develop, 'release/**']
   workflow_dispatch:
 
 permissions:

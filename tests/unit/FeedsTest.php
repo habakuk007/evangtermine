@@ -9,6 +9,7 @@ use Brain\Monkey\Functions;
 
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_basepage.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_ical.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_imageproxy.php';
 require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_eventpage.php';
 require_once ET_BASE_PATH . '/application/controllers/class.evangtermine_feeds.php';
 
@@ -78,8 +79,8 @@ class FeedsTest extends Et_Data_Test_Case {
 			200,
 			$this->list_body(
 				array(
-					$this->event_in( 9, '12' ),
-					$this->event_in( 3, '11', array( '_event_TITLE' => "Brot & <b>Wein</b>\x07", '_event_SHORT_DESCRIPTION' => 'Mit <i>Musik</i>' ) ),
+					$this->event_in( 9, '12', array( '_event_EVENTTYPE' => 'keine Angabe' ) ),
+					$this->event_in( 3, '11', array( '_event_TITLE' => "Brot & <b>Wein</b>\x07", '_event_SHORT_DESCRIPTION' => 'Mit <i>Musik</i>', '_event_EVENTTYPE' => 'Gruppen / Kreise, Feste & Feiern' ) ),
 					$this->event_in( 4, '13', array( '_event_STATUS' => 'locked' ) ),
 				)
 			),
@@ -133,6 +134,64 @@ class FeedsTest extends Et_Data_Test_Case {
 		$this->assertCount( 1, $again->rounds );
 	}
 
+	public function test_full_pages_of_the_past_are_followed_by_the_next(): void {
+		$layer = $this->layer();
+		$week  = 'start=' . $this->day( -7 );
+		$first = array();
+		for ( $id = 1000; $id < 1300; $id++ ) {
+			$first[] = $this->event_in( -6, (string) $id );
+		}
+		$layer->answers[ $week ]                 = array( 200, $this->list_body( $first ) );
+		$layer->answers[ $this->second_page() ] = array( 200, $this->list_body( array( $this->event_in( -1, '2001' ), $this->event_in( -1, '2000' ) ) ) );
+		$set = Evangtermine_Feeds::events( $layer );
+		$ids = array_column( $set['past'], 'id' );
+		$this->assertCount( 300, $ids );
+		$this->assertSame( array( '1299', '2000', '2001' ), array_slice( $ids, -3 ), 'The latest events, equal starts by ID.' );
+		$this->assertCount( 2, $layer->rounds );
+		$this->assertCount( 1, $layer->rounds[1], 'Only the full list goes on.' );
+	}
+
+	public function test_a_failed_further_page_is_a_failure(): void {
+		$layer = $this->layer();
+		$layer->answers[ 'start=' . $this->day( -7 ) ]     = array( 200, $this->list_body( array_fill( 0, 300, $this->event_in( -6, '1000' ) ) ) );
+		$layer->answers[ $this->second_page() ] = array( 500, '' );
+		$this->assertNull( Evangtermine_Feeds::events( $layer ) );
+	}
+
+	public function test_a_full_page_of_coming_events_is_enough(): void {
+		$layer = $this->layer();
+		$layer->answers[ 'start=' . $this->day( 0 ) ] = array( 200, $this->list_body( array_fill( 0, 300, $this->event_in( 3, '11' ) ) ) );
+		$this->assertNotNull( Evangtermine_Feeds::events( $layer ) );
+		$this->assertCount( 1, $layer->rounds );
+	}
+
+	/**
+	 * Part of the address of the second page of the last week; longer than the text for the first page, so that it wins.
+	 */
+	private function second_page(): string {
+		return 'pageID=2&past=2&start=' . $this->day( -7 );
+	}
+
+	public function test_calendar_without_end_time_and_with_start_only(): void {
+		$layer = $this->layer();
+		$date  = $this->day( 5 );
+		$layer->answers[ 'start=' . $this->day( 0 ) ] = array(
+			200,
+			$this->list_body(
+				array(
+					$this->event_in( 4, '21', array( 'END_UHRZEIT' => '', 'END_RFC' => $this->day( 4 ) . 'T20:30:00.000+01:00' ) ),
+					$this->event_in( 5, '22', array( 'START_RFC' => '', 'END_RFC' => '' ) ),
+				)
+			),
+		);
+		$set = Evangtermine_Feeds::events( $layer );
+		$this->assertSame( array( '21', '22' ), array_column( $set['coming'], 'id' ) );
+		$ics = Evangtermine_Ical::build_all( array( array( $set['coming'][0], '' ), array( $set['coming'][1], '' ) ), 'X', 1 );
+		$this->assertStringNotContainsString( 'DTEND', $ics );
+		$start = ( new DateTimeImmutable( $date . ' 19:30:00', new DateTimeZone( 'Europe/Berlin' ) ) )->setTimezone( new DateTimeZone( 'UTC' ) );
+		$this->assertStringContainsString( 'DTSTART:' . $start->format( 'Ymd\THis\Z' ), $ics );
+	}
+
 	public function test_without_an_answer_there_is_no_set(): void {
 		$down = $this->make_layer();
 		$this->assertNull( Evangtermine_Feeds::events( $down ) );
@@ -152,12 +211,108 @@ class FeedsTest extends Et_Data_Test_Case {
 		$item = $feed->channel->item[0];
 		$this->assertStringStartsWith( 'Brot & <b>Wein</b> – Montag, ', (string) $item->title );
 		$this->assertStringContainsString( substr( $this->day( 3 ), 0, 4 ), (string) $item->title );
-		$this->assertSame( 'et-11@evangelische-termine', (string) $item->guid );
+		$this->assertSame( '44c0f164-3f80-5928-b5ac-27ffb0dd5de6', (string) $item->guid );
 		$this->assertSame( 'false', (string) $item->guid['isPermaLink'] );
 		$this->assertSame( 'Thu, 16 Jul 2026 15:49:00 +0200', (string) $item->pubDate ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Name in RSS.
 		$this->assertStringContainsString( '<p>Mit &lt;i&gt;Musik&lt;/i&gt;</p>', (string) $item->description );
 		$this->assertStringContainsString( '<p>Gemeindehaus</p>', (string) $item->description );
 		$this->assertStringStartsWith( 'https://example.test/termine/' . $this->day( 3 ), (string) $item->link );
+	}
+
+	public function test_rss_has_the_event_types_as_categories(): void {
+		$set  = Evangtermine_Feeds::events( $this->layer() );
+		$feed = simplexml_load_string( Evangtermine_Feeds::rss( $set ) );
+		$this->assertSame( array( 'Gruppen / Kreise', 'Feste & Feiern' ), array_map( 'strval', $feed->xpath( '//item[1]/category' ) ) );
+		$this->assertSame( array(), $feed->xpath( '//item[2]/category' ), '"keine Angabe" is no category.' );
+
+		// A set that an earlier version has stored.
+		unset( $set['coming'][0]['type'], $set['coming'][0]['image'] );
+		$feed = simplexml_load_string( Evangtermine_Feeds::rss( $set ) );
+		$this->assertCount( 2, $feed->channel->item );
+		$this->assertSame( array(), $feed->xpath( '//category' ) );
+	}
+
+	public function test_rss_has_the_stored_image_of_the_event(): void {
+		$dir = sys_get_temp_dir() . '/et-feed-test-' . uniqid();
+		mkdir( $dir . '/evangtermine', 0777, true );
+		Functions\when( 'wp_upload_dir' )->justReturn( array( 'basedir' => $dir, 'baseurl' => 'https://example.test/uploads', 'error' => false ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		$remote = 'https://www.evangelische-termine.de/Upload/a.png';
+		$file   = $dir . '/evangtermine/' . sha1( $remote ) . '.png';
+		file_put_contents( $file, 'image' );
+		Evangtermine_Imageproxy::resetRequestState();
+		$layer = $this->make_layer();
+		$image = array( '_event_IMAGE' => $remote, '_event_IMAGE_COPYRIGHTS' => 'A & B', '_event_IMAGE_LICENSE' => 'CC0' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$layer->answers[ 'start=' . $this->day( 0 ) ]   = array( 200, $this->list_body( array( $this->event_in( 3, '11', $image ), $this->event_in( 4, '12', array( '_event_IMAGE' => 'https://evil.example/b.png' ) + $image ) ) ) );
+		$layer->answers[ 'start=' . $this->day( -7 ) ]  = array( 200, '[]' );
+		$layer->answers[ 'start=' . $this->day( -30 ) ] = array( 200, '[]' );
+		$feed = simplexml_load_string( Evangtermine_Feeds::rss( Evangtermine_Feeds::events( $layer ) ) );
+		$this->remove_images( $dir );
+
+		$item = $feed->channel->item[0];
+		$this->assertSame( 'https://example.test/uploads/evangtermine/' . basename( $file ), (string) $item->enclosure['url'] );
+		$this->assertSame( '5', (string) $item->enclosure['length'] );
+		$this->assertSame( 'image/png', (string) $item->enclosure['type'] );
+		$this->assertStringEndsWith( '<p>Image: © A &amp; B · CC0</p>', (string) $item->description );
+		$this->assertCount( 0, $feed->channel->item[1]->enclosure, 'Never a link to another host.' );
+		$this->assertStringNotContainsString( 'Image:', (string) $feed->channel->item[1]->description );
+	}
+
+	public function test_images_follow_with_the_next_requests_also_after_broken_ones(): void {
+		$dir = sys_get_temp_dir() . '/et-feed-test-' . uniqid();
+		mkdir( $dir . '/evangtermine', 0777, true );
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		Functions\when( 'wp_upload_dir' )->justReturn( array( 'basedir' => $dir, 'baseurl' => 'https://example.test/uploads', 'error' => false ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		$failures = array();
+		Functions\when( 'get_transient' )->alias(
+			function ( $name ) use ( &$failures ) {
+				return isset( $failures[ $name ] ) ? 1 : false;
+			}
+		);
+		Functions\when( 'set_transient' )->alias(
+			function ( $name, $value, $ttl ) use ( &$failures ) {
+				$failures[ $name ] = $ttl;
+				return true;
+			}
+		);
+		Functions\when( 'wp_remote_get' )->returnArg();
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_remote_retrieve_response_code' )->alias(
+			function ( $url ) {
+				return false === strpos( $url, 'broken' ) ? 200 : 404;
+			}
+		);
+		Functions\when( 'wp_remote_retrieve_body' )->justReturn( base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Test image.
+		$set = array( 'time' => time(), 'past' => array(), 'coming' => array() ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+		foreach ( array( 'broken-1', 'broken-2', 'a', 'b', 'c' ) as $index => $name ) {
+			$base  = 'https://www.evangelische-termine.de/Upload/' . $name;
+			$event = Evangtermine_Eventmodel::normalise( $this->event_in( 3 + $index, (string) ( 20 + $index ), array( '_event_IMAGE' => $base . '.png', '_event_IMAGE_BIG' => $base . '-big.png', '_event_IMAGE_QUAD' => $base . '-quad.png', '_event_IMAGE_COPYRIGHTS' => 'Foto' ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short.
+			$set['coming'][] = $event;
+		}
+		$counts = array();
+		for ( $request = 0; $request < 3; $request++ ) {
+			// An hour later: the short pauses are over.
+			$failures = array_filter(
+				$failures,
+				static function ( $ttl ) {
+					return $ttl > 3600;
+				}
+			);
+			Evangtermine_Imageproxy::resetRequestState();
+			$feed     = simplexml_load_string( Evangtermine_Feeds::rss( $set ) );
+			$counts[] = count( $feed->xpath( '//enclosure' ) );
+			$this->assertSame( end( $counts ), substr_count( $feed->asXML(), 'Image: © Foto' ), 'The credit only with the image.' );
+		}
+		$this->remove_images( $dir );
+		$this->assertSame( array( 0, 2, 3 ), $counts );
+	}
+
+	private function remove_images( string $dir ): void {
+		foreach ( array_diff( scandir( $dir . '/evangtermine' ), array( '.', '..' ) ) as $name ) {
+			unlink( $dir . '/evangtermine/' . $name );
+		}
+		rmdir( $dir . '/evangtermine' );
+		rmdir( $dir );
 	}
 
 	public function test_calendar_has_past_events_and_the_uid_of_the_single_file(): void {

@@ -30,6 +30,7 @@ class Evangtermine_Feeds {
 	const DAYS_AHEAD = 365;
 	const DAYS_BACK  = 30;
 	const MAX_EVENTS = 300;
+	const MAX_PAGES  = 5;
 	const TTL        = 3600;
 	const TIMEOUT    = 10;
 
@@ -209,12 +210,14 @@ class Evangtermine_Feeds {
 		$today  = new DateTimeImmutable( 'today', new DateTimeZone( Evangtermine_Eventmodel::TIMEZONE ) );
 		$ranges = array(
 			array( 0, self::DAYS_AHEAD, array() ),
-			// The calendar sends the oldest events first and cuts the rest: the last week has its own request. It includes
+			// The calendar sends the oldest events first: the last week has its own request, and full pages of the past are
+			// followed by the next one, else the latest events would be missing. The last week includes
 			// today, because without `past` the events of today that are over are missing.
 			array( -7, 0, array( 'past' => 2 ) ),
 			array( -self::DAYS_BACK, -8, array( 'past' => 2 ) ),
 		);
 		$found = array();
+		$began = time();
 		foreach ( $scope->alternatives() as $alternative ) {
 			$lists = array();
 			foreach ( $ranges as $range ) {
@@ -231,21 +234,34 @@ class Evangtermine_Feeds {
 					$range[2]
 				);
 			}
-			foreach ( $layer->fetch_lists( $lists, self::TIMEOUT, self::TYPE ) as $list ) {
-				if ( null === $list ) {
-					return null;
+			for ( $page = 1; $page <= self::MAX_PAGES && ! empty( $lists ); $page++ ) {
+				if ( $page > 1 && time() - $began >= 2 * self::TIMEOUT ) {
+					break; // A reader waits: with a slow calendar the first page has to do.
 				}
-				foreach ( $list['events'] as $event ) {
-					if ( 'ok' === $event['status'] && ! $event['internal'] && '' !== (string) $event['title'] && '' !== Evangtermine_Eventpage::segment( $event ) ) {
-						$found[ $event['id'] ] = self::reduce( $event );
+				$next = array();
+				foreach ( $layer->fetch_lists( $lists, self::TIMEOUT, self::TYPE ) as $index => $list ) {
+					if ( null === $list ) {
+						return null;
+					}
+					foreach ( $list['events'] as $event ) {
+						if ( 'ok' === $event['status'] && ! $event['internal'] && '' !== (string) $event['title'] && '' !== Evangtermine_Eventpage::segment( $event ) ) {
+							$found[ $event['id'] ] = self::reduce( $event );
+						}
+					}
+					// Of the coming events the first page is enough: the set keeps the next ones.
+					if ( isset( $lists[ $index ]['past'] ) && $list['sent'] >= self::MAX_EVENTS ) {
+						$next[] = array_merge( $lists[ $index ], array( 'pageID' => $page + 1 ) );
 					}
 				}
+				$lists = $next;
 			}
 		}
 		uasort(
 			$found,
 			static function ( $a, $b ) {
-				return strcmp( $a['start_date'] . $a['start_rfc'], $b['start_date'] . $b['start_rfc'] );
+				$order = strcmp( $a['start_date'] . $a['start_rfc'], $b['start_date'] . $b['start_rfc'] );
+				// PHP 7.4 does not keep the order of equal entries, and the ETag must not change without a reason.
+				return 0 === $order ? (int) $a['id'] - (int) $b['id'] : $order;
 			}
 		);
 		$now    = time();
@@ -272,8 +288,9 @@ class Evangtermine_Feeds {
 	 * @return array
 	 */
 	private static function reduce( array $event ) {
-		$small          = array_intersect_key( $event, array_flip( array( 'id', 'title', 'subtitle', 'description_short', 'date_text', 'start_date', 'start_rfc', 'end_rfc', 'all_day', 'mode', 'status', 'modified' ) ) );
+		$small          = array_intersect_key( $event, array_flip( array( 'id', 'title', 'subtitle', 'description_short', 'date_text', 'start_date', 'start_rfc', 'end_rfc', 'end_time', 'all_day', 'mode', 'status', 'modified', 'type' ) ) );
 		$small['place'] = array_intersect_key( $event['place'], array_flip( array( 'name', 'street', 'zip', 'city', 'lat', 'lng' ) ) );
+		$small['image'] = array_intersect_key( $event['image'], array_flip( array( 'url', 'big', 'square', 'copyright', 'license' ) ) );
 		return $small;
 	}
 
@@ -330,8 +347,16 @@ class Evangtermine_Feeds {
 			}
 			$when    = Evangtermine_Eventmodel::date_with_year( $event );
 			$changed = Evangtermine_Sitemap::timestamp( $event['modified'] );
-			$text    = '';
-			foreach ( array( $when, Evangtermine_Ical::place_text( $event['place'] ), $event['subtitle'], $event['description_short'] ) as $part ) {
+			// A set stored before the update has no image and no type. The proxy loads a few new images with each request, the next
+			// events first; the others follow with the next requests (D73).
+			$image  = isset( $event['image'] ) ? $event['image'] : array();
+			$url    = Evangtermine_Imageproxy::getUrlForVariant( $image );
+			$file   = '' === $url ? null : Evangtermine_Imageproxy::getFileInfo( $url );
+			$credit = null === $file ? '' : Evangtermine_Imageproxy::getCredit( $image );
+			/* translators: %s: copyright and licence of the image */
+			$credit = '' === $credit ? '' : sprintf( __( 'Image: %s', 'evangtermine' ), $credit );
+			$text   = '';
+			foreach ( array( $when, Evangtermine_Ical::place_text( $event['place'] ), $event['subtitle'], $event['description_short'], $credit ) as $part ) {
 				$text .= '' === (string) $part ? '' : '<p>' . nl2br( esc_html( $part ) ) . '</p>';
 			}
 			$lines[] = '<item>';
@@ -339,7 +364,17 @@ class Evangtermine_Feeds {
 			$lines[] = '<link>' . self::xml( Evangtermine_Eventpage::url_for( $event ) ) . '</link>';
 			$lines[] = '<guid isPermaLink="false">' . self::xml( Evangtermine_Ical::uid( $event ) ) . '</guid>';
 			if ( $changed > 0 ) {
+				// Not the start of the event: a date in the future hides items or moves the most distant event to the top (D71).
 				$lines[] = '<pubDate>' . $date( $changed ) . '</pubDate>';
+			}
+			foreach ( Evangtermine_Eventmodel::split_list( isset( $event['type'] ) ? $event['type'] : '' ) as $type ) {
+				// The calendar sends "keine Angabe" for no value.
+				if ( ! Evangtermine_Eventfields::is_empty( 'Kategorie', $type ) ) {
+					$lines[] = '<category>' . self::xml( $type ) . '</category>';
+				}
+			}
+			if ( null !== $file ) {
+				$lines[] = '<enclosure url="' . self::xml( $url ) . '" length="' . (int) $file['length'] . '" type="' . self::xml( $file['type'] ) . '"/>';
 			}
 			$lines[] = '<description>' . self::xml( $text ) . '</description>';
 			$lines[] = '</item>';
