@@ -54,7 +54,7 @@ function et_e2e_config() {
 			// IDs of events that were deleted, and new titles by ID, since the start of the test.
 			'deleted' => array(),
 			'titles'  => array(),
-			// true: 1001, 1006 and 1008 are dates of one series; 1008 is in the future (#312).
+			// true: 1001, 1006 and 1008 are dates of one series; 1008 is in the future (#312). "dates": et_e2e_series_events() (#321).
 			'series'  => false,
 			// true: the site is updated to 4.0.0 (issue #123).
 			'upgrade' => false,
@@ -287,7 +287,7 @@ function et_e2e_events() {
 	$result = array();
 	$config = et_e2e_config();
 	foreach ( $events as $fields ) {
-		if ( $config['series'] && in_array( $fields['ID'], array( '1001', '1006', '1008' ), true ) ) {
+		if ( true === $config['series'] && in_array( $fields['ID'], array( '1001', '1006', '1008' ), true ) ) {
 			$fields['_event_ID'] = '2001';
 			if ( '1008' === $fields['ID'] ) {
 				$fields['START']     = '2036-12-06 14:30:00';
@@ -424,9 +424,9 @@ function et_e2e_extra_events() {
  * @return string
  */
 function et_e2e_event_json( $id ) {
-	foreach ( array_merge( et_e2e_events(), et_e2e_extra_events() ) as $fields ) {
+	$config = et_e2e_config();
+	foreach ( array_merge( et_e2e_events(), et_e2e_extra_events(), 'dates' === $config['series'] ? et_e2e_series_events() : array() ) as $fields ) {
 		if ( $id === $fields['ID'] ) {
-			$config = et_e2e_config();
 			if ( in_array( $id, array_map( 'strval', (array) $config['deleted'] ), true ) ) {
 				break;
 			}
@@ -493,6 +493,91 @@ function et_e2e_sitemap_json( $start ) {
 		);
 	}
 	return wp_json_encode( $items );
+}
+
+/**
+ * Dates of the series for the setting `series: "dates"` (issue #321). They follow the current day.
+ *
+ * Organiser 952: 6001, 6002 and the past 6005, 6006 (`_event_ID` 3001), the detached 6003 in another place (3002) and the
+ * cancelled 6004 (3003), all "Kirchenkaffee"; the internal 6009 and 6010 (3020); 6011, the only date of 3030. Organiser
+ * 988: 6007 and 6008 (3010) with the same title.
+ *
+ * @return array List of field arrays in the order of their start.
+ */
+function et_e2e_series_events() {
+	$place  = array( '_place_NAME' => 'Friedenskirche' );
+	$other  = array( '_user_ID' => '988', '_user_REALNAME' => 'Dekanat Nebenstadt' );
+	$intern = array( '_event_TITLE' => 'Teamsitzung', '_event_DESTINATION' => 'intern' );
+	$dates  = array(
+		array( '6006', -14, '3001', array() ),
+		array( '6005', -7, '3001', array() ),
+		array( '6001', 7, '3001', array() ),
+		array( '6007', 8, '3010', $other ),
+		array( '6009', 9, '3020', $intern ),
+		array( '6011', 10, '3030', array( '_event_TITLE' => 'Gemeindefest' ) ),
+		array( '6002', 14, '3001', array() ),
+		array( '6008', 15, '3010', $other ),
+		array( '6010', 16, '3020', $intern ),
+		array( '6003', 21, '3002', $place ),
+		array( '6004', 28, '3003', array( '_event_TITLE' => 'entfällt: Kirchenkaffee' ) ),
+	);
+	$names  = array( 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag' );
+	$events = array();
+	foreach ( $dates as $date ) {
+		$start    = ( new DateTimeImmutable( 'today 15:00', new DateTimeZone( 'Europe/Berlin' ) ) )->modify( $date[1] . ' days' );
+		$events[] = array_merge(
+			array(
+				'ID'                      => $date[0],
+				'START'                   => $start->format( 'Y-m-d H:i:s' ),
+				'START_RFC'               => $start->format( 'Y-m-d\TH:i:s.000P' ),
+				'END_RFC'                 => $start->modify( '+2 hours' )->format( 'Y-m-d\TH:i:s.000P' ),
+				'DATUM'                   => $names[ (int) $start->format( 'w' ) ] . $start->format( ', j.n. ' ) . '15-17 Uhr',
+				'MODE'                    => 'vonbis',
+				'allDay'                  => '',
+				'_event_ID'               => $date[2],
+				'_event_STATUS'           => 'ok',
+				'_event_HIGHLIGHT'        => 'low',
+				'_event_TITLE'            => 'Kirchenkaffee',
+				'_event_LONG_DESCRIPTION' => 'Kaffee und Gespräche nach dem Gottesdienst.',
+				'_event_MODIFIED'         => '16.07.2026 15:49',
+				'_place_ID'               => '501',
+				'_place_NAME'             => 'Gemeindehaus Musterstadt',
+				'_place_CITY'             => 'Musterstadt',
+				'_user_ID'                => '952',
+				'_user_REALNAME'          => 'Evang.-Luth. Kirchengemeinde Musterstadt',
+			),
+			$date[3]
+		);
+	}
+	return $events;
+}
+
+/**
+ * Answer to a list request for these dates: organisers, internal dates, one day, a range and pages like the calendar. Without
+ * `past=2` only the dates that are not over.
+ *
+ * @param array $query Query parameters.
+ * @return string
+ */
+function et_e2e_series_json( $query ) {
+	$get   = static function ( $key, $default = '' ) use ( $query ) {
+		return isset( $query[ $key ] ) && is_scalar( $query[ $key ] ) ? (string) $query[ $key ] : $default;
+	};
+	$day   = implode( '-', array_reverse( explode( '.', $get( 'date' ) ) ) );
+	$items = array();
+	foreach ( et_e2e_series_events() as $fields ) {
+		$date = substr( $fields['START'], 0, 10 );
+		if ( ! in_array( $fields['_user_ID'], explode( ',', $get( 'vid' ) ), true )
+			|| ( isset( $fields['_event_DESTINATION'] ) && ! in_array( $get( 'dest' ), array( 'all', 'intern' ), true ) )
+			|| ( '' !== $day && $day !== $date )
+			|| $date < $get( 'start', '0' ) || $date > $get( 'end', '9999' )
+			|| ( '2' !== $get( 'past' ) && $date < gmdate( 'Y-m-d' ) ) ) {
+			continue;
+		}
+		$items[] = array( 'Veranstaltung' => $fields );
+	}
+	$size = max( 1, (int) $get( 'itemsPerPage', '20' ) );
+	return wp_json_encode( array_slice( $items, ( max( 1, (int) $get( 'pageID' ) ) - 1 ) * $size, $size ) );
 }
 
 /**
@@ -598,6 +683,9 @@ function et_e2e_response_body( $module, $query, $from_data_layer = false ) {
 	// Single event (issue #110): `json?ID=<ID>`; the day list of the scope check has a date.
 	if ( 'json' === $module && '' !== $get( 'ID' ) ) {
 		return et_e2e_event_json( $get( 'ID' ) );
+	}
+	if ( 'json' === $module && $from_data_layer && 'dates' === et_e2e_config()['series'] ) {
+		return et_e2e_series_json( $query );
 	}
 	if ( 'json' === $module && '' !== $get( 'date' ) ) {
 		return et_e2e_day_json( $query );
@@ -881,7 +969,7 @@ function et_e2e_set_options( $options ) {
 			delete_option( $name ); // As before the first request of a version that stores it.
 			continue;
 		}
-		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_map', 'evangtermine_feed_links', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots' ), true ) ) {
+		if ( in_array( $name, array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_map', 'evangtermine_series', 'evangtermine_feed_links', 'evangtermine_version', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_internal_robots' ), true ) ) {
 			update_option( $name, is_array( $value ) ? $value : (string) $value );
 		}
 	}
@@ -1170,7 +1258,7 @@ function et_e2e_control() {
 			wp_cache_flush();
 			et_e2e_empty_language_packs();
 			update_option( 'vid', '1474' );
-			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_map', 'evangtermine_feed_links', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
+			foreach ( array( 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_seo_notice_dismissed', 'evangtermine_sitemap_state', 'evangtermine_sitemap_set', 'evangtermine_sitemap_series', 'evangtermine_popup', 'evangtermine_matomo', 'evangtermine_google_maps', 'evangtermine_map', 'evangtermine_series', 'evangtermine_feed_links', 'evangtermine_upgrade', 'evangtermine_calendar_page', 'evangtermine_base_view', 'evangtermine_calendar_found', 'evangtermine_internal_robots' ) as $name ) {
 				delete_option( $name );
 			}
 			et_e2e_set_options( $options );

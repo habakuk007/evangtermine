@@ -142,6 +142,7 @@ class Evangtermine_Eventpopup {
 		if ( 200 !== $status ) {
 			return self::error( $status );
 		}
+		$series   = Evangtermine_Series::of_event( $result['event'] );
 		$html     = Evangtermine_Eventdetail::render(
 			$result['event'],
 			array(
@@ -149,7 +150,8 @@ class Evangtermine_Eventpopup {
 				'back'             => false,
 				'show_title'       => false,
 				'url'              => $url,
-				'dates'            => Evangtermine_Series::dates( $result['event'] ),
+				'dates'            => $series['dates'],
+				'series_url'       => null === $series['series'] ? '' : Evangtermine_Seriespage::url_for( $series['series'] ),
 				'ical_url'         => $url . 'ical/',
 				'calendar_url'     => Evangtermine_Basepage::calendar_url(),
 				'second_organiser' => Evangtermine_Scope::from_options()->second_organiser( $result['event'] ),

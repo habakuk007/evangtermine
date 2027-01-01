@@ -41,9 +41,9 @@ class Evangtermine_Eventpage {
 	const SEGMENT_PATTERN = '/^(\d{4}-\d{2}-\d{2})-(?:([a-z0-9-]*?)-)?([0-9]{1,12})$/iD';
 
 	/**
-	 * Raise it when add_rules() here or in Evangtermine_Feeds changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
+	 * Raise it when add_rules() here, in Evangtermine_Feeds or in Evangtermine_Seriespage changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
 	 */
-	const RULES_VERSION = 3;
+	const RULES_VERSION = 4;
 
 	/**
 	 * Pattern of the short address: the ID alone. At least five digits: `/<page>/2/` is a part of a page and `/<page>/2026/` can be a year archive.
@@ -261,6 +261,9 @@ class Evangtermine_Eventpage {
 			return;
 		}
 		$segment = (string) get_query_var( self::QUERY_EVENT );
+		if ( '' === $segment && Evangtermine_Seriespage::handle() ) {
+			return;
+		}
 		if ( '' === $segment ) {
 			self::redirect_legacy_link();
 			self::redirect_base_page();
@@ -298,7 +301,7 @@ class Evangtermine_Eventpage {
 	 *
 	 * @return bool
 	 */
-	private static function is_base_page() {
+	public static function is_base_page() {
 		$id = Evangtermine_Basepage::page_id();
 		return $id > 0 && is_page( $id );
 	}
@@ -415,13 +418,13 @@ class Evangtermine_Eventpage {
 	 * @param string $url Target URL.
 	 * @return string
 	 */
-	private static function keep_query( $url ) {
+	public static function keep_query( $url ) {
 		$query = isset( $_SERVER['QUERY_STRING'] ) ? wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed and rebuilt below.
 		if ( ! is_string( $query ) || '' === $query ) {
 			return $url;
 		}
 		parse_str( $query, $args );
-		unset( $args[ self::QUERY_EVENT ], $args[ self::QUERY_ICAL ], $args['etID'], $args['p'], $args['page_id'], $args['pagename'] );
+		unset( $args[ self::QUERY_EVENT ], $args[ self::QUERY_ICAL ], $args[ Evangtermine_Seriespage::QUERY ], $args['etID'], $args['p'], $args['page_id'], $args['pagename'] );
 		// Plain keys only: add_query_arg() does not encode keys, and a decoded key could carry a separator.
 		foreach ( array_keys( $args ) as $key ) {
 			if ( ! preg_match( '/^[A-Za-z0-9_-]+$/D', (string) $key ) ) {
@@ -480,7 +483,7 @@ class Evangtermine_Eventpage {
 	 * @param int $status HTTP status.
 	 * @return void
 	 */
-	private static function send_status( $status ) {
+	public static function send_status( $status ) {
 		global $wp_query;
 		if ( 404 === $status ) {
 			$wp_query->set_404();
@@ -594,7 +597,7 @@ class Evangtermine_Eventpage {
 	 * @return bool
 	 */
 	public static function is_empty_base_page() {
-		return null === self::$context && self::is_enabled() && self::is_base_page();
+		return null === self::$context && 0 === Evangtermine_Seriespage::get_status() && self::is_enabled() && self::is_base_page();
 	}
 
 	/**
@@ -628,19 +631,27 @@ class Evangtermine_Eventpage {
 		}
 		$status = self::get_status();
 		Evangtermine_Listview::enqueue_event_style();
+		if ( 200 === Evangtermine_Seriespage::get_status() ) {
+			return Evangtermine_Seriespage::render();
+		}
+		if ( 0 === $status ) {
+			$status = Evangtermine_Seriespage::get_status(); // Without a page of the series: the same notes as for an event.
+		}
 		if ( $status > 0 ) {
 			// Print button, and going back to the list after a reload of the address that the popup had set.
 			Evangtermine_Listview::enqueue_popup_script();
 		}
 		if ( 200 === $status ) {
 			$context = self::get_current();
+			$series  = Evangtermine_Series::of_event( $context['event'] );
 			return Evangtermine_Eventdetail::render(
 				$context['event'],
 				array(
 					'title_level'      => 1,
 					'show_title'       => false,
 					'url'              => $context['url'],
-					'dates'            => Evangtermine_Series::dates( $context['event'] ),
+					'dates'            => $series['dates'],
+					'series_url'       => null === $series['series'] ? '' : Evangtermine_Seriespage::url_for( $series['series'] ),
 					'ical_url'         => $context['ical_url'],
 					'calendar_url'     => Evangtermine_Basepage::calendar_url(),
 					'second_organiser' => Evangtermine_Scope::from_options()->second_organiser( $context['event'] ),

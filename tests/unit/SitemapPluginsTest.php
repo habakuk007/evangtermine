@@ -159,9 +159,10 @@ class SitemapPluginsTest extends Et_Test_Case {
 		}
 	}
 
-	public function test_the_plugin_itself_has_the_set_of_events(): void {
-		$this->assertSame( array( 'events' ), array_keys( $this->sets ) );
+	public function test_the_plugin_itself_has_the_sets_of_events_and_series(): void {
+		$this->assertSame( array( 'events', 'series' ), array_keys( $this->sets ) );
 		$this->assertTrue( is_callable( $this->sets['events'] ) );
+		$this->assertTrue( is_callable( $this->sets['series'] ) );
 	}
 
 	public function test_files_are_split_per_set(): void {
@@ -187,6 +188,7 @@ class SitemapPluginsTest extends Et_Test_Case {
 		);
 		$this->assertSame( array( $this->url( 'e3', 0 ) ), Evangtermine_Sitemap::file_urls( 'events', 2, 2 ) );
 		$this->assertSame( array(), Evangtermine_Sitemap::file_urls( 'other', 1, 2 ) );
+		$this->assertSame( array(), Evangtermine_Sitemap::file_urls( 'events', PHP_INT_MAX, 2000 ), 'A huge number is no error.' );
 		$this->assertSame( 2000, Evangtermine_Sitemap::per_file( 50000 ) );
 		$this->assertSame( 1, Evangtermine_Sitemap::per_file( 0 ) );
 		$this->assertSame( 'series', Evangtermine_Sitemap::key_of( 'evangtermine-series' ) );

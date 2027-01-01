@@ -29,7 +29,12 @@ class Evangtermine_Datalayer {
 	const TIMEOUT_EVENT = 3;
 	const TIMEOUT_DAY   = 3;
 
-	const RETRY_DATES            = 300;
+	const RETRY_DATES = 300;
+	// Dates of an organizer (get_date_lists()). 300 dates took the calendar 1.2 to 1.8 seconds (measured 2026-12-27 and 2027-01-01).
+	const DATES_PER_PAGE         = 300;
+	const DATE_STEP              = 3;
+	const MAX_DATE_PAGES         = 34; // About 10,000 dates, as many as the sitemap has.
+	const DATES_BUDGET           = 10;
 	const MAX_ITEMS_PER_PAGE     = 3000;
 	const DEFAULT_ITEMS_PER_PAGE = 20;
 	const MAX_EVENT_FILL         = 100;
@@ -427,21 +432,91 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Dates of an organizer with the few fields that a link needs: a small cache entry, and no entries for single events.
+	 * All dates of several lists, each list read in pages of DATES_PER_PAGE, with the few fields that the series need (date_fields()).
 	 *
-	 * @param array $params Query parameters.
-	 * @param array $opts   Options as for get_list().
-	 * @return array Result; data is a list of array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date' ).
+	 * The first pages of all lists are requested at the same time. A list that goes on is read DATE_STEP pages at a time: nobody
+	 * waits for one page after the other, and the calendar answers a page behind the end quickly. Every page is cached on
+	 * its own, so a reading that was too slow goes on where it stopped with the next page view.
+	 *
+	 * @param array[] $lists Query parameters of each list, without `itemsPerPage` and `pageID`.
+	 * @param array   $opts  Options as for get_list(), also `timeout` (of a request) and `budget` (no further pages after this time), both in seconds.
+	 * @return array[] For each key of `$lists` a result; data is a list of dates. Incomplete lists are an error (`slow`: only the time was over).
 	 */
-	public function get_dates( array $params, array $opts = array() ) {
-		$job     = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', self::TIMEOUT_DAY, Evangtermine_Datacache::ttl_list(), $this->stale_ttl( $opts ) );
-		$results = $this->resolve( array( 'dates' => $job ), $opts );
-		$result  = $results['dates'];
-		if ( self::STATUS_OK === $result['status'] && $result['stale'] ) {
-			// The calendar did not answer: the known dates count as fresh for some minutes, so the next page views do not wait for an optional part.
-			Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $result['data'], self::RETRY_DATES, 0 );
+	public function get_date_lists( array $lists, array $opts = array() ) {
+		$timeout = isset( $opts['timeout'] ) ? (int) $opts['timeout'] : self::TIMEOUT_LIST;
+		$budget  = isset( $opts['budget'] ) ? (int) $opts['budget'] : self::DATES_BUDGET;
+		$began   = microtime( true );
+		$found   = array_fill_keys( array_keys( $lists ), array() );
+		$results = array();
+		$open    = $lists;
+		$step    = 1;
+		$ttl     = empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor();
+		for ( $page = 1; ! empty( $open ) && $page <= self::MAX_DATE_PAGES; $page += $step, $step = self::DATE_STEP ) {
+			if ( $page > 1 && microtime( true ) - $began >= $budget ) {
+				foreach ( array_keys( $open ) as $key ) {
+					$results[ $key ]         = $this->result( self::STATUS_ERROR );
+					$results[ $key ]['slow'] = true;
+				}
+				// The lists that are complete already get their result below.
+				$open = array();
+				break;
+			}
+			$jobs = array();
+			foreach ( $open as $key => $params ) {
+				// The range of past dates changes every day, so an older copy is never read again.
+				$stale = isset( $params['end'] ) ? min( Evangtermine_Datacache::STALE_TTL_RANGE, $this->stale_ttl( $opts ) ) : $this->stale_ttl( $opts );
+				for ( $number = $page; $number < $page + $step; $number++ ) {
+					$params['itemsPerPage'] = self::DATES_PER_PAGE;
+					if ( $number > 1 ) {
+						$params['pageID'] = $number;
+					}
+					$jobs[ $key . '-' . $number ] = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', $timeout, $ttl, $stale );
+				}
+			}
+			$answers = $this->resolve( $jobs, $opts );
+			foreach ( array_keys( $open ) as $key ) {
+				for ( $number = $page; $number < $page + $step; $number++ ) {
+					$answer = $answers[ $key . '-' . $number ];
+					if ( self::STATUS_OK !== $answer['status'] ) {
+						$results[ $key ] = $answer;
+						unset( $open[ $key ] );
+						break;
+					}
+					if ( $answer['stale'] ) {
+						// The calendar did not answer: the known dates count as fresh for some minutes, so the next page views do not wait again.
+						$job = $jobs[ $key . '-' . $number ];
+						Evangtermine_Datacache::store( $job['type'], $job['cache_id'], $answer['data'], self::RETRY_DATES, 0 );
+					}
+					$found[ $key ] = array_merge( $found[ $key ], $answer['data']['dates'] );
+					if ( $answer['data']['sent'] < self::DATES_PER_PAGE ) {
+						unset( $open[ $key ] );
+						break;
+					}
+				}
+			}
 		}
-		return $result;
+		foreach ( array_keys( $open ) as $key ) {
+			$results[ $key ] = $this->result( self::STATUS_ERROR );
+		}
+		foreach ( $found as $key => $dates ) {
+			if ( ! isset( $results[ $key ] ) ) {
+				$results[ $key ] = $this->result( self::STATUS_OK, $dates );
+			}
+		}
+		return array_replace( $lists, $results );
+	}
+
+	/**
+	 * The fields of an event that a series needs: a whole event has several KB.
+	 *
+	 * @param array $event Normalised event.
+	 * @return array
+	 */
+	public static function date_fields( array $event ) {
+		$small          = array_intersect_key( $event, array_flip( array( 'id', 'event_id', 'title', 'subtitle', 'status', 'internal', 'mode', 'all_day', 'start_rfc', 'end_rfc', 'end_time', 'start_date', 'date_text', 'sunday', 'modified' ) ) );
+		$small['owner'] = isset( $event['organiser']['id'] ) ? (string) $event['organiser']['id'] : '';
+		$small['place'] = array_intersect_key( isset( $event['place'] ) ? (array) $event['place'] : array(), array_flip( array( 'name', 'city' ) ) );
+		return $small;
 	}
 
 	/**
@@ -687,7 +762,7 @@ class Evangtermine_Datalayer {
 	}
 
 	/**
-	 * Parses a list for get_dates().
+	 * Parses a page of get_date_lists().
 	 *
 	 * @param string $body Response body.
 	 * @return array
@@ -695,10 +770,10 @@ class Evangtermine_Datalayer {
 	private function parse_dates( $body ) {
 		$parsed = $this->parse_list( $body );
 		if ( 'ok' === $parsed['kind'] ) {
-			$fields = array_flip( array( 'id', 'event_id', 'title', 'status', 'start_rfc', 'start_date', 'sunday' ) );
-			foreach ( $parsed['data'] as $index => $event ) {
-				$parsed['data'][ $index ] = array_map( 'strval', array_intersect_key( $event, $fields ) );
-			}
+			$parsed['data'] = array(
+				'sent'  => $parsed['sent'],
+				'dates' => array_map( array( __CLASS__, 'date_fields' ), $parsed['data'] ),
+			);
 		}
 		return $parsed;
 	}

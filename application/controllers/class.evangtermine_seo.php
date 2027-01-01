@@ -65,6 +65,7 @@ class Evangtermine_Seo {
 	 */
 	public static function register() {
 		add_action( 'evangtermine_event_page', array( __CLASS__, 'on_event_page' ), 10, 2 );
+		add_action( 'evangtermine_series_page', array( __CLASS__, 'on_series_page' ), 10, 2 );
 		// After the redirects and the status of the event pages (priority 1).
 		add_action( 'template_redirect', array( __CLASS__, 'send_noindex_header' ), 20 );
 
@@ -128,7 +129,7 @@ class Evangtermine_Seo {
 
 	/**
 	 * Whether the current page must not be indexed: the base page without an event, a list with an active filter or search,
-	 * the page of an internal event (setting), and every event page while an unsupported SEO plugin is active (it prints the
+	 * the page of an internal event or series (setting), and every event page while an unsupported SEO plugin is active (it prints the
 	 * canonical of the base page).
 	 *
 	 * @return bool
@@ -138,6 +139,8 @@ class Evangtermine_Seo {
 			return true;
 		}
 		$current = Evangtermine_Eventpage::get_current();
+		// The page of a series has the same rules: `event` is the one that gives it its content.
+		$current = null === $current ? Evangtermine_Seriespage::get_current() : $current;
 		if ( null !== $current && ! empty( $current['event']['internal'] ) && ! self::index_internal() ) {
 			return true;
 		}
@@ -230,18 +233,53 @@ class Evangtermine_Seo {
 		if ( ! empty( self::unsupported_plugins() ) || empty( $event['id'] ) || '' === (string) $event['title'] ) {
 			return;
 		}
-		self::quiet_other_plugins();
-		$args   = array(
-			'url'       => $context['url'],
+		self::connect( Evangtermine_Eventhead::build( $event, self::head_context( $context['url'] ) ), (string) $event['title'], $context['url'] );
+	}
+
+	/**
+	 * Hook evangtermine_series_page: the same for the page of a series.
+	 *
+	 * @param array $series  Series, see Evangtermine_Series.
+	 * @param array $context Context of the page (`url`, `event`).
+	 * @return void
+	 */
+	public static function on_series_page( $series, $context ) {
+		if ( ! empty( self::unsupported_plugins() ) || '' === (string) $series['title'] ) {
+			return;
+		}
+		self::connect( Evangtermine_Eventhead::build_series( $series, $context['event'], self::head_context( $context['url'] ) ), (string) $series['title'], $context['url'] );
+	}
+
+	/**
+	 * Page context for Evangtermine_Eventhead.
+	 *
+	 * @param string $url Address of the page.
+	 * @return array
+	 */
+	private static function head_context( $url ) {
+		return array(
+			'url'       => $url,
 			'site_name' => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
 			'trail'     => self::trail(),
 		);
+	}
+
+	/**
+	 * Hands the values over to core or to the active SEO plugin.
+	 *
+	 * @param array  $values Values, see Evangtermine_Eventhead::build().
+	 * @param string $title  Title if the values have none.
+	 * @param string $url    Address of the page.
+	 * @return void
+	 */
+	private static function connect( array $values, $title, $url ) {
+		self::quiet_other_plugins();
 		$active = self::active_plugins();
 		if ( empty( $active ) ) {
 			add_action(
 				'wp_head',
-				static function () use ( $event, $args ) {
-					echo Evangtermine_Eventhead::render( $event, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in render().
+				static function () use ( $values ) {
+					echo Evangtermine_Eventhead::html( $values ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in html().
 				},
 				1
 			);
@@ -251,15 +289,16 @@ class Evangtermine_Seo {
 		self::$head      = array_merge(
 			// The filter `evangtermine_event_head` can leave out entries.
 			array(
-				'title'       => (string) $event['title'],
+				'title'       => $title,
 				'description' => '',
 				'meta'        => array(),
 				'jsonld'      => array(),
 			),
-			Evangtermine_Eventhead::build( $event, $args ),
+			$values,
 			array(
-				'url'  => $context['url'],
-				'base' => (string) get_permalink( Evangtermine_Basepage::page_id() ),
+				'crumb' => isset( $values['crumb'] ) && is_string( $values['crumb'] ) ? $values['crumb'] : ( isset( $values['title'] ) ? $values['title'] : $title ),
+				'url'   => $url,
+				'base'  => (string) get_permalink( Evangtermine_Basepage::page_id() ),
 			)
 		);
 		// After the output of the SEO plugins.
@@ -428,7 +467,7 @@ class Evangtermine_Seo {
 		array_pop( $links );
 		$links[] = array(
 			'url'  => self::$head['url'],
-			'text' => esc_html( self::$head['title'] ),
+			'text' => esc_html( self::$head['crumb'] ),
 		);
 		return $links;
 	}
@@ -483,7 +522,7 @@ class Evangtermine_Seo {
 			return $crumbs;
 		}
 		array_pop( $crumbs );
-		$crumbs[] = array( self::$head['title'], self::$head['url'] );
+		$crumbs[] = array( self::$head['crumb'], self::$head['url'] );
 		return $crumbs;
 	}
 
@@ -573,9 +612,9 @@ class Evangtermine_Seo {
 			$keys = array_keys( $node['itemListElement'] );
 			$last = end( $keys );
 			if ( isset( $node['itemListElement'][ $last ]['item'] ) && is_array( $node['itemListElement'][ $last ]['item'] ) ) {
-				$node['itemListElement'][ $last ]['item']['name'] = self::schema_text( self::$head['title'] );
+				$node['itemListElement'][ $last ]['item']['name'] = self::schema_text( self::$head['crumb'] );
 			} elseif ( is_array( $node['itemListElement'][ $last ] ) ) {
-				$node['itemListElement'][ $last ]['name'] = self::schema_text( self::$head['title'] );
+				$node['itemListElement'][ $last ]['name'] = self::schema_text( self::$head['crumb'] );
 			}
 		}
 		return $node;

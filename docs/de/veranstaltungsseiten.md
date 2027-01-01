@@ -101,7 +101,7 @@ Die Seite und das Pop-up zeigen den Termin in derselben Reihenfolge:
 - **Oben** stehen Titel und Untertitel, das Datum mit einem Kalenderblatt, der Ort und das Bild mit Urheber und Lizenz. Bei einem Highlight leuchtet das Kalenderblatt golden. Auf breiten Bildschirmen fließt der Text um das Bild, auf dem Smartphone steht das Bild zwischen diesen Angaben und der Beschreibung.
 - **Kurzbeschreibung:** Sie ist größer als der Text darunter. Bis 80 Zeichen in einer Zeile ist sie auch fett und wirkt wie eine kleine Überschrift.
 - **Ausführliche Beschreibung** und weitere Angaben, siehe unten.
-- **Weitere Termine:** Hat der Termin im Kalender mehrere Daten, stehen hier bis zu fünf kommende als Links. Vergangene erscheinen nicht.
+- **Weitere Termine:** Hat der Termin im Kalender mehrere Daten, stehen hier bis zu fünf kommende als Links. Vergangene erscheinen nicht. Darunter führt ein Link zur [Seite der Reihe](#seiten-der-veranstaltungsreihen).
 - **Ort und Kontakt**, mit einer [Karte](#karte-des-ortes) und Links zu OpenStreetMap und Google Maps. Von dort wird nichts geladen, bevor Besucher klicken. Die Karte und den Link zu Google Maps schalten Sie in den [Einstellungen](einstellungen.md) bei „Karte des Ortes“ aus.
 - **Veröffentlicht von:** der Veranstalter mit seinen Angaben aus dem Kalender.
 
@@ -174,6 +174,25 @@ Ein Klick auf einen Termin öffnet ihn auf breiten Bildschirmen in einem Pop-up 
 | Immer als Seite | Immer die Seite |
 
 Die Adresszeile zeigt bei geöffnetem Pop-up die Adresse des Termins, und die Zurück-Taste schließt es. In der Titelzeile stehen „Als eigene Seite öffnen“ und „Link kopieren“. Rechtsklick und mittlere Maustaste öffnen wie gewohnt die Seite. Termine ohne eigene Seite öffnen auch auf dem Smartphone im Pop-up. Bei „Immer als Seite“ führt ihr Link direkt zum Kalender; der Browser der Besucher ruft dann den Kalenderserver auf.
+
+## Seiten der Veranstaltungsreihen
+
+Seit Version 4.2 hat auch jede Veranstaltungsreihe eine eigene Seite mit allen Terminen, zum Beispiel `/veranstaltung/reihe/stammtisch-3123-2567671/`. Beschreibung, Bild und Kontakt stehen dort einmal. Darunter folgen die kommenden Termine mit ihrem Ort. Die Termine der letzten zwölf Monate sind eingeklappt. Die Seite und das Pop-up eines Termins verlinken die Reihe.
+
+**Was eine Reihe ist:** eine Veranstaltung, die im Kalender mindestens zwei Termine hat. Bekommt ein einzelner Termin einen anderen Ort oder fällt er aus, trennt der Kalender ihn ab. Das Plugin ordnet ihn der Reihe wieder zu, wenn Veranstalter und Titel gleich sind. „entfällt:“ oder „abgesagt:“ vor dem Titel stört dabei nicht; die Liste zeigt es am Termin an. Ändern Sie den Titel eines abgetrennten Termins sonst nicht, damit er in der Reihe bleibt.
+
+Nicht zu einer Reihe gehören Veranstaltungen, die einzeln eingegeben wurden, auch wenn sie gleich heißen. Gleichnamige Reihen verschiedener Veranstalter haben getrennte Seiten. Auf einer Seite stehen nur die Termine, die [zu Ihrer Website gehören](#welche-termine-eine-seite-erhalten).
+
+| Fall | Was Besucher sehen |
+|------|--------------------|
+| Kein kommender Termin mehr | die Seite mit einem Hinweis, bis der letzte Termin zwölf Monate her ist |
+| Nur noch ein Termin | Weiterleitung auf die Seite dieses Termins |
+| Titel geändert, andere Nummer der Reihe | Weiterleitung auf die aktuelle Adresse |
+| Kein Termin mehr oder unbekannte Adresse | „Seite nicht gefunden“ |
+
+Reihen, die nur aus [internen Terminen](#interne-termine) bestehen, werden Suchmaschinen wie diese nicht angeboten. Ein interner Termin in einer öffentlichen Reihe erscheint dort nicht.
+
+Wenn Sie keine Seiten für Reihen möchten, schalten Sie die [Einstellung](einstellungen.md) „Veranstaltungsreihen“ aus. Die Links und die Einträge in der Sitemap verschwinden dann, und die Adressen melden „Seite nicht gefunden“.
 
 ## Vergangene, verschobene und gelöschte Termine
 

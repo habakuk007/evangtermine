@@ -36,6 +36,7 @@ Every event gets its own page on your site, for example `/veranstaltung/2026-11-
 * **Which events:** those of the organiser ID and deanery ID in the settings, or of the table "Events with their own page". Other events keep the link to the calendar.
 * **Popup:** on wide screens an event opens in a popup above the list, on phones its page opens. The setting "Click on an event" changes that.
 * **For visitors:** further dates of the same event, a button to the web form, buttons to share, print and add the event to a calendar, and a short permanent address for flyers and QR codes.
+* **Event series:** an event with several dates also has a page with all its dates (setting "Event series", on by default).
 * **Without an event:** the page "Veranstaltung" shows the next events, your own content between `[et_detail]` and `[/et_detail]`, or redirects to your list.
 * **SEO plugins:** Yoast SEO and Rank Math are supported. With any other SEO plugin the event pages work but are `noindex`.
 * **Requirements:** the JSON mode and pretty permalinks.
@@ -48,7 +49,7 @@ In the JSON mode the plugin builds the lists, tiles and event pages itself from 
 
 This plugin fetches the events live from an external service: Evangelische Termine ([www.evangelische-termine.de](https://www.evangelische-termine.de)). The host can be changed in the settings.
 
-* **When:** when a page shows events and the data stored by the plugin has expired. In the JSON mode lists are kept for 15 minutes and single events for 60 minutes (see "Cache" in the settings), in the compatibility mode `[et_teaser]` and the widget for 5 minutes. The data of `[et_minical]` and the popups of events without their own page are always kept for 5 minutes. A background job fetches the upcoming events for the sitemap about every six hours. `[et_minical]`, the event popups and "Load more events" call public REST routes of your own site (`/wp-json/evangtermine/v1/`); your server then asks the calendar.
+* **When:** when a page shows events and the data stored by the plugin has expired. In the JSON mode lists are kept for 15 minutes and single events for 60 minutes (see "Cache" in the settings), in the compatibility mode `[et_teaser]` and the widget for 5 minutes. The data of `[et_minical]` and the popups of events without their own page are always kept for 5 minutes. A background job fetches the upcoming events, and the dates of the last 12 months for the event series, for the sitemap about every six hours. `[et_minical]`, the event popups and "Load more events" call public REST routes of your own site (`/wp-json/evangtermine/v1/`); your server then asks the calendar.
 * **What is sent:** the query parameters (organiser ID, region ID, filters, search term, page number, event ID) and the plugin version in the User-Agent. In the compatibility mode, and in the detail view (`?etID=`) of an event without its own page, also the URL of the requesting page as Referer. Your server makes the request, so it contains no visitor IP addresses.
 * **Returned content:** in the JSON mode the data is escaped, and HTML in it is filtered. In the compatibility mode, and in the popup and the detail view (`?etID=`) of an event without its own page, the HTML of the service is shown as it is. Only use a host that you trust. Scripts and libraries are loaded from WordPress and from this plugin.
 * **Images:** in the JSON mode your server downloads the images once and stores them in `wp-content/uploads/evangtermine/`, so visitors load them from your site. In the compatibility mode, and in the popup and the detail view of an event without its own page, the visitor's browser loads the images directly from a server of the calendar host, which receives the IP address and the user agent of the visitor.
@@ -210,6 +211,8 @@ The map uses [Leaflet](https://leafletjs.com/) 1.9.4 (BSD 2-Clause License), [so
 == Changelog ==
 
 = 4.2.0 =
+* Added: every event series has a page with all its dates, for example `/veranstaltung/reihe/stammtisch-3123-2567671/`. The page and the popup of an event link to it, and it is in the sitemap. The setting "Event series" switches it off.
+* Changed: a date that got another place, or was cancelled ("entfällt: …"), is among the further dates of its series again.
 * Added: a map of the place on the page and in the popup of an event. It loads from OpenStreetMap only after a click on "Show map"; a note next to the button says that OpenStreetMap then receives the IP address. The setting "Map of the place" switches it off.
 * Changed: the suggested privacy text describes the map. Please update your privacy policy.
 * Added: the event pages are in the sitemap of the plugins XML Sitemap Generator for Google and XML Sitemap & Google News too.

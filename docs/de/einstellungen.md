@@ -32,6 +32,7 @@ Für alle:
 | Seite mit allen Terminen | `evangtermine_calendar_page` | automatisch | eine veröffentlichte Seite |
 | Karte des Ortes: Karte nach einem Klick anbieten | `evangtermine_map` | an | `1` (an) oder `0` (aus) |
 | Karte des Ortes: Link zu Google Maps | `evangtermine_google_maps` | an | `1` (an) oder `0` (aus) |
+| Veranstaltungsreihen: eine Seite für jede Reihe (seit 4.2) | `evangtermine_series` | an | `1` (an) oder `0` (aus) |
 | RSS-Feed und Kalender: Links unter den Listen | `evangtermine_feed_links` | aus | `1` (an) oder `0` (aus) |
 
 Für Experten:
@@ -74,7 +75,7 @@ Mit „Bis zum Ende anzeigen“ bleibt ein Termin in der Liste, bis er zu Ende i
 
 ## Seiten der Termine
 
-Diese Einstellungen gibt es nur im JSON-Modus: „Seite mit allen Terminen“, „Karte des Ortes“, „RSS-Feed und Kalender“ und im Bereich für Experten „Klick auf einen Termin“, „Interne Termine“, „Statistik“, „Veranstaltungsseite“, „Veranstaltungsseite ohne Termin“ und „Termine mit eigener Seite“. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
+Diese Einstellungen gibt es nur im JSON-Modus: „Seite mit allen Terminen“, „Karte des Ortes“, „Veranstaltungsreihen“, „RSS-Feed und Kalender“ und im Bereich für Experten „Klick auf einen Termin“, „Interne Termine“, „Statistik“, „Veranstaltungsseite“, „Veranstaltungsseite ohne Termin“ und „Termine mit eigener Seite“. Sie sind auf der Seite [Veranstaltungsseiten](veranstaltungsseiten.md) beschrieben.
 
 ## CSS-Datei
 

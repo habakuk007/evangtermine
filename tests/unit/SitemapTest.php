@@ -113,15 +113,16 @@ class SitemapTest extends Et_Data_Test_Case {
 	}
 
 	/**
-	 * Layer that answers the request of the horizon and the one for later highlights.
+	 * Layer that answers the request of the horizon, the one for later highlights and the one for the past dates of the series.
 	 */
-	private function layer( array $near, array $far = array() ): Et_Test_Datalayer {
+	private function layer( array $near, array $far = array(), array $past = array() ): Et_Test_Datalayer {
 		$layer = $this->make_layer();
 		$start = function ( $days ) {
 			return 'start=' . ( new DateTimeImmutable( 'today', new DateTimeZone( 'Europe/Berlin' ) ) )->modify( $days . ' days' )->format( 'Y-m-d' );
 		};
 		$layer->answers[ $start( '+0' ) ]   = array( 200, $this->list_body( $near ) );
 		$layer->answers[ $start( '+366' ) ] = array( 200, $this->list_body( $far ) );
+		$layer->answers['past=2']           = array( 200, $this->list_body( $past ) );
 		return $layer;
 	}
 
@@ -157,7 +158,8 @@ class SitemapTest extends Et_Data_Test_Case {
 				$this->assertStringContainsString( $part, $url );
 			}
 		}
-		$this->assertSame( 2, $layer->count_requests() );
+		$this->assertSame( 3, $layer->count_requests() );
+		$this->assertSame( 1, $layer->count_requests( 'past=2' ), 'Only for the series.' );
 	}
 
 	public function test_internal_events_only_if_search_engines_may_index_them(): void {
@@ -268,7 +270,44 @@ class SitemapTest extends Et_Data_Test_Case {
 		$this->assertSame( '', Evangtermine_Sitemap::known_event_date( '12' ) );
 	}
 
+	public function test_series_with_an_upcoming_date_have_a_set_of_their_own(): void {
+		$detached = array( '_event_ID' => '200', '_event_TITLE' => 'entfällt: Stammtisch', '_event_MODIFIED' => '01.12.2026 10:00' );
+		$over     = array( '_event_ID' => '300', '_event_TITLE' => 'Kurs' );
+		$internal = array( '_event_ID' => '400', '_event_TITLE' => 'Dienstbesprechung', '_event_DESTINATION' => 'intern' );
+		$single   = array( '_event_ID' => '500', '_event_TITLE' => 'Konzert' );
+		$near     = array( $this->event_in( 5, '11' ), $this->event_in( 12, '12' ), $this->event_in( 19, '13', $detached ), $this->event_in( 6, '41', $internal ), $this->event_in( 7, '42', $internal ), $this->event_in( 8, '51', $single ) );
+		// One coming and one past date are a series too, two past ones are none for the sitemap.
+		$mixed = array( '_event_ID' => '600', '_event_TITLE' => 'Chorprobe' );
+		$layer = $this->layer( array_merge( $near, array( $this->event_in( 9, '61', $mixed ) ) ), array(), array( $this->event_in( -5, '31', $over ), $this->event_in( -12, '32', $over ), $this->event_in( -5, '62', $mixed ) ) );
+
+		$this->assertTrue( Evangtermine_Sitemap::build( $layer ) );
+		$urls = Evangtermine_Sitemap::series_urls();
+		$this->assertSame( array( 'https://example.test/termine/reihe/stammtisch-3123-2567671/', 'https://example.test/termine/reihe/chorprobe-3123-600/' ), array_column( $urls, 'loc' ) );
+		$this->assertSame( '2026-12-01T09:00:00+00:00', gmdate( DATE_W3C, $urls[0]['time'] ), 'The last change of all dates.' );
+		$this->assertTrue( Evangtermine_Sitemap::is_known_series( '3123', '600' ) );
+		$this->assertFalse( Evangtermine_Sitemap::is_known_series( '3123', '200' ) );
+		$this->assertCount( 5, Evangtermine_Sitemap::urls() );
+
+		$this->options[ Evangtermine_Series::OPTION ] = '0';
+		Evangtermine_Sitemap::reset();
+		$this->assertSame( array(), Evangtermine_Sitemap::series_urls() );
+		$layer = $this->layer( $near );
+		$this->assertTrue( Evangtermine_Sitemap::build( $layer ) );
+		$this->assertSame( 2, $layer->count_requests(), 'Without the series nobody needs the past dates.' );
+	}
+
+	public function test_without_the_past_dates_the_events_are_stored_and_the_old_series_stay(): void {
+		Evangtermine_Sitemap::build( $this->layer( array( $this->event_in( 5, '11' ), $this->event_in( 12, '12' ) ) ) );
+		$layer                    = $this->layer( array( $this->event_in( 5, '21', array( '_event_ID' => '9' ) ) ) );
+		$layer->answers['past=2'] = 'timeout';
+		$this->assertFalse( Evangtermine_Sitemap::build( $layer ) );
+		$this->assertCount( 1, Evangtermine_Sitemap::urls() );
+		$this->assertCount( 1, Evangtermine_Sitemap::series_urls() );
+		$this->assertEqualsWithDelta( time() + Evangtermine_Sitemap::RETRY, $this->scheduled, 5 );
+	}
+
 	public function test_files_of_the_seo_plugins(): void {
+		$this->options[ Evangtermine_Series::OPTION ] = '0';
 		$events = array();
 		for ( $i = 1; $i <= 5; $i++ ) {
 			$events[] = $this->event_in( $i, (string) $i );

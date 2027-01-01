@@ -34,6 +34,7 @@ Die Detailansicht hat Suchmaschinen wenig geholfen: Für sie war jeder Termin nu
 | Vorschau in sozialen Netzwerken | Open Graph und Twitter Card |
 | Sitemap | kommende Termine, im Hintergrund etwa alle sechs Stunden erneuert |
 | Vergangene Termine | bleiben erreichbar und dürfen in der Suche bleiben, stehen aber nicht mehr in der Sitemap |
+| Veranstaltungsreihen (seit 4.2) | eine [Seite mit allen Terminen](veranstaltungsseiten.md#seiten-der-veranstaltungsreihen), eigener Titel und Beschreibung, in der Sitemap, solange ein Termin bevorsteht; strukturierte Daten für Veranstaltungen stehen nur auf den Seiten der Termine, wie es Suchmaschinen verlangen |
 | Gelöschte Termine | melden, dass es sie nicht mehr gibt (Status 410) |
 | Interne Termine | werden Suchmaschinen nicht angeboten; das ändern Sie mit der [Einstellung „Interne Termine“](einstellungen.md) |
 | Gefilterte Listen und Suchergebnisse | werden Suchmaschinen nicht angeboten (`noindex`), damit keine fast gleichen Seiten entstehen |
@@ -60,6 +61,8 @@ Die kommenden Termine stehen in der Sitemap, die Ihre Website ausgibt. Einzustel
 | XML Sitemap Generator for Google (seit 4.2) | `/sitemap.xml` | `evangtermine-events-sitemap.xml` |
 | XML Sitemap & Google News, Sitemap-Server „WordPress“ (Voreinstellung) | `/wp-sitemap.xml` | `wp-sitemap-evangtermine-events-1.xml` |
 | XML Sitemap & Google News, Sitemap-Server „Plugin“ (seit 4.2) | `/sitemap.xml` | `sitemap-custom-evangtermine-events.xml` |
+
+Die Seiten der Veranstaltungsreihen stehen in eigenen Dateien mit `series` statt `events` im Namen.
 
 Eine Datei enthält höchstens 2.000 Termine, weniger bei einer niedrigeren Grenze Ihrer Website oder Ihres Sitemap-Plugins. Weitere Termine stehen in zusätzlichen Dateien.
 

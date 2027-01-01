@@ -30,7 +30,7 @@ class Evangtermine_Eventdetail {
 	/**
 	 * Names and default order of the sections.
 	 */
-	const FIELDS = array( 'header', 'when', 'where', 'internal', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
+	const FIELDS = array( 'header', 'when', 'where', 'internal', 'past', 'form', 'image', 'description', 'programme', 'link', 'facts', 'details', 'dates', 'series', 'place', 'contact', 'organiser', 'meta', 'actions', 'back' );
 
 	/**
 	 * Neighbouring sections that share a container (class `et_event_<group>`), so that the stylesheet can place them side by side.
@@ -48,6 +48,7 @@ class Evangtermine_Eventdetail {
 		'facts'       => 'body',
 		'details'     => 'body',
 		'dates'       => 'body',
+		'series'      => 'body',
 		'place'       => 'columns',
 		'contact'     => 'columns',
 		'organiser'   => 'about',
@@ -77,7 +78,8 @@ class Evangtermine_Eventdetail {
 	 * Arguments: `title_level` (heading level of the title, default 1: the event page has the h1; the popup passes 2),
 	 * `show_title` (default true; false when the page heading already shows the title, as on the event page: the article
 	 * is then labelled with the title and the subtitle stays),
-	 * `url` (address of the event page for the share button, empty = no button), `dates` (further dates of the series, see Evangtermine_Series::dates()),
+	 * `url` (address of the event page for the share button, empty = no button), `dates` (further dates of the series, see Evangtermine_Series::of_event()),
+	 * `series_url` (page of the series, empty = no link),
 	 * `ical_url` (URL that serves the local .ics, empty = no link), `calendar_url` (page with
 	 * the upcoming events, linked in the note for past events, empty = no link), `print` (show the print
 	 * button, default true), `back` (show the link to `calendar_url` at the end, default true), `now` (time stamp used for the past-event note, default now).
@@ -90,12 +92,24 @@ class Evangtermine_Eventdetail {
 		if ( empty( $event['id'] ) ) {
 			return '';
 		}
-		$args = array_merge(
+		$args = self::arguments( $args );
+		return self::article( self::sections( $event, $args ), $event, $args );
+	}
+
+	/**
+	 * Arguments of render() with their defaults.
+	 *
+	 * @param array $args Arguments.
+	 * @return array
+	 */
+	public static function arguments( array $args ) {
+		return array_merge(
 			array(
 				'title_level'  => 1,
 				'show_title'   => true,
 				'url'          => '',
 				'dates'        => array(),
+				'series_url'   => '',
 				'ical_url'     => '',
 				'calendar_url' => '',
 				'print'        => true,
@@ -104,14 +118,35 @@ class Evangtermine_Eventdetail {
 			),
 			$args
 		);
+	}
 
+	/**
+	 * Builds the sections.
+	 *
+	 * @param array         $event Event.
+	 * @param array         $args  Arguments, see arguments().
+	 * @param string[]|null $only  Names of the sections to build; the others are empty. All of them by default.
+	 * @return string[] Section name => HTML.
+	 */
+	public static function sections( array $event, array $args, $only = null ) {
 		$args['fields'] = self::fields( $event );
 
 		$sections = array();
 		foreach ( self::FIELDS as $name ) {
-			$sections[ $name ] = self::section( $name, $event, $args );
+			$sections[ $name ] = null === $only || in_array( $name, $only, true ) ? self::section( $name, $event, $args ) : '';
 		}
+		return $sections;
+	}
 
+	/**
+	 * Puts the sections together.
+	 *
+	 * @param string[] $sections Section name => HTML.
+	 * @param array    $event    Event.
+	 * @param array    $args     Arguments, see arguments().
+	 * @return string HTML.
+	 */
+	public static function article( array $sections, array $event, array $args ) {
 		/**
 		 * Filters the sections of the event detail template.
 		 *
@@ -213,6 +248,8 @@ class Evangtermine_Eventdetail {
 				return self::facts( $event, $args );
 			case 'dates':
 				return self::dates( $event, $args );
+			case 'series':
+				return '' === (string) $args['series_url'] ? '' : '<p class="et_event_series"><a href="' . esc_url( $args['series_url'] ) . '">' . esc_html__( 'All dates of this series', 'evangtermine' ) . '</a></p>';
 			case 'contact':
 				return self::contact( $event, $args );
 			case 'organiser':
@@ -262,10 +299,7 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function when( array $event ) {
-		$text = Evangtermine_Eventmodel::date_with_year( $event );
-		if ( '' === $text ) {
-			$text = self::date_fallback( $event );
-		}
+		$text = self::date_text( $event );
 		if ( '' === $text ) {
 			return '';
 		}
@@ -295,7 +329,8 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Further dates of the same event as links to their pages. The time is only shown where it differs.
+	 * Further dates of the same event as links to their pages. Time, title and place are only shown where they differ: nothing but
+	 * the title ("entfällt: …") says that a date is cancelled (D27).
 	 *
 	 * @param array $event Event.
 	 * @param array $args  Arguments.
@@ -319,7 +354,12 @@ class Evangtermine_Eventdetail {
 			if ( '' !== self::val( $date, 'sunday' ) ) {
 				$text .= ' · ' . $date['sunday'];
 			}
-			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . Evangtermine_Listview::time_html( $text ) . '</time></a></li>';
+			$more  = self::differing_title( $date, self::val( $event, 'title' ) );
+			$place = self::place_text( $date );
+			if ( self::place_text( $event ) !== $place && '' !== $place ) {
+				$more .= ' · ' . $place;
+			}
+			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . Evangtermine_Listview::time_html( $text ) . '</time>' . esc_html( $more ) . '</a></li>';
 		}
 		return '' === $items ? '' : self::section_wrap( 'et_event_dates', 'et_dates_h_', __( 'More dates', 'evangtermine' ), '<ul role="list">' . $items . '</ul>', $event, $args );
 	}
@@ -331,14 +371,36 @@ class Evangtermine_Eventdetail {
 	 * @return string
 	 */
 	private static function where( array $event ) {
+		$text = self::place_text( $event );
+		return '' === $text ? '' : '<p class="et_event_where"><span class="et_label">' . esc_html__( 'Where:', 'evangtermine' ) . '</span> ' . esc_html( $text ) . '</p>';
+	}
+
+	/**
+	 * Title of a date for the text behind its time, if it is not the title that visitors already see.
+	 *
+	 * @param array  $date  Date of a series.
+	 * @param string $title Title of the event or the series.
+	 * @return string Plain text with a separator in front, or empty.
+	 */
+	public static function differing_title( array $date, $title ) {
+		$own = self::val( $date, 'title' );
+		return '' === $own || $own === $title ? '' : ' · ' . $own;
+	}
+
+	/**
+	 * Name and town of the place. The town is left out if the name has it.
+	 *
+	 * @param array $event Event, or a date of a series.
+	 * @return string Plain text.
+	 */
+	public static function place_text( array $event ) {
 		$place = isset( $event['place'] ) && is_array( $event['place'] ) ? $event['place'] : array();
 		$name  = self::val( $place, 'name' );
 		$city  = self::val( $place, 'city' );
 		if ( '' !== $name && '' !== $city && 1 === preg_match( '/\b' . preg_quote( $city, '/' ) . '\b/iu', $name ) ) {
 			$city = '';
 		}
-		$text = implode( ', ', array_filter( array( $name, $city ), 'strlen' ) );
-		return '' === $text ? '' : '<p class="et_event_where"><span class="et_label">' . esc_html__( 'Where:', 'evangtermine' ) . '</span> ' . esc_html( $text ) . '</p>';
+		return implode( ', ', array_filter( array( $name, $city ), 'strlen' ) );
 	}
 
 	/**
@@ -349,6 +411,17 @@ class Evangtermine_Eventdetail {
 	 */
 	private static function back( array $args ) {
 		return empty( $args['back'] ) || '' === (string) $args['calendar_url'] ? '' : '<p class="et_event_back"><a href="' . esc_url( $args['calendar_url'] ) . '">' . esc_html__( 'Show all events', 'evangtermine' ) . '</a></p>';
+	}
+
+	/**
+	 * Date and time with the year: the text of the calendar, else one built from the data.
+	 *
+	 * @param array $event Event, or a date of a series.
+	 * @return string
+	 */
+	public static function date_text( array $event ) {
+		$text = Evangtermine_Eventmodel::date_with_year( $event );
+		return '' === $text ? self::date_fallback( $event ) : $text;
 	}
 
 	/**
