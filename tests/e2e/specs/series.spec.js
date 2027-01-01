@@ -147,8 +147,9 @@ test( 'the event page links to the series with four requests, the popup too', as
 	await expect( page.locator( '.et_series' ) ).toBeVisible();
 	expect( await calendarRequests( page, site ), 'only the event 6001 for the content' ).toHaveLength( 5 );
 
-	await page.goto( '/et-veranstalter/' );
-	await page.locator( '.et_content_row a[href$="-6001/"]' ).first().click();
+	// A list with the organiser of the settings: the dates of the mock have no answer for `vid=all`.
+	await page.goto( '/et-veranstalter-1474/' );
+	await page.locator( '.et_content_row a.et_link_title[href$="-6001/"]' ).click();
 	const dialog = page.locator( 'dialog.et_popup' );
 	await expect( dialog.locator( '.et_event_series a' ) ).toHaveAttribute( 'href', new RegExp( `${ PATH }$` ) );
 } );
