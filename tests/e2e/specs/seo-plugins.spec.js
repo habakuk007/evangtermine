@@ -133,7 +133,9 @@ for ( const [ name, file, sitemap ] of [ [ 'core', '', '/wp-sitemap-evangtermine
 		await expect( page.locator( 'meta[name="robots"][content*="noindex"]' ) ).toHaveCount( 0 );
 		const graph = await nodes( page );
 		expect( ofType( graph, 'Event' ) ).toHaveLength( 0 );
-		expect( ofType( graph, 'BreadcrumbList' ) ).toHaveLength( 1 );
+		const crumbs = ofType( graph, 'BreadcrumbList' );
+		expect( crumbs ).toHaveLength( 1 );
+		expect( JSON.stringify( crumbs[ 0 ].itemListElement.slice( -1 ) ) ).toContain( '"Kirchenkaffee"' );
 		await expectNoPhpMessages( page );
 
 		expect( ( await site.call( 'sitemap', { build: true } ) ).built ).toBe( true );

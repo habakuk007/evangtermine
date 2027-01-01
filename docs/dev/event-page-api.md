@@ -30,11 +30,11 @@ While the base page is in the trash no rule is registered (the old addresses ans
 
 ## Pages of event series
 
-`/<base-page-path>/reihe/<title-slug>-<organizer ID>-<_event_ID>/` (`Evangtermine_Seriespage`, decision D75) shows the content of a series once and all its dates. The calendar cannot be asked for an `_event_ID`, so the plugin reads the dates of the organizer in the address (`Evangtermine_Series`): one list from today on and one of the last 12 months for each alternative of the scope, in pages of 300 dates, cached like the lists. The organizer ID is request data. It must be a plain number, and it only fills `vid` in an alternative that has none, so it never widens the scope.
+`/<base-page-path>/reihe/<title-slug>-<organizer ID>-<_event_ID>/` (`Evangtermine_Seriespage`, decision D75) shows the content of a series once and all its dates. The calendar cannot be asked for an `_event_ID`, so the plugin reads the dates of the organizer in the address (`Evangtermine_Series`): one list from today on and one of the last 12 months for each alternative of the scope, in pages of 300 dates, cached like the lists. The organizer ID is request data. It must be a plain number. It fills `vid` in an alternative that has none, or picks this organizer from the `vid` list of the alternative, so it never widens the scope.
 
 - **A series** is an `_event_ID` with at least two dates. Dates of the same organizer with the same title join it (without case and without "entfällt:" or "abgesagt:" in front): the calendar gives a date with another place, or a cancelled one, another `_event_ID`. The `_event_ID` with the most dates names the series, the smaller number if two have as many.
 - **Internal dates** make series of their own, unless search engines may index internal events.
-- **Status:** 301 for another title, `_event_ID`, organizer, case or old base path, and to the page of the event if only one date is left; 404 without a date in the scope or while the setting `evangtermine_series` is off; 429 and 503 as for an event. A list that cannot be read completely is a 503, never a page with a part of the dates.
+- **Status:** 301 for another title, `_event_ID`, organizer, case or old base path, and to the page of the event if only one date is left; 404 without a date in the scope or while the setting `evangtermine_series` is off; 429 and 503 as for an event. A list that cannot be read completely (also one with more than about 10,000 dates) is a 503, never a page with a part of the dates.
 - **Requests** with one alternative: a cold page of a series needs three (coming dates, past dates, the event with the content). The page of an event reads the same two lists for its further dates and the link. While the lists are cached there is none.
 
 ```php
@@ -149,6 +149,7 @@ With its own server XML Sitemap & Google News replaces the sitemap of core; the 
 | `evangtermine_event_fields` | filter | Sections of the detail template: name => escaped HTML; also `$event`, `$args` |
 | `evangtermine_map_tiles` | filter | Tile server of the map: `url`, `provider`, `attribution`, `max_zoom` ([Map of the place](#map-of-the-place)) |
 | `evangtermine_event_head` | filter | `title`, `description`, `meta`, `jsonld`; also `$event`, `$context` |
+| `evangtermine_series_head` | filter | The same for the page of a series, and `crumb` (last entry of the breadcrumb); also `$series`, `$context` |
 | `evangtermine_event_notice_html` | filter | Shown instead of an event: the next events or the content between `[et_detail]` and `[/et_detail]` (status 0), or a note |
 | `evangtermine_event_pages_enabled` | filter | Switches the event pages on or off |
 | `evangtermine_seo_plugins` | filter | Detected SEO plugins; a key other than `yoast` and `rankmath` counts as not supported |

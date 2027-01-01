@@ -9,6 +9,7 @@ use Brain\Monkey\Functions;
 
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_basepage.php';
 require_once ET_BASE_PATH . '/application/helper/class.evangtermine_kses.php';
+require_once ET_BASE_PATH . '/application/helper/class.evangtermine_imageproxy.php';
 require_once ET_BASE_PATH . '/application/models/class.evangtermine_eventfields.php';
 require_once ET_BASE_PATH . '/application/views/class.evangtermine_eventdetail.php';
 require_once ET_BASE_PATH . '/application/views/class.evangtermine_seriesview.php';
@@ -297,6 +298,37 @@ class SeriesTest extends Et_Data_Test_Case {
 		$this->assertSame( 200, Evangtermine_Series::find( '3123', '77', $layer, $this->now )['status'] );
 		$this->assertCount( 2, $layer->rounds );
 		$this->assertSame( 5, $layer->count_requests() );
+	}
+
+	public function test_a_list_without_an_end_is_an_error(): void {
+		$full = array();
+		for ( $i = 1; $i <= Evangtermine_Datalayer::DATES_PER_PAGE; $i++ ) {
+			$full[] = $this->raw_date( (string) $i, '2027-01-11' );
+		}
+		$this->assertSame( 503, Evangtermine_Series::find( '3123', '77', $this->layer( $full ), $this->now )['status'] );
+	}
+
+	public function test_only_the_organizer_of_the_series_is_read_from_a_list_of_organizers(): void {
+		$this->options['vid'] = '952,3123,988';
+		$layer                = $this->layer( array( $this->raw_date( '1', '2027-01-11' ), $this->raw_date( '2', '2027-01-18' ) ) );
+		$this->assertSame( 200, Evangtermine_Series::find( '3123', '77', $layer, $this->now )['status'] );
+		$this->assertSame( 2, $layer->count_requests( 'vid=3123' ) );
+		// Another one can have been taken over by any of them.
+		$layer = $this->layer( array() );
+		Evangtermine_Series::find( '5', '77', $layer, $this->now );
+		$this->assertSame( 2, $layer->count_requests( '%2C' ) );
+	}
+
+	public function test_a_cancelled_date_is_never_shown_without_its_title(): void {
+		$cancelled = $this->date( '3', '2027-01-04', array( '_event_ID' => '78', '_event_TITLE' => 'entfällt: Stammtisch', '_place_NAME' => 'Kirche' ) );
+		$series    = Evangtermine_Series::from_group( array( $this->date( '1', '2027-01-11' ), $this->date( '2', '2027-01-18' ), $cancelled ), $this->now );
+		$event     = Evangtermine_Eventmodel::normalise( $this->raw_date( '1', '2027-01-11' ) );
+		$this->assertMatchesRegularExpression( '#et_series_next.*</time> · entfällt: Stammtisch · Kirche</p>#', Evangtermine_Seriesview::render( $series, $event ) );
+		$this->assertStringContainsString( ' · entfällt: Stammtisch · in Kirche', Evangtermine_Eventhead::build_series( $series, $event )['description'] );
+
+		$html = Evangtermine_Eventdetail::render( $event, array( 'dates' => array( $cancelled, $series['coming'][2] ) ) );
+		$this->assertSame( 1, substr_count( $html, '</time> · entfällt: Stammtisch · Kirche</a>' ) );
+		$this->assertSame( 1, substr_count( $html, '</time></a>' ), 'The same title and place are not repeated.' );
 	}
 
 	/**

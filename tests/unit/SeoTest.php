@@ -31,6 +31,7 @@ class SeoTest extends Et_Test_Case {
 			array_merge(
 				array(
 					'title'       => 'Konzert',
+					'crumb'       => isset( $values['title'] ) ? $values['title'] : 'Konzert',
 					'description' => 'Musik im Advent',
 					'url'         => self::URL,
 					'base'        => self::BASE,

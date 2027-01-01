@@ -139,6 +139,7 @@ test( 'the event page links to the series with four requests, the popup too', as
 	await expect( page.locator( '.et_event_series a' ) ).toHaveAttribute( 'href', new RegExp( `${ PATH }$` ) );
 	// The further dates are those of the whole series, not only of the detached date.
 	await expect( page.locator( '.et_event_dates a' ) ).toHaveCount( 3 );
+	await expect( page.locator( '.et_event_dates a' ).last() ).toContainText( 'entfällt: Kirchenkaffee' );
 	await page.locator( '.et_event_series a' ).click();
 	await expect( page.locator( '.et_series' ) ).toBeVisible();
 	expect( await site.requests( page, { module: 'json' } ), 'only the event 6001 for the content' ).toHaveLength( 5 );

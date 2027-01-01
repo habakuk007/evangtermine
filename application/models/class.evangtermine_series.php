@@ -212,7 +212,8 @@ class Evangtermine_Series {
 
 	/**
 	 * Reads the dates of an organizer from the cache or from the calendar: one request per alternative of the scope and range, all at
-	 * the same time. An alternative with organizers is the same request for every series; its other dates are left out later.
+	 * the same time. Of an alternative with several organizers only the one asked for is read: a part of the scope, never more. If
+	 * it is not among them, they can have taken over its events (`own=all`); then their dates are read and the others left out later.
 	 *
 	 * @param string                      $owner Organizer ID.
 	 * @param bool                        $past  Also the dates of the last 12 months.
@@ -234,6 +235,10 @@ class Evangtermine_Series {
 					'highlight' => 'all',
 				)
 			);
+
+			if ( in_array( $owner, explode( ',', $params['vid'] ), true ) ) {
+				$params['vid'] = $owner;
+			}
 
 			$lists[ 'coming' . $index ] = $params;
 			if ( $past ) {
@@ -337,7 +342,9 @@ class Evangtermine_Series {
 	 */
 	private static function title_key( $title ) {
 		$title = trim( (string) preg_replace( '/\s+/u', ' ', (string) $title ) );
-		return mb_strtolower( trim( (string) preg_replace( '/^(?:(?:entfällt|abgesagt) ?: ?)+/iu', '', $title ) ), 'UTF-8' );
+		$title = trim( (string) preg_replace( '/^(?:(?:entfällt|abgesagt) ?: ?)+/iu', '', $title ) );
+		// WordPress works without the extension mbstring and has no replacement for this function.
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $title, 'UTF-8' ) : strtolower( $title );
 	}
 
 	/**

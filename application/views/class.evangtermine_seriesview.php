@@ -39,7 +39,7 @@ class Evangtermine_Seriesview {
 	}
 
 	/**
-	 * The next date with its place.
+	 * The next date with its place, and with its title if that differs ("entfällt: …").
 	 *
 	 * @param array $series Series.
 	 * @return string
@@ -50,7 +50,7 @@ class Evangtermine_Seriesview {
 		}
 		$date  = $series['coming'][0];
 		$place = Evangtermine_Eventdetail::place_text( $date );
-		return '<p class="et_series_next"><span class="et_label">' . esc_html__( 'Next date:', 'evangtermine' ) . '</span> ' . self::time( $date ) . ( '' === $place ? '' : ' · ' . esc_html( $place ) ) . '</p>';
+		return '<p class="et_series_next"><span class="et_label">' . esc_html__( 'Next date:', 'evangtermine' ) . '</span> ' . self::time( $date ) . esc_html( Evangtermine_Eventdetail::differing_title( $date, $series['title'] ) ) . ( '' === $place ? '' : ' · ' . esc_html( $place ) ) . '</p>';
 	}
 
 	/**

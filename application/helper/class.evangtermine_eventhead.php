@@ -73,14 +73,15 @@ class Evangtermine_Eventhead {
 	 * @param array $series  Series, see Evangtermine_Series.
 	 * @param array $event   Normalised event that gives the page its content.
 	 * @param array $context Page context, see the class comment.
-	 * @return array As in build(); `event` in `jsonld` is empty.
+	 * @return array As in build(); `event` in `jsonld` is empty. Also `crumb`: title without "all dates", for the breadcrumb.
 	 */
 	public static function build_series( array $series, array $event, array $context = array() ) {
 		$context = self::with_defaults( $context );
 		// The pages of the dates have the title alone: both in one list of search results must be told apart.
-		$title = Evangtermine_Seriespage::page_title( $series );
-		$desc  = self::series_description( $series, $event );
-		return array(
+		$title  = Evangtermine_Seriespage::page_title( $series );
+		$desc   = self::series_description( $series, $event );
+		$values = array(
+			'crumb'       => self::val( $series, 'title' ),
 			'title'       => $title,
 			'description' => $desc,
 			'meta'        => self::meta( $title, $desc, $event, $context ),
@@ -89,6 +90,16 @@ class Evangtermine_Eventhead {
 				'breadcrumb' => Evangtermine_Jsonld::breadcrumb( is_array( $context['trail'] ) ? $context['trail'] : array(), array( 'title' => self::val( $series, 'title' ) ), Evangtermine_Jsonld::web_url( $context['url'] ) ),
 			),
 		);
+
+		/**
+		 * Filters the meta tags and structured data of the page of a series.
+		 *
+		 * @param array $values  Values as for `evangtermine_event_head`, and `crumb` (last entry of the breadcrumb).
+		 * @param array $series  Series, see Evangtermine_Series.
+		 * @param array $context Page context.
+		 */
+		$filtered = apply_filters( 'evangtermine_series_head', $values, $series, $context );
+		return is_array( $filtered ) ? $filtered : $values;
 	}
 
 	/**
@@ -220,7 +231,7 @@ class Evangtermine_Eventhead {
 		if ( ! empty( $series['coming'] ) ) {
 			$next = $series['coming'][0];
 			/* translators: %s: date, for example "Monday, 11 January 2027, 19:30" */
-			$parts[] = sprintf( __( 'Next date: %s', 'evangtermine' ), Evangtermine_Eventdetail::date_text( $next ) );
+			$parts[] = sprintf( __( 'Next date: %s', 'evangtermine' ), Evangtermine_Eventdetail::date_text( $next ) ) . Evangtermine_Eventdetail::differing_title( $next, self::val( $series, 'title' ) );
 			$where   = Evangtermine_Eventdetail::place_text( $next );
 			if ( '' !== $where ) {
 				/* translators: %s: place of the event, for example "Christuskirche, Augsburg" */

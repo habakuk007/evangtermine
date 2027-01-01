@@ -296,8 +296,9 @@ class Evangtermine_Seo {
 			),
 			$values,
 			array(
-				'url'  => $url,
-				'base' => (string) get_permalink( Evangtermine_Basepage::page_id() ),
+				'crumb' => isset( $values['crumb'] ) && is_string( $values['crumb'] ) ? $values['crumb'] : ( isset( $values['title'] ) ? $values['title'] : $title ),
+				'url'   => $url,
+				'base'  => (string) get_permalink( Evangtermine_Basepage::page_id() ),
 			)
 		);
 		// After the output of the SEO plugins.
@@ -466,7 +467,7 @@ class Evangtermine_Seo {
 		array_pop( $links );
 		$links[] = array(
 			'url'  => self::$head['url'],
-			'text' => esc_html( self::$head['title'] ),
+			'text' => esc_html( self::$head['crumb'] ),
 		);
 		return $links;
 	}
@@ -521,7 +522,7 @@ class Evangtermine_Seo {
 			return $crumbs;
 		}
 		array_pop( $crumbs );
-		$crumbs[] = array( self::$head['title'], self::$head['url'] );
+		$crumbs[] = array( self::$head['crumb'], self::$head['url'] );
 		return $crumbs;
 	}
 
@@ -611,9 +612,9 @@ class Evangtermine_Seo {
 			$keys = array_keys( $node['itemListElement'] );
 			$last = end( $keys );
 			if ( isset( $node['itemListElement'][ $last ]['item'] ) && is_array( $node['itemListElement'][ $last ]['item'] ) ) {
-				$node['itemListElement'][ $last ]['item']['name'] = self::schema_text( self::$head['title'] );
+				$node['itemListElement'][ $last ]['item']['name'] = self::schema_text( self::$head['crumb'] );
 			} elseif ( is_array( $node['itemListElement'][ $last ] ) ) {
-				$node['itemListElement'][ $last ]['name'] = self::schema_text( self::$head['title'] );
+				$node['itemListElement'][ $last ]['name'] = self::schema_text( self::$head['crumb'] );
 			}
 		}
 		return $node;

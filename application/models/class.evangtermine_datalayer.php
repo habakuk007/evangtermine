@@ -33,7 +33,7 @@ class Evangtermine_Datalayer {
 	// Dates of an organizer (get_date_lists()). 300 dates took the calendar 1.2 to 1.8 seconds (measured 2026-12-27 and 2027-01-01).
 	const DATES_PER_PAGE         = 300;
 	const DATE_STEP              = 3;
-	const MAX_DATE_PAGES         = 10;
+	const MAX_DATE_PAGES         = 34; // About 10,000 dates, as many as the sitemap has.
 	const DATES_BUDGET           = 10;
 	const MAX_ITEMS_PER_PAGE     = 3000;
 	const DEFAULT_ITEMS_PER_PAGE = 20;
@@ -489,6 +489,9 @@ class Evangtermine_Datalayer {
 					}
 				}
 			}
+		}
+		foreach ( array_keys( $open ) as $key ) {
+			$results[ $key ] = $this->result( self::STATUS_ERROR );
 		}
 		foreach ( $found as $key => $dates ) {
 			if ( ! isset( $results[ $key ] ) ) {

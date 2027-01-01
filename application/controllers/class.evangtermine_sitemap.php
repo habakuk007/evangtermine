@@ -210,7 +210,7 @@ class Evangtermine_Sitemap {
 					array_merge( $alternative, $params ),
 					static function ( $event ) use ( &$entries, &$dates, $with_series, $only_highlights ) {
 						if ( $with_series ) {
-							$dates[ $event['id'] ] = Evangtermine_Datalayer::date_fields( $event );
+							$dates[ $event['id'] ] = self::series_fields( $event );
 						}
 						$segment = Evangtermine_Eventpage::segment( $event );
 						// Without a title the page is `noindex` (Evangtermine_Seo::is_noindex()).
@@ -248,7 +248,7 @@ class Evangtermine_Sitemap {
 	 *
 	 * @param Evangtermine_Datalayer $layer Data layer.
 	 * @param string                 $name  Key of the set, see key().
-	 * @param array[]                $dates Coming dates by ID, see Evangtermine_Datalayer::date_fields().
+	 * @param array[]                $dates Coming dates by ID, see series_fields().
 	 * @return bool False if a request failed; the old set stays then.
 	 */
 	private static function build_series( Evangtermine_Datalayer $layer, $name, array $dates ) {
@@ -258,7 +258,7 @@ class Evangtermine_Sitemap {
 				$layer,
 				array_merge( $alternative, Evangtermine_Series::past_range( $now ) ),
 				static function ( $event ) use ( &$dates ) {
-					$dates[ $event['id'] ] = Evangtermine_Datalayer::date_fields( $event );
+					$dates[ $event['id'] ] = self::series_fields( $event );
 				}
 			);
 			if ( ! $done ) {
@@ -280,6 +280,16 @@ class Evangtermine_Sitemap {
 		}
 		self::store( self::SERIES_OPTION, $name, array_slice( $entries, 0, self::MAX_URLS, true ) );
 		return true;
+	}
+
+	/**
+	 * What the series in the sitemap need of a date, without the texts for visitors: a wide scope has many thousand dates.
+	 *
+	 * @param array $event Normalised event.
+	 * @return array
+	 */
+	private static function series_fields( array $event ) {
+		return array_diff_key( Evangtermine_Datalayer::date_fields( $event ), array_flip( array( 'subtitle', 'date_text', 'sunday', 'place' ) ) );
 	}
 
 	/**

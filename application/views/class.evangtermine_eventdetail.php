@@ -329,7 +329,8 @@ class Evangtermine_Eventdetail {
 	}
 
 	/**
-	 * Further dates of the same event as links to their pages. The time is only shown where it differs.
+	 * Further dates of the same event as links to their pages. Time, title and place are only shown where they differ: nothing but
+	 * the title ("entfällt: …") says that a date is cancelled (D27).
 	 *
 	 * @param array $event Event.
 	 * @param array $args  Arguments.
@@ -353,7 +354,12 @@ class Evangtermine_Eventdetail {
 			if ( '' !== self::val( $date, 'sunday' ) ) {
 				$text .= ' · ' . $date['sunday'];
 			}
-			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . Evangtermine_Listview::time_html( $text ) . '</time></a></li>';
+			$more  = self::differing_title( $date, self::val( $event, 'title' ) );
+			$place = self::place_text( $date );
+			if ( self::place_text( $event ) !== $place && '' !== $place ) {
+				$more .= ' · ' . $place;
+			}
+			$items .= '<li><a href="' . esc_url( $url ) . '"><time datetime="' . esc_attr( self::val( $date, 'start_rfc' ) ) . '">' . Evangtermine_Listview::time_html( $text ) . '</time>' . esc_html( $more ) . '</a></li>';
 		}
 		return '' === $items ? '' : self::section_wrap( 'et_event_dates', 'et_dates_h_', __( 'More dates', 'evangtermine' ), '<ul role="list">' . $items . '</ul>', $event, $args );
 	}
@@ -367,6 +373,18 @@ class Evangtermine_Eventdetail {
 	private static function where( array $event ) {
 		$text = self::place_text( $event );
 		return '' === $text ? '' : '<p class="et_event_where"><span class="et_label">' . esc_html__( 'Where:', 'evangtermine' ) . '</span> ' . esc_html( $text ) . '</p>';
+	}
+
+	/**
+	 * Title of a date for the text behind its time, if it is not the title that visitors already see.
+	 *
+	 * @param array  $date  Date of a series.
+	 * @param string $title Title of the event or the series.
+	 * @return string Plain text with a separator in front, or empty.
+	 */
+	public static function differing_title( array $date, $title ) {
+		$own = self::val( $date, 'title' );
+		return '' === $own || $own === $title ? '' : ' · ' . $own;
 	}
 
 	/**
