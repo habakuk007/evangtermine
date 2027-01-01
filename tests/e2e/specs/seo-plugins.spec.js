@@ -1,4 +1,4 @@
-// Event pages with the real SEO plugins from WordPress.org (issues #113, #114). Run with: npm run test:e2e:seo
+// Event pages with the real SEO and sitemap plugins from WordPress.org (issues #113, #114, #210). Run with: npm run test:e2e:seo
 const { test, expect, expectNoPhpMessages } = require( '../helpers' );
 
 test.use( { setup: { options: { evangtermine_mode: 'json', vid: '952', region: '407' } } } );
@@ -9,6 +9,8 @@ const FILES = {
 	rankMath: 'seo-by-rank-math/rank-math.php',
 	schema: 'schema-and-structured-data-for-wp/structured-data-for-wp.php',
 	aioseo: 'all-in-one-seo-pack/all_in_one_seo_pack.php',
+	generator: 'google-sitemap-generator/sitemap.php',
+	googleNews: 'xml-sitemap-feed/xml-sitemap.php',
 };
 
 // Marks the test in which the setup of Rank Math was not done.
@@ -96,7 +98,7 @@ for ( const [ name, file, index ] of [ [ 'Yoast SEO', FILES.yoast, '/sitemap_ind
 
 		const overview = await request.get( index );
 		expect( overview.status() ).toBe( 200 );
-		expect( await overview.text() ).toContain( '/evangtermine-events-sitemap.xml' );
+		expect( ( await overview.text() ).match( /evangtermine-events-sitemap\d*\.xml/g ) ).toHaveLength( 1 );
 
 		const events = await ( await request.get( '/evangtermine-events-sitemap.xml' ) ).text();
 		expect( events.match( /-(500\d)\//g ) ).toEqual( [ '-5001/', '-5002/', '-5003/' ] );
@@ -106,6 +108,73 @@ for ( const [ name, file, index ] of [ [ 'Yoast SEO', FILES.yoast, '/sitemap_ind
 		expect( pages ).not.toContain( '/veranstaltung/<' );
 	} );
 }
+
+/** Reads a sitemap with an XML parser: broken XML fails the test. */
+async function readSitemap( page, request, url, root = 'urlset' ) {
+	const response = await request.get( url );
+	expect( response.status(), url ).toBe( 200 );
+	const result = await page.evaluate( ( source ) => {
+		const doc = new DOMParser().parseFromString( source, 'application/xml' );
+		const error = doc.querySelector( 'parsererror' );
+		const value = ( entry, name ) => entry.getElementsByTagName( name )[ 0 ]?.textContent || '';
+		return {
+			error: error ? error.textContent : '',
+			root: doc.documentElement.localName,
+			entries: [ ...doc.documentElement.children ].map( ( entry ) => ( { loc: value( entry, 'loc' ), lastmod: value( entry, 'lastmod' ), order: [ ...entry.children ].map( ( child ) => child.localName ) } ) ),
+		};
+	}, await response.text() );
+	expect( result.error, url ).toBe( '' );
+	expect( result.root, url ).toBe( root );
+	return result.entries;
+}
+
+const eventIds = ( entries ) => entries.map( ( entry ) => ( entry.loc.match( /\/veranstaltung\/\d{4}-\d{2}-\d{2}-.*-(\d+)\/$/ ) || [] )[ 1 ] );
+
+// Each sitemap plugin of issue #210: its settings, the index, the files of the events and the sitemap of the pages.
+// WordPress Playground redirects `/sitemap.xml` to `/wp-sitemap.xml` before any plugin runs. XML Sitemap & Google News serves its
+// index there too; the one of XML Sitemap Generator for Google is read at the address behind its rewrite rule.
+const SITEMAPS = {
+	'XML Sitemap Generator for Google': { file: FILES.generator, index: '/?xml_sitemap=params=index', files: [ '/evangtermine-events-sitemap.xml', '/evangtermine-events-sitemap2.xml' ], pages: '/page-sitemap.xml' },
+	'XML Sitemap & Google News with the sitemap of core': { file: FILES.googleNews, index: '/wp-sitemap.xml', files: [ '/wp-sitemap-evangtermine-events-1.xml', '/wp-sitemap-evangtermine-events-2.xml' ], pages: '/wp-sitemap-posts-page-1.xml' },
+	'XML Sitemap & Google News with its own sitemap': { file: FILES.googleNews, server: 'plugin', index: '/sitemap.xml', files: [ '/sitemap-custom-evangtermine-events.xml', '/sitemap-custom-evangtermine-events-2.xml' ], pages: '/sitemap-posttype-page.xml' },
+};
+
+for ( const [ name, sitemap ] of Object.entries( SITEMAPS ) ) {
+	test( `${ name }: every event is in the sitemap exactly once (#210)`, async ( { page, request, site } ) => {
+		const events = ( entries ) => entries.map( ( entry ) => new URL( entry.loc ).pathname ).filter( ( path ) => path.includes( 'evangtermine' ) );
+		await activate( site, sitemap.file );
+		await site.call( 'plugins', { active: [ sitemap.file ], xmlsf_server: sitemap.server } );
+		// The rewrite rules of the sitemap plugin.
+		await site.call( 'permalinks', { structure: '/%postname%/' } );
+		expect( ( await site.call( 'sitemap', { build: true } ) ).built ).toBe( true );
+
+		expect( events( await readSitemap( page, request, sitemap.index, 'sitemapindex' ) ) ).toEqual( [ sitemap.files[ 0 ] ] );
+		const entries = await readSitemap( page, request, sitemap.files[ 0 ] );
+		expect( eventIds( entries ) ).toEqual( [ '5001', '5002', '5003' ] );
+		for ( const entry of entries ) {
+			expect( entry.lastmod ).toMatch( /^2026-07-16T13:49:00/ );
+			expect( entry.order.slice( 0, 2 ) ).toEqual( [ 'loc', 'lastmod' ] );
+		}
+		// The base page alone is noindex.
+		const pages = ( await readSitemap( page, request, sitemap.pages ) ).map( ( entry ) => new URL( entry.loc ).pathname );
+		expect( pages ).toContain( '/et-veranstalter/' );
+		expect( pages.filter( ( path ) => path.startsWith( '/veranstaltung/' ) ) ).toEqual( [] );
+
+		// More events than fit into one file.
+		await site.call( 'plugins', { active: [ sitemap.file ], xmlsf_server: sitemap.server, sitemap_limit: 2 } );
+		expect( events( await readSitemap( page, request, sitemap.index, 'sitemapindex' ) ) ).toEqual( sitemap.files );
+		expect( eventIds( await readSitemap( page, request, sitemap.files[ 0 ] ) ) ).toEqual( [ '5001', '5002' ] );
+		expect( eventIds( await readSitemap( page, request, sitemap.files[ 1 ] ) ) ).toEqual( [ '5003' ] );
+	} );
+}
+
+test( 'XML Sitemap & Google News with its own sitemap: the sitemap of core stays off (#210)', async ( { request, site } ) => {
+	await activate( site, FILES.googleNews );
+	await site.call( 'plugins', { active: [ FILES.googleNews ], xmlsf_server: 'plugin' } );
+	await site.call( 'permalinks', { structure: '/%postname%/' } );
+	const robots = await ( await request.get( '/?robots=1' ) ).text();
+	expect( robots.match( /^Sitemap: .*$/gm ) ).toEqual( [ expect.stringMatching( /\/sitemap\.xml$/ ) ] );
+} );
 
 test( 'Schema & Structured Data for WP: its output on other pages stays (#303)', async ( { page, site } ) => {
 	await activate( site, FILES.yoast, FILES.schema );

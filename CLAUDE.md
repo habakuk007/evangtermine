@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Evangelische Termine** (v4.1) — WordPress plugin that embeds the Protestant events calendar from [www.evangelische-termine.de](https://www.evangelische-termine.de) via shortcodes and a sidebar widget. In the JSON mode (default since 4.0) the plugin renders the lists and one page per event from the JSON interface of the calendar with its own templates; in the compatibility mode the HTML of the remote host is fetched live and injected into the page. All requests use the WordPress HTTP API. There is no build system; Composer (PHPCS) and npm (end-to-end tests) are used for dev tooling only, the plugin has no runtime dependencies.
+**Evangelische Termine** (v4.2) — WordPress plugin that embeds the Protestant events calendar from [www.evangelische-termine.de](https://www.evangelische-termine.de) via shortcodes and a sidebar widget. In the JSON mode (default since 4.0) the plugin renders the lists and one page per event from the JSON interface of the calendar with its own templates; in the compatibility mode the HTML of the remote host is fetched live and injected into the page. All requests use the WordPress HTTP API. There is no build system; Composer (PHPCS) and npm (end-to-end tests) are used for dev tooling only, the plugin has no runtime dependencies.
 
 The plugin was closed on WordPress.org on 2025-05-01 (security issue). The git history was imported from the WordPress.org SVN. The security issues (#1–#6) are fixed, the plugin is PHP 8 compatible and it has been re-opened on WordPress.org (version 3.4). Further work is tracked in the GitHub issues and milestones. A release goes live on WordPress.org as soon as the deploy workflow pushes the tag to SVN.
 
@@ -64,7 +64,7 @@ application/
   controllers/class.evangtermine_shortcode*.php       ← Evangtermine_ShortcodeVeranstalter, Evangtermine_ShortcodeTeaser, Evangtermine_ShortcodePanels, Evangtermine_ShortcodeMinical
   controllers/class.evangtermine_eventpopup.php       ← Evangtermine_Eventpopup: setting and REST route of the popup (script: assets/scripts/et_popup.js)
   controllers/class.evangtermine_seo.php              ← Evangtermine_Seo: meta tags, JSON-LD, canonical and noindex with core, Yoast SEO and Rank Math
-  controllers/class.evangtermine_sitemap*.php         ← Evangtermine_Sitemap: event set built by WP-Cron; providers for core, Yoast SEO and Rank Math
+  controllers/class.evangtermine_sitemap*.php         ← Evangtermine_Sitemap: event set built by WP-Cron; sets of addresses in one place ($sets); providers for core, Yoast SEO, Rank Math and two sitemap plugins
   controllers/class.evangtermine_feeds.php            ← Evangtermine_Feeds: RSS feed and iCal calendar with all events (/rss/ and /ical/ below the event page)
   controllers/class.etwidget.php         ← EtWidget (WP_Widget)
   models/class.evangtermine_query.php               ← Evangtermine_Query: builds the query string, fetches and post-processes the remote HTML

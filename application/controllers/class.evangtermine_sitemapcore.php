@@ -23,27 +23,28 @@ class Evangtermine_Sitemapcore extends WP_Sitemaps_Provider {
 	}
 
 	/**
-	 * The only sitemap of this provider.
+	 * One sitemap for each set of Evangtermine_Sitemap.
 	 *
 	 * @return object[]
 	 */
 	public function get_object_subtypes() {
-		return array( 'events' => (object) array( 'name' => 'events' ) );
+		$subtypes = array();
+		foreach ( Evangtermine_Sitemap::keys() as $key ) {
+			$subtypes[ $key ] = (object) array( 'name' => $key );
+		}
+		return $subtypes;
 	}
 
 	/**
 	 * Entries of one file.
 	 *
 	 * @param int    $page_num       Page.
-	 * @param string $object_subtype Subtype.
+	 * @param string $object_subtype Subtype: key of the set.
 	 * @return array[]
 	 */
 	public function get_url_list( $page_num, $object_subtype = '' ) {
 		$list = array();
-		if ( 'events' !== $object_subtype ) {
-			return $list;
-		}
-		foreach ( array_slice( Evangtermine_Sitemap::urls(), ( max( 1, (int) $page_num ) - 1 ) * $this->per_file(), $this->per_file() ) as $url ) {
+		foreach ( Evangtermine_Sitemap::file_urls( $object_subtype, $page_num, $this->limit() ) as $url ) {
 			$entry = array( 'loc' => $url['loc'] );
 			if ( $url['time'] > 0 ) {
 				$entry['lastmod'] = gmdate( DATE_W3C, $url['time'] );
@@ -56,19 +57,19 @@ class Evangtermine_Sitemapcore extends WP_Sitemaps_Provider {
 	/**
 	 * Number of files.
 	 *
-	 * @param string $object_subtype Subtype.
+	 * @param string $object_subtype Subtype: key of the set.
 	 * @return int
 	 */
 	public function get_max_num_pages( $object_subtype = '' ) {
-		return 'events' === $object_subtype ? (int) ceil( count( Evangtermine_Sitemap::urls() ) / $this->per_file() ) : 0;
+		return (int) ceil( count( Evangtermine_Sitemap::set_urls( $object_subtype ) ) / Evangtermine_Sitemap::per_file( $this->limit() ) );
 	}
 
 	/**
-	 * Entries per file: at most 2,000, less if the site lowers the limit of core.
+	 * Limit of core for the entries per file.
 	 *
 	 * @return int
 	 */
-	private function per_file() {
-		return max( 1, min( Evangtermine_Sitemap::MAX_PER_FILE, (int) wp_sitemaps_get_max_urls( 'evangtermine' ) ) );
+	private function limit() {
+		return (int) wp_sitemaps_get_max_urls( 'evangtermine' );
 	}
 }

@@ -5,7 +5,7 @@ Tags: events, calendar, church, evangelische termine, elkb
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.1.0
+Stable tag: 4.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://trumpkin.de/donate
@@ -110,7 +110,7 @@ Without them an event links to the calendar, or to a detail view that search eng
 * **More ways in:** a search for a concert in your town can lead straight to the page of that concert, with your menu and your other offers around it.
 * **Own title and description** for every event; the description starts with date, place and organiser.
 * **Structured data** (schema.org Event) with date, place, organiser and image, so search engines can recognise the event.
-* **Sitemap:** upcoming events are listed automatically. Yoast SEO and Rank Math are supported.
+* **Sitemap:** upcoming events are listed automatically, in the sitemap of WordPress or of Yoast SEO, Rank Math, XML Sitemap Generator for Google or XML Sitemap & Google News.
 * **Lasting links:** links from newspapers, newsletters and social media lead to your site, also after the title or the date has changed.
 * **Preview:** messengers and social networks get the title, text and image of the event.
 
@@ -212,6 +212,8 @@ The map uses [Leaflet](https://leafletjs.com/) 1.9.4 (BSD 2-Clause License), [so
 = 4.2.0 =
 * Added: a map of the place on the page and in the popup of an event. It loads from OpenStreetMap only after a click on "Show map"; a note next to the button says that OpenStreetMap then receives the IP address. The setting "Map of the place" switches it off.
 * Changed: the suggested privacy text describes the map. Please update your privacy policy.
+* Added: the event pages are in the sitemap of the plugins XML Sitemap Generator for Google and XML Sitemap & Google News too.
+* Fixed: with XML Sitemap & Google News and its own sitemap, `robots.txt` also named the sitemap of WordPress, which that plugin replaces.
 
 = 4.1.0 =
 * Added: a link to Google Maps at the place of an event, next to the link to OpenStreetMap. Nothing is loaded from Google before a click. The setting "Map of the place" switches it off.
@@ -219,6 +221,7 @@ The map uses [Leaflet](https://leafletjs.com/) 1.9.4 (BSD 2-Clause License), [so
 * Added: the settings page shows the name of the organizer and the deanery next to the number, so that a typing mistake is noticed.
 * Fixed: the deanery IDs of the calendar of Westphalia, which have five digits, are accepted. Events of these deaneries get their own page too. If the organizer ID is set as well, both apply.
 * Fixed: calendar files (iCal) no longer contain an invented end for events without an end time, and daily events that last until after midnight have the right end. Each event has a new, worldwide unique ID in these files: a file that you imported before appears a second time if you import it again.
+* Fixed: the structured data of the event pages no longer contain an invented end for events without an end time. During the last night of a daily event its page no longer says that the event has already taken place.
 
 = 4.0.0 =
 * Added: every event has its own page on your site, with structured data, meta tags and sitemap entries for search engines. The plugin creates one page, "Veranstaltung", that you can edit; the pages of the events are generated. Links with `etID` to these events lead to the new pages. Requires the JSON mode and pretty permalinks.

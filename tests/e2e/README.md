@@ -47,8 +47,8 @@ npm run test:e2e:report
 # Uninstall in a multisite (starts a separate test site as a network on port 80, see below)
 npm run test:e2e:multisite
 
-# Event pages with Yoast SEO, Rank Math and All in One SEO, a page cache plugin (Cache Enabler) and a block theme
-# (Twenty Twenty-Five); own site, installs them from WordPress.org
+# Event pages with Yoast SEO, Rank Math and All in One SEO, two sitemap plugins (XML Sitemap Generator for Google,
+# XML Sitemap & Google News), a page cache plugin (Cache Enabler) and a block theme (Twenty Twenty-Five); own site, installs them from WordPress.org
 npm run test:e2e:seo
 ```
 

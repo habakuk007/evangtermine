@@ -288,7 +288,7 @@ class Evangtermine_Eventmodel {
 	 * @param string $value List.
 	 * @return string[]
 	 */
-	private static function split_list( $value ) {
+	public static function split_list( $value ) {
 		if ( '' === $value ) {
 			return array();
 		}

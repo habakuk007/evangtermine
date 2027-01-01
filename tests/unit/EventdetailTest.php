@@ -688,6 +688,32 @@ class EventdetailTest extends Et_Test_Case {
 		$this->assertStringNotContainsString( 'et_event_past', $future );
 	}
 
+	/**
+	 * @dataProvider event_ends
+	 */
+	public function test_past_note_starts_after_the_real_end( array $fields, string $end ): void {
+		$event = array_merge( $this->event(), $fields );
+		$time  = strtotime( $end );
+
+		$this->assertStringNotContainsString( 'et_event_past', Evangtermine_Eventdetail::render( $event, array( 'now' => $time ) ) );
+		$this->assertStringContainsString( 'et_event_past', Evangtermine_Eventdetail::render( $event, array( 'now' => $time + 1 ) ) );
+	}
+
+	public static function event_ends(): array {
+		return array(
+			'normal event'          => array( array(), '2026-12-02T19:30:00+01:00' ),
+			'jeweils, last night'   => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T22:00:00.000+01:00', 'end_rfc' => '2026-12-16T01:00:00.000+01:00', 'end_time' => '01.00' ), '2026-12-17T01:00:00+01:00' ),
+			'jeweils on two nights' => array( array( 'mode' => 'jeweils', 'start_rfc' => '2026-12-14T22:00:00.000+01:00', 'end_rfc' => '2026-12-15T01:00:00.000+01:00', 'end_time' => '01.00' ), '2026-12-16T01:00:00+01:00' ),
+			'all day'               => array( array( 'all_day' => true, 'start_rfc' => '2026-12-24T00:00:00+01:00', 'end_rfc' => '2026-12-24T00:00:00+01:00' ), '2026-12-25T00:00:00+01:00' ),
+			'without an end'        => array( array( 'end_rfc' => '' ), '2026-12-03T00:00:00+01:00' ),
+		);
+	}
+
+	public function test_no_past_note_without_a_date(): void {
+		$event = array_merge( $this->event(), array( 'start_rfc' => '', 'start_date' => '', 'end_rfc' => '' ) );
+		$this->assertStringNotContainsString( 'et_event_past', Evangtermine_Eventdetail::render( $event, array( 'now' => strtotime( '2027-01-01' ) ) ) );
+	}
+
 	public function test_ical_link_only_with_url(): void {
 		$with    = Evangtermine_Eventdetail::render( $this->event(), array( 'ical_url' => 'https://example.test/e.ics', 'now' => 1 ) );
 		$without = Evangtermine_Eventdetail::render( $this->event(), array( 'now' => 1 ) );

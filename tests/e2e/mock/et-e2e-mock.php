@@ -982,6 +982,19 @@ function et_e2e_cold_limit( $limit ) {
 add_filter( 'evangtermine_cold_miss_limit', 'et_e2e_cold_limit' );
 
 /**
+ * Entries per file in the sitemap of WordPress core and of the sitemap plugins (action `plugins`), to test the split.
+ *
+ * @param int $limit Limit.
+ * @return int
+ */
+function et_e2e_sitemap_limit( $limit ) {
+	$wanted = (int) get_option( 'et_e2e_sitemap_limit', 0 );
+	return $wanted > 0 ? $wanted : $limit;
+}
+add_filter( 'wp_sitemaps_max_urls', 'et_e2e_sitemap_limit', 100 );
+add_filter( 'sm_sitemap_entries_per_page', 'et_e2e_sitemap_limit' );
+
+/**
  * Counts how often WordPress rebuilt the rewrite rules (the plugin must flush only after a change, not on every request).
  */
 function et_e2e_count_rewrite_flush() {
@@ -1490,15 +1503,19 @@ function et_e2e_control() {
 			break;
 
 		case 'plugins':
-			// Activates exactly these of the installed SEO and cache plugins (files below wp-content/plugins).
+			// Activates exactly these of the installed SEO, sitemap and cache plugins (files below wp-content/plugins).
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			$wanted = isset( $input['active'] ) ? (array) $input['active'] : array();
-			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php', 'schema-and-structured-data-for-wp/structured-data-for-wp.php', 'cache-enabler/cache-enabler.php' );
+			$known  = array( 'wordpress-seo/wp-seo.php', 'seo-by-rank-math/rank-math.php', 'all-in-one-seo-pack/all_in_one_seo_pack.php', 'schema-and-structured-data-for-wp/structured-data-for-wp.php', 'cache-enabler/cache-enabler.php', 'google-sitemap-generator/sitemap.php', 'xml-sitemap-feed/xml-sitemap.php' );
 			deactivate_plugins( array_diff( $known, $wanted ), true );
 			// Rank Math works only after its setup, or if the registration was skipped there.
 			update_option( 'rank_math_registration_skip', empty( $input['rank_math_setup'] ) ? 0 : 1 );
 			// Schema & Structured Data for WP: takes over the structured data of the SEO plugins, with a breadcrumb.
 			update_option( 'sd_data', array( 'saswp-for-wordpress' => 1, 'saswp-yoast' => 1, 'saswp-rankmath' => 1, 'saswp_breadcrumb_schema' => 1 ) );
+			// XML Sitemap & Google News: `core` (default, extends the sitemap of WordPress) or `plugin` (its own sitemap).
+			update_option( 'xmlsf_server', isset( $input['xmlsf_server'] ) ? (string) $input['xmlsf_server'] : 'core' );
+			// Entries per sitemap file, see et_e2e_sitemap_limit().
+			update_option( 'et_e2e_sitemap_limit', isset( $input['sitemap_limit'] ) ? (int) $input['sitemap_limit'] : 0 );
 			$errors = array();
 			foreach ( array_intersect( $known, $wanted ) as $file ) {
 				$result = activate_plugin( $file );
