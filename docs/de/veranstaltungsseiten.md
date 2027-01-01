@@ -122,7 +122,7 @@ Besucher können allen öffentlichen Terminen folgen. Dafür gibt es zwei Adress
 | `https://www.example.org/veranstaltung/rss/` | RSS-Feed für Feedreader und andere Websites |
 | `https://www.example.org/veranstaltung/ical/` | Kalender für Apple Kalender, Google Kalender, Outlook und andere |
 
-- **Welche Termine:** die öffentlichen Termine mit eigener Seite, die nächsten 12 Monate, höchstens 300. Der Kalender enthält außerdem die Termine der letzten 30 Tage. Interne Termine sind nicht dabei.
+- **Welche Termine:** die öffentlichen Termine mit eigener Seite, die nächsten 12 Monate, höchstens 300. Der Kalender enthält außerdem die Termine der letzten 30 Tage. Interne Termine sind nicht dabei, für sie gibt es einen [eigenen Kalender](#kalender-mit-internen-terminen).
 - **Datum und Kategorien im RSS-Feed:** Das Datum eines Eintrags ist die letzte Änderung des Termins, so erscheinen neue und geänderte Termine im Feedreader oben. Wann der Termin stattfindet, steht im Titel. Die Kategorien des Termins (zum Beispiel „Gottesdienste“) stehen ebenfalls im Feed, damit Feedreader danach filtern können.
 - **Bilder im RSS-Feed:** Hat ein Termin ein eigenes Bild, enthält der Eintrag einen Link darauf, mit Bildnachweis im Text. Das Bild liegt auf Ihrer Website. Bei vielen neuen Terminen kommen die Bilder nach und nach dazu, höchstens vier pro Abruf.
 - **Termine ohne Endzeit:** Der Kalender enthält nur den Beginn. Manche Kalender-Apps, zum Beispiel Outlook, zeigen dann eine Stunde an.
@@ -132,6 +132,15 @@ Besucher können allen öffentlichen Terminen folgen. Dafür gibt es zwei Adress
 - **Aktualität:** Das Plugin holt die Termine höchstens einmal pro Stunde vom Kalender, auch bei vielen Abonnenten. „Cache leeren“ holt sie sofort neu.
 
 Suchmaschinen nehmen beide Adressen nicht auf. Feedreader finden den RSS-Feed auch über die Seite mit allen Terminen.
+
+### Kalender mit internen Terminen
+
+Für Termine, die im Kalender als intern eingetragen sind, gibt es einen zweiten Kalender, zum Beispiel für Mitarbeitende. Er ist ausgeschaltet. Mit der Einstellung „Kalender mit internen Terminen“ schalten Sie ihn ein; nach dem Speichern steht dort seine Adresse, zum Beispiel `https://www.example.org/veranstaltung/internal-ical/`. Solange er ausgeschaltet ist, gibt es die Adresse nicht (Fehler 404).
+
+- **Wer ihn sehen kann:** jeder, der die Adresse kennt. Sie ist nicht geheim und auf allen Websites mit diesem Plugin gleich aufgebaut, auch ein Passwort gibt es nicht. Tragen Sie nichts Vertrauliches ein. Das Plugin zeigt die Adresse nur in den Einstellungen, Suchmaschinen nehmen sie nicht auf.
+- **Welche Termine:** nur die internen. Wer beide Kalender abonniert, sieht keinen Termin doppelt. Zeitraum und Höchstzahl sind wie beim öffentlichen Kalender.
+- **Name:** Der Kalender heißt „Interne Termine – “ und der Name Ihrer Website.
+- **RSS-Feed:** Für interne Termine gibt es keinen.
 
 ## Welche Angaben erscheinen
 

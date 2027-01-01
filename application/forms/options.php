@@ -361,12 +361,20 @@ function evangtermine_show_feeds() {
 	if ( ! Evangtermine_Feeds::is_available() ) {
 		return;
 	}
-	foreach ( array(
-		__( 'RSS feed', 'evangtermine' )        => Evangtermine_Feeds::url( Evangtermine_Feeds::RSS ),
-		__( 'Calendar (iCal)', 'evangtermine' ) => Evangtermine_Feeds::url( Evangtermine_Feeds::ICAL ),
-	) as $label => $url ) {
-		echo '<p class="et_feed_address">' . esc_html( $label ) . ': <code>' . esc_html( $url ) . '</code> <button type="button" class="button button-small" data-et-copy="' . esc_attr( $url ) . '" hidden>' . esc_html__( 'Copy', 'evangtermine' ) . '</button></p>';
-	}
+	evangtermine_show_feed_address( __( 'RSS feed', 'evangtermine' ), Evangtermine_Feeds::RSS );
+	evangtermine_show_feed_address( __( 'Calendar (iCal)', 'evangtermine' ), Evangtermine_Feeds::ICAL );
+}
+
+/**
+ * Gibt die Adresse eines Feeds mit der Schaltfläche „Kopieren“ aus.
+ *
+ * @param string $label Name des Feeds.
+ * @param string $type  Art des Feeds, siehe Evangtermine_Feeds.
+ * @return void
+ */
+function evangtermine_show_feed_address( $label, $type ) {
+	$url = Evangtermine_Feeds::url( $type );
+	echo '<p class="et_feed_address">' . esc_html( $label ) . ': <code>' . esc_html( $url ) . '</code> <button type="button" class="button button-small" data-et-copy="' . esc_attr( $url ) . '" hidden>' . esc_html__( 'Copy', 'evangtermine' ) . '</button></p>';
 }
 
 /**
@@ -376,6 +384,31 @@ function evangtermine_show_feeds() {
  * @return string
  */
 function evangtermine_sanitize_feed_links( $value ) {
+	return evangtermine_sanitize_choice( $value, array( '0', '1' ), '0' );
+}
+
+/**
+ * Schalter: Kalender mit den internen Terminen, mit der Adresse (#370).
+ *
+ * @return void
+ */
+function evangtermine_show_internal_ical() {
+	$name = Evangtermine_Feeds::OPTION_INTERNAL;
+	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />';
+	echo '<label for="et_option_internal_ical"><input id="et_option_internal_ical" name="' . esc_attr( $name ) . '" type="checkbox" value="1"' . checked( Evangtermine_Feeds::has_internal(), true, false ) . ' aria-describedby="et_option_internal_ical_description" /> ' . esc_html__( 'Offer a second calendar with the internal events', 'evangtermine' ) . '</label>';
+	evangtermine_show_description( 'et_option_internal_ical', __( 'It contains only the events that are entered as internal. Everyone who has the address can see these events. The address appears here after saving, and nowhere on your website.', 'evangtermine' ) );
+	if ( Evangtermine_Feeds::has_internal() && Evangtermine_Feeds::is_available() ) {
+		evangtermine_show_feed_address( __( 'Internal events (iCal)', 'evangtermine' ), Evangtermine_Feeds::INTERNAL_ICAL );
+	}
+}
+
+/**
+ * Bereinigt die Option evangtermine_internal_ical.
+ *
+ * @param mixed $value Wert aus dem Formular.
+ * @return string
+ */
+function evangtermine_sanitize_internal_ical( $value ) {
 	return evangtermine_sanitize_choice( $value, array( '0', '1' ), '0' );
 }
 
@@ -544,6 +577,8 @@ function evangtermine_admin_init() {
 		register_setting( 'et_group', Evangtermine_Eventdetail::OPTION_GOOGLE_MAPS, array( 'sanitize_callback' => 'evangtermine_sanitize_google_maps' ) );
 		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Feeds::OPTION_LINKS, __( 'RSS feed and calendar', 'evangtermine' ), 'evangtermine_show_feeds', '' );
 		register_setting( 'et_group', Evangtermine_Feeds::OPTION_LINKS, array( 'sanitize_callback' => 'evangtermine_sanitize_feed_links' ) );
+		$field( EVANGTERMINE_PAGE_DISPLAY, 'et_section_display', Evangtermine_Feeds::OPTION_INTERNAL, __( 'Calendar with internal events', 'evangtermine' ), 'evangtermine_show_internal_ical', '' );
+		register_setting( 'et_group', Evangtermine_Feeds::OPTION_INTERNAL, array( 'sanitize_callback' => 'evangtermine_sanitize_internal_ical' ) );
 
 		add_settings_section( 'et_section_events', __( 'Pages of the events', 'evangtermine' ), '__return_null', EVANGTERMINE_PAGE_EXPERT );
 		$field( EVANGTERMINE_PAGE_EXPERT, 'et_section_events', Evangtermine_Eventpopup::OPTION, __( 'Click on an event', 'evangtermine' ), 'evangtermine_show_popup', 'et_option_popup' );

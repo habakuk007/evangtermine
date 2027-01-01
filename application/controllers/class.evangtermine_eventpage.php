@@ -43,7 +43,7 @@ class Evangtermine_Eventpage {
 	/**
 	 * Raise it when add_rules() here or in Evangtermine_Feeds changes: the rules are then flushed once after the update (Evangtermine_Basepage::rules_signature()).
 	 */
-	const RULES_VERSION = 3;
+	const RULES_VERSION = 4;
 
 	/**
 	 * Pattern of the short address: the ID alone. At least five digits: `/<page>/2/` is a part of a page and `/<page>/2026/` can be a year archive.

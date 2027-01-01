@@ -205,6 +205,7 @@ Originally developed by Norbert Räbiger ([profiles.wordpress.org/regibaer](http
 = 4.1.0 =
 * Added: a link to Google Maps at the place of an event, next to the link to OpenStreetMap. Nothing is loaded from Google before a click. The setting "Map of the place" switches it off.
 * Added: an RSS feed and a calendar to subscribe to (iCal) with all public events of the next 12 months. The addresses are in the settings; links below the lists can be switched on there.
+* Added: a second calendar (iCal) with only the events entered as internal, for example for staff. It is off by default (setting "Calendar with internal events"). Everyone who has the address can see these events.
 * Added: the settings page shows the name of the organizer and the deanery next to the number, so that a typing mistake is noticed.
 * Fixed: the deanery IDs of the calendar of Westphalia, which have five digits, are accepted. Events of these deaneries get their own page too. If the organizer ID is set as well, both apply.
 * Fixed: calendar files (iCal) no longer contain an invented end for events without an end time, and daily events that last until after midnight have the right end. Each event has a new, worldwide unique ID in these files: a file that you imported before appears a second time if you import it again.
