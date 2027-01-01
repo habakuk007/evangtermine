@@ -1,7 +1,7 @@
 <?php
 /**
  * Sitemap of the event pages (issue #115): the set of events, built in the background, and the connection to the sitemaps of
- * WordPress core, Yoast SEO and Rank Math.
+ * WordPress core, Yoast SEO, Rank Math, "XML Sitemap Generator for Google" and "XML Sitemap & Google News" (issue #210).
  *
  * @package evangtermine
  */
@@ -16,8 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Evangtermine_Sitemap {
 
-	// Name of the sitemap in Yoast SEO and Rank Math: `<TYPE>-sitemap.xml`. Core: `wp-sitemap-evangtermine-events-1.xml`.
-	const TYPE = 'evangtermine-events';
+	// Start of the name of a sitemap, followed by the key of the set. Yoast SEO, Rank Math and XML Sitemap Generator for Google:
+	// `evangtermine-events-sitemap.xml`. Core: `wp-sitemap-evangtermine-events-1.xml`.
+	const PREFIX = 'evangtermine-';
 
 	const CRON_HOOK    = 'evangtermine_build_sitemap';
 	const STATE_OPTION = 'evangtermine_sitemap_state';
@@ -32,6 +33,16 @@ class Evangtermine_Sitemap {
 	const TIMEOUT      = 20;
 	const REFRESH      = 21600;
 	const RETRY        = 900;
+
+	/**
+	 * Sets of addresses. Each set has its own sitemap with every provider: this is the only place to add one. Key (lower case
+	 * letters only, it is part of the file name) => function that returns the addresses like urls().
+	 *
+	 * @var callable[]
+	 */
+	private static $sets = array(
+		'events' => array( __CLASS__, 'urls' ),
+	);
 
 	/**
 	 * Entries of the stored set, read once per request.
@@ -54,6 +65,9 @@ class Evangtermine_Sitemap {
 		add_filter( 'wp_sitemaps_posts_query_args', array( __CLASS__, 'exclude_core' ), 10, 2 );
 		add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', array( __CLASS__, 'exclude_yoast' ) );
 		add_filter( 'rank_math/sitemap/entry', array( __CLASS__, 'exclude_rank_math' ), 10, 3 );
+		// Their hooks only run if the sitemap plugin is active.
+		Evangtermine_Sitemapgenerator::register();
+		Evangtermine_Sitemapfeed::register();
 		if ( is_admin() ) {
 			add_action( 'admin_init', array( __CLASS__, 'ensure_fresh' ), 20 );
 		}
@@ -343,9 +357,6 @@ class Evangtermine_Sitemap {
 	 * @return array[] Each: array( 'loc' => string, 'time' => int ).
 	 */
 	public static function urls() {
-		if ( ! self::is_available() ) {
-			return array();
-		}
 		self::ensure_fresh();
 		$base = trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) );
 		$now  = time();
@@ -362,11 +373,92 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
+	 * Keys of the sets.
+	 *
+	 * @return string[]
+	 */
+	public static function keys() {
+		return array_keys( self::$sets );
+	}
+
+	/**
+	 * Addresses of a set. Every provider reads them here, so this is the check for all of them that the site has a sitemap.
+	 *
+	 * @param string $key Key of the set.
+	 * @return array[] Each: array( 'loc' => string, 'time' => int ). Empty for an unknown set and without a sitemap.
+	 */
+	public static function set_urls( $key ) {
+		return isset( self::$sets[ $key ] ) && self::is_available() ? call_user_func( self::$sets[ $key ] ) : array();
+	}
+
+	/**
+	 * Key of the set that a sitemap belongs to.
+	 *
+	 * @param string $type Name of the sitemap, e.g. `evangtermine-events`.
+	 * @return string Empty if it is not a sitemap of this plugin.
+	 */
+	public static function key_of( $type ) {
+		foreach ( self::keys() as $key ) {
+			if ( self::PREFIX . $key === $type ) {
+				return $key;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Entries per file: at most 2,000, less if the site or its sitemap plugin has a lower limit.
+	 *
+	 * @param int $limit Limit of the site.
+	 * @return int
+	 */
+	public static function per_file( $limit ) {
+		return max( 1, min( self::MAX_PER_FILE, (int) $limit ) );
+	}
+
+	/**
+	 * Files of all sets for a sitemap index.
+	 *
+	 * @param int $limit Entries per file, see per_file().
+	 * @return array[] Each: array( 'type' => name of the sitemap, 'page' => int, 'time' => last change in the file, 0 if unknown ).
+	 */
+	public static function files( $limit ) {
+		$files = array();
+		foreach ( self::keys() as $key ) {
+			foreach ( array_chunk( self::set_urls( $key ), self::per_file( $limit ) ) as $index => $urls ) {
+				$files[] = array(
+					'type' => self::PREFIX . $key,
+					'page' => $index + 1,
+					'time' => max( array_column( $urls, 'time' ) ),
+				);
+			}
+		}
+		return $files;
+	}
+
+	/**
+	 * Addresses of one file.
+	 *
+	 * @param string $key   Key of the set.
+	 * @param int    $page  Number of the file, from 1.
+	 * @param int    $limit Entries per file, see per_file().
+	 * @return array[] As in set_urls().
+	 */
+	public static function file_urls( $key, $page, $limit ) {
+		$size = self::per_file( $limit );
+		return array_slice( self::set_urls( $key ), ( max( 1, (int) $page ) - 1 ) * $size, $size );
+	}
+
+	/**
 	 * Registers the sitemap of WordPress core. An SEO plugin with its own sitemap switches the one of core off.
 	 *
 	 * @return void
 	 */
 	public static function register_provider() {
+		// Registering a provider would start the sitemap of core again that the plugin has replaced.
+		if ( Evangtermine_Sitemapfeed::replaces_core() ) {
+			return;
+		}
 		if ( class_exists( 'WP_Sitemaps_Provider' ) && function_exists( 'wp_register_sitemap_provider' ) && self::is_available() ) {
 			wp_register_sitemap_provider( 'evangtermine', new Evangtermine_Sitemapcore() );
 		}
@@ -399,16 +491,23 @@ class Evangtermine_Sitemap {
 	}
 
 	/**
-	 * Yoast SEO and Rank Math store finished sitemaps: a new set makes them outdated.
+	 * Yoast SEO and Rank Math store finished sitemaps: a new set makes them outdated. XML Sitemap Generator for Google and XML
+	 * Sitemap & Google News build every sitemap on request (checked in 4.1.26 and 5.7.7).
 	 *
 	 * @return void
 	 */
 	public static function clear_plugin_caches() {
+		$types = array();
+		foreach ( self::keys() as $key ) {
+			$types[] = self::PREFIX . $key;
+		}
 		if ( is_callable( array( 'WPSEO_Sitemaps_Cache', 'clear' ) ) ) {
-			WPSEO_Sitemaps_Cache::clear( array( self::TYPE ) );
+			WPSEO_Sitemaps_Cache::clear( $types );
 		}
 		if ( is_callable( array( 'RankMath\Sitemap\Cache', 'invalidate_storage' ) ) ) {
-			call_user_func( array( 'RankMath\Sitemap\Cache', 'invalidate_storage' ), self::TYPE );
+			foreach ( $types as $type ) {
+				call_user_func( array( 'RankMath\Sitemap\Cache', 'invalidate_storage' ), $type );
+			}
 			call_user_func( array( 'RankMath\Sitemap\Cache', 'invalidate_storage' ), '1' );
 		}
 	}
@@ -418,7 +517,7 @@ class Evangtermine_Sitemap {
 	 *
 	 * @return int
 	 */
-	private static function hidden_page() {
+	public static function hidden_page() {
 		return Evangtermine_Eventpage::is_enabled() ? Evangtermine_Basepage::page_id() : 0;
 	}
 

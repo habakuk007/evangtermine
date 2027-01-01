@@ -77,6 +77,19 @@ Requests that need uncached data from the calendar are counted per site and minu
 
 Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank Math the values go through their filters. With another SEO plugin the pages are `noindex` (robots tag and `X-Robots-Tag`) and there is no event sitemap. The sitemap set is built by WP-Cron every six hours and stored in the option `evangtermine_sitemap_set`.
 
+## Sitemaps
+
+`Evangtermine_Sitemap::$sets` is the one place that lists the sets of addresses: key => function that returns `array( 'loc' => URL, 'time' => Unix time of the last change, 0 if unknown )` entries. Every set gets its own files with every provider, split at 2,000 addresses (less if the site or its sitemap plugin has a lower limit). To add a set, add one entry there; its data must be stored, because a sitemap request never waits for the calendar. `set_urls()` checks `is_available()` for all sets: without event pages, or with an unsupported SEO plugin, every set is empty.
+
+| Sitemap | Class | Files of the set `events` |
+|---------|-------|---------------------------|
+| WordPress core, also with XML Sitemap & Google News in its default mode | `Evangtermine_Sitemapcore` | `wp-sitemap-evangtermine-events-1.xml` |
+| Yoast SEO, Rank Math | `Evangtermine_Sitemapyoast`, `Evangtermine_Sitemapseo` | `evangtermine-events-sitemap.xml`, `…-sitemap2.xml` |
+| XML Sitemap Generator for Google | `Evangtermine_Sitemapgenerator` (`sm_build_index`, `sm_build_content`) | `evangtermine-events-sitemap.xml`, `…-sitemap2.xml` |
+| XML Sitemap & Google News with its own server | `Evangtermine_Sitemapfeed` (`xmlsf_sitemap_index_after`, `xmlsf_custom_urls`) | `sitemap-custom-evangtermine-events.xml`, `…-events-2.xml` |
+
+With its own server XML Sitemap & Google News replaces the sitemap of core; the provider for core is not registered then, because that would start the sitemap of core again. The two sitemap plugins store no finished sitemaps, so `clear_plugin_caches()` only covers Yoast SEO and Rank Math.
+
 ## Filters and actions
 
 | Name | Type | Meaning |

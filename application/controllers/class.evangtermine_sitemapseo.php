@@ -38,7 +38,7 @@ class Evangtermine_Sitemapseo {
 	 * @return bool
 	 */
 	public function handles_type( $type ) {
-		return Evangtermine_Sitemap::TYPE === $type;
+		return '' !== Evangtermine_Sitemap::key_of( $type );
 	}
 
 	/**
@@ -52,11 +52,10 @@ class Evangtermine_Sitemapseo {
 		if ( ! is_callable( $this->base_url ) ) {
 			return $links;
 		}
-		foreach ( array_chunk( Evangtermine_Sitemap::urls(), $this->per_file( $max_entries ) ) as $index => $urls ) {
-			$time    = max( array_column( $urls, 'time' ) );
+		foreach ( Evangtermine_Sitemap::files( $max_entries ) as $file ) {
 			$links[] = array(
-				'loc'     => call_user_func( $this->base_url, Evangtermine_Sitemap::TYPE . '-sitemap' . ( 0 === $index ? '' : $index + 1 ) . '.xml' ),
-				'lastmod' => $time > 0 ? gmdate( DATE_W3C, $time ) : '',
+				'loc'     => call_user_func( $this->base_url, $file['type'] . '-sitemap' . ( $file['page'] > 1 ? $file['page'] : '' ) . '.xml' ),
+				'lastmod' => $file['time'] > 0 ? gmdate( DATE_W3C, $file['time'] ) : '',
 			);
 		}
 		return $links;
@@ -72,8 +71,7 @@ class Evangtermine_Sitemapseo {
 	 */
 	public function get_sitemap_links( $type, $max_entries, $current_page ) {
 		$links = array();
-		$size  = $this->per_file( $max_entries );
-		foreach ( array_slice( Evangtermine_Sitemap::urls(), ( max( 1, (int) $current_page ) - 1 ) * $size, $size ) as $url ) {
+		foreach ( Evangtermine_Sitemap::file_urls( Evangtermine_Sitemap::key_of( $type ), $current_page, $max_entries ) as $url ) {
 			$link = array( 'loc' => $url['loc'] );
 			if ( $url['time'] > 0 ) {
 				$link['mod'] = gmdate( DATE_W3C, $url['time'] );
@@ -81,15 +79,5 @@ class Evangtermine_Sitemapseo {
 			$links[] = $link;
 		}
 		return $links;
-	}
-
-	/**
-	 * Entries per file.
-	 *
-	 * @param int $max_entries Setting of the SEO plugin.
-	 * @return int
-	 */
-	private function per_file( $max_entries ) {
-		return max( 1, min( Evangtermine_Sitemap::MAX_PER_FILE, (int) $max_entries ) );
 	}
 }

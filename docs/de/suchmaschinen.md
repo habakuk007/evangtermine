@@ -49,6 +49,22 @@ Die Detailansicht hat Suchmaschinen wenig geholfen: Für sie war jeder Termin nu
 
 Der Grund für die letzte Zeile: Ein nicht unterstütztes SEO-Plugin würde jeden Termin als Kopie derselben Seite ausweisen.
 
+## Sitemap-Plugins
+
+Die kommenden Termine stehen in der Sitemap, die Ihre Website ausgibt. Einzustellen ist nichts. Unterstützt werden:
+
+| Sitemap von | Adresse der Sitemap | Datei mit den Terminen |
+|-------------|---------------------|------------------------|
+| WordPress, ohne weiteres Plugin | `/wp-sitemap.xml` | `wp-sitemap-evangtermine-events-1.xml` |
+| Yoast SEO, Rank Math | `/sitemap_index.xml` | `evangtermine-events-sitemap.xml` |
+| XML Sitemap Generator for Google (seit 4.2) | `/sitemap.xml` | `evangtermine-events-sitemap.xml` |
+| XML Sitemap & Google News, Sitemap-Server „WordPress“ (Voreinstellung) | `/wp-sitemap.xml` | `wp-sitemap-evangtermine-events-1.xml` |
+| XML Sitemap & Google News, Sitemap-Server „Plugin“ (seit 4.2) | `/sitemap.xml` | `sitemap-custom-evangtermine-events.xml` |
+
+Eine Datei enthält höchstens 2.000 Termine, weniger bei einer niedrigeren Grenze Ihrer Website oder Ihres Sitemap-Plugins. Weitere Termine stehen in zusätzlichen Dateien.
+
+Ein anderes Sitemap-Plugin, das die Sitemap von WordPress ersetzt, enthält die Termine nicht. Ihre Seiten funktionieren trotzdem, und Suchmaschinen finden sie über Ihre Listen. Verwenden Sie nur ein Plugin, das eine Sitemap ausgibt.
+
 ## Was Sie beitragen können
 
 1. **Aussagekräftige Titel** im Kalender: „Orgelkonzert mit Werken von Bach“ statt „Konzert“.
@@ -56,7 +72,7 @@ Der Grund für die letzte Zeile: Ein nicht unterstütztes SEO-Plugin würde jede
 3. **Ort vollständig erfassen**, mit Straße, Postleitzahl und Stadt.
 4. **Eigener Text auf der Seite „Veranstaltung“**, zum Beispiel ein Satz über Ihre Gemeinde. Er erscheint auf jeder Veranstaltungsseite und unterscheidet sie von der Fassung im Kalender. Wie das geht, steht unter [Veranstaltungsseiten](veranstaltungsseiten.md#was-das-plugin-anlegt).
 5. **Auf Ihre eigene Adresse verlinken**, in Newsletter, Gemeindebrief und sozialen Netzwerken. Für Flyer und QR-Codes gibt es die [kurze Adresse](veranstaltungsseiten.md#kurze-feste-adresse).
-6. **Die Sitemap anmelden**, einmalig in der Google Search Console und in den Bing Webmaster Tools. Ohne SEO-Plugin heißt sie `/wp-sitemap.xml`, mit Yoast SEO oder Rank Math `/sitemap_index.xml`.
+6. **Die Sitemap anmelden**, einmalig in der Google Search Console und in den Bing Webmaster Tools. Ihre Adresse steht unter [Sitemap-Plugins](#sitemap-plugins).
 
 ## Grenzen
 

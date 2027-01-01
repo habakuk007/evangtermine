@@ -37,6 +37,7 @@ Everything that is not needed at runtime is listed in `.distignore` and stays ou
 | `Evangtermine_ShortcodeTeaser`, `Evangtermine_ShortcodePanels` | Teaser and panels: no request parameters |
 | `Evangtermine_ShortcodeMinical` | Registers and enqueues scripts and styles; hands the parameters and the URLs of the two REST routes to the script |
 | `Evangtermine_MinicalProxy` | REST routes `evangtermine/v1/minical/events` (JSON) and `…/detail` (HTML without the host's scripts and stylesheets, with the bundled `et_minical_detail.css`, sent with a CSP `sandbox` without scripts and `frame-ancestors 'self'`): allowlisted parameters, the month sent as `start`/`end`, answer reduced to the needed fields, fetch with `wp_remote_get()`, short transient cache |
+| `Evangtermine_Sitemap`, `Evangtermine_Sitemap*` | Set of the upcoming events, built by WP-Cron, and one class per kind of sitemap: WordPress core, Yoast SEO, Rank Math, XML Sitemap Generator for Google, XML Sitemap & Google News; see [event page API](event-page-api.md#sitemaps) |
 | `EtWidget` | `WP_Widget`; the class name is stored by WordPress in the database and must not change |
 | `Evangtermine_View` | Wraps the output in a `<div>` with the class `et_veranstalter`, `et_teaser`, `et_panel` or `et_sidebar` |
 | `Evangtermine_IncludeCSS` | Enqueues the custom CSS file from the settings |

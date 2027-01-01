@@ -34,9 +34,9 @@ if ( 'latest' !== wp && ( major < 6 || ( 6 === major && minor < 3 ) ) ) {
 if ( '5.8' === wp ) {
 	blueprint.steps.filter( ( step ) => 'installTheme' === step.step ).forEach( ( step ) => ( step.options.activate = false ) );
 }
-// SEO run (npm run test:e2e:seo): the real SEO and page cache plugins and a block theme from WordPress.org, not active.
+// SEO run (npm run test:e2e:seo): the real SEO, sitemap and page cache plugins and a block theme from WordPress.org, not active.
 if ( '1' === process.env.ET_E2E_SEO ) {
-	for ( const slug of [ 'wordpress-seo', 'seo-by-rank-math', 'all-in-one-seo-pack', 'schema-and-structured-data-for-wp', 'cache-enabler' ] ) {
+	for ( const slug of [ 'wordpress-seo', 'seo-by-rank-math', 'all-in-one-seo-pack', 'schema-and-structured-data-for-wp', 'google-sitemap-generator', 'xml-sitemap-feed', 'cache-enabler' ] ) {
 		blueprint.steps.push( { step: 'installPlugin', pluginData: { resource: 'wordpress.org/plugins', slug }, options: { activate: false } } );
 	}
 	blueprint.steps.push( { step: 'installTheme', themeData: { resource: 'wordpress.org/themes', slug: 'twentytwentyfive' }, options: { activate: false } } );
@@ -81,7 +81,7 @@ module.exports = defineConfig( {
 			use: { ...devices[ 'Desktop Chrome' ] },
 		},
 		{
-			// The real SEO and page cache plugins, block theme (npm run test:e2e:seo).
+			// The real SEO, sitemap and page cache plugins, block theme (npm run test:e2e:seo).
 			name: 'seo',
 			testMatch: /(seo-plugins|page-cache|block-theme)\.spec\.js$/,
 			use: { ...devices[ 'Desktop Chrome' ] },
