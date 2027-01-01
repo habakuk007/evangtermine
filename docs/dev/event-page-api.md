@@ -28,6 +28,36 @@ The `ID` is authoritative. A different date, title, case, a missing trailing sla
 
 While the base page is in the trash no rule is registered (the old addresses answer 404 until it is restored). The base page without an event shows its own content and, through the placeholder, a note; it is `noindex`.
 
+## Pages of event series
+
+`/<base-page-path>/reihe/<title-slug>-<organizer ID>-<_event_ID>/` (`Evangtermine_Seriespage`, decision D75) shows the content of a series once and all its dates. The calendar cannot be asked for an `_event_ID`, so the plugin reads the dates of the organizer in the address (`Evangtermine_Series`): one list from today on and one of the last 12 months for each alternative of the scope, in pages of 300 dates, cached like the lists. The organizer ID is request data. It must be a plain number, and it only fills `vid` in an alternative that has none, so it never widens the scope.
+
+- **A series** is an `_event_ID` with at least two dates. Dates of the same organizer with the same title join it (without case and without "entfällt:" or "abgesagt:" in front): the calendar gives a date with another place, or a cancelled one, another `_event_ID`. The `_event_ID` with the most dates names the series, the smaller number if two have as many.
+- **Internal dates** make series of their own, unless search engines may index internal events.
+- **Status:** 301 for another title, `_event_ID`, organizer, case or old base path, and to the page of the event if only one date is left; 404 without a date in the scope or while the setting `evangtermine_series` is off; 429 and 503 as for an event. A list that cannot be read completely is a 503, never a page with a part of the dates.
+- **Requests** with one alternative: a cold page of a series needs three (coming dates, past dates, the event with the content). The page of an event reads the same two lists for its further dates and the link. While the lists are cached there is none.
+
+```php
+// Context of a 200 request for the page of a series, or null. Keys: status, series, event, url.
+$context = Evangtermine_Seriespage::get_current();
+
+// 0 if this is no request for a series, else 200, 404, 429 or 503.
+$status = Evangtermine_Seriespage::get_status();
+
+// Fires once for a 200 request, before the theme template is loaded.
+add_action(
+    'evangtermine_series_page',
+    function ( $series, $context ) {
+        // $series: owner, event_id, title, internal, event_ids, coming, past.
+        // $context['event']: normalised event with the shared content.
+    },
+    10,
+    2
+);
+```
+
+`Evangtermine_Eventpage::get_current()` and `get_status()` stay `null` and `0` on these pages.
+
 ## Theme template and tracking
 
 The request is a normal request for the base page (`pagename` plus the query variable `et_event`), rendered by the theme's page template. The plugin never prints a page itself and only calls `exit` for a redirect or the iCal file, so `wp_head()` and `wp_footer()` run and tracking and SEO plugins work (issue #198). A 200 event page is not a 404 (`is_404()` is false), `is_page()` is true. Heading, `<title>` and the canonical URL are the event's.
@@ -95,7 +125,7 @@ Requests that need uncached data from the calendar are counted per site and minu
 
 ## SEO
 
-Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank Math the values go through their filters. With another SEO plugin the pages are `noindex` (robots tag and `X-Robots-Tag`) and there is no event sitemap. The sitemap set is built by WP-Cron every six hours and stored in the option `evangtermine_sitemap_set`.
+Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank Math the values go through their filters. With another SEO plugin the pages are `noindex` (robots tag and `X-Robots-Tag`) and there is no event sitemap. The sitemap set is built by WP-Cron every six hours and stored in the option `evangtermine_sitemap_set`. The page of a series has the same tags with the title "…: all dates", but no `Event` in the structured data.
 
 ## Sitemaps
 
@@ -107,6 +137,8 @@ Without an SEO plugin the event page prints its own tags. With Yoast SEO or Rank
 | Yoast SEO, Rank Math | `Evangtermine_Sitemapyoast`, `Evangtermine_Sitemapseo` | `evangtermine-events-sitemap.xml`, `…-sitemap2.xml` |
 | XML Sitemap Generator for Google | `Evangtermine_Sitemapgenerator` (`sm_build_index`, `sm_build_content`) | `evangtermine-events-sitemap.xml`, `…-sitemap2.xml` |
 | XML Sitemap & Google News with its own server | `Evangtermine_Sitemapfeed` (`xmlsf_sitemap_index_after`, `xmlsf_custom_urls`) | `sitemap-custom-evangtermine-events.xml`, `…-events-2.xml` |
+
+The set `series` has the pages of the series with an upcoming date, in files with `series` instead of `events` in the name. The same job stores it in the option `evangtermine_sitemap_series`; the coming dates are those of the events, so it only requests the past ones in addition. If that fails, the old set stays and the job runs again after 15 minutes. Events and series together have at most 10,000 addresses.
 
 With its own server XML Sitemap & Google News replaces the sitemap of core; the provider for core is not registered then, because that would start the sitemap of core again. The two sitemap plugins store no finished sitemaps, so `clear_plugin_caches()` only covers Yoast SEO and Rank Math.
 
@@ -123,9 +155,10 @@ With its own server XML Sitemap & Google News replaces the sitemap of core; the 
 | `evangtermine_page_cache_purgers` | filter | Page-cache plugins that "Clear cache" also empties |
 | `evangtermine_kses_allowed_html`, `evangtermine_kses_allowed_protocols` | filter | Allowlist for HTML in the calendar data |
 | `evangtermine_event_page` | action | A 200 event page, before the template is loaded |
+| `evangtermine_series_page` | action | A 200 page of a series, before the template is loaded ([Pages of event series](#pages-of-event-series)) |
 | `evangtermine_cache_cleared` | action | "Clear cache" has finished |
 
-The sections of `evangtermine_event_fields` in their order: `header`, `when`, `where`, `internal`, `past`, `form`, `image`, `description`, `programme`, `link`, `facts`, `details`, `dates`, `place`, `contact`, `organiser`, `meta`, `actions`, `back`. Neighbours get a common container: the first six `et_event_summary`, `description` to `dates` `et_event_body`, `place` and `contact` `et_event_columns`, `organiser` and `meta` `et_event_about`, `actions` and `back` `et_event_footer`. With an image, `et_event_intro` holds the summary, the image and the body. A section that you insert between them splits the container.
+The sections of `evangtermine_event_fields` in their order: `header`, `when`, `where`, `internal`, `past`, `form`, `image`, `description`, `programme`, `link`, `facts`, `details`, `dates`, `series`, `place`, `contact`, `organiser`, `meta`, `actions`, `back`. Neighbours get a common container: the first six `et_event_summary`, `description` to `series` `et_event_body`, `place` and `contact` `et_event_columns`, `organiser` and `meta` `et_event_about`, `actions` and `back` `et_event_footer`. With an image, `et_event_intro` holds the summary, the image and the body. A section that you insert between them splits the container. The page of a series uses the same sections: `series` has the list of dates there (on the page of an event the link to it), and the arguments have the key `series`.
 
 ```php
 // The contact person is not shown.
