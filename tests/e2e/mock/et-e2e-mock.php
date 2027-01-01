@@ -900,7 +900,7 @@ function et_e2e_set_options( $options ) {
  */
 function et_e2e_uninstall_state() {
 	global $wpdb;
-	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'widget_etwidget', 'et_e2e_unrelated');
+	$names = array( 'vid', 'region', 'until', 'css', 'encoding', 'etprotocol', 'ethost', 'evangtermine_mode', 'evangtermine_mode_notice_dismissed', 'evangtermine_scope', 'evangtermine_internal_ical', 'widget_etwidget', 'et_e2e_unrelated');
 	$found = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name IN ('" . implode( "','", $names ) . "') ORDER BY option_name" );
 	$cache = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_stream_%' ORDER BY option_name" );
 	$other = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '%transient%et_e2e_unrelated'" );
