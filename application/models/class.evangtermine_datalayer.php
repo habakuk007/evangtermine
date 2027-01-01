@@ -450,22 +450,27 @@ class Evangtermine_Datalayer {
 		$results = array();
 		$open    = $lists;
 		$step    = 1;
+		$ttl     = empty( $opts['visitor_input'] ) ? Evangtermine_Datacache::ttl_list() : Evangtermine_Datacache::ttl_list_visitor();
 		for ( $page = 1; ! empty( $open ) && $page <= self::MAX_DATE_PAGES; $page += $step, $step = self::DATE_STEP ) {
 			if ( $page > 1 && microtime( true ) - $began >= $budget ) {
 				foreach ( array_keys( $open ) as $key ) {
 					$results[ $key ]         = $this->result( self::STATUS_ERROR );
 					$results[ $key ]['slow'] = true;
 				}
-				return array_replace( $lists, $results );
+				// The lists that are complete already get their result below.
+				$open = array();
+				break;
 			}
 			$jobs = array();
 			foreach ( $open as $key => $params ) {
+				// The range of past dates changes every day, so an older copy is never read again.
+				$stale = isset( $params['end'] ) ? min( Evangtermine_Datacache::STALE_TTL_RANGE, $this->stale_ttl( $opts ) ) : $this->stale_ttl( $opts );
 				for ( $number = $page; $number < $page + $step; $number++ ) {
 					$params['itemsPerPage'] = self::DATES_PER_PAGE;
 					if ( $number > 1 ) {
 						$params['pageID'] = $number;
 					}
-					$jobs[ $key . '-' . $number ] = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', $timeout, Evangtermine_Datacache::ttl_list(), $this->stale_ttl( $opts ) );
+					$jobs[ $key . '-' . $number ] = $this->make_job( 'day', 'json', $this->normalise_params( $params ), 'parse_dates', $timeout, $ttl, $stale );
 				}
 			}
 			$answers = $this->resolve( $jobs, $opts );

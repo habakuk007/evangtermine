@@ -23,10 +23,13 @@ async function pathOf( page, id ) {
 	return new URL( await page.locator( `.et_event a[href$="-${ id }/"]` ).first().getAttribute( 'href' ) ).pathname;
 }
 
+// Without the list of the widget that the test site has in its footer on every page.
+const calendarRequests = async ( page, site ) => ( await site.requests( page, { module: 'json' } ) ).filter( ( entry ) => '3' !== entry.query.itemsPerPage );
+
 test( 'the page has the content once and all dates; a cold page needs three requests, the next one none', async ( { page, site } ) => {
 	const response = await page.goto( PATH );
 	expect( response.status() ).toBe( 200 );
-	const json = await site.requests( page, { module: 'json' } );
+	const json = await calendarRequests( page, site );
 	expect( json.map( ( entry ) => ( entry.query.ID ? 'event' : ( entry.query.past ? 'past' : 'coming' ) ) ).sort() ).toEqual( [ 'coming', 'event', 'past' ] );
 	for ( const entry of json.filter( ( item ) => ! item.query.ID ) ) {
 		expect( entry.query ).toMatchObject( { vid: '952', region: '407', own: 'all', dest: 'all' } );
@@ -55,7 +58,7 @@ test( 'the page has the content once and all dates; a cold page needs three requ
 	await expect( event.getByRole( 'list' ).first() ).toBeVisible();
 
 	await page.goto( PATH );
-	expect( await site.requests( page, { module: 'json' } ) ).toHaveLength( 3 );
+	expect( await calendarRequests( page, site ) ).toHaveLength( 3 );
 } );
 
 test( 'the page fits on a phone and an AMP page needs no script', async ( { page } ) => {
@@ -93,7 +96,7 @@ test( 'unknown series and those of other organisers are a 404, whatever the addr
 		expect( ( await request.get( `/veranstaltung/reihe/${ path }/?vid=988` ) ).status(), path ).toBe( 404 );
 	}
 	await page.goto( PATH );
-	for ( const entry of await site.requests( page, { module: 'json' } ) ) {
+	for ( const entry of await calendarRequests( page, site ) ) {
 		expect( entry.query.vid || '952', entry.url ).toBe( '952' );
 	}
 } );
@@ -135,14 +138,14 @@ test( 'the event page links to the series with four requests, the popup too', as
 	await site.call( 'event-page' );
 	await page.goto( path );
 	// The event, its day, the coming and the past dates.
-	expect( await site.requests( page, { module: 'json' } ) ).toHaveLength( 4 );
+	expect( await calendarRequests( page, site ) ).toHaveLength( 4 );
 	await expect( page.locator( '.et_event_series a' ) ).toHaveAttribute( 'href', new RegExp( `${ PATH }$` ) );
 	// The further dates are those of the whole series, not only of the detached date.
 	await expect( page.locator( '.et_event_dates a' ) ).toHaveCount( 3 );
 	await expect( page.locator( '.et_event_dates a' ).last() ).toContainText( 'entfällt: Kirchenkaffee' );
 	await page.locator( '.et_event_series a' ).click();
 	await expect( page.locator( '.et_series' ) ).toBeVisible();
-	expect( await site.requests( page, { module: 'json' } ), 'only the event 6001 for the content' ).toHaveLength( 5 );
+	expect( await calendarRequests( page, site ), 'only the event 6001 for the content' ).toHaveLength( 5 );
 
 	await page.goto( '/et-veranstalter/' );
 	await page.locator( '.et_content_row a[href$="-6001/"]' ).first().click();
@@ -158,7 +161,7 @@ test( 'switched off: no link, no sitemap, 404, and one request less', async ( { 
 	await page.goto( path );
 	await expect( page.locator( '.et_event_dates a' ) ).toHaveCount( 3 );
 	await expect( page.locator( '.et_event_series' ) ).toHaveCount( 0 );
-	expect( await site.requests( page, { module: 'json' } ) ).toHaveLength( 3 );
+	expect( await calendarRequests( page, site ) ).toHaveLength( 3 );
 	expect( ( await site.call( 'sitemap', { build: true } ) ).built ).toBe( true );
 	expect( await ( await request.get( '/wp-sitemap.xml' ) ).text() ).not.toContain( 'evangtermine-series' );
 } );

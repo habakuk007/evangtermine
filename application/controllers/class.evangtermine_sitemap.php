@@ -590,7 +590,9 @@ class Evangtermine_Sitemap {
 	 */
 	public static function file_urls( $key, $page, $limit ) {
 		$size = self::per_file( $limit );
-		return array_slice( self::set_urls( $key ), ( max( 1, (int) $page ) - 1 ) * $size, $size );
+		// The number can come from the address. There are never more files than entries.
+		$page = min( self::MAX_URLS, max( 1, (int) $page ) );
+		return array_slice( self::set_urls( $key ), ( $page - 1 ) * $size, $size );
 	}
 
 	/**

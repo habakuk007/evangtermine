@@ -28,6 +28,7 @@ class Evangtermine_Datacache {
 	const BROWSER_TTL        = 900;
 	const STALE_TTL          = 604800;
 	const STALE_TTL_VISITOR  = 3600;
+	const STALE_TTL_RANGE    = 86400;
 	const STALE_TTL_LOOKUP   = 2592000;
 	const LOCK_TTL           = 30;
 	const JITTER_PERCENT     = 10;

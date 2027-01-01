@@ -308,6 +308,62 @@ class SeriesTest extends Et_Data_Test_Case {
 		$this->assertSame( 503, Evangtermine_Series::find( '3123', '77', $this->layer( $full ), $this->now )['status'] );
 	}
 
+	public function test_a_complete_list_is_kept_if_the_time_is_over_for_another_one(): void {
+		$full = array();
+		for ( $i = 1; $i <= Evangtermine_Datalayer::DATES_PER_PAGE; $i++ ) {
+			$full[] = $this->raw_date( (string) $i, '2027-01-11' );
+		}
+		$layer  = $this->layer( array( $this->raw_date( '1', '2027-01-11' ) ), $full );
+		$result = $layer->get_date_lists(
+			array(
+				'coming' => array( 'vid' => '3123' ),
+				'past'   => array( 'vid' => '3123' ) + Evangtermine_Series::past_range( $this->now ),
+			),
+			array( 'budget' => 0 )
+		);
+		$this->assertSame( array( 'coming', 'past' ), array_keys( $result ) );
+		$this->assertSame( Evangtermine_Datalayer::STATUS_OK, $result['coming']['status'] );
+		$this->assertSame( array( '1' ), array_column( $result['coming']['data'], 'id' ) );
+		$this->assertSame( Evangtermine_Datalayer::STATUS_ERROR, $result['past']['status'] );
+		$this->assertTrue( $result['past']['slow'] );
+		$this->assertCount( 1, $layer->rounds );
+	}
+
+	/**
+	 * Expiry of the stored lists: of the fresh or the stale copies.
+	 */
+	private function expiry_of_lists( string $prefix ): array {
+		$found = array();
+		foreach ( $this->expiry as $key => $seconds ) {
+			if ( 0 === strpos( $key, $prefix ) && isset( $this->transients[ $key ]['data']['dates'] ) ) {
+				$found[] = $seconds;
+			}
+		}
+		sort( $found );
+		return $found;
+	}
+
+	public function test_copies_of_the_lists_are_kept_as_long_as_they_are_of_use(): void {
+		$dates = array( $this->raw_date( '1', '2027-01-11' ), $this->raw_date( '2', '2027-01-18' ) );
+		$event = Evangtermine_Eventmodel::normalise( $dates[0] );
+		Evangtermine_Series::of_event( $event, $this->layer( $dates ), $this->now );
+		// The range of the past dates changes every day.
+		$this->assertSame( array( 86400, 604800 ), $this->expiry_of_lists( Evangtermine_Datacache::TRANSIENT_STALE ) );
+		$this->assertGreaterThan( 600, min( $this->expiry_of_lists( Evangtermine_Datacache::TRANSIENT_PREFIX ) ) );
+	}
+
+	public function test_copies_for_an_unknown_address_are_short(): void {
+		$this->assertSame( 404, Evangtermine_Series::find( '3123', '5', $this->layer( array() ), $this->now )['status'] );
+		$this->assertSame( array( 3600, 3600 ), $this->expiry_of_lists( Evangtermine_Datacache::TRANSIENT_STALE ) );
+		$this->assertLessThanOrEqual( 330, max( $this->expiry_of_lists( Evangtermine_Datacache::TRANSIENT_PREFIX ) ) );
+	}
+
+	public function test_dates_are_in_order_also_with_the_same_start(): void {
+		$dates  = array( $this->date( '10', '2027-02-01' ), $this->date( '9', '2027-02-01' ), $this->date( '11', '2027-01-04' ) );
+		$series = Evangtermine_Series::from_group( $dates, $this->now );
+		$this->assertSame( array( '11', '9', '10' ), array_column( $series['coming'], 'id' ) );
+	}
+
 	public function test_only_the_organizer_of_the_series_is_read_from_a_list_of_organizers(): void {
 		$this->options['vid'] = '952,3123,988';
 		$layer                = $this->layer( array( $this->raw_date( '1', '2027-01-11' ), $this->raw_date( '2', '2027-01-18' ) ) );

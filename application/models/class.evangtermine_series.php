@@ -98,12 +98,15 @@ class Evangtermine_Series {
 		$group = self::group_of( self::groups( $dates ), $own );
 		// Without the past dates the event itself can be the second date of its `_event_ID`.
 		$series = null === $group ? null : self::from_group( $pages ? $group : $group + array( $own['id'] => $own ), $now );
-		foreach ( null === $series ? (array) $group : $series['coming'] as $date ) {
+		// Both are in order.
+		foreach ( null === $series ? self::sort( (array) $group ) : $series['coming'] as $date ) {
+			if ( count( $result['dates'] ) >= self::LIMIT ) {
+				break;
+			}
 			if ( $own['id'] !== $date['id'] && strtotime( $date['start_rfc'] ) > $now && ( null !== $series || $own['event_id'] === $date['event_id'] ) ) {
 				$result['dates'][] = $date;
 			}
 		}
-		$result['dates']  = array_slice( self::sort( $result['dates'] ), 0, self::LIMIT );
 		$result['series'] = $pages ? $series : null;
 		return $result;
 	}
@@ -397,19 +400,20 @@ class Evangtermine_Series {
 	}
 
 	/**
-	 * Sorts dates by their start.
+	 * Sorts dates by their start, then by their ID.
 	 *
 	 * @param array[] $dates Dates.
 	 * @return array[]
 	 */
 	private static function sort( array $dates ) {
-		usort(
-			$dates,
-			static function ( $a, $b ) {
-				$order = strtotime( $a['start_rfc'] ) - strtotime( $b['start_rfc'] );
-				return 0 === $order ? (int) $a['id'] - (int) $b['id'] : $order;
-			}
-		);
+		$starts = array();
+		$ids    = array();
+		foreach ( $dates as $date ) {
+			// Once for each date: in a comparison it would run many times.
+			$starts[] = (int) strtotime( $date['start_rfc'] );
+			$ids[]    = (int) $date['id'];
+		}
+		array_multisort( $starts, $ids, $dates );
 		return $dates;
 	}
 }
