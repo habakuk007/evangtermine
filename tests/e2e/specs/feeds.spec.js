@@ -181,6 +181,10 @@ test.describe( 'calendar with the internal events (#370)', () => {
 				const moved = INTERNAL.replace( 'veranstaltung', 'termin' );
 				expect( new URL( response.headers().location ).pathname ).toBe( moved );
 				expect( ( await request.get( moved ) ).status() ).toBe( 200 );
+				// Without `.ics` it stays without: such a web server does not pass `.ics` to WordPress.
+				const plain = await request.get( '/veranstaltung/ical/interne-termine-alter-name', { maxRedirects: 0 } );
+				expect( plain.status() ).toBe( 301 );
+				expect( new URL( plain.headers().location ).pathname ).toBe( moved.replace( '.ics', '' ) );
 			} finally {
 				await site.call( 'event-page', { slug: 'veranstaltung' } );
 			}

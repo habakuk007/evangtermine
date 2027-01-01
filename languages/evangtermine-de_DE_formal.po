@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-12-24T17:59:52+00:00\n"
-"PO-Revision-Date: 2027-01-01T17:08:27+00:00\n"
+"PO-Revision-Date: 2027-01-01T17:14:25+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Domain: evangtermine\n"
@@ -77,50 +77,50 @@ msgstr "Alle Termine anzeigen"
 msgid "Show the upcoming events"
 msgstr "Die nächsten Veranstaltungen anzeigen"
 
-#: application/controllers/class.evangtermine_feeds.php:200
+#: application/controllers/class.evangtermine_feeds.php:214
 msgid "The event calendar is currently unavailable. Please try again later."
 msgstr "Der Terminkalender ist zurzeit nicht erreichbar. Bitte versuchen Sie es später noch einmal."
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:363
+#: application/controllers/class.evangtermine_feeds.php:377
 #, php-format
 msgid "Internal events – %s"
 msgstr "Interne Termine – %s"
 
 #. translators: %s: name of the website
-#: application/controllers/class.evangtermine_feeds.php:363
+#: application/controllers/class.evangtermine_feeds.php:377
 #, php-format
 msgid "Events – %s"
 msgstr "Termine – %s"
 
-#: application/controllers/class.evangtermine_feeds.php:400
+#: application/controllers/class.evangtermine_feeds.php:414
 msgid "The next events"
 msgstr "Die nächsten Termine"
 
 #. translators: %s: copyright and licence of the image
-#: application/controllers/class.evangtermine_feeds.php:418
+#: application/controllers/class.evangtermine_feeds.php:432
 #, php-format
 msgid "Image: %s"
 msgstr "Bild: %s"
 
-#: application/controllers/class.evangtermine_feeds.php:481
+#: application/controllers/class.evangtermine_feeds.php:495
 #: application/forms/options.php:364
 msgid "RSS feed"
 msgstr "RSS-Feed"
 
-#: application/controllers/class.evangtermine_feeds.php:482
+#: application/controllers/class.evangtermine_feeds.php:496
 msgid "Subscribe to the calendar"
 msgstr "Kalender abonnieren"
 
-#: application/controllers/class.evangtermine_feeds.php:483
+#: application/controllers/class.evangtermine_feeds.php:497
 msgid "Download the calendar file"
 msgstr "Kalenderdatei herunterladen"
 
-#: application/controllers/class.evangtermine_feeds.php:485
+#: application/controllers/class.evangtermine_feeds.php:499
 msgid "All events of this website:"
 msgstr "Alle Termine dieser Website:"
 
-#: application/controllers/class.evangtermine_feeds.php:489
+#: application/controllers/class.evangtermine_feeds.php:503
 msgid "A subscribed calendar is updated automatically. The file contains the events as they are today."
 msgstr "Ein abonnierter Kalender aktualisiert sich von selbst. Die Datei enthält die Termine mit dem heutigen Stand."
 
@@ -703,8 +703,8 @@ msgid "Offer a second calendar with the internal events"
 msgstr "Einen zweiten Kalender mit den internen Terminen anbieten"
 
 #: application/forms/options.php:399
-msgid "It contains only the events that are entered as internal. Everyone who has the address can see these events. The address appears here after saving, and nowhere on your website."
-msgstr "Er enthält nur die Termine, die als intern eingetragen sind. Jeder, der die Adresse kennt, kann diese Termine sehen. Die Adresse erscheint nach dem Speichern hier und nirgends auf Ihrer Website."
+msgid "It contains only the events that are entered as internal. Everyone who has the address can see these events, and the address can be guessed. It appears here after saving, and nowhere on your website."
+msgstr "Er enthält nur die Termine, die als intern eingetragen sind. Jeder, der die Adresse kennt, kann diese Termine sehen, und die Adresse lässt sich erraten. Sie erscheint nach dem Speichern hier und nirgends auf Ihrer Website."
 
 #: application/forms/options.php:401
 msgid "Internal events (iCal)"

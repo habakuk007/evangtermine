@@ -396,7 +396,7 @@ function evangtermine_show_internal_ical() {
 	$name = Evangtermine_Feeds::OPTION_INTERNAL;
 	echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="0" />';
 	echo '<label for="et_option_internal_ical"><input id="et_option_internal_ical" name="' . esc_attr( $name ) . '" type="checkbox" value="1"' . checked( Evangtermine_Feeds::has_internal(), true, false ) . ' aria-describedby="et_option_internal_ical_description" /> ' . esc_html__( 'Offer a second calendar with the internal events', 'evangtermine' ) . '</label>';
-	evangtermine_show_description( 'et_option_internal_ical', __( 'It contains only the events that are entered as internal. Everyone who has the address can see these events. The address appears here after saving, and nowhere on your website.', 'evangtermine' ) );
+	evangtermine_show_description( 'et_option_internal_ical', __( 'It contains only the events that are entered as internal. Everyone who has the address can see these events, and the address can be guessed. It appears here after saving, and nowhere on your website.', 'evangtermine' ) );
 	if ( Evangtermine_Feeds::has_internal() && Evangtermine_Feeds::is_available() ) {
 		evangtermine_show_feed_address( __( 'Internal events (iCal)', 'evangtermine' ), Evangtermine_Feeds::INTERNAL );
 	}

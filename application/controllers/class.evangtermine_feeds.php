@@ -122,12 +122,21 @@ class Evangtermine_Feeds {
 	 * @return string
 	 */
 	public static function url( $type ) {
-		$base = trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) );
 		if ( self::INTERNAL === $type ) {
-			// Some calendar apps (Thunderbird) take the name of the calendar from the address, so no slash at the end.
-			return $base . self::ICAL . '/' . self::file_name( self::INTERNAL_NAME );
+			return self::named_url( self::file_name( self::INTERNAL_NAME ) );
 		}
-		return user_trailingslashit( $base . $type );
+		return user_trailingslashit( trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) ) . $type );
+	}
+
+	/**
+	 * Address of a calendar with a name. Some calendar apps (Thunderbird) take the name of the calendar from it, so there is
+	 * no slash at the end.
+	 *
+	 * @param string $name Last part of the address.
+	 * @return string
+	 */
+	private static function named_url( $name ) {
+		return trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) ) . self::ICAL . '/' . $name;
 	}
 
 	/**
@@ -181,8 +190,13 @@ class Evangtermine_Feeds {
 		}
 		$url = self::url( $type );
 		// Any name of the internal calendar stays as it is; only the previous addresses of the event page lead to the new one.
-		$address = $internal ? trailingslashit( (string) get_permalink( Evangtermine_Basepage::page_id() ) ) . self::ICAL . '/' . self::INTERNAL_NAME : $url;
+		$address = $internal ? self::named_url( self::INTERNAL_NAME ) : $url;
 		if ( ! Evangtermine_Eventpage::is_request_url( $address, $internal ) ) {
+			$request = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+			if ( $internal && preg_match( '#/' . self::INTERNAL_NAME . '[^/?]*(?<!\.ics)/?(?:\?|$)#i', $request ) ) {
+				// Asked without `.ics`: the web server may not pass the address with it to WordPress.
+				$url = substr( $url, 0, -4 );
+			}
 			Evangtermine_Datacache::redirect( $url, 301 );
 		}
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
